@@ -1,5 +1,8 @@
 package se.sundsvall.lifecareintegrator.service;
 
+import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1Decision;
+import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1LssDecision;
+import generated.se.sundsvall.familycare.PersonBasedDecisionDTO;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -142,17 +145,21 @@ public class DecisionService {
 		if (LAW_SOL.equals(law)) {
 			return elderlyCareIntegration.getSolDecision(decisionId)
 				.filter(decision -> personNumber.equals(decision.getPersonId()))
-				.map(decision -> {
-					final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedSolCaseworkerIds(List.of(decision)));
-					return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
-				});
+				.map(decision -> resolveSolDecision(municipalityId, decision));
 		}
 		return elderlyCareIntegration.getLssDecision(decisionId)
 			.filter(decision -> personNumber.equals(decision.getPersonId()))
-			.map(decision -> {
-				final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedLssCaseworkerIds(List.of(decision)));
-				return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
-			});
+			.map(decision -> resolveLssDecision(municipalityId, decision));
+	}
+
+	private Decision resolveSolDecision(final String municipalityId, final WEECIntegrationContractsDecisionV1Decision decision) {
+		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedSolCaseworkerIds(List.of(decision)));
+		return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
+	}
+
+	private Decision resolveLssDecision(final String municipalityId, final WEECIntegrationContractsDecisionV1LssDecision decision) {
+		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedLssCaseworkerIds(List.of(decision)));
+		return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
 	}
 
 	/**
@@ -165,10 +172,12 @@ public class DecisionService {
 		return familyCareIntegration.getAllDecisions(personNumber, window.start(), window.end()).stream()
 			.filter(decision -> decisionId.equals(String.valueOf(decision.getId())))
 			.findFirst()
-			.map(decision -> {
-				final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(List.of(decision)));
-				return FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber);
-			});
+			.map(decision -> resolveFamilyCareDecision(municipalityId, decision));
+	}
+
+	private Decision resolveFamilyCareDecision(final String municipalityId, final PersonBasedDecisionDTO decision) {
+		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(List.of(decision)));
+		return FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber);
 	}
 
 	private static void validateLaw(final String source, final String law) {

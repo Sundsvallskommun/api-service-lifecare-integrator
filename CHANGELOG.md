@@ -11,6 +11,7 @@ Every change to the service, newest date first. One short line per change.
 - Stop counting Party client errors against the Party circuit breaker, as the other integrations do.
 - Leave out a FamilyCare decision page whose `Result` is `null` instead of reporting FamilyCare as unavailable in `GET /decisions`.
 - Add `spring-boot-starter-aspectj` so the circuit breakers on the integrations take effect. An open breaker answers 503.
+- Rework how `DecisionService` maps a single decision.
 
 ## 2026-11-25
 
