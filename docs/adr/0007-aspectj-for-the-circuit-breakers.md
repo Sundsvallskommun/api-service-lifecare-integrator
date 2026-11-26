@@ -10,7 +10,7 @@ creates that aspect only when AspectJ is on the classpath. Without AspectJ, noth
 calls just go out unguarded.
 
 Other dept44 services get AspectJ without asking for it, through `dept44-starter-scheduler`, which needs it for
-ShedLock. This service does not use that starter. Its only scheduled job is the ProfessionalWeb keep-alive, and that
+the aspect behind `@Dept44Scheduled`. This service does not use that starter. Its only scheduled job is the ProfessionalWeb keep-alive, and that
 runs on plain `@Scheduled` because the service has no database for ShedLock to lock in
 ([ADR 0005](0005-professionalweb-keep-alive-without-shedlock.md)). So AspectJ never came along, and no circuit breaker
 in the service has ever counted a call. A check on 2026-11-26 showed it: no `circuitBreakerAspect` bean, the Feign
@@ -32,11 +32,18 @@ which the service signs in again anyway.
 
 ## Consequences
 
-- The circuit breakers now act. When one opens, calls through that client are refused at once, and dept44's problem
-  handler answers 503. In `GET /{municipalityId}/decisions` an open breaker marks that source unavailable, as any
-  other failure does.
-- Lifecare's 4xx answers do not count against a breaker, through the `ignoreExceptions` of each instance in
-  `application.yml`.
+- The circuit breakers now act, with dept44's defaults: a breaker opens when half of at least five calls in its last
+  ten fail, and stays open for ten seconds. While it is open, calls through that client are refused at once.
+- What a caller sees of an open breaker depends on where the call is made:
+  - mostly 503, from dept44's problem handler;
+  - in `GET /{municipalityId}/decisions` an open `elderlycare` or `familycare` breaker marks that source unavailable,
+    as any other failure there does, but an open `party` breaker answers 503 for the whole list;
+  - an open `employee` breaker only leaves caseworker names out, since `EmployeeIntegration` treats every failure as
+    no name.
+- A client error (4xx) from any integration does not count against its breaker, through the `ignoreExceptions` of each
+  instance in `application.yml`. For ProfessionalWeb that includes the 4xx answered with 502.
+- An open or half-open breaker turns the aggregated `/actuator/health` to `RESTRICTED` until it closes. That never
+  happened before, so anything that watches health sees a new status.
 - `FeignClientCircuitBreakerTest` fails if AspectJ goes missing again, so removing the dependency cannot switch the
   breakers off unnoticed.
 - If the service ever takes in `dept44-starter-scheduler`, the explicit dependency becomes redundant but does no harm.

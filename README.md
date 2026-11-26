@@ -146,6 +146,12 @@ on a browser's first visit. The service signs in with `username` and `password` 
 `totp-secret`. Where MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
 in. It is a live credential, and it has to be replaced when Lifecare stops accepting it.
 
+### Circuit breakers
+
+`resilience4j.circuitbreaker.instances` has one instance per integration: `elderlycare`, `familycare`, `employee`,
+`party` and `lifecare-professionalweb`. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
+4xx from the integration does not count towards opening its breaker. Thresholds and wait time are dept44's defaults.
+
 ### Logging
 
 `logbook.excluded.paths` keeps `/**/professional-web/**` out of dept44's request and response payload log. Those paths

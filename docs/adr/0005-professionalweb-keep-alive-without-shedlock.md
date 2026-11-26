@@ -22,6 +22,6 @@ database.
 - Every instance runs the keep-alive on its own schedule, against its own session. That is the intended behaviour.
 - If the service ever gets a database for other reasons, this still stays on `@Scheduled`, since the job is per
   instance by design.
-- Without `dept44-starter-scheduler` the service does not get AspectJ either, which the circuit breakers need. See
-  [ADR 0007](0007-aspectj-for-the-circuit-breakers.md).
+- Leaving out `dept44-starter-scheduler` also left out AspectJ, which the circuit breakers need. It is now declared
+  directly, see [ADR 0007](0007-aspectj-for-the-circuit-breakers.md).
 
