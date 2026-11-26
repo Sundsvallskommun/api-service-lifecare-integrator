@@ -16,8 +16,6 @@ Code and documentation that work but should be simpler or more accurate.
   missing" in the type.
 - `DecisionService`: `SourceResult` could carry its status directly, and `overlapsWindow` has a branch that cannot be
   reached.
-- `FamilyCareService.createCalculation` still maps persons with `.map(persons -> persons.stream()…).orElse(List.of())`
-  instead of `Optional.ofNullable(list).orElse(emptyList()).stream()`.
 
 ## Tests
 

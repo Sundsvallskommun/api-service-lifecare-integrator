@@ -33,6 +33,8 @@ import se.sundsvall.lifecareintegrator.service.mapper.ProposalMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.RequestMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
+import static java.util.Collections.emptyList;
+
 /**
  * All single-source family care (FC) operations. Every person-scoped operation resolves the public partyId to a person
  * number first — the person number is forwarded to FC but never exposed in the public API.
@@ -138,12 +140,10 @@ public class FamilyCareService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 
 		// Resolve all household member partyIds in one batch — all must resolve for the calculation to be valid
-		final var memberPartyIds = Optional.ofNullable(request.getPersons())
-			.map(persons -> persons.stream()
-				.map(CalculationPersonRequest::getPartyId)
-				.distinct()
-				.toList())
-			.orElse(List.of());
+		final var memberPartyIds = Optional.ofNullable(request.getPersons()).orElse(emptyList()).stream()
+			.map(CalculationPersonRequest::getPartyId)
+			.distinct()
+			.toList();
 		final var personNumbersByPartyId = partyIntegration.getPersonNumbers(municipalityId, memberPartyIds);
 
 		return familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));

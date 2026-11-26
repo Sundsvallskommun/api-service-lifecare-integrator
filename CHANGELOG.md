@@ -12,6 +12,7 @@ Every change to the service, newest date first. One short line per change.
 - Leave out a FamilyCare decision page whose `Result` is `null` instead of reporting FamilyCare as unavailable in `GET /decisions`.
 - Add `spring-boot-starter-aspectj` so the circuit breakers on the integrations take effect. An open breaker answers 503.
 - Rework how `DecisionService` maps a single decision.
+- Rework how `FamilyCareService.createCalculation` collects the household members.
 
 ## 2026-11-25
 
