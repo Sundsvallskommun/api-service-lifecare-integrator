@@ -10,6 +10,7 @@ Every change to the service, newest date first. One short line per change.
 - Answer 204 instead of 201 to `POST /professional-web/reminders` when Lifecare gives no answer, as the other ProfessionalWeb writes do.
 - Stop counting Party client errors against the Party circuit breaker, as the other integrations do.
 - Leave out a FamilyCare decision page whose `Result` is `null` instead of reporting FamilyCare as unavailable in `GET /decisions`.
+- Add `spring-boot-starter-aspectj` so the circuit breakers on the integrations take effect. An open breaker answers 503.
 
 ## 2026-11-25
 

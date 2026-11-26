@@ -48,6 +48,9 @@ import static org.springframework.http.ResponseEntity.ok;
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+@ApiResponse(responseCode = "503",
+	description = "An integration is refused at once while its circuit breaker is open",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebJobStimulusResource {
 
 	private final ProfessionalWebService service;

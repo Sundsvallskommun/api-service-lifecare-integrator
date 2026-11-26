@@ -34,6 +34,11 @@
 			<artifactId>dept44-starter-feign</artifactId>
 		</dependency>
 		<dependency>
+			<!-- Without AspectJ the resilience4j @CircuitBreaker annotations on the Feign clients are never applied -->
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aspectj</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>
 			<artifactId>caffeine</artifactId>
 		</dependency>

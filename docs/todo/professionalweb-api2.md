@@ -85,7 +85,6 @@ Decided along the way:
 
 ## Open
 
-- `@CircuitBreaker` does not seem to take effect on any Feign client in this service. See [bugs.md](bugs.md).
 - Exchange still reads an HTML error page as a lost session. The Feign client does not, apart from a successful one on a
   read. See [bugs.md](bugs.md).
 - caremanagement fetches prints through exchange today. When it moves to the `pdf` resources it has to send

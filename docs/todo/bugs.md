@@ -1,14 +1,5 @@
 # Bugs
 
-## `@CircuitBreaker` does not seem to take effect on the Feign clients
-
-A probe on 2026-11-20 called `FamilyCareClient` and the reminder calls now on `ProfessionalWebClient` in a `junit`
-context and found no call buffered in their circuit breakers (`familycare`, `lifecare-professionalweb`), although
-both instances exist with their `ignoreExceptions`. The annotation sits on the Feign interfaces, as in the other
-api-service-* services. Check whether the resilience4j aspect applies to the Feign proxies here at all.
-
-Done when a test shows a failing call counted by the breaker of a Feign client, or the reason it is not is known.
-
 ## An HTML error page is read as a lost ProfessionalWeb session
 
 `ProfessionalWebExchange.needsSession` treats every `text/html` answer as "session needed", whatever the status. A 404
