@@ -1,7 +1,8 @@
 # Lifecare ProfessionalWeb
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The answers
-are passed on as Lifecare's JSON, not interpreted. Where it is heading: [todo/professionalweb-api2.md](../todo/professionalweb-api2.md).
+are passed on as Lifecare's JSON, not interpreted. Exchange is on its way out:
+[todo/cleanup.md](../todo/cleanup.md).
 
 ## Used by
 
@@ -42,6 +43,20 @@ under Configuration in `README.md`.
     `api/model/professionalweb/legacy/`. All of `legacy/` goes when exchange does.
 - Configuration: `integration.lifecare-professionalweb` in `application.yml`. Leaving `url` unset makes every exchange
   and api2 client call answer 502.
+
+A new api2 operation is added in five steps:
+
+1. A method on `ProfessionalWebClient`, with the full path including `/WESE.FC.ProfessionalWeb`, named after the
+   operation and its area, such as `getReminderProposalForService`.
+2. A method on `ProfessionalWebIntegration` that takes the domain's ids and fills in the api2 parameters, such as the
+   businessType.
+3. A method on `ProfessionalWebService` with the checks the resource needs, such as a body that must be a JSON object
+   or an id in the body that must match the path.
+4. A resource that returns Lifecare's bytes, under a REST path named after the domain object rather than api2's name,
+   and the OpenAPI baseline.
+5. An integration test for the endpoint, appended to `ProfessionalWebIT`.
+
+Prints return Lifecare's own PDF. Rendering with templating stays outside this service.
 
 ## Behaviour worth knowing
 

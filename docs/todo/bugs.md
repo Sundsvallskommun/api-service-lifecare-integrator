@@ -9,7 +9,8 @@ create the same thing more than once. It applies to exchange only: the api2 Feig
 session only with a success status.
 
 Check first that Lifecare's sign-in page always comes with status 200. Done when only a successful HTML answer counts
-as a lost session, with tests for a 404 and a 500 HTML page.
+as a lost session, with tests for a 404 and a 500 HTML page. It also goes when exchange is removed, see
+[cleanup.md](cleanup.md).
 
 ## A print form sent again after a session renewal carries the old token
 

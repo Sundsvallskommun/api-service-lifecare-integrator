@@ -4,6 +4,11 @@ Code and documentation that work but should be simpler or more accurate.
 
 ## Code
 
+- Remove `POST /{municipalityId}/professional-web/exchange`, which passes any api2 or RenderPdf call through. Every
+  api2 operation caremanagement uses has its own resource, and caremanagement's `main` no longer calls exchange
+  (checked 2026-11-26). Remove the `legacy` packages under `integration/professionalweb/`, `api/` and
+  `api/model/professionalweb/`, their tests and the OpenAPI part. `ProfessionalWebSessionRetryer` then holds the only
+  session renewal. Done when no environment receives exchange calls and the code is gone.
 - The eight `Paged*Response` classes become records, from about 580 lines to 70. Code: `api/model/*/Paged*Response.java`.
 - `ElderlyCareDecisionMapper.toBaseDecision` copies an LSS decision into a SoL object that is thrown away straight
   after. Map the shared fields directly.

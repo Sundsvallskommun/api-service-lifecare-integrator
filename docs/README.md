@@ -22,6 +22,5 @@ Getting started and configuration are in the [root README](../README.md). The AP
 | [todo/bugs.md](todo/bugs.md)                                                                                         | Known bugs                                                                      |
 | [todo/decisions-needed.md](todo/decisions-needed.md)                                                                 | Behaviour that needs a decision before it changes                               |
 | [todo/cleanup.md](todo/cleanup.md)                                                                                   | Code, tests and documentation to simplify or correct                            |
-| [todo/professionalweb-api2.md](todo/professionalweb-api2.md)                                                         | Replacing the ProfessionalWeb pass-through with one resource per api2 operation |
 
 Ownership, environments and contacts: Confluence. TODO: link to the service page.
