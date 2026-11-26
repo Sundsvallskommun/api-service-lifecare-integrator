@@ -23,8 +23,3 @@ Code and documentation that work but should be simpler or more accurate.
   logging keys and personnummer without a failing test.
 - The tests added for the encoded keys are named without the `test…` prefix the rest of their files use.
 
-## Configuration and documentation
-
-- `integrations/familycare.md` says an FC 404 reaches the caller as 404. In the decision list it marks the source
-  as unavailable instead.
-

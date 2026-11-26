@@ -42,7 +42,8 @@ Configuration in `README.md`.
   everything on that side. See `service/DateWindow.java`.
 - Errors arrive as `{"Message": "…"}` and are kept as the problem's `detail`. See `integration/LifecareErrorDecoder.java`.
 - A 404, such as a missing person or a document without a PDF, reaches the caller as 404 rather than 502, with
-  Lifecare's message as the `detail`.
+  Lifecare's message as the `detail`. In `GET /{municipalityId}/decisions` it marks FamilyCare as unavailable
+  instead, like any other FamilyCare error there. See `service/DecisionService.java`.
 - Feign logging is off by default (`log-level`), since request URLs carry the personnummer and the key.
 
 TODO: field mapping notes and code values not documented in the spec.
