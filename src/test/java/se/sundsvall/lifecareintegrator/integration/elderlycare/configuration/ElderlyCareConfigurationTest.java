@@ -23,6 +23,8 @@ import se.sundsvall.dept44.security.Truststore;
 import se.sundsvall.lifecareintegrator.integration.LifecareOkHttpClientFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static se.sundsvall.lifecareintegrator.integration.elderlycare.configuration.ElderlyCareConfiguration.CLIENT_ID;
@@ -100,10 +102,10 @@ class ElderlyCareConfigurationTest {
 			"integration.elderlycare.domain", "the-domain",
 			"integration.elderlycare.key", "the-key")))
 			.bind("integration.elderlycare", ElderlyCareProperties.class).get();
-		final var builder = Feign.builder().logLevel(Logger.Level.FULL);
+		final var builder = mock(Feign.Builder.class, RETURNS_SELF);
 
 		new ElderlyCareConfiguration().feignBuilderCustomizer(properties).customize(builder);
 
-		assertThat(builder).extracting("logLevel").isEqualTo(Logger.Level.NONE);
+		verify(builder).logLevel(Logger.Level.NONE);
 	}
 }
