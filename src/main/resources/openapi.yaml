@@ -1131,11 +1131,18 @@ paths:
         required: true
       responses:
         "201":
-          description: "Created, with Lifecare's answer when it gave one"
+          description: "Created, with Lifecare's answer"
           content:
             application/json:
               schema:
                 type: object
+        "204":
+          description: "Created, without an answer from Lifecare"
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
         "400":
           description: Bad request
           content:

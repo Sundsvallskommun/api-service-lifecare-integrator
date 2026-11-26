@@ -7,6 +7,7 @@ Every change to the service, newest date first. One short line per change.
 - Add two-factor sign-in to ProfessionalWeb with a TOTP code, switched on by `integration.lifecare-professionalweb.two-factor-enabled`.
 - Rename the OpenAPI schema `CreatedResource`, answered by `POST /calculations` and `POST /actualisations`, to `CreateResponse`.
 - Rework how the ProfessionalWeb write resources build their answers.
+- Answer 204 instead of 201 to `POST /professional-web/reminders` when Lifecare gives no answer, as the other ProfessionalWeb writes do.
 
 ## 2026-11-25
 

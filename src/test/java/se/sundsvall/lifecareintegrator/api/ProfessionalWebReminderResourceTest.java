@@ -118,7 +118,7 @@ class ProfessionalWebReminderResourceTest {
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
 			.exchange()
-			.expectStatus().isCreated()
+			.expectStatus().isNoContent()
 			.expectHeader().doesNotExist("Content-Type")
 			.expectBody().isEmpty();
 

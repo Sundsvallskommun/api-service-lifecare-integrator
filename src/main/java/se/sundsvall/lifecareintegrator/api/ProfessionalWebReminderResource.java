@@ -100,16 +100,19 @@ class ProfessionalWebReminderResource {
 		description = "Lifecare's api2/Reminders/CreateReminder. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "201",
-			description = "Created, with Lifecare's answer when it gave one",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "201",
+				description = "Created, with Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare")
+		})
 	ResponseEntity<byte[]> createReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
 		return service.createReminder(body)
 			.map(answer -> status(CREATED).body(answer))
-			.orElseGet(() -> status(CREATED).build());
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/reminders/{reminderId}", consumes = APPLICATION_JSON_VALUE)

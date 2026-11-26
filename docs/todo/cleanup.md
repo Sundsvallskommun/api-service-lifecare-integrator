@@ -15,8 +15,6 @@ Code and documentation that work but should be simpler or more accurate.
   `findFamilyCareDecision`. Use named methods.
 - `FamilyCareService.createCalculation` still maps persons with `.map(persons -> persons.stream()…).orElse(List.of())`
   instead of `Optional.ofNullable(list).orElse(emptyList()).stream()`.
-- `POST /professional-web/reminders` without an answer from Lifecare answers 201 with no body, where the other
-  ProfessionalWeb writes answer 204. Answer 204 there too.
 
 ## Tests
 
