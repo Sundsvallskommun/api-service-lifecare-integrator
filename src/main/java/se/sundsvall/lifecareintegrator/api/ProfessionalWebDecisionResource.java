@@ -23,11 +23,12 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toCreated;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
+import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @Validated
@@ -113,7 +114,9 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createDecision(serviceId, body));
+		return service.createDecision(serviceId, body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -132,6 +135,8 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.updateDecision(decisionId, body));
+		return service.updateDecision(decisionId, body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 }

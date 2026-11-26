@@ -22,12 +22,12 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toCreated;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
+import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @Validated
@@ -184,7 +184,9 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createCalculation(serviceId, body));
+		return service.createCalculation(serviceId, body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/calculations/{calculationId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -203,7 +205,9 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.updateCalculation(calculationId, body));
+		return service.updateCalculation(calculationId, body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 
 	@DeleteMapping(path = "/calculations/{calculationId}")

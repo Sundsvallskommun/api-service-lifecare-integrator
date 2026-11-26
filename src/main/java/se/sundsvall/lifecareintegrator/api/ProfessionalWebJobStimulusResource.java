@@ -26,8 +26,8 @@ import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
 
 @RestController
 @Validated
@@ -97,6 +97,8 @@ class ProfessionalWebJobStimulusResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.saveJobStimulus(body));
+		return service.saveJobStimulus(body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 }

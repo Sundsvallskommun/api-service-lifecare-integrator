@@ -24,10 +24,12 @@ import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toCreated;
+import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @Validated
@@ -112,7 +114,9 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createPayment(serviceId, body));
+		return service.createPayment(serviceId, body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PostMapping(path = "/payees", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -130,6 +134,8 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createPayee(body));
+		return service.createPayee(body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 }
