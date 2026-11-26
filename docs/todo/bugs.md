@@ -39,11 +39,3 @@ freshly established session", which points at the session instead of the page.
 
 Done when only Lifecare's sign-in page counts as a lost session on a read, and another HTML page answers 502 with a
 text that says so, with tests for both.
-
-## FC decision list throws on `"Result": null`
-
-`FamilyCareIntegration.getAllDecisions` adds `result.getResult()` to the list without a null check. When FamilyCare
-answers a page with `"Result": null`, the call throws a `NullPointerException`, and `GET /decisions` reports FC as
-unavailable.
-
-Done when: a page with `"Result": null` adds nothing and the loop goes on, with a test for it.

@@ -138,6 +138,27 @@ class FamilyCareIntegrationTest {
 	}
 
 	@Test
+	void getAllDecisionsSkipsAPageWithoutResult() {
+		// Parameter values
+		final var secondPageDecision = new PersonBasedDecisionDTO().id(2);
+
+		// Mock
+		when(familyCareClientMock.getDecisions(PERSON_NUMBER, START, END, 100, 0, null))
+			.thenReturn(new ApiPaginationCompositePersonBasedDecisionDTO().totalNumberOfPages(2).result(null));
+		when(familyCareClientMock.getDecisions(PERSON_NUMBER, START, END, 100, 1, null))
+			.thenReturn(new ApiPaginationCompositePersonBasedDecisionDTO().totalNumberOfPages(2).result(List.of(secondPageDecision)));
+
+		// Act
+		final var result = familyCareIntegration.getAllDecisions(PERSON_NUMBER, START_DATE, END_DATE);
+
+		// Verify
+		assertThat(result).containsExactly(secondPageDecision);
+		verify(familyCareClientMock).getDecisions(PERSON_NUMBER, START, END, 100, 0, null);
+		verify(familyCareClientMock).getDecisions(PERSON_NUMBER, START, END, 100, 1, null);
+		verifyNoMoreInteractions(familyCareClientMock);
+	}
+
+	@Test
 	void getAllDecisionsWithNullResponse() {
 		// Mock
 		when(familyCareClientMock.getDecisions(PERSON_NUMBER, START, END, 100, 0, null)).thenReturn(null);
