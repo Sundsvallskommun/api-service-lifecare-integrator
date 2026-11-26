@@ -18,29 +18,12 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebCookies.SIGNED_IN_COOKIE;
 
 /**
- * Keeps one Lifecare session alive and hands out the headers that prove it.
- *
- * <p>
- * One session for the whole process, shared by every caller: a session costs a sign-in and a bootstrap per module, so
- * one per request would multiply both for nothing. Sign-in and bootstrap are single-flight (callers arriving together
- * wait for the one in progress) and failures are never cached, so one bad minute cannot poison every call after it.
- * </p>
- *
- * <p>
- * The session lives in memory only. Signing in over HTTP takes a few round trips, so a restart simply signs in again;
- * persisting a live session would put a credential at rest for no real gain. A session past its TTL is replaced before
- * it is used, and the transport replaces it reactively if Lifecare drops it mid-flight.
- * </p>
- *
- * <p>
- * The module bootstrap is on demand: Lifecare's own client calls an endpoint and only when the module answers that it
- * needs a session does it fetch a Heartbeat artifact and ask again. The transport asks for it the same way.
- * </p>
+ * One Lifecare session in memory for the whole process, and the headers that prove it. Sign-in and bootstrap are
+ * single-flight, and a failure is never cached, so the next call tries again.
  */
 @Component
 public class ProfessionalWebSession {
 
-	/** The one Lifecare module ProfessionalWeb calls go to. */
 	public static final String MODULE = "WESE.FC.ProfessionalWeb";
 
 	private static final Logger LOG = LoggerFactory.getLogger(ProfessionalWebSession.class);
@@ -65,11 +48,8 @@ public class ProfessionalWebSession {
 	}
 
 	/**
-	 * Makes sure there is a session and returns the headers that carry it: the cookies, and the X-LEGACY-TOKEN
-	 * ProfessionalWeb double-submit checks against its cookie on a write (a mismatch answers 500). Reads never need the
-	 * header, but sending it always keeps the two paths identical.
-	 *
-	 * @return the session headers
+	 * Makes sure there is a session and returns its cookies and X-LEGACY-TOKEN, which ProfessionalWeb checks against the
+	 * cookie on a write (a mismatch answers 500). Reads get it too, so both paths send the same headers.
 	 */
 	public Map<String, String> prepare() {
 		if (!properties.isConfigured()) {
@@ -90,12 +70,7 @@ public class ProfessionalWebSession {
 		return headers;
 	}
 
-	/**
-	 * Asks the identity portal to hand {@code module} an artifact of its own. Called when a module has said it wants
-	 * one, never speculatively.
-	 *
-	 * @param module the Lifecare module
-	 */
+	/** Asks the identity portal for an artifact for {@code module}, only once the module has said it needs one. */
 	public void bootstrapModule(final String module) {
 		synchronized (bootstrapLock) {
 			if (bootstrappedModules.contains(module)) {
@@ -110,28 +85,15 @@ public class ProfessionalWebSession {
 		}
 	}
 
-	/**
-	 * Takes in cookies Lifecare rotated on an ordinary call, so the session stays current.
-	 *
-	 * @param response the response
-	 */
 	public void absorb(final ProfessionalWebResponse response) {
 		absorbSetCookies(response.setCookies());
 	}
 
-	/**
-	 * Takes in the Set-Cookie values of an answer that did not come through {@link ProfessionalWebHttp}.
-	 *
-	 * @param setCookies the Set-Cookie header values
-	 */
 	public void absorbSetCookies(final Collection<String> setCookies) {
 		cookies.absorbSetCookie(List.copyOf(setCookies));
 	}
 
-	/**
-	 * Throws the session away so the next call builds a new one. The module bootstraps go with it: their artifacts were
-	 * issued against the session that died.
-	 */
+	/** Throws the session away, module bootstraps included: their artifacts belong to the session that died. */
 	public void reset() {
 		synchronized (signInLock) {
 			cookies.clear();
@@ -140,20 +102,12 @@ public class ProfessionalWebSession {
 		}
 	}
 
-	/**
-	 * Whether a signed-in session is currently held. For health reporting; says nothing about whether Lifecare still
-	 * accepts it.
-	 *
-	 * @return true when a session is held
-	 */
+	/** Whether a signed-in session is held, not whether Lifecare still accepts it. */
 	public boolean isEstablished() {
 		return establishedAt != null && cookies.has(SIGNED_IN_COOKIE);
 	}
 
-	/**
-	 * The configuration cookies the identity portal normally picks up off the query string on a first visit. Nothing
-	 * issues them to a server-side caller, so they are set directly.
-	 */
+	/** What the identity portal reads off a browser's first query string. Nothing issues these cookies to a server. */
 	private void seedConfiguration() {
 		setIfPresent("metadomain", properties.domain());
 		setIfPresent("actor", properties.actor());
@@ -162,8 +116,8 @@ public class ProfessionalWebSession {
 	}
 
 	/**
-	 * Takes the configured session instead of signing in. Once Lifecare stops accepting it, a reset lands here again
-	 * with the same dead session and the call fails with a message saying so: nothing but a new session can help.
+	 * Takes the configured session instead of signing in. Once Lifecare stops accepting it, every reset lands here with
+	 * the same dead session, and only a new configured session helps.
 	 */
 	private void useSeededSession() {
 		cookies.absorbCookieHeader(properties.sessionCookie());
@@ -174,16 +128,8 @@ public class ProfessionalWebSession {
 	}
 
 	/**
-	 * Keeps an established session from timing out on idle, as Lifecare's own client does with its Heartbeat. Does nothing
-	 * while no session is held: signing in (or taking the configured session) stays on demand. A failure only means the
-	 * next real call escalates as usual, so it is logged and never thrown.
-	 *
-	 * <p>
-	 * A session already past its TTL is thrown away instead of pinged: {@link #isExpired()} is what {@link #prepare()}
-	 * checks before every real call, so pinging Heartbeat with cookies this service itself already considers stale would
-	 * only paper over the TTL rather than honour it. Resetting here means the next real call re-authenticates from
-	 * nothing, the same as if this keep-alive had never run.
-	 * </p>
+	 * Pings Heartbeat so a held session does not time out on idle; never signs in. A session past its TTL is reset
+	 * instead, so the ping cannot stretch the TTL. A failure is only logged: the next real call handles it.
 	 */
 	public void keepAlive() {
 		if (!isEstablished()) {

@@ -17,36 +17,22 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalW
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 
 /**
- * The raw HTTP layer that sign-in, the module bootstrap and the exchange pass-through go through. The api2 Feign
- * clients use the same OkHttp setup through their own configuration.
- *
- * <p>
- * OkHttp used directly rather than through Feign: sign-in walks HTML forms and redirects across hosts whose addresses
- * come from the pages themselves, collecting cookies on the way. None of that fits a declarative client, so statuses
- * are read here rather than thrown, and redirects are never followed automatically.
- * </p>
- *
- * <p>
- * Trust comes from the dept44 truststore, where Lifecare's internal CA is installed. No body is ever logged here:
- * everything that crosses this connection may hold personal data or credentials.
- * </p>
+ * Plain OkHttp for sign-in, the module bootstrap and exchange: their forms and redirects cross hosts read off the
+ * pages,
+ * which a Feign client cannot follow. Every status is returned rather than thrown, and no body is logged, since it may
+ * hold personal data or credentials.
  */
 @Component
 public class ProfessionalWebHttp {
 
-	/**
-	 * Lifecare is an application that has only ever been spoken to by browsers. Presenting the browser the flow was
-	 * captured from removes a variable that would otherwise have to be ruled out later.
-	 */
+	/** Lifecare has only ever been spoken to by browsers, so it is sent the browser the flow was captured from. */
 	public static final Map<String, String> BROWSER_HEADERS = Map.of(
 		"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
 		"Accept-Language", "sv-SE,sv;q=0.9,en-US;q=0.8,en;q=0.7");
 
 	/**
-	 * What makes api2 answer an automated caller the way it answers Lifecare's own web client. Without
-	 * X-Requested-With a dead session is answered with the login page as HTML; ajax-no-cross-domain-redirect turns that
-	 * into the bare 360 a caller can act on. For data calls only: sent while following the bootstrap chain, they would
-	 * make Lifecare signal instead of redirect and the session would never be established.
+	 * Makes api2 answer a dead session with a bare 360 instead of the login page. For data calls only: on the bootstrap
+	 * chain Lifecare would signal instead of redirect, and the session would never be established.
 	 */
 	public static final Map<String, String> AJAX_HEADERS = Map.of(
 		"Accept", "application/json, text/javascript, */*; q=0.01",
@@ -68,15 +54,6 @@ public class ProfessionalWebHttp {
 		this.client = client;
 	}
 
-	/**
-	 * Sends one request and returns whatever came back, whatever the status.
-	 *
-	 * @param  method  the HTTP method
-	 * @param  uri     the absolute URI
-	 * @param  headers the request headers
-	 * @param  body    the body, or null for none; a POST or PUT needs one
-	 * @return         the response
-	 */
 	public ProfessionalWebResponse send(final String method, final URI uri, final Map<String, String> headers, final byte[] body) {
 		final var builder = new Request.Builder().url(uri.toString());
 		headers.forEach(builder::header);
@@ -100,18 +77,8 @@ public class ProfessionalWebHttp {
 	}
 
 	/**
-	 * Walks a redirect chain by hand, carrying the cookies from each hop into the next.
-	 *
-	 * <p>
-	 * Followed manually because the cookies are the point: the bootstrap only works if what the identity portal sets on
-	 * one hop is presented on the next. Passing form fields submits a form as the first hop; everything after it is a
-	 * GET, which is what a browser does with a 302 answering a POST.
-	 * </p>
-	 *
-	 * @param  startUrl   where the chain starts
-	 * @param  cookies    the session cookies, updated along the way
-	 * @param  formFields form fields to post as the first hop, or null for a plain navigation
-	 * @return            the first response in the chain that is not a redirect
+	 * Walks a redirect chain by hand, carrying each hop's cookies into the next, which the identity portal depends on.
+	 * {@code formFields}, when given, are posted on the first hop; the rest are GETs, as a browser follows a 302.
 	 */
 	public ProfessionalWebResponse followRedirects(final String startUrl, final ProfessionalWebCookies cookies, final Map<String, String> formFields) {
 		var uri = URI.create(startUrl);

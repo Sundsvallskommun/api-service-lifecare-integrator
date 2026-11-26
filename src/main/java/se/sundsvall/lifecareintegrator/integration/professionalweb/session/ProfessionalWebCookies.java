@@ -13,26 +13,14 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * The cookies of one Lifecare session.
- *
- * <p>
- * A Lifecare session is several cookies at once: the ones the sign-in flow issues ({@code ASP.NET_SessionId},
- * {@code LEGACY-TOKEN}, {@code IDP}) plus the configuration cookies the identity portal would read off the query
- * string on a browser's first visit ({@code metadomain}, {@code actor}, {@code idpmethod}, {@code federationprofile}).
- * </p>
- *
- * <p>
- * Every cookie in that flow is bound to the Lifecare host, so Domain and Path are ignored outright: everything held is
- * sent to that one host and nowhere else. Deletions are honoured, which is what keeps a stale session id from being
- * sent after Lifecare stopped recognising it. Thread safe: every method synchronises on the store.
- * </p>
+ * The cookies of one Lifecare session, thread safe. Every cookie in the flow is bound to the Lifecare host, so Domain
+ * and Path are ignored. Deletions are honoured, so a session id Lifecare dropped is not sent again.
  */
 public class ProfessionalWebCookies {
 
 	/**
-	 * The cookie whose presence means a session is signed in, rather than merely started. Not {@code ASP.NET_SessionId}:
-	 * that one is handed to anybody who loads a page. {@code LEGACY-TOKEN} is issued at the far end of the SAML round
-	 * trip, and is also the value ProfessionalWeb expects echoed in the {@code X-LEGACY-TOKEN} header on a write.
+	 * Proves a signed-in session, unlike {@code ASP.NET_SessionId}, which anybody who loads a page gets. It is issued at
+	 * the end of the SAML round trip and echoed in the {@code X-LEGACY-TOKEN} header on a write.
 	 */
 	public static final String SIGNED_IN_COOKIE = "LEGACY-TOKEN";
 
@@ -40,28 +28,14 @@ public class ProfessionalWebCookies {
 
 	private final Clock clock;
 
-	/**
-	 * @param clock the clock to read the current time from when deciding whether a Set-Cookie has expired
-	 */
 	public ProfessionalWebCookies(final Clock clock) {
 		this.clock = clock;
 	}
 
-	/**
-	 * Sets one cookie directly, for the configuration cookies no response issues.
-	 *
-	 * @param name  the cookie name
-	 * @param value the cookie value
-	 */
 	public synchronized void set(final String name, final String value) {
 		cookies.put(name, value);
 	}
 
-	/**
-	 * Takes in the Set-Cookie headers of one response, honouring the ones that delete a cookie.
-	 *
-	 * @param setCookieHeaders the raw header values
-	 */
 	public synchronized void absorbSetCookie(final List<String> setCookieHeaders) {
 		for (final var header : setCookieHeaders) {
 			final var parts = header.split(";");
@@ -78,22 +52,12 @@ public class ProfessionalWebCookies {
 		}
 	}
 
-	/**
-	 * Takes in a whole Cookie request header, the shape copied out of a browser.
-	 *
-	 * @param header the header value
-	 */
 	public synchronized void absorbCookieHeader(final String header) {
 		for (final var pair : header.split(";")) {
 			splitPair(pair).ifPresent(cookie -> cookies.put(cookie.getKey(), cookie.getValue()));
 		}
 	}
 
-	/**
-	 * The Cookie request header for everything held.
-	 *
-	 * @return the header value, empty while nothing is held
-	 */
 	public synchronized String toHeader() {
 		return cookies.entrySet().stream()
 			.map(entry -> entry.getKey() + "=" + entry.getValue())
@@ -108,11 +72,6 @@ public class ProfessionalWebCookies {
 		return Optional.ofNullable(cookies.get(name));
 	}
 
-	/**
-	 * The names held, without values: safe to log, and enough to compare one session with another.
-	 *
-	 * @return the cookie names
-	 */
 	public synchronized List<String> getNames() {
 		return new ArrayList<>(cookies.keySet());
 	}
