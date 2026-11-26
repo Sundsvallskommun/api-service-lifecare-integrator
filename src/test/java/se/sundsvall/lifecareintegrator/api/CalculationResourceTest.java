@@ -12,7 +12,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedCalculationResponse;
@@ -110,7 +110,7 @@ class CalculationResourceTest {
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().location("/" + MUNICIPALITY_ID + "/calculations/12345")
-			.expectBody(CreatedResource.class)
+			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();
 

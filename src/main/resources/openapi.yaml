@@ -1873,7 +1873,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreatedResource"
+                $ref: "#/components/schemas/CreateResponse"
         "404":
           description: Not found
           content:
@@ -2024,7 +2024,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreatedResource"
+                $ref: "#/components/schemas/CreateResponse"
         "404":
           description: Not found
           content:
@@ -4915,7 +4915,7 @@ components:
       - calculationToDate
       - normId
       - partyId
-    CreatedResource:
+    CreateResponse:
       type: object
       description: The id of the created resource in Lifecare FC
       properties:

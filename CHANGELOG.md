@@ -5,6 +5,7 @@ Every change to the service, newest date first. One short line per change.
 ## 2026-11-26
 
 - Add two-factor sign-in to ProfessionalWeb with a TOTP code, switched on by `integration.lifecare-professionalweb.two-factor-enabled`.
+- Rename the OpenAPI schema `CreatedResource`, answered by `POST /calculations` and `POST /actualisations`, to `CreateResponse`.
 
 ## 2026-11-25
 

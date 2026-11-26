@@ -22,7 +22,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedCalculationResponse;
@@ -85,12 +85,12 @@ class CalculationResource {
 		@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
-	ResponseEntity<CreatedResource> createCalculation(
+	ResponseEntity<CreateResponse> createCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Valid @RequestBody final CreateCalculationRequest request) {
 
 		final var id = familyCareService.createCalculation(municipalityId, request);
 		return created(fromPath("/{municipalityId}/calculations/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreatedResource.create().withId(id));
+			.body(CreateResponse.create().withId(id));
 	}
 }

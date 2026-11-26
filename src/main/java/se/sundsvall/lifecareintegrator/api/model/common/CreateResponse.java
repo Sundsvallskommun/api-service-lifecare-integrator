@@ -4,13 +4,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Objects;
 
 @Schema(description = "The id of the created resource in Lifecare FC")
-public class CreatedResource {
+public class CreateResponse {
 
 	@Schema(description = "The id of the created resource in Lifecare FC", examples = "12345")
 	private Integer id;
 
-	public static CreatedResource create() {
-		return new CreatedResource();
+	public static CreateResponse create() {
+		return new CreateResponse();
 	}
 
 	public Integer getId() {
@@ -21,7 +21,7 @@ public class CreatedResource {
 		this.id = id;
 	}
 
-	public CreatedResource withId(final Integer id) {
+	public CreateResponse withId(final Integer id) {
 		this.id = id;
 		return this;
 	}
@@ -31,7 +31,7 @@ public class CreatedResource {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final CreatedResource that = (CreatedResource) o;
+		final CreateResponse that = (CreateResponse) o;
 		return Objects.equals(id, that.id);
 	}
 
@@ -42,7 +42,7 @@ public class CreatedResource {
 
 	@Override
 	public String toString() {
-		return "CreatedResource{" +
+		return "CreateResponse{" +
 			"id=" + id +
 			'}';
 	}

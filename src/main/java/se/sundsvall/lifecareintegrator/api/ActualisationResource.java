@@ -25,7 +25,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedActualisationResponse;
@@ -87,13 +87,13 @@ class ActualisationResource {
 		@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
-	ResponseEntity<CreatedResource> createActualisation(
+	ResponseEntity<CreateResponse> createActualisation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Valid @RequestBody final CreateActualisationRequest request) {
 
 		final var id = familyCareService.createActualisation(municipalityId, request);
 		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreatedResource.create().withId(id));
+			.body(CreateResponse.create().withId(id));
 	}
 
 	@PostMapping(path = "/{actualisationId}/attachments", consumes = MULTIPART_FORM_DATA_VALUE)
