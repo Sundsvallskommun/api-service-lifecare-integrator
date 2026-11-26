@@ -19,7 +19,5 @@ Code and documentation that work but should be simpler or more accurate.
 ## Tests
 
 - A failure test for `persons[0].partyId` missing or invalid in `POST /calculations`.
-- Nothing checks that the EC and FC Feign clients log at `NONE` by default. Removing the customizer would start
-  logging keys and personnummer without a failing test.
 - The tests added for the encoded keys are named without the `test…` prefix the rest of their files use.
 

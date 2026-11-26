@@ -1,8 +1,11 @@
 package se.sundsvall.lifecareintegrator.integration.elderlycare.configuration;
 
 import feign.Client;
+import feign.Feign;
+import feign.Logger;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -11,6 +14,8 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.cloud.openfeign.FeignBuilderCustomizer;
 import se.sundsvall.dept44.configuration.feign.FeignMultiCustomizer;
 import se.sundsvall.dept44.configuration.feign.decoder.ProblemErrorDecoder;
@@ -85,5 +90,20 @@ class ElderlyCareConfigurationTest {
 
 			assertThat(configuration.okHttpClient(truststoreMock)).isSameAs(clientMock);
 		}
+	}
+
+	/** dept44 sets Feign to FULL, which would log the personnummer and the key in every request URL. */
+	@Test
+	void testFeignLogsNothingByDefault() {
+		final var properties = new Binder(new MapConfigurationPropertySource(Map.of(
+			"integration.elderlycare.url", "http://ec",
+			"integration.elderlycare.domain", "the-domain",
+			"integration.elderlycare.key", "the-key")))
+			.bind("integration.elderlycare", ElderlyCareProperties.class).get();
+		final var builder = Feign.builder().logLevel(Logger.Level.FULL);
+
+		new ElderlyCareConfiguration().feignBuilderCustomizer(properties).customize(builder);
+
+		assertThat(builder).extracting("logLevel").isEqualTo(Logger.Level.NONE);
 	}
 }
