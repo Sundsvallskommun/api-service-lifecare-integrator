@@ -13,6 +13,7 @@ Every change to the service, newest date first. One short line per change.
 - Add `spring-boot-starter-aspectj` so the circuit breakers on the integrations take effect. An open breaker answers 503.
 - Rework how `DecisionService` maps a single decision.
 - Rework how `FamilyCareService.createCalculation` collects the household members.
+- Stop counting a ProfessionalWeb answer of 401, 409 or another client error answered with 502 against its circuit breaker.
 
 ## 2026-11-25
 

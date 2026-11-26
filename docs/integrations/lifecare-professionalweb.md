@@ -80,7 +80,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 - The Feign client sends every body as the bytes it is given, with Feign's plain encoder set in
   `ProfessionalWebApi2Configuration`. dept44's encoder would post a print's form as an empty body.
 - Exchange hands back every answer as data. The Feign client turns a refusal into a problem instead, in
-  `ProfessionalWebErrorDecoder`, and its circuit breaker `lifecare-professionalweb` ignores the 4xx ones:
+  `ProfessionalWebErrorDecoder`. Its circuit breaker `lifecare-professionalweb` counts Lifecare's 5xx, a Lifecare
+  that cannot be reached and a session it will not give, but no 4xx, also not the ones answered with 502:
 
   |   Lifecare    |                      Answer                      |
   |---------------|--------------------------------------------------|
