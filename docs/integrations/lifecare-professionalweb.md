@@ -26,15 +26,18 @@ There is no spec. The client is written by hand, not generated.
 
 A signed-in session of an integration account (SAML via MobilityGuard), not an API key. One session is shared by the
 whole process and kept in memory. While MobilityGuard cannot be reached, a session cookie signed in elsewhere can be
-configured instead. See `integration.lifecare-professionalweb` under Configuration in `README.md`.
+configured instead. When two-factor sign-in is enabled, the service answers MobilityGuard's one-time code step with
+a code it computes from a configured TOTP secret
+([ADR 0006](../adr/0006-professionalweb-totp-computed-by-the-service.md)). See `integration.lifecare-professionalweb`
+under Configuration in `README.md`.
 
 ## Code and configuration
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
   - `configuration/`: the client's Feign configuration (interceptors, retryer, error decoder) and the properties;
-  - `session/`: sign-in, the session and its cookies, keep-alive, the health indicator, and the HTTP client sign-in
-    uses, OkHttp pinned to HTTP/1.1 like the Feign client;
+  - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
+    indicator, and the HTTP client sign-in uses, OkHttp pinned to HTTP/1.1 like the Feign client;
   - `legacy/`: `ProfessionalWebExchange`, behind exchange. Its resource and models are in `api/legacy/` and
     `api/model/professionalweb/legacy/`. All of `legacy/` goes when exchange does.
 - Configuration: `integration.lifecare-professionalweb` in `application.yml`. Leaving `url` unset makes every exchange

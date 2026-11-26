@@ -61,7 +61,7 @@ class ProfessionalWebClientSessionTest {
 		wireMock.start();
 		final var properties = properties(wireMock.baseUrl() + "/");
 		final var http = http();
-		final var session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC());
+		final var session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC());
 		exchange = new ProfessionalWebExchange(properties, session, http);
 		client = client(properties, session, wireMock.baseUrl());
 		stubSignIn();
@@ -199,7 +199,7 @@ class ProfessionalWebClientSessionTest {
 	void unreachableLifecareIsBadGateway() {
 		final var properties = properties("http://localhost:1", "ASP.NET_SessionId=s; LEGACY-TOKEN=tok");
 		final var http = http();
-		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC()), "http://localhost:1");
+		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), "http://localhost:1");
 
 		assertThatThrownBy(() -> unreachable.listRemindersByServiceId(42))
 			.asInstanceOf(type(ThrowableProblem.class))
@@ -212,7 +212,7 @@ class ProfessionalWebClientSessionTest {
 	void unconfiguredProfessionalWebIsBadGatewayWithoutAnyCall() {
 		final var properties = properties(null);
 		final var http = http();
-		final var unconfigured = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC()), wireMock.baseUrl());
+		final var unconfigured = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), wireMock.baseUrl());
 
 		assertThatThrownBy(() -> unconfigured.listRemindersByServiceId(42))
 			.asInstanceOf(type(ThrowableProblem.class))
@@ -292,7 +292,7 @@ class ProfessionalWebClientSessionTest {
 
 	private static ProfessionalWebProperties properties(final String url, final String sessionCookie) {
 		return new ProfessionalWebProperties(url, "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie);
+			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie, false, null);
 	}
 
 	private static ProfessionalWebClient client(final ProfessionalWebProperties properties, final ProfessionalWebSession session, final String target) {

@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-11-26
+
+- Add two-factor sign-in to ProfessionalWeb with a TOTP code, switched on by `integration.lifecare-professionalweb.two-factor-enabled`.
+
 ## 2026-11-25
 
 - Read everything before `to` or after `from`, or everything when both are left out, instead of a ten-year window ending today.

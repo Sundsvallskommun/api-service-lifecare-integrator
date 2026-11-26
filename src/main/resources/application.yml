@@ -38,6 +38,8 @@ integration:
     federation-profile:
     username:
     password:
+    two-factor-enabled: false
+    totp-secret:
     session-cookie:
     keep-alive-interval: 5m
 

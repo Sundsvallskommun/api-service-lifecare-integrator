@@ -131,6 +131,8 @@ the decision read.
 | `idp-method`                                                                                | `saml`                                        | Identity provider method.                                                                                                             |
 | `federation-profile`                                                                        |                                               | Federation profile, such as `Sundsvall_Intra`.                                                                                        |
 | `username`, `password`                                                                      |                                               | The integration account. Secrets.                                                                                                     |
+| `two-factor-enabled`                                                                        | `false`                                       | Answer MobilityGuard's one-time code step with a code computed from `totp-secret`.                                                    |
+| `totp-secret`                                                                               |                                               | Base32 secret the integration account's authenticator is enrolled with. Secret. Unused while `two-factor-enabled` is off.             |
 | `session-ttl`                                                                               | `20m`                                         | How long a session is used before the service signs in again.                                                                         |
 | `connect-timeout`                                                                           | `10`                                          | Seconds.                                                                                                                              |
 | `read-timeout`                                                                              | `30`                                          | Seconds.                                                                                                                              |
@@ -139,8 +141,9 @@ the decision read.
 | `print.decision-template-id`, `print.calculation-template-id`, `print.document-template-id` | the templates api-service-caremanagement uses | The Lifecare print templates the `pdf` resources render with. Lifecare refuses a document template the document's owner lacks.        |
 
 `domain`, `actor`, `idp-method` and `federation-profile` are what Lifecare's identity portal reads off the entry URL
-on a browser's first visit. The service signs in with `username` and `password` through MobilityGuard. Where
-MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
+on a browser's first visit. The service signs in with `username` and `password` through MobilityGuard. When
+`two-factor-enabled` is on and MobilityGuard asks for a one-time code, the service answers with a code computed from
+`totp-secret`. Where MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
 in. It is a live credential, and it has to be replaced when Lifecare stops accepting it.
 
 ### Logging

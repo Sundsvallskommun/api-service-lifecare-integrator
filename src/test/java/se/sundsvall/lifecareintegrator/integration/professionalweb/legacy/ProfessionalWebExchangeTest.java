@@ -62,7 +62,7 @@ class ProfessionalWebExchangeTest {
 		wireMock.start();
 		final var properties = properties(wireMock, "user", "sec ret&1", null);
 		final var http = http();
-		session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC());
+		session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC());
 		exchange = new ProfessionalWebExchange(properties, session, http);
 		stubSignIn(wireMock);
 	}
@@ -325,6 +325,6 @@ class ProfessionalWebExchangeTest {
 	private ProfessionalWebExchange seededExchange(final String sessionCookie) {
 		final ProfessionalWebProperties properties = properties(wireMock, null, null, sessionCookie);
 		final var http = http();
-		return new ProfessionalWebExchange(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC()), http);
+		return new ProfessionalWebExchange(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), http);
 	}
 }
