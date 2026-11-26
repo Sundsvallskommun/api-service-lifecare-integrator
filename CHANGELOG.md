@@ -8,6 +8,7 @@ Every change to the service, newest date first. One short line per change.
 - Rename the OpenAPI schema `CreatedResource`, answered by `POST /calculations` and `POST /actualisations`, to `CreateResponse`.
 - Rework how the ProfessionalWeb write resources build their answers.
 - Answer 204 instead of 201 to `POST /professional-web/reminders` when Lifecare gives no answer, as the other ProfessionalWeb writes do.
+- Stop counting Party client errors against the Party circuit breaker, as the other integrations do.
 
 ## 2026-11-25
 

@@ -52,6 +52,8 @@ resilience4j:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
       employee:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
+      party:
+        ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
       lifecare-professionalweb:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
 
