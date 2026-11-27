@@ -31,6 +31,20 @@ class ProfessionalWebFormsTest {
 	}
 
 	@Test
+	void replaceValueChangesOnlyTheNamedFieldAndEncodesTheNewValue() {
+		final var form = "X-LEGACY-TOKEN=old&51_0_2_1=true&a+b=X-LEGACY-TOKEN&empty=&X-LEGACY-TOKEN=again".getBytes(UTF_8);
+
+		assertThat(new String(ProfessionalWebForms.replaceValue(form, "X-LEGACY-TOKEN", "n&w+"), UTF_8))
+			.isEqualTo("X-LEGACY-TOKEN=n%26w%2B&51_0_2_1=true&a+b=X-LEGACY-TOKEN&empty=&X-LEGACY-TOKEN=n%26w%2B");
+	}
+
+	@Test
+	void replaceValueFindsAnEncodedNameAndLeavesAFormWithoutItAsItWas() {
+		assertThat(new String(ProfessionalWebForms.replaceValue("a+b=1&c=2".getBytes(UTF_8), "a b", "3"), UTF_8)).isEqualTo("a+b=3&c=2");
+		assertThat(new String(ProfessionalWebForms.replaceValue("c=2&flag".getBytes(UTF_8), "a b", "3"), UTF_8)).isEqualTo("c=2&flag");
+	}
+
+	@Test
 	void encodeOfCredentialsEscapesSpacesAndAmpersands() {
 		final var fields = List.of(Map.entry("uid", "user"), Map.entry("otp", "sec ret&1"));
 

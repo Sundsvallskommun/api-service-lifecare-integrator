@@ -75,8 +75,9 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 - Some print templates ask parameter questions before they render. `ProfessionalWebIntegration` answers them with
   Lifecare's defaults (`ProfessionalWebParameterForm`) and posts the form back to the same path and query. The request
   interceptor sends a form the way a browser does: navigation headers and the print's own address as Referer, also when
-  the form is sent again after a session renewal. Asked
-  again, or answered with something that is not a PDF, the print answers 502.
+  the form is sent again after a session renewal. A form sent again after a new sign-in carries the new
+  `X-LEGACY-TOKEN` in its field as well as in the header, since the one read off the page belonged to the lost session.
+  Asked again, or answered with something that is not a PDF, the print answers 502.
 - The Feign client sends every body as the bytes it is given, with Feign's plain encoder set in
   `ProfessionalWebApi2Configuration`. dept44's encoder would post a print's form as an empty body.
 - Exchange hands back every answer as data. The Feign client turns a refusal into a problem instead, in

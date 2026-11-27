@@ -7,6 +7,7 @@ Every change to the service, newest date first. One short line per change.
 - Rework the source statuses and the date window in `DecisionService`.
 - Rework how a single elderly care decision is read.
 - Rework the paged family care responses as records.
+- Fix a ProfessionalWeb print form sent again after a new sign-in carrying the token of the lost session.
 
 ## 2026-11-26
 

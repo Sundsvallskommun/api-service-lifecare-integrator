@@ -48,6 +48,7 @@ class ProfessionalWebClientSessionTest {
 
 	private static final String LIST_REMINDERS = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
+	private static final String PRINT = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
 	private static final String SIGN_IN = "/idp/login/post";
 	private static final String LIFECARE_JSON = "{\"id\":42,\"unknownField\":{\"nested\":[1,2]},\"personnummer\":\"191212121212\"}";
 
@@ -151,6 +152,31 @@ class ProfessionalWebClientSessionTest {
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_GATEWAY, "Lifecare would not accept a freshly established session (status 360)");
 		wireMock.verify(3, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		wireMock.verify(2, postRequestedFor(urlPathEqualTo(SIGN_IN)));
+	}
+
+	@Test
+	void printFormSentAgainAfterANewSignInCarriesTheNewToken() {
+		wireMock.stubFor(post(urlPathEqualTo("/IdentityPortalWeb/acs")).inScenario("acs").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/WE.Flow.Html/").withHeader("Set-Cookie", "LEGACY-TOKEN=tok; path=/; secure"))
+			.willSetStateTo("signedIn"));
+		wireMock.stubFor(post(urlPathEqualTo("/IdentityPortalWeb/acs")).inScenario("acs").whenScenarioStateIs("signedIn")
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/WE.Flow.Html/").withHeader("Set-Cookie", "LEGACY-TOKEN=fresh; path=/; secure")));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("still"));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs("still")
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("fresh"));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs("fresh")
+			.willReturn(ok("%PDF")));
+		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
+
+		final var rendered = client.submitPrintParameters("PrintDecision", Map.of("decisionId", "9"), "X-LEGACY-TOKEN=page-token&51_0_2_1=true".getBytes(UTF_8));
+
+		assertThat(new String(rendered, UTF_8)).isEqualTo("%PDF");
+		wireMock.verify(2, postRequestedFor(urlPathEqualTo(PRINT)).withHeader("X-LEGACY-TOKEN", equalTo("tok"))
+			.withRequestBody(equalTo("X-LEGACY-TOKEN=page-token&51_0_2_1=true")));
+		wireMock.verify(1, postRequestedFor(urlPathEqualTo(PRINT)).withHeader("X-LEGACY-TOKEN", equalTo("fresh"))
+			.withRequestBody(equalTo("X-LEGACY-TOKEN=fresh&51_0_2_1=true")));
 		wireMock.verify(2, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
 
