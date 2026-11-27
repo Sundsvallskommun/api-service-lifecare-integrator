@@ -86,7 +86,7 @@ public class DecisionService {
 				.sorted(Comparator.comparing(Decision::getDecided, Comparator.nullsLast(Comparator.reverseOrder())))
 				.toList())
 			.withSources(results.stream()
-				.map(SourceResult::toSourceStatus)
+				.map(SourceResult::status)
 				.toList());
 	}
 
@@ -204,20 +204,24 @@ public class DecisionService {
 
 	private SourceResult fetchSource(final String source, final String law, final Supplier<List<Decision>> fetcher) {
 		try {
-			return new SourceResult(source, law, fetcher.get(), true);
+			return new SourceResult(fetcher.get(), toSourceStatus(source, law, STATUS_OK));
 		} catch (final Exception e) {
 			// Described rather than logged as a throwable: a Feign failure carries the request URL in its message, and
 			// that URL holds the API key and the personnummer. See LogSanitizer. The stack trace is dropped with it —
 			// it is Feign plumbing, and the cause chain in the description is what identifies the failure.
 			LOG.warn("Decision source {} ({}) is unavailable: {}", source, law, describe(e));
-			return new SourceResult(source, law, List.of(), false);
+			return new SourceResult(List.of(), toSourceStatus(source, law, STATUS_UNAVAILABLE));
 		}
 	}
 
+	private static SourceStatus toSourceStatus(final String source, final String law, final String status) {
+		return SourceStatus.create()
+			.withSource(source)
+			.withLaw(law)
+			.withStatus(status);
+	}
+
 	private static boolean overlapsWindow(final Decision decision, final LocalDate from, final LocalDate to) {
-		if (from == null && to == null) {
-			return true;
-		}
 		final var validFrom = decision.getValidFrom();
 		final var validTo = decision.getValidTo();
 		final var startsBeforeWindowEnd = to == null || validFrom == null || !validFrom.isAfter(to);
@@ -225,20 +229,5 @@ public class DecisionService {
 		return startsBeforeWindowEnd && endsAfterWindowStart;
 	}
 
-	private record SourceResult(String source, String law, List<Decision> decisions, boolean ok) {
-
-		private SourceStatus toSourceStatus() {
-			return SourceStatus.create()
-				.withSource(source)
-				.withLaw(law)
-				.withStatus(status());
-		}
-
-		private String status() {
-			if (ok) {
-				return STATUS_OK;
-			}
-			return STATUS_UNAVAILABLE;
-		}
-	}
+	private record SourceResult(List<Decision> decisions, SourceStatus status) {}
 }

@@ -14,8 +14,6 @@ Code and documentation that work but should be simpler or more accurate.
   after. Map the shared fields directly.
 - `ElderlyCareClient` reads a single decision with `dismiss404` and a `null` answer. An `Optional` would say "maybe
   missing" in the type.
-- `DecisionService`: `SourceResult` could carry its status directly, and `overlapsWindow` has a branch that cannot be
-  reached.
 
 ## Tests
 

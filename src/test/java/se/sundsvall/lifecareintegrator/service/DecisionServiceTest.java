@@ -165,6 +165,46 @@ class DecisionServiceTest {
 	}
 
 	@Test
+	void getDecisionsWithOnlyFromKeepsWhatEndsOnOrAfterIt() {
+		mockSolDecisionsAroundTheYear2026();
+
+		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, LocalDate.parse("2026-01-01"), null);
+
+		assertThat(result.getDecisions())
+			.extracting(Decision::getDecisionId)
+			.containsExactlyInAnyOrder("2", "3", "4");
+	}
+
+	@Test
+	void getDecisionsWithOnlyToKeepsWhatStartsOnOrBeforeIt() {
+		mockSolDecisionsAroundTheYear2026();
+
+		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, null, LocalDate.parse("2026-06-30"));
+
+		assertThat(result.getDecisions())
+			.extracting(Decision::getDecisionId)
+			.containsExactlyInAnyOrder("1", "2", "3");
+	}
+
+	/** 1 ends in 2020, 2 spans New Year 2026, 3 starts in February 2026 without an end, 4 starts in August 2026. */
+	private void mockSolDecisionsAroundTheYear2026() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(elderlyCareIntegrationMock.getSolDecisions(PERSON_NUMBER)).thenReturn(List.of(
+			new WEECIntegrationContractsDecisionV1Decision().id(1)
+				.fromDate(LocalDateTime.parse("2020-01-01T00:00:00"))
+				.toDate(LocalDateTime.parse("2020-12-31T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(2)
+				.fromDate(LocalDateTime.parse("2025-06-01T00:00:00"))
+				.toDate(LocalDateTime.parse("2026-01-15T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(3)
+				.fromDate(LocalDateTime.parse("2026-02-01T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(4)
+				.fromDate(LocalDateTime.parse("2026-08-01T00:00:00"))));
+		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of());
+	}
+
+	@Test
 	void getDecisionsWithFailingSourceReturnsPartialResult() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
