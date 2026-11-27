@@ -12,8 +12,6 @@ Code and documentation that work but should be simpler or more accurate.
 - The eight `Paged*Response` classes become records, from about 580 lines to 70. Code: `api/model/*/Paged*Response.java`.
 - `ElderlyCareDecisionMapper.toBaseDecision` copies an LSS decision into a SoL object that is thrown away straight
   after. Map the shared fields directly.
-- `ElderlyCareClient` reads a single decision with `dismiss404` and a `null` answer. An `Optional` would say "maybe
-  missing" in the type.
 
 ## Tests
 

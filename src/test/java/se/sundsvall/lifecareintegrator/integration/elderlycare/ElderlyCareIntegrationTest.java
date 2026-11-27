@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.integration.elderlycare;
 import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1Decision;
 import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1LssDecision;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -91,7 +92,7 @@ class ElderlyCareIntegrationTest {
 		final var decision = new WEECIntegrationContractsDecisionV1Decision().id(123);
 
 		// Mock
-		when(elderlyCareClientMock.getSolDecision("123")).thenReturn(decision);
+		when(elderlyCareClientMock.getSolDecision("123")).thenReturn(Optional.of(decision));
 
 		// Act
 		final var result = elderlyCareIntegration.getSolDecision("123");
@@ -103,9 +104,9 @@ class ElderlyCareIntegrationTest {
 	}
 
 	@Test
-	void getSolDecisionWithNullResponse() {
+	void getSolDecisionNotFound() {
 		// Mock
-		when(elderlyCareClientMock.getSolDecision("123")).thenReturn(null);
+		when(elderlyCareClientMock.getSolDecision("123")).thenReturn(Optional.empty());
 
 		// Act
 		final var result = elderlyCareIntegration.getSolDecision("123");
@@ -120,7 +121,7 @@ class ElderlyCareIntegrationTest {
 		final var decision = new WEECIntegrationContractsDecisionV1LssDecision().id(456);
 
 		// Mock
-		when(elderlyCareClientMock.getLssDecision("456")).thenReturn(decision);
+		when(elderlyCareClientMock.getLssDecision("456")).thenReturn(Optional.of(decision));
 
 		// Act
 		final var result = elderlyCareIntegration.getLssDecision("456");
@@ -132,9 +133,9 @@ class ElderlyCareIntegrationTest {
 	}
 
 	@Test
-	void getLssDecisionWithNullResponse() {
+	void getLssDecisionNotFound() {
 		// Mock
-		when(elderlyCareClientMock.getLssDecision("456")).thenReturn(null);
+		when(elderlyCareClientMock.getLssDecision("456")).thenReturn(Optional.empty());
 
 		// Act
 		final var result = elderlyCareIntegration.getLssDecision("456");

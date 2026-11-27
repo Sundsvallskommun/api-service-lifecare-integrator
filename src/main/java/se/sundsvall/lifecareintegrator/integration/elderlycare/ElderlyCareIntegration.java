@@ -44,11 +44,11 @@ public class ElderlyCareIntegration {
 
 	/** A single SoL decision by its Lifecare id, or empty when EC has no decision with that id. */
 	public Optional<WEECIntegrationContractsDecisionV1Decision> getSolDecision(final String decisionId) {
-		return Optional.ofNullable(elderlyCareClient.getSolDecision(decisionId));
+		return elderlyCareClient.getSolDecision(decisionId);
 	}
 
 	/** A single LSS (or SFB) decision by its Lifecare id, or empty when EC has no decision with that id. */
 	public Optional<WEECIntegrationContractsDecisionV1LssDecision> getLssDecision(final String decisionId) {
-		return Optional.ofNullable(elderlyCareClient.getLssDecision(decisionId));
+		return elderlyCareClient.getLssDecision(decisionId);
 	}
 }

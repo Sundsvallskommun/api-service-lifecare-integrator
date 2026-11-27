@@ -5,6 +5,7 @@ Every change to the service, newest date first. One short line per change.
 ## 2026-11-27
 
 - Rework the source statuses and the date window in `DecisionService`.
+- Rework how a single elderly care decision is read.
 
 ## 2026-11-26
 
