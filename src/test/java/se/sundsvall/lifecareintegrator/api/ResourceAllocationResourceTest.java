@@ -40,9 +40,7 @@ class ResourceAllocationResourceTest {
 	@Test
 	void getResourceAllocations() {
 		// Mock
-		final var response = PagedResourceAllocationResponse.create()
-			.withResourceAllocations(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedResourceAllocationResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getResourceAllocations(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call

@@ -30,8 +30,8 @@ class CalculationMapperTest {
 
 		// Assert
 		assertThat(result).isNotNull();
-		assertThat(result.getCalculations()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.calculations()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -168,14 +168,14 @@ class CalculationMapperTest {
 		final var result = CalculationMapper.toCalculations(composite, PARTY_IDS);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(3);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(25L);
-		assertThat(result.getCalculations()).hasSize(1);
-		assertThat(result.getCalculations().getFirst().getId()).isEqualTo(1);
-		assertThat(result.getCalculations().getFirst().getNorm()).isEqualTo("Riksnorm 2026");
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(3);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(25L);
+		assertThat(result.calculations()).hasSize(1);
+		assertThat(result.calculations().getFirst().getId()).isEqualTo(1);
+		assertThat(result.calculations().getFirst().getNorm()).isEqualTo("Riksnorm 2026");
 	}
 
 	@Test

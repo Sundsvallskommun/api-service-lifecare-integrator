@@ -44,9 +44,7 @@ class CalculationResourceTest {
 	@Test
 	void getCalculations() {
 		// Mock
-		final var response = PagedCalculationResponse.create()
-			.withCalculations(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedCalculationResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getCalculations(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call

@@ -45,72 +45,62 @@ public final class CaseDataMapper {
 
 	public static PagedPaymentResponse toPayments(final ApiPaginationCompositePersonBasedPaymentDTO composite) {
 		if (composite == null) {
-			return PagedPaymentResponse.create().withPayments(emptyList());
+			return new PagedPaymentResponse(emptyList(), null);
 		}
 
 		final var payments = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(CaseDataMapper::toPayment)
 			.toList();
-		return PagedPaymentResponse.create()
-			.withPayments(payments)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), payments.size()));
+		return new PagedPaymentResponse(payments, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), payments.size()));
 	}
 
 	public static PagedInvestigationResponse toInvestigations(final ApiPaginationCompositePersonBasedInvestigationDTO composite) {
 		if (composite == null) {
-			return PagedInvestigationResponse.create().withInvestigations(emptyList());
+			return new PagedInvestigationResponse(emptyList(), null);
 		}
 
 		final var investigations = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(CaseDataMapper::toInvestigation)
 			.toList();
-		return PagedInvestigationResponse.create()
-			.withInvestigations(investigations)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), investigations.size()));
+		return new PagedInvestigationResponse(investigations, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), investigations.size()));
 	}
 
 	public static PagedServiceResponse toCaseServices(final ApiPaginationCompositePersonBasedServiceDTO composite) {
 		if (composite == null) {
-			return PagedServiceResponse.create().withServices(emptyList());
+			return new PagedServiceResponse(emptyList(), null);
 		}
 
 		final var services = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(CaseDataMapper::toCaseService)
 			.toList();
-		return PagedServiceResponse.create()
-			.withServices(services)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), services.size()));
+		return new PagedServiceResponse(services, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), services.size()));
 	}
 
 	public static PagedExecutionResponse toExecutions(final ApiPaginationCompositePersonBasedExecutionDTO composite) {
 		if (composite == null) {
-			return PagedExecutionResponse.create().withExecutions(emptyList());
+			return new PagedExecutionResponse(emptyList(), null);
 		}
 
 		final var executions = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(CaseDataMapper::toExecution)
 			.toList();
-		return PagedExecutionResponse.create()
-			.withExecutions(executions)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), executions.size()));
+		return new PagedExecutionResponse(executions, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), executions.size()));
 	}
 
 	public static PagedResourceAllocationResponse toResourceAllocations(final ApiPaginationCompositePersonBasedResourceAllocationDTO composite) {
 		if (composite == null) {
-			return PagedResourceAllocationResponse.create().withResourceAllocations(emptyList());
+			return new PagedResourceAllocationResponse(emptyList(), null);
 		}
 
 		final var resourceAllocations = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(CaseDataMapper::toResourceAllocation)
 			.toList();
-		return PagedResourceAllocationResponse.create()
-			.withResourceAllocations(resourceAllocations)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), resourceAllocations.size()));
+		return new PagedResourceAllocationResponse(resourceAllocations, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), resourceAllocations.size()));
 	}
 
 	private static Payment toPayment(final PersonBasedPaymentDTO source) {

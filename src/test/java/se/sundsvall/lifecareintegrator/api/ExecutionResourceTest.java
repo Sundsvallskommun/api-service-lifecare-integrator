@@ -40,9 +40,7 @@ class ExecutionResourceTest {
 	@Test
 	void getExecutions() {
 		// Mock
-		final var response = PagedExecutionResponse.create()
-			.withExecutions(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedExecutionResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getExecutions(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call

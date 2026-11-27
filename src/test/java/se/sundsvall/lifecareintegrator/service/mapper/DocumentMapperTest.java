@@ -17,8 +17,8 @@ class DocumentMapperTest {
 
 		// Assert
 		assertThat(result).isNotNull();
-		assertThat(result.getDocuments()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.documents()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -41,13 +41,13 @@ class DocumentMapperTest {
 		final var result = DocumentMapper.toDocuments(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var document = result.getDocuments().getFirst();
+		final var document = result.documents().getFirst();
 		assertThat(document.getId()).isEqualTo("doc-1");
 		assertThat(document.getTitle()).isEqualTo("Ansökan om försörjningsstöd");
 		assertThat(document.getDate()).isEqualTo(LocalDate.parse("2026-05-01"));
@@ -65,6 +65,6 @@ class DocumentMapperTest {
 		final var result = DocumentMapper.toDocuments(composite);
 
 		// Assert
-		assertThat(result.getDocuments().getFirst().getDate()).isNull();
+		assertThat(result.documents().getFirst().getDate()).isNull();
 	}
 }

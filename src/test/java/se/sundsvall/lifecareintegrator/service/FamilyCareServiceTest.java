@@ -106,7 +106,7 @@ class FamilyCareServiceTest {
 		final var result = familyCareService.getActualisations(MUNICIPALITY_ID, parameters);
 
 		// Verify: the resolved person number (not partyId) is forwarded
-		assertThat(result.getActualisations()).hasSize(1);
+		assertThat(result.actualisations()).hasSize(1);
 		verify(familyCareIntegrationMock).getActualisations(PERSON_NUMBER, from, to, 20, 1, true);
 	}
 
@@ -243,7 +243,7 @@ class FamilyCareServiceTest {
 		final var result = familyCareService.getCalculations(MUNICIPALITY_ID, parameters);
 
 		// Verify: persons expose partyId, never the person number
-		assertThat(result.getCalculations()).singleElement()
+		assertThat(result.calculations()).singleElement()
 			.satisfies(calculation -> assertThat(calculation.getPersons()).singleElement()
 				.satisfies(person -> assertThat(person.getPartyId()).isEqualTo(MEMBER_PARTY_ID)));
 		assertThat(result.toString()).doesNotContain(MEMBER_PERSON_NUMBER);

@@ -40,9 +40,7 @@ class InvestigationResourceTest {
 	@Test
 	void getInvestigations() {
 		// Mock
-		final var response = PagedInvestigationResponse.create()
-			.withInvestigations(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedInvestigationResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getInvestigations(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call

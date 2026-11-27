@@ -17,16 +17,14 @@ public final class ActualisationMapper {
 
 	public static PagedActualisationResponse toActualisations(final ApiPaginationCompositePersonBasedAktualiseringDTO composite) {
 		if (composite == null) {
-			return PagedActualisationResponse.create().withActualisations(emptyList());
+			return new PagedActualisationResponse(emptyList(), null);
 		}
 
 		final var actualisations = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(ActualisationMapper::toActualisation)
 			.toList();
-		return PagedActualisationResponse.create()
-			.withActualisations(actualisations)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), actualisations.size()));
+		return new PagedActualisationResponse(actualisations, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), actualisations.size()));
 	}
 
 	public static Actualisation toActualisation(final PersonBasedAktualiseringDTO actualisation) {
