@@ -9,10 +9,4 @@ Code and documentation that work but should be simpler or more accurate.
   (checked 2026-11-26). Remove the `legacy` packages under `integration/professionalweb/`, `api/` and
   `api/model/professionalweb/`, their tests and the OpenAPI part. `ProfessionalWebSessionRetryer` then holds the only
   session renewal. Done when no environment receives exchange calls and the code is gone.
-- `ElderlyCareDecisionMapper.toBaseDecision` copies an LSS decision into a SoL object that is thrown away straight
-  after. Map the shared fields directly.
-
-## Tests
-
-- The tests added for the encoded keys are named without the `test…` prefix the rest of their files use.
 
