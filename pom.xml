@@ -27,7 +27,7 @@
 			<!-- Parse the HTML forms of the Lifecare/MobilityGuard sign-in flow (ProfessionalWeb pass-through) -->
 			<groupId>org.jsoup</groupId>
 			<artifactId>jsoup</artifactId>
-			<version>1.22.2</version>
+			<version>1.24.1</version>
 		</dependency>
 		<dependency>
 			<groupId>se.sundsvall.dept44</groupId>
