@@ -47,8 +47,12 @@ public class AccessLogService {
 		final var caller = Caller.current();
 		final var entities = objects.stream()
 			.distinct()
+			.filter(object -> hasId(READ, object, caller))
 			.map(object -> toAccessLogEntity(municipalityId, READ, object, caller))
 			.toList();
+		if (entities.isEmpty()) {
+			return;
+		}
 		try {
 			repository.saveAll(entities);
 		} catch (final RuntimeException e) {
@@ -59,9 +63,7 @@ public class AccessLogService {
 
 	public void logWrite(final String municipalityId, final AccessAction action, final AccessedObject object) {
 		final var caller = Caller.current();
-		if (object.objectId() == null) {
-			LOG.error("Could not log {} of {} {} by {} with reference {}: Lifecare answered without an id",
-				action, object.source(), object.type(), caller.clientId(), caller.reference());
+		if (!hasId(action, object, caller)) {
 			return;
 		}
 		try {
@@ -89,5 +91,15 @@ public class AccessLogService {
 
 	private static Pageable toPageable(final AbstractParameterPagingBase parameters) {
 		return PageRequest.of(parameters.getPage() - 1, parameters.getLimit(), DESC, "created");
+	}
+
+	/** An object Lifecare gave no id cannot be logged; the call stands and the gap goes to the application log. */
+	private static boolean hasId(final AccessAction action, final AccessedObject object, final Caller caller) {
+		if (object.objectId() != null) {
+			return true;
+		}
+		LOG.error("Could not log {} of {} {} by {} with reference {}: Lifecare answered without an id",
+			action, object.source(), object.type(), caller.clientId(), caller.reference());
+		return false;
 	}
 }

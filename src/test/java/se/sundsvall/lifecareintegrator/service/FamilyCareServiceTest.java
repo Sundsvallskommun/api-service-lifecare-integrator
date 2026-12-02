@@ -100,7 +100,7 @@ class FamilyCareServiceTest {
 		assertThat(result.getName()).isEqualTo("Test Person");
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(AccessedObject.toFamilyCarePerson(PARTY_ID)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null)));
 	}
 
 	@Test

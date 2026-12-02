@@ -18,14 +18,17 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RelatedPerson;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ResourceAllocation;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessSource;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessView;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
 
+import static java.util.Collections.emptyList;
 import static se.sundsvall.lifecareintegrator.api.model.common.DecisionConstants.LAW_SOL;
 import static se.sundsvall.lifecareintegrator.api.model.common.DecisionConstants.SOURCE_FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.EXECUTION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.INVESTIGATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
@@ -35,6 +38,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_LSS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.service.mapper.MapperUtil.toStringValue;
 
 /**
  * Turns what a family care or elderly care read gives out into the objects the access log records. Every object
@@ -44,22 +48,10 @@ public final class AccessedObjectMapper {
 
 	private AccessedObjectMapper() {}
 
-	public static List<AccessedObject> toAccessedObjects(final List<Decision> decisions, final String partyId) {
+	public static List<AccessedObject> toDecisionObjects(final List<Decision> decisions, final String partyId) {
 		return decisions.stream()
-			.flatMap(decision -> toAccessedObjects(decision, partyId))
+			.flatMap(decision -> toDecisionAndPersonObjects(decision, partyId))
 			.toList();
-	}
-
-	/** SFB decisions come from the LSS source, so every elderly care decision that is not SoL is LSS. */
-	static Stream<AccessedObject> toAccessedObjects(final Decision decision, final String partyId) {
-		final var details = Optional.ofNullable(decision.getFamilyCareDetails());
-		final var serviceId = details.map(FamilyCareDecisionDetails::getServiceId).map(String::valueOf).orElse(null);
-		final var decisionObject = new AccessedObject(toAccessSource(decision), DECISION, decision.getDecisionId(), partyId, serviceId, null);
-		final var persons = details.map(FamilyCareDecisionDetails::getPersons).orElse(List.of()).stream()
-			.map(RelatedPerson::getPartyId)
-			.filter(Objects::nonNull)
-			.map(personPartyId -> toPerson(personPartyId, partyId));
-		return Stream.concat(Stream.of(decisionObject), persons);
 	}
 
 	public static List<AccessedObject> toActualisationObjects(final List<Actualisation> actualisations, final String partyId) {
@@ -72,10 +64,10 @@ public final class AccessedObjectMapper {
 		return calculations.stream()
 			.flatMap(calculation -> Stream.concat(
 				Stream.of(toFamilyCareObject(CALCULATION, calculation.getId(), partyId, calculation.getServiceId())),
-				calculation.getPersons().stream()
+				Optional.ofNullable(calculation.getPersons()).orElse(emptyList()).stream()
 					.map(CalculationPerson::getPartyId)
 					.filter(Objects::nonNull)
-					.map(personPartyId -> toPerson(personPartyId, partyId))))
+					.map(personPartyId -> toPersonObject(personPartyId, partyId, null))))
 			.toList();
 	}
 
@@ -115,6 +107,35 @@ public final class AccessedObjectMapper {
 			.toList();
 	}
 
+	public static AccessedObject toDocumentObject(final String documentId) {
+		return new AccessedObject(FAMILY_CARE, DOCUMENT, documentId, null, null, null);
+	}
+
+	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final Integer id, final String partyId, final Integer serviceId) {
+		return new AccessedObject(FAMILY_CARE, type, toStringValue(id), partyId, toStringValue(serviceId), null);
+	}
+
+	/**
+	 * @param personPartyId the person whose data the answer gives out
+	 * @param partyId       the person the call asked for
+	 * @param view          what a proposal showed, or {@code null} when the person's own data was read
+	 */
+	public static AccessedObject toPersonObject(final String personPartyId, final String partyId, final AccessView view) {
+		return new AccessedObject(FAMILY_CARE, PERSON, personPartyId, partyId, null, view);
+	}
+
+	private static Stream<AccessedObject> toDecisionAndPersonObjects(final Decision decision, final String partyId) {
+		final var details = Optional.ofNullable(decision.getFamilyCareDetails());
+		final var serviceId = toStringValue(details.map(FamilyCareDecisionDetails::getServiceId).orElse(null));
+		final var decisionObject = new AccessedObject(toAccessSource(decision), DECISION, decision.getDecisionId(), partyId, serviceId, null);
+		final var persons = details.map(FamilyCareDecisionDetails::getPersons).orElse(emptyList()).stream()
+			.map(RelatedPerson::getPartyId)
+			.filter(Objects::nonNull)
+			.map(personPartyId -> toPersonObject(personPartyId, partyId, null));
+		return Stream.concat(Stream.of(decisionObject), persons);
+	}
+
+	/** SFB decisions come from the LSS source, so every elderly care decision that is not SoL is LSS. */
 	private static AccessSource toAccessSource(final Decision decision) {
 		if (SOURCE_FAMILY_CARE.equals(decision.getSource())) {
 			return FAMILY_CARE;
@@ -123,13 +144,5 @@ public final class AccessedObjectMapper {
 			return ELDERLY_CARE_SOL;
 		}
 		return ELDERLY_CARE_LSS;
-	}
-
-	private static AccessedObject toFamilyCareObject(final AccessObjectType type, final Integer id, final String partyId, final Integer serviceId) {
-		return new AccessedObject(FAMILY_CARE, type, String.valueOf(id), partyId, Optional.ofNullable(serviceId).map(String::valueOf).orElse(null), null);
-	}
-
-	private static AccessedObject toPerson(final String personPartyId, final String partyId) {
-		return new AccessedObject(FAMILY_CARE, PERSON, personPartyId, partyId, null, null);
 	}
 }

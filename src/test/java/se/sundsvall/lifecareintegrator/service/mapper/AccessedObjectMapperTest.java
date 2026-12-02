@@ -24,6 +24,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.EXECUTION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.INVESTIGATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
@@ -31,6 +32,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.RESOURCE_ALLOCATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 
 class AccessedObjectMapperTest {
 
@@ -43,22 +45,22 @@ class AccessedObjectMapperTest {
 		"ELDERLY_CARE, LSS, ELDERLY_CARE_LSS",
 		"ELDERLY_CARE, SFB, ELDERLY_CARE_LSS"
 	})
-	void toAccessedObjectsForAnElderlyCareDecision(final String source, final String law, final AccessSource expectedSource) {
+	void toDecisionObjectsForAnElderlyCareDecision(final String source, final String law, final AccessSource expectedSource) {
 		final var decision = Decision.create().withSource(source).withLaw(law).withDecisionId("17");
 
-		final var result = AccessedObjectMapper.toAccessedObjects(List.of(decision), PARTY_ID);
+		final var result = AccessedObjectMapper.toDecisionObjects(List.of(decision), PARTY_ID);
 
 		assertThat(result).containsExactly(new AccessedObject(expectedSource, DECISION, "17", PARTY_ID, null, null));
 	}
 
 	@Test
-	void toAccessedObjectsForAFamilyCareDecisionAddsItsPersonsWithAPartyId() {
+	void toDecisionObjectsForAFamilyCareDecisionAddsItsPersonsWithAPartyId() {
 		final var decision = Decision.create().withSource("FAMILY_CARE").withDecisionId("3")
 			.withFamilyCareDetails(FamilyCareDecisionDetails.create().withServiceId(42).withPersons(List.of(
 				RelatedPerson.create().withPartyId(RELATED_PARTY_ID).withName("Kalle"),
 				RelatedPerson.create().withName("Without party id"))));
 
-		final var result = AccessedObjectMapper.toAccessedObjects(List.of(decision), PARTY_ID);
+		final var result = AccessedObjectMapper.toDecisionObjects(List.of(decision), PARTY_ID);
 
 		assertThat(result).containsExactly(
 			new AccessedObject(FAMILY_CARE, DECISION, "3", PARTY_ID, "42", null),
@@ -97,7 +99,7 @@ class AccessedObjectMapperTest {
 	}
 
 	@Test
-	void toInvestigationObjectsLeavesOutPersonsWithoutAPartyId() {
+	void toInvestigationObjectsLogsOnlyTheInvestigation() {
 		final var investigation = Investigation.create().withId(8).withPersons(List.of(RelatedPerson.create().withName("Name only")));
 
 		final var result = AccessedObjectMapper.toInvestigationObjects(List.of(investigation), PARTY_ID);
@@ -131,5 +133,30 @@ class AccessedObjectMapperTest {
 		final var result = AccessedObjectMapper.toContactObjects(List.of(Contact.create().withId("c-1")), PARTY_ID);
 
 		assertThat(result).containsExactly(new AccessedObject(FAMILY_CARE, CONTACT, "c-1", PARTY_ID, null, null));
+	}
+
+	@Test
+	void toFamilyCareObjectWithoutIdKeepsTheIdEmpty() {
+		final var result = AccessedObjectMapper.toActualisationObjects(List.of(Actualisation.create()), PARTY_ID);
+
+		assertThat(result).containsExactly(new AccessedObject(FAMILY_CARE, ACTUALISATION, null, PARTY_ID, null, null));
+	}
+
+	@Test
+	void toCalculationObjectsWithoutPersons() {
+		final var result = AccessedObjectMapper.toCalculationObjects(List.of(Calculation.create().withId(5)), PARTY_ID);
+
+		assertThat(result).containsExactly(new AccessedObject(FAMILY_CARE, CALCULATION, "5", PARTY_ID, null, null));
+	}
+
+	@Test
+	void toDocumentObject() {
+		assertThat(AccessedObjectMapper.toDocumentObject("doc-1")).isEqualTo(new AccessedObject(FAMILY_CARE, DOCUMENT, "doc-1", null, null, null));
+	}
+
+	@Test
+	void toPersonObjectWithView() {
+		assertThat(AccessedObjectMapper.toPersonObject(PARTY_ID, PARTY_ID, CALCULATION_PROPOSAL))
+			.isEqualTo(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, CALCULATION_PROPOSAL));
 	}
 }

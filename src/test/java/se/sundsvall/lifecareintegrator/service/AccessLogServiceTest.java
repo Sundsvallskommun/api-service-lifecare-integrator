@@ -41,6 +41,7 @@ import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
@@ -82,7 +83,7 @@ class AccessLogServiceTest {
 	void logReadsWritesOneRowPerObjectWithTheCaller() {
 		final var decision = new AccessedObject(ELDERLY_CARE_SOL, DECISION, "17", PARTY_ID, null, null);
 
-		accessLogService.logReads(MUNICIPALITY_ID, List.of(AccessedObject.toFamilyCarePerson(PARTY_ID), decision));
+		accessLogService.logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null), decision));
 
 		verify(repositoryMock).saveAll(entitiesCaptor.capture());
 		assertThat(entitiesCaptor.getValue())
@@ -104,7 +105,7 @@ class AccessLogServiceTest {
 	@Test
 	void logReadsThatCannotBeWrittenWithholdsTheAnswer() {
 		when(repositoryMock.saveAll(anyList())).thenThrow(new DataAccessResourceFailureException("down"));
-		final var objects = List.of(AccessedObject.toFamilyCarePerson(PARTY_ID));
+		final var objects = List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null));
 
 		assertThatThrownBy(() -> accessLogService.logReads(MUNICIPALITY_ID, objects))
 			.isInstanceOf(ThrowableProblem.class)
@@ -186,7 +187,7 @@ class AccessLogServiceTest {
 
 	@Test
 	void logReadsWritesAnObjectGivenOutTwiceOnce() {
-		final var person = AccessedObject.toFamilyCarePerson(PARTY_ID);
+		final var person = new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null);
 
 		accessLogService.logReads(MUNICIPALITY_ID, List.of(person, person));
 
@@ -200,5 +201,24 @@ class AccessLogServiceTest {
 
 		verifyNoInteractions(repositoryMock);
 		assertThat(output).contains("Could not log CREATE of FAMILY_CARE CALCULATION by caremanagement with reference ERRAND-42: Lifecare answered without an id");
+	}
+
+	@Test
+	void logReadsLeavesOutAnObjectWithoutAnId(final CapturedOutput output) {
+		final var withId = new AccessedObject(FAMILY_CARE, CALCULATION, "7", PARTY_ID, null, null);
+		final var withoutId = new AccessedObject(FAMILY_CARE, CONTACT, null, PARTY_ID, null, null);
+
+		accessLogService.logReads(MUNICIPALITY_ID, List.of(withId, withoutId));
+
+		verify(repositoryMock).saveAll(entitiesCaptor.capture());
+		assertThat(entitiesCaptor.getValue()).extracting(AccessLogEntity::getObjectId).containsExactly("7");
+		assertThat(output).contains("Could not log READ of FAMILY_CARE CONTACT by caremanagement with reference ERRAND-42: Lifecare answered without an id");
+	}
+
+	@Test
+	void logReadsWithOnlyObjectsWithoutAnIdDoesNotTouchTheDatabase() {
+		accessLogService.logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CONTACT, null, PARTY_ID, null, null)));
+
+		verifyNoInteractions(repositoryMock);
 	}
 }

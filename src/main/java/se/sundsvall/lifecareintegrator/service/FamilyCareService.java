@@ -22,7 +22,6 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.PagedResourceAllocat
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedServiceResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Person;
-import se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
@@ -40,8 +39,6 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
-import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
-import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.ACTUALISATION_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 
@@ -65,7 +62,7 @@ public class FamilyCareService {
 	public Person getPerson(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 		final var person = PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
-		accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId)));
+		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
 		return person;
 	}
 
@@ -142,7 +139,7 @@ public class FamilyCareService {
 
 	public byte[] getDocumentContent(final String municipalityId, final String documentId) {
 		final var content = familyCareIntegration.getDocumentContent(documentId);
-		accessLogService.logReads(municipalityId, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, documentId, null, null, null)));
+		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toDocumentObject(documentId)));
 		return content;
 	}
 
@@ -155,7 +152,7 @@ public class FamilyCareService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 		final var proposal = ProposalMapper.toActualisationProposal(familyCareIntegration.getActualisationProposal(personNumber));
 		if (proposal != null) {
-			accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId, ACTUALISATION_PROPOSAL)));
+			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, ACTUALISATION_PROPOSAL)));
 		}
 		return proposal;
 	}
@@ -163,7 +160,7 @@ public class FamilyCareService {
 	public Integer createActualisation(final String municipalityId, final CreateActualisationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 		final var actualisationId = familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
-		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(ACTUALISATION, actualisationId, request.getPartyId(), request.getServiceId()));
+		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, request.getPartyId(), request.getServiceId()));
 		return actualisationId;
 	}
 
@@ -173,7 +170,7 @@ public class FamilyCareService {
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, ProposalMapper.collectPersonNumbers(proposal));
 		final var calculationProposal = ProposalMapper.toCalculationProposal(proposal, partyIdsByPersonNumber);
 		if (calculationProposal != null) {
-			accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId, CALCULATION_PROPOSAL)));
+			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, CALCULATION_PROPOSAL)));
 		}
 		return calculationProposal;
 	}
@@ -189,17 +186,13 @@ public class FamilyCareService {
 		final var personNumbersByPartyId = partyIntegration.getPersonNumbers(municipalityId, memberPartyIds);
 
 		final var calculationId = familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));
-		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(CALCULATION, calculationId, request.getPartyId(), request.getServiceId()));
+		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(CALCULATION, calculationId, request.getPartyId(), request.getServiceId()));
 		return calculationId;
 	}
 
 	public void addActualisationAttachment(final String municipalityId, final Integer actualisationId, final String documentType,
 		final String senderType, final String title, final String senderName, final MultipartFile content) {
 		familyCareIntegration.addActualisationAttachment(actualisationId, documentType, senderType, title, senderName, content);
-		accessLogService.logWrite(municipalityId, UPDATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, String.valueOf(actualisationId), null, null, null));
-	}
-
-	private static AccessedObject toCreatedObject(final AccessObjectType type, final Integer id, final String partyId, final Integer serviceId) {
-		return new AccessedObject(FAMILY_CARE, type, Optional.ofNullable(id).map(String::valueOf).orElse(null), partyId, Optional.ofNullable(serviceId).map(String::valueOf).orElse(null), null);
+		accessLogService.logWrite(municipalityId, UPDATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, null, null));
 	}
 }

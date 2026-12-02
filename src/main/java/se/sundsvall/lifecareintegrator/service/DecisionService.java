@@ -92,7 +92,7 @@ public class DecisionService {
 			.withSources(results.stream()
 				.map(SourceResult::status)
 				.toList());
-		accessLogService.logReads(municipalityId, AccessedObjectMapper.toAccessedObjects(response.getDecisions(), partyId));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toDecisionObjects(response.getDecisions(), partyId));
 		return response;
 	}
 
@@ -141,7 +141,7 @@ public class DecisionService {
 
 		final var decision = findDecision(municipalityId, personNumber, decisionId, source, law)
 			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, DECISION_NOT_FOUND.formatted(decisionId, describeSource(source, law), partyId)));
-		accessLogService.logReads(municipalityId, AccessedObjectMapper.toAccessedObjects(List.of(decision), partyId));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toDecisionObjects(List.of(decision), partyId));
 		return decision;
 	}
 
