@@ -2,6 +2,8 @@ package se.sundsvall.lifecareintegrator.api;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
@@ -69,9 +71,16 @@ class CallerFailureTest {
 		verifyNoInteractions(familyCareServiceMock);
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"/", "/actuator/health", "/api-docs", "/api-docs/swagger-config", "/swagger-ui/index.html"
+	})
+	void healthApiDocsAndSwaggerUiWithoutHeaders(final String path) {
+		webTestClient.get().uri(path).exchange().expectStatus().is2xxSuccessful();
+	}
+
 	@Test
-	void healthAndApiDocsWithoutHeaders() {
-		webTestClient.get().uri("/actuator/health").exchange().expectStatus().isOk();
-		webTestClient.get().uri("/api-docs").exchange().expectStatus().is2xxSuccessful();
+	void swaggerUiRedirectWithoutHeaders() {
+		webTestClient.get().uri("/swagger-ui.html").exchange().expectStatus().is3xxRedirection();
 	}
 }
