@@ -18,6 +18,8 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_CLIENT;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_USER;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_HEADER;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_MAX_LENGTH;
 
 @Configuration
 public class CallerConfiguration implements WebMvcConfigurer {
@@ -45,6 +47,12 @@ public class CallerConfiguration implements WebMvcConfigurer {
 					.required(true)
 					.example("joe01doe; type=adAccount")
 					.schema(new StringSchema()));
+				operation.addParametersItem(new HeaderParameter()
+					.name(REFERENCE_HEADER)
+					.description("The client's own reference for the call, such as an errand id, stored with every access it logs")
+					.required(false)
+					.example("ERRAND-42")
+					.schema(new StringSchema().maxLength(REFERENCE_MAX_LENGTH)));
 				operation.getResponses().addApiResponse("401", toProblemResponse(MISSING_CLIENT));
 				operation.getResponses().putIfAbsent("400", toProblemResponse(MISSING_USER));
 			}

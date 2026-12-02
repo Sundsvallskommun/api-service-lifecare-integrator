@@ -9,6 +9,7 @@ _Integration service towards Lifecare (Tieto/TietoEvry care management system) f
 - **Java 25 or higher**
 - **Maven**
 - **Git**
+- **MariaDB** for the access log, and **Docker** for the tests, which start MariaDB with Testcontainers
 - **[Dependent Microservices](#dependencies)**
 
 ### Installation
@@ -19,8 +20,8 @@ _Integration service towards Lifecare (Tieto/TietoEvry care management system) f
    git clone https://github.com/Sundsvallskommun/api-service-lifecare-integrator.git
    cd api-service-lifecare-integrator
    ```
-2. **Configure the application.** See [Configuration](#configuration). The service does not start without the EC,
-   FamilyCare, Party and Employee settings.
+2. **Configure the application.** See [Configuration](#configuration). The service does not start without the
+   database, EC, FamilyCare, Party and Employee settings.
 3. **Build and run the application:**
 
    ```bash
@@ -58,7 +59,8 @@ curl -X GET "http://localhost:8080/2281/person?partyId=81471222-5798-11e9-ae24-5
 ```
 
 Every call needs a JWT whose `sub` names the calling system, and the user in `X-Sent-By`. Without them the service
-answers 401 and 400.
+answers 401 and 400. A client may add its own reference, such as an errand id, in `X-Reference`. It is stored with
+every Lifecare access the call logs.
 
 ## Configuration
 
@@ -68,6 +70,16 @@ Override every secret per environment and never commit one.
 
 The OAuth2 clients for Party and Employee are the usual `spring.security.oauth2.client.registration.party` and
 `.employee` settings (`client-id`, `client-secret`) with a matching `provider` token URL.
+
+### `spring.datasource`
+
+|    Key     | Default |                        Meaning                        |
+|------------|---------|-------------------------------------------------------|
+| `url`      |         | JDBC URL of the service's MariaDB database. Required. |
+| `username` |         | Database user. Required.                              |
+| `password` |         | Database password. Required. Secret.                  |
+
+The database holds the access log. Flyway creates and migrates its schema at startup (`spring.flyway.enabled: true`).
 
 ### `integration.elderlycare`
 
@@ -154,7 +166,8 @@ in. It is a live credential, and it has to be replaced when Lifecare stops accep
 ### Circuit breakers
 
 `resilience4j.circuitbreaker.instances` has one instance per integration: `elderlycare`, `familycare`, `employee`,
-`party` and `lifecare-professionalweb`. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
+`party` and `lifecare-professionalweb`. The access log repository has its own, `accessLogRepository`, with dept44's
+defaults. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
 4xx from the integration does not count towards opening its breaker. Thresholds and wait time are dept44's defaults.
 
 ### Logging

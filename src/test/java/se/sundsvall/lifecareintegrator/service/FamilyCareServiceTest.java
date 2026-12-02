@@ -22,6 +22,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -30,11 +32,13 @@ import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegrat
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 
 @ExtendWith(MockitoExtension.class)
 class FamilyCareServiceTest {
@@ -50,6 +54,9 @@ class FamilyCareServiceTest {
 
 	@Mock
 	private FamilyCareIntegration familyCareIntegrationMock;
+
+	@Mock
+	private AccessLogService accessLogServiceMock;
 
 	@InjectMocks
 	private FamilyCareService familyCareService;
@@ -67,6 +74,18 @@ class FamilyCareServiceTest {
 		assertThat(result.getName()).isEqualTo("Test Person");
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(AccessedObject.toFamilyCarePerson(PARTY_ID)));
+	}
+
+	@Test
+	void getPersonThatLifecareRefusesLogsNothing() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenThrow(Problem.valueOf(BAD_GATEWAY, "familycare error"));
+
+		// Act and verify
+		assertThatThrownBy(() -> familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isInstanceOf(ThrowableProblem.class);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test

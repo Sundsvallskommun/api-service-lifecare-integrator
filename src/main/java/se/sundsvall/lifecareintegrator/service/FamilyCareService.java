@@ -44,15 +44,19 @@ public class FamilyCareService {
 
 	private final PartyIntegration partyIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
+	private final AccessLogService accessLogService;
 
-	public FamilyCareService(final PartyIntegration partyIntegration, final FamilyCareIntegration familyCareIntegration) {
+	public FamilyCareService(final PartyIntegration partyIntegration, final FamilyCareIntegration familyCareIntegration, final AccessLogService accessLogService) {
 		this.partyIntegration = partyIntegration;
 		this.familyCareIntegration = familyCareIntegration;
+		this.accessLogService = accessLogService;
 	}
 
 	public Person getPerson(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
-		return PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
+		final var person = PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
+		accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId)));
+		return person;
 	}
 
 	public List<Contact> getContacts(final String municipalityId, final String partyId) {

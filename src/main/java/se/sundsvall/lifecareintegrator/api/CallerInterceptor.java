@@ -9,6 +9,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.service.Caller;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -23,9 +24,11 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
  */
 public class CallerInterceptor implements HandlerInterceptor {
 
-	public static final String CLIENT_ID_ATTRIBUTE = CallerInterceptor.class.getName() + ".clientId";
+	public static final String REFERENCE_HEADER = "X-Reference";
+	public static final int REFERENCE_MAX_LENGTH = 255;
 	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the Authorization header";
 	public static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
+	public static final String REFERENCE_TOO_LONG = "The X-Reference header must not be longer than " + REFERENCE_MAX_LENGTH + " characters";
 
 	private static final String BEARER_PREFIX = "Bearer ";
 	private static final String OWN_PACKAGE_PREFIX = Application.class.getPackageName() + ".";
@@ -48,11 +51,14 @@ public class CallerInterceptor implements HandlerInterceptor {
 
 		final var clientId = getClientId(request.getHeader(AUTHORIZATION))
 			.orElseThrow(() -> Problem.valueOf(UNAUTHORIZED, MISSING_CLIENT));
-		if (Identifier.get() == null) {
-			throw Problem.valueOf(BAD_REQUEST, MISSING_USER);
+		final var user = Optional.ofNullable(Identifier.get())
+			.orElseThrow(() -> Problem.valueOf(BAD_REQUEST, MISSING_USER));
+		final var reference = request.getHeader(REFERENCE_HEADER);
+		if (reference != null && reference.length() > REFERENCE_MAX_LENGTH) {
+			throw Problem.valueOf(BAD_REQUEST, REFERENCE_TOO_LONG);
 		}
 
-		request.setAttribute(CLIENT_ID_ATTRIBUTE, clientId);
+		new Caller(clientId, user.getValue(), user.getTypeString(), reference).setForCurrentRequest();
 		return true;
 	}
 

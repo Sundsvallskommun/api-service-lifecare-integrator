@@ -6,6 +6,9 @@ Every change to the service, newest date first. One short line per change.
 
 - Refuse calls without a JWT naming the calling system (401) or without the user in `X-Sent-By` (400).
 - Describe `X-Sent-By` and the 401 answer on every operation in the OpenAPI.
+- Add a MariaDB database for the access log, configured with `spring.datasource.url`, `username` and `password`.
+- Log who read a person through `GET /person`, with the client's reference from `X-Reference`, and answer 503 when the access cannot be logged.
+- Add `GET /access-log/objects`, `/references` and `/users` to read the access log.
 
 ## 2026-11-27
 

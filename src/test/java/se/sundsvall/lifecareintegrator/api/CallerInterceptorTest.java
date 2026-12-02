@@ -8,9 +8,12 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.method.HandlerMethod;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.dept44.support.Identifier;
+import se.sundsvall.lifecareintegrator.service.Caller;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -19,37 +22,36 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.CLIENT_ID;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.toBearer;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.CLIENT_ID_ATTRIBUTE;
 
 class CallerInterceptorTest {
-
-	private static final String VALID_BEARER = toBearer("{\"sub\":\"" + CLIENT_ID + "\"}");
 
 	private final CallerInterceptor interceptor = new CallerInterceptor(JsonMapper.builder().build());
 	private final MockHttpServletResponse response = new MockHttpServletResponse();
 
 	@AfterEach
-	void removeIdentifier() {
+	void removeCallerContext() {
 		Identifier.remove();
+		RequestContextHolder.resetRequestAttributes();
 	}
 
 	@Test
 	void preHandleKeepsTheClientIdForTheRestOfTheRequest() throws Exception {
-		final var request = createRequest(VALID_BEARER, SENT_BY);
+		final var request = createRequest(BEARER, SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(request.getAttribute(CLIENT_ID_ATTRIBUTE)).isEqualTo(CLIENT_ID);
+		assertThat(Caller.current()).isEqualTo(new Caller(CLIENT_ID, "joe01doe", "adAccount", null));
 	}
 
 	@Test
 	void preHandleAcceptsAnyCaseOfTheBearerPrefix() throws Exception {
-		final var request = createRequest(VALID_BEARER.replace("Bearer", "bearer"), SENT_BY);
+		final var request = createRequest(BEARER.replace("Bearer", "bearer"), SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(request.getAttribute(CLIENT_ID_ATTRIBUTE)).isEqualTo(CLIENT_ID);
+		assertThat(Caller.current()).isEqualTo(new Caller(CLIENT_ID, "joe01doe", "adAccount", null));
 	}
 
 	@Test
@@ -60,7 +62,7 @@ class CallerInterceptorTest {
 		final var request = createRequest("Bearer eyJhbGciOiJSUzI1NiJ9." + payload + ".signature", SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(request.getAttribute(CLIENT_ID_ATTRIBUTE)).isEqualTo("?>?");
+		assertThat(Caller.current().clientId()).isEqualTo("?>?");
 	}
 
 	@ParameterizedTest
@@ -111,13 +113,13 @@ class CallerInterceptorTest {
 		"", "joe01doe", "type=adAccount", "joe01doe; adAccount"
 	})
 	void preHandleRefusesAMissingOrMalformedUser(final String sentBy) throws Exception {
-		final var request = createRequest(VALID_BEARER, sentBy);
+		final var request = createRequest(BEARER, sentBy);
 		final var handler = createOwnHandler();
 
 		assertThatThrownBy(() -> interceptor.preHandle(request, response, handler))
 			.isInstanceOf(ThrowableProblem.class)
 			.hasFieldOrPropertyWithValue("status", BAD_REQUEST);
-		assertThat(request.getAttribute(CLIENT_ID_ATTRIBUTE)).isNull();
+		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
 	}
 
 	@Test
@@ -127,7 +129,29 @@ class CallerInterceptorTest {
 
 		assertThat(interceptor.preHandle(request, response, foreignHandler)).isTrue();
 		assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
-		assertThat(request.getAttribute(CLIENT_ID_ATTRIBUTE)).isNull();
+		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
+	void preHandleKeepsTheReference() throws Exception {
+		final var reference = "R".repeat(255);
+		final var request = createRequest(BEARER, SENT_BY);
+		request.addHeader("X-Reference", reference);
+
+		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
+		assertThat(Caller.current()).isEqualTo(new Caller(CLIENT_ID, "joe01doe", "adAccount", reference));
+	}
+
+	@Test
+	void preHandleRefusesAReferenceLongerThanTheLogKeeps() throws Exception {
+		final var request = createRequest(BEARER, SENT_BY);
+		request.addHeader("X-Reference", "R".repeat(256));
+		final var handler = createOwnHandler();
+
+		assertThatThrownBy(() -> interceptor.preHandle(request, response, handler))
+			.isInstanceOf(ThrowableProblem.class)
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST);
+		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
 	}
 
 	/** Sets the user the way dept44's IdentifierFilter does before the interceptor runs. */
@@ -137,6 +161,7 @@ class CallerInterceptorTest {
 			request.addHeader(AUTHORIZATION, authorization);
 		}
 		Identifier.set(Identifier.parse(sentBy));
+		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 		return request;
 	}
 

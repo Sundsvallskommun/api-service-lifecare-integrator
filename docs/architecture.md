@@ -9,11 +9,11 @@ dedicated ProfessionalWeb resources and not exchange.
 
 ## Layers
 
-|    Layer    |    Package    |                                                                                                                                                                              Role                                                                                                                                                                               |
-|-------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| API         | `api`         | REST resources and the public model. Everything is scoped by `{municipalityId}`                                                                                                                                                                                                                                                                                 |
-| Service     | `service`     | `DecisionService` merges decisions across sources. `FamilyCareService` handles all other FC operations. `ProfessionalWebService` backs every ProfessionalWeb resource except exchange, which calls `ProfessionalWebExchange` directly. It checks bodies and ids before it calls Lifecare through `ProfessionalWebIntegration`. Mappers live in `service/mapper` |
-| Integration | `integration` | One package per external system, see [integrations/](integrations/)                                                                                                                                                                                                                                                                                             |
+|    Layer    |    Package    |                                                                                                                                                                                                        Role                                                                                                                                                                                                         |
+|-------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| API         | `api`         | REST resources and the public model. Everything is scoped by `{municipalityId}`                                                                                                                                                                                                                                                                                                                                     |
+| Service     | `service`     | `DecisionService` merges decisions across sources. `FamilyCareService` handles all other FC operations. `ProfessionalWebService` backs every ProfessionalWeb resource except exchange, which calls `ProfessionalWebExchange` directly. It checks bodies and ids before it calls Lifecare through `ProfessionalWebIntegration`. `AccessLogService` writes and reads the access log. Mappers live in `service/mapper` |
+| Integration | `integration` | One package per external system, see [integrations/](integrations/). `integration/db` holds the access log table, created by Flyway in the service's own MariaDB                                                                                                                                                                                                                                                    |
 
 ## Cross-cutting rules
 
@@ -21,6 +21,12 @@ dedicated ProfessionalWeb resources and not exchange.
   resources with 401 unless `Authorization` holds a JWT with a `sub`, and with 400 unless `X-Sent-By` holds
   `<value>; type=<type>`, before Lifecare is called. The gateway signs the JWT, so its signature is not checked.
   Actuator and the API documentation need neither, see [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
+  `X-Reference`, when sent, is the client's own reference for the call, at most 255 characters.
+- **Lifecare accesses are logged.** After Lifecare has answered, `AccessLogService` writes one row per object the
+  answer gives out, with the calling system, the user and the reference, see
+  [adr/0008](adr/0008-access-log-for-lifecare-objects.md). A read whose rows cannot be written answers 503 and gives
+  nothing out. A write whose row cannot be written stands, and the failure goes to the application log. So far only
+  `GET /person` logs. The log is read through `/access-log`, which is not logged itself.
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
   the public API.
@@ -60,6 +66,7 @@ All paths are under `/{municipalityId}`.
 | `GET /resource-allocations`                                                  | FC `ResourceAllocations`                                                                                                   |
 | `GET /services`                                                              | FC `Services`                                                                                                              |
 | `GET /users`                                                                 | FC `Users/GetUsers`                                                                                                        |
+| `GET /access-log/objects`, `/references`, `/users`                           | The service's own `access_log` table, one key at a time, newest first. By object leaves out the references                 |
 | `POST /professional-web/exchange`                                            | [ProfessionalWeb](integrations/lifecare-professionalweb.md) api2, passed through                                           |
 | `GET /professional-web/services/{serviceId}/reminders`                       | ProfessionalWeb `api2/Reminders/ListRemindersByServiceId`                                                                  |
 | `GET /professional-web/services/{serviceId}/reminders/proposal`              | ProfessionalWeb `api2/Reminders/GetProposalForService`                                                                     |

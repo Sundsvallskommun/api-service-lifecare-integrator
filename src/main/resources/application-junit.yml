@@ -22,6 +22,16 @@ integration:
     cache-time-to-live: PT5M
     cache-maximum-size: 500
 spring:
+  datasource:
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    url: jdbc:tc:mariadb:10.6:///junittest
+  jpa:
+    properties:
+      jakarta:
+        persistence:
+          schema-generation:
+            database:
+              action: validate
   security:
     oauth2:
       client:

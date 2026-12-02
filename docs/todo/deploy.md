@@ -12,5 +12,7 @@ What every environment needs before the changes since 2026-11-19 can start there
   `lifecare-ec error: …` and `lifecare-fc error: …`.
 - Every client sends a JWT from WSO2 in `Authorization` and the user in `X-Sent-By` (`<value>; type=<type>`). Calls
   without them are refused with 401 and 400 since 2026-12-02, api-service-caremanagement included.
+- Give the service a MariaDB database: `spring.datasource.url`, `username` and `password`. Flyway creates the
+  `access_log` table at startup, and `GET /person` answers 503 while the database cannot be written.
 
 Done when every environment runs the new configuration. Then delete this file.

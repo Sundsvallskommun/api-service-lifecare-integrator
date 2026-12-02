@@ -35,6 +35,9 @@ tags:
 - name: ProfessionalWeb calculations
   description: "Lifecare ProfessionalWeb calculations (beräkningar), with Lifecare's\
     \ JSON passed through untouched"
+- name: Access log
+  description: "Who accessed which Lifecare object, read one key at a time within\
+    \ a municipality"
 - name: ProfessionalWeb payments
   description: "Lifecare ProfessionalWeb payments (utbetalningar), payees and households,\
     \ with Lifecare's JSON passed through untouched"
@@ -88,6 +91,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -173,6 +185,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -259,6 +280,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "204":
           description: Removed
@@ -340,6 +370,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -426,6 +465,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -525,6 +573,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -611,6 +668,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -710,6 +776,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -795,6 +870,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -893,6 +977,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -978,6 +1071,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1075,6 +1177,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "204":
           description: Removed
@@ -1157,6 +1268,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1256,6 +1376,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1355,6 +1484,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1445,6 +1583,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1535,6 +1682,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1625,6 +1781,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1716,6 +1881,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1812,6 +1986,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1869,6 +2052,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -1960,6 +2152,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2043,6 +2244,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2126,6 +2336,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2209,6 +2428,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2352,6 +2580,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -2407,6 +2644,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2531,6 +2777,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -2586,6 +2841,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           application/json:
@@ -2656,6 +2920,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       requestBody:
         content:
           multipart/form-data:
@@ -2768,6 +3041,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -2881,6 +3163,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -2999,6 +3290,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -3064,6 +3364,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3149,6 +3458,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3234,6 +3552,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3319,6 +3646,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3404,6 +3740,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3490,6 +3835,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3585,6 +3939,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3670,6 +4033,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3778,6 +4150,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3863,6 +4244,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -3948,6 +4338,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4031,6 +4430,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4118,6 +4526,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4204,6 +4621,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4290,6 +4716,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's PDF
@@ -4377,6 +4812,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4464,6 +4908,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's PDF
@@ -4550,6 +5003,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4636,6 +5098,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's PDF
@@ -4723,6 +5194,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Lifecare's answer
@@ -4805,6 +5285,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -4814,6 +5303,12 @@ paths:
                 $ref: "#/components/schemas/Person"
         "404":
           description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4922,6 +5417,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5039,6 +5543,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5156,6 +5669,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5274,6 +5796,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5337,6 +5868,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5418,6 +5958,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5515,6 +6064,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5590,6 +6148,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5657,6 +6224,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5720,6 +6296,15 @@ paths:
         schema:
           type: string
         example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
       responses:
         "200":
           description: Successful operation
@@ -5733,6 +6318,295 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/access-log/users:
+    get:
+      tags:
+      - Access log
+      description: "Get what one user has accessed in every calling system, newest\
+        \ first. The user is matched regardless of case and type"
+      operationId: getByUser
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: user
+        in: query
+        description: "The user as sent in X-Sent-By, without the type"
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: joe01doe
+      - name: page
+        in: query
+        description: Page number
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number
+          examples:
+          - 1
+          minimum: 1
+      - name: limit
+        in: query
+        description: Result size per page. Maximum allowed value is dynamically configured
+        required: false
+        schema:
+          type: integer
+          format: int32
+          description: Result size per page. Maximum allowed value is dynamically
+            configured
+          examples:
+          - 15
+          minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedAccessLogResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/access-log/references:
+    get:
+      tags:
+      - Access log
+      description: "Get the accesses a calling system made under one reference, newest\
+        \ first, whichever system sent it"
+      operationId: getByReference
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: reference
+        in: query
+        description: The reference the calling system sent in X-Reference
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: ERRAND-42
+      - name: page
+        in: query
+        description: Page number
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number
+          examples:
+          - 1
+          minimum: 1
+      - name: limit
+        in: query
+        description: Result size per page. Maximum allowed value is dynamically configured
+        required: false
+        schema:
+          type: integer
+          format: int32
+          description: Result size per page. Maximum allowed value is dynamically
+            configured
+          examples:
+          - 15
+          minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedAccessLogResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/access-log/objects:
+    get:
+      tags:
+      - Access log
+      description: "Get the accesses to one Lifecare object, newest first. The answer\
+        \ leaves out the references"
+      operationId: getByObject
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: source
+        in: query
+        description: The care area the object was given out by
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: FAMILY_CARE
+      - name: type
+        in: query
+        description: The kind of object
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: DECISION
+      - name: id
+        in: query
+        description: "The object's id in Lifecare, or the partyId for a person"
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: 12345
+      - name: page
+        in: query
+        description: Page number
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number
+          examples:
+          - 1
+          minimum: 1
+      - name: limit
+        in: query
+        description: Result size per page. Maximum allowed value is dynamically configured
+        required: false
+        schema:
+          type: integer
+          format: int32
+          description: Result size per page. Maximum allowed value is dynamically
+            configured
+          examples:
+          - 15
+          minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedAccessLogResponse"
         "400":
           description: Bad request
           content:
@@ -5828,7 +6702,13 @@ components:
           type: boolean
         float:
           type: boolean
+        binary:
+          type: boolean
         container:
+          type: boolean
+        number:
+          type: boolean
+        valueNode:
           type: boolean
         missingNode:
           type: boolean
@@ -5844,36 +6724,30 @@ components:
           - OBJECT
           - POJO
           - STRING
-        valueNode:
-          type: boolean
         integralNumber:
           type: boolean
         floatingPointNumber:
           type: boolean
-        bigDecimal:
-          type: boolean
         bigInteger:
           type: boolean
-        binary:
-          type: boolean
-        number:
+        bigDecimal:
           type: boolean
         pojo:
           type: boolean
-        short:
-          type: boolean
-        int:
-          type: boolean
-        long:
-          type: boolean
         string:
           type: boolean
+        double:
+          type: boolean
         boolean:
+          type: boolean
+        short:
+          type: boolean
+        long:
           type: boolean
         textual:
           type: boolean
           deprecated: true
-        double:
+        int:
           type: boolean
         embeddedValue:
           type: boolean
@@ -7852,4 +8726,84 @@ components:
           description: The name of the organization
           examples:
           - Vuxenenheten
+    AccessLogEntry:
+      type: object
+      description: One access to a Lifecare object by a user in a calling system
+      properties:
+        created:
+          type: string
+          format: date-time
+          description: When the access happened
+          examples:
+          - 2026-12-02T10:15:30.123+01:00
+        action:
+          type: string
+          description: What the call did to the object
+          examples:
+          - READ
+        source:
+          type: string
+          description: The care area the object was given out by
+          examples:
+          - FAMILY_CARE
+        objectType:
+          type: string
+          description: The kind of object
+          examples:
+          - DECISION
+        objectId:
+          type: string
+          description: "The object's id in Lifecare, or the partyId for a person"
+          examples:
+          - "12345"
+        partyId:
+          type: string
+          description: "Party id of the person the data is about, when the call named\
+            \ them"
+          examples:
+          - 81471222-5798-11e9-ae24-57fa13b361e1
+        serviceId:
+          type: string
+          description: "Id of the service the object belongs to, when known"
+          examples:
+          - "42"
+        view:
+          type: string
+          description: "What a read of a service or a person showed, when it was not\
+            \ the object itself"
+          examples:
+          - DECISION_PROPOSAL
+        clientId:
+          type: string
+          description: The calling system
+          examples:
+          - caremanagement
+        user:
+          type: string
+          description: The user in the calling system
+          examples:
+          - joe01doe
+        userType:
+          type: string
+          description: The type of the user
+          examples:
+          - adAccount
+        reference:
+          type: string
+          description: "The calling system's own reference, such as an errand id.\
+            \ Left out when reading by object"
+          examples:
+          - ERRAND-42
+    PagedAccessLogResponse:
+      type: object
+      description: "A paged list of accesses to Lifecare objects, newest first"
+      properties:
+        accessLogEntries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessLogEntry"
+            description: The accesses on this page
+        _meta:
+          $ref: "#/components/schemas/PagingMetaData"
+          readOnly: true
   securitySchemes: {}
