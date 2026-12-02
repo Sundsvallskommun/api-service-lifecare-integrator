@@ -12,8 +12,9 @@ One rule for every list is easier for a client than two. It can iterate any list
 
 ## Decision
 
-Every list in a response is a list, never `null`. When Lifecare sends `null` or leaves the field out, the response
-holds `[]`.
+Every list in a response the service maps is a list, never `null`. When Lifecare sends `null` or leaves the field
+out, the response holds `[]`. This covers the ElderlyCare and FamilyCare responses. The ProfessionalWeb resources
+pass Lifecare's JSON through unmapped, so a list there arrives as Lifecare sent it, `null` included.
 
 Each mapper method that maps a list starts with `Optional.ofNullable(list).orElse(emptyList()).stream()`. A single
 object that is missing still maps to `null`.

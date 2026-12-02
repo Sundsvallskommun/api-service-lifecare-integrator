@@ -8,7 +8,10 @@ dept44 asks for scheduled jobs to run through `@Dept44Scheduled`. That annotatio
 a `JdbcTemplateLockProvider` on the service's `DataSource`, so that only one instance runs a job at a time.
 
 `ProfessionalWebKeepAlive` pings Lifecare's Heartbeat every `keep-alive-interval` so the ProfessionalWeb session does
-not time out while idle. Each instance holds its own session in memory (`ProfessionalWebSession`). The service has no
+not time out while idle. It pings only while the instance holds a session. A session past its `session-ttl`, counted from sign-in, is
+dropped instead of pinged. A client call that finds the session past its `session-ttl` drops it too and signs in
+again. The keep-alive itself never signs in. A
+failed ping is logged and changes nothing. Each instance holds its own session in memory (`ProfessionalWebSession`). The service has no
 database.
 
 ## Decision

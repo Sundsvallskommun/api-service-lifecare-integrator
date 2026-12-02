@@ -4,8 +4,8 @@ Lifecare Integrator exposes Lifecare (TietoEvry's care management system) to the
 reads from and writes to two Lifecare APIs, elderly care (EC) and family care (FC), and passes calls through to
 Lifecare's internal ProfessionalWeb surface.
 
-TODO: list the services that call this one. The only one known from the code is api-service-caremanagement
-(ProfessionalWeb exchange).
+TODO: list the services that call this one. The only one known is api-service-caremanagement, which calls the
+dedicated ProfessionalWeb resources and not exchange.
 
 ## Layers
 
@@ -17,21 +17,24 @@ TODO: list the services that call this one. The only one known from the code is 
 
 ## Cross-cutting rules
 
-- **Persons are identified by partyId only.** Every person-scoped call resolves partyId → personnummer through
-  [Party](integrations/party.md) before it calls Lifecare. The personnummer never appears in the public API.
+- **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
+  [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
+  the public API.
 - **One failing source does not fail the decision list.** The other sources' decisions are returned, and the failing
   source is reported as `UNAVAILABLE`. See `DecisionService`.
 - **A decision belonging to another person is reported as not found**, never as forbidden, since a forbidden answer
   would confirm that the id exists. See `DecisionService`.
 - **Lifecare's error messages are kept.** Lifecare answers in ASP.NET's `{"Message": "…"}`, not RFC 9457.
-  `LifecareErrorDecoder` carries the message on as the problem's `detail`.
-- **A list in a response is never null.** A missing list from Lifecare becomes `[]`, see
-  [adr/0001](adr/0001-empty-lists-instead-of-null.md).
+  `LifecareErrorDecoder` carries the message on as the problem's `detail`, and `ProfessionalWebErrorDecoder` does the
+  same for ProfessionalWeb, see [adr/0007](adr/0007-aspectj-for-the-circuit-breakers.md).
+- **A list in a mapped response is never null.** A missing list from Lifecare becomes `[]`, see
+  [adr/0001](adr/0001-empty-lists-instead-of-null.md). ProfessionalWeb answers are not mapped and keep Lifecare's
+  `null`.
 - **The ProfessionalWeb resources pass JSON through untouched in both directions.** Lifecare's answer is returned as
   it came, and a client's body is sent to Lifecare as it came, personnummer included. They map Lifecare's refusals to
   problems, see [ProfessionalWeb](integrations/lifecare-professionalweb.md). Exchange returns every answer as data
   instead.
-- **ProfessionalWeb traffic is never logged.** It carries personnummer and free text in both directions, so its paths
+- **ProfessionalWeb traffic is never written to the HTTP log.** It carries personnummer and free text in both directions, so its paths
   are excluded from logbook in `application.yml`.
 
 ## Endpoints and their sources
