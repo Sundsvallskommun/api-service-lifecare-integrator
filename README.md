@@ -52,8 +52,13 @@ Architecture and integration notes are in [docs/](docs/README.md).
 ### Example Request
 
 ```bash
-curl -X GET "http://localhost:8080/2281/person?partyId=81471222-5798-11e9-ae24-57fa13b361e1"
+curl -X GET "http://localhost:8080/2281/person?partyId=81471222-5798-11e9-ae24-57fa13b361e1" \
+  -H "Authorization: Bearer <JWT from WSO2>" \
+  -H "X-Sent-By: joe01doe; type=adAccount"
 ```
+
+Every call needs a JWT whose `sub` names the calling system, and the user in `X-Sent-By`. Without them the service
+answers 401 and 400.
 
 ## Configuration
 

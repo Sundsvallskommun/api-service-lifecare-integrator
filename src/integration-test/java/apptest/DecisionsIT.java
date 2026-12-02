@@ -2,7 +2,6 @@ package apptest;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
@@ -11,7 +10,7 @@ import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
 
 @WireMockAppTestSuite(files = "classpath:/DecisionsIT/", classes = Application.class)
-class DecisionsIT extends AbstractAppTest {
+class DecisionsIT extends CallerAppTest {
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String RESPONSE_FILE = "response.json";

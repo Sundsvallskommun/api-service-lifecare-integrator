@@ -3,7 +3,6 @@ package apptest;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
@@ -13,7 +12,7 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
 
 @WireMockAppTestSuite(files = "classpath:/DocumentsIT/", classes = Application.class)
-class DocumentsIT extends AbstractAppTest {
+class DocumentsIT extends CallerAppTest {
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String RESPONSE_FILE = "response.json";

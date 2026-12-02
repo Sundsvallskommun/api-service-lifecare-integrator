@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-02
+
+- Refuse calls without a JWT naming the calling system (401) or without the user in `X-Sent-By` (400).
+
 ## 2026-11-27
 
 - Rework the source statuses and the date window in `DecisionService`.

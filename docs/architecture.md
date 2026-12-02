@@ -17,6 +17,10 @@ dedicated ProfessionalWeb resources and not exchange.
 
 ## Cross-cutting rules
 
+- **Every call names the calling system and the user.** `CallerInterceptor` refuses a call to the service's own
+  resources with 401 unless `Authorization` holds a JWT with a `sub`, and with 400 unless `X-Sent-By` holds
+  `<value>; type=<type>`, before Lifecare is called. The gateway signs the JWT, so its signature is not checked.
+  Actuator and the API documentation need neither, see [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
   the public API.

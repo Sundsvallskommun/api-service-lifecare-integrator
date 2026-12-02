@@ -1,6 +1,6 @@
 # 0008 The service logs who accessed which Lifecare object
 
-**Status:** proposed, 2026-12-02
+**Status:** accepted, 2026-12-02
 
 ## Context
 
@@ -82,6 +82,7 @@ Lifecare data is about.
 
 14. The log is read within one municipality, one key at a time: one object, one reference or one user. Every answer
     carries the time, the action, the object, the calling system and the user of each row.
+
     - Reading by object does not return references.
     - Reading by reference returns every row with that reference, whichever system sent it. Two systems are unlikely
       to use the same reference, and the service does not guard against it.
@@ -89,7 +90,9 @@ Lifecare data is about.
       can show which errand each access was made for.
 
     Any calling system may read any key. Reading the log is not logged.
+
 15. The rows are kept in the service's own MariaDB database, created by Flyway. Nothing is purged for now.
+
 16. Exchange is not logged. It is being removed. Until then it still needs the JWT and `X-Sent-By` like every call.
 
 ## Consequences
@@ -119,3 +122,4 @@ Lifecare data is about.
 - The requirements drawn from this record set the mapping of each endpoint to its source, type, id and view, the
   table, the read API, the header name, how `X-Sent-By` is stored and matched, and the status of a read that cannot
   be logged.
+
