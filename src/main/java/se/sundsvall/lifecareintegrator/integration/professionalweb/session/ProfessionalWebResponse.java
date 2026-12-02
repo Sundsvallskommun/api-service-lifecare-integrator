@@ -47,10 +47,6 @@ public record ProfessionalWebResponse(int status, HttpHeaders headers, byte[] bo
 			+ ", uri=" + uri + "]";
 	}
 
-	public boolean isSuccess() {
-		return status >= 200 && status < 300;
-	}
-
 	public Optional<String> location() {
 		return headers.firstValue("Location");
 	}

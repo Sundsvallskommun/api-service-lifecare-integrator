@@ -17,9 +17,8 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalW
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 
 /**
- * Plain OkHttp for sign-in, the module bootstrap and exchange: their forms and redirects cross hosts read off the
- * pages,
- * which a Feign client cannot follow. Every status is returned rather than thrown, and no body is logged, since it may
+ * Plain OkHttp for sign-in and the module bootstrap: their forms and redirects cross hosts read off the pages, which a
+ * Feign client cannot follow. Every status is returned rather than thrown, and no body is logged, since it may
  * hold personal data or credentials.
  */
 @Component

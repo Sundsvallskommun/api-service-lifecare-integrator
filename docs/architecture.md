@@ -5,15 +5,15 @@ reads from and writes to two Lifecare APIs, elderly care (EC) and family care (F
 Lifecare's internal ProfessionalWeb surface.
 
 TODO: list the services that call this one. The only one known is api-service-caremanagement, which calls the
-dedicated ProfessionalWeb resources and not exchange.
+dedicated ProfessionalWeb resources.
 
 ## Layers
 
-|    Layer    |    Package    |                                                                                                                                                                                                        Role                                                                                                                                                                                                         |
-|-------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| API         | `api`         | REST resources and the public model. Everything is scoped by `{municipalityId}`                                                                                                                                                                                                                                                                                                                                     |
-| Service     | `service`     | `DecisionService` merges decisions across sources. `FamilyCareService` handles all other FC operations. `ProfessionalWebService` backs every ProfessionalWeb resource except exchange, which calls `ProfessionalWebExchange` directly. It checks bodies and ids before it calls Lifecare through `ProfessionalWebIntegration`. `AccessLogService` writes and reads the access log. Mappers live in `service/mapper` |
-| Integration | `integration` | One package per external system, see [integrations/](integrations/). `integration/db` holds the access log table, created by Flyway in the service's own MariaDB                                                                                                                                                                                                                                                    |
+|    Layer    |    Package    |                                                                                                                                                                        Role                                                                                                                                                                         |
+|-------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| API         | `api`         | REST resources and the public model. Everything is scoped by `{municipalityId}`                                                                                                                                                                                                                                                                     |
+| Service     | `service`     | `DecisionService` merges decisions across sources. `FamilyCareService` handles all other FC operations. `ProfessionalWebService` backs every ProfessionalWeb resource. It checks bodies and ids before it calls Lifecare through `ProfessionalWebIntegration`. `AccessLogService` writes and reads the access log. Mappers live in `service/mapper` |
+| Integration | `integration` | One package per external system, see [integrations/](integrations/). `integration/db` holds the access log table, created by Flyway in the service's own MariaDB                                                                                                                                                                                    |
 
 ## Cross-cutting rules
 
@@ -46,8 +46,7 @@ dedicated ProfessionalWeb resources and not exchange.
   `null`.
 - **The ProfessionalWeb resources pass JSON through untouched in both directions.** Lifecare's answer is returned as
   it came, and a client's body is sent to Lifecare as it came, personnummer included. They map Lifecare's refusals to
-  problems, see [ProfessionalWeb](integrations/lifecare-professionalweb.md). Exchange returns every answer as data
-  instead.
+  problems, see [ProfessionalWeb](integrations/lifecare-professionalweb.md).
 - **ProfessionalWeb traffic is never written to the HTTP log.** It carries personnummer and free text in both directions, so its paths
   are excluded from logbook in `application.yml`.
 
@@ -71,7 +70,6 @@ All paths are under `/{municipalityId}`.
 | `GET /services`                                                              | FC `Services`                                                                                                              |
 | `GET /users`                                                                 | FC `Users/GetUsers`                                                                                                        |
 | `GET /access-log/objects`, `/references`, `/users`                           | The service's own `access_log` table, one key at a time, newest first. By object leaves out the references                 |
-| `POST /professional-web/exchange`                                            | [ProfessionalWeb](integrations/lifecare-professionalweb.md) api2, passed through                                           |
 | `GET /professional-web/services/{serviceId}/reminders`                       | ProfessionalWeb `api2/Reminders/ListRemindersByServiceId`                                                                  |
 | `GET /professional-web/services/{serviceId}/reminders/proposal`              | ProfessionalWeb `api2/Reminders/GetProposalForService`                                                                     |
 | `GET /professional-web/reminders/{reminderId}`                               | ProfessionalWeb `api2/Reminders/GetReminderEditComposite`                                                                  |

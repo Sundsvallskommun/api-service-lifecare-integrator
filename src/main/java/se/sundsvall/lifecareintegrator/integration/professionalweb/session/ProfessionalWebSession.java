@@ -85,10 +85,6 @@ public class ProfessionalWebSession {
 		}
 	}
 
-	public void absorb(final ProfessionalWebResponse response) {
-		absorbSetCookies(response.setCookies());
-	}
-
 	public void absorbSetCookies(final Collection<String> setCookies) {
 		cookies.absorbSetCookie(List.copyOf(setCookies));
 	}

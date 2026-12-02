@@ -18,7 +18,7 @@ validation rule either way.
 
 Keep one resource class per area, named in the singular, such as `ProfessionalWebPaymentResource` and
 `ProfessionalWebJobStimulusResource`, each with its own `@Tag`, as dept44 and the FamilyCare resources here do.
-Exchange is not an area and keeps its own resource until it is removed. Endpoints that are not an area of their own sit with the area they serve: payees
+Exchange was not an area and kept its own resource until it was removed on 2026-12-02. Endpoints that are not an area of their own sit with the area they serve: payees
 and the household check with payments, journal notes with documents, decision code reasons with decisions.
 
 Keep all the ProfessionalWeb integration tests in one class, `ProfessionalWebIT`, with one test per endpoint. A new

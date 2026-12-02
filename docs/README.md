@@ -22,6 +22,5 @@ Getting started and configuration are in the [root README](../README.md). The AP
 | [todo/deploy.md](todo/deploy.md)                                                                                     | Configuration every environment needs before the next deploy                    |
 | [todo/bugs.md](todo/bugs.md)                                                                                         | Known bugs                                                                      |
 | [todo/decisions-needed.md](todo/decisions-needed.md)                                                                 | Behaviour that needs a decision before it changes                               |
-| [todo/cleanup.md](todo/cleanup.md)                                                                                   | Code, tests and documentation to simplify or correct                            |
 
 Ownership, environments and contacts: Confluence. TODO: link to the service page.

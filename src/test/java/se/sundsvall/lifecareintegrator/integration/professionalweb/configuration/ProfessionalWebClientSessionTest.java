@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.support.SpringMvcContract;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebClient;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.legacy.ProfessionalWebExchange;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebHttp;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebSession;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebSignIn;
@@ -53,7 +52,6 @@ class ProfessionalWebClientSessionTest {
 	private static final String LIFECARE_JSON = "{\"id\":42,\"unknownField\":{\"nested\":[1,2]},\"personnummer\":\"191212121212\"}";
 
 	private WireMockServer wireMock;
-	private ProfessionalWebExchange exchange;
 	private ProfessionalWebClient client;
 
 	@BeforeEach
@@ -63,7 +61,6 @@ class ProfessionalWebClientSessionTest {
 		final var properties = properties(wireMock.baseUrl() + "/");
 		final var http = http();
 		final var session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC());
-		exchange = new ProfessionalWebExchange(properties, session, http);
 		client = client(properties, session, wireMock.baseUrl());
 		stubSignIn();
 	}
@@ -268,20 +265,6 @@ class ProfessionalWebClientSessionTest {
 
 		assertThat(events).extracting(ILoggingEvent::getFormattedMessage)
 			.noneMatch(message -> message.contains("191212121212") || message.contains("unknownField"));
-	}
-
-	@Test
-	void resourceReadThenExchangeShareOneSession() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(okJson(LIFECARE_JSON)));
-		wireMock.stubFor(get(urlPathEqualTo("/WESE.FC.ProfessionalWeb/api2/Thing/Get")).willReturn(okJson("{}")));
-
-		client.listRemindersByServiceId(42);
-		final var response = exchange.exchange("GET", "api2/Thing/Get", Map.of(), null);
-
-		assertThat(response.status()).isEqualTo(200);
-		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo("/WESE.FC.ProfessionalWeb/api2/Thing/Get"))
-			.withHeader("X-LEGACY-TOKEN", equalTo("tok")));
 	}
 
 	private void stubFirstAnswerThenJson(final ResponseDefinitionBuilder first) {

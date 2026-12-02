@@ -93,7 +93,8 @@ Lifecare data is about.
 
 15. The rows are kept in the service's own MariaDB database, created by Flyway. Nothing is purged for now.
 
-16. Exchange is not logged. It is being removed. Until then it still needs the JWT and `X-Sent-By` like every call.
+16. Exchange, the old ProfessionalWeb pass-through, is not logged. It was removed on 2026-12-02, before the log
+    covered ProfessionalWeb.
 
 ## Consequences
 
@@ -113,7 +114,6 @@ Lifecare data is about.
   user finds only the name asked for.
 - The log grows without limit, and it holds partyIds and user accounts with no end date. That belongs in the
   register of processing activities.
-- A client that still calls exchange is not logged for those calls.
 - api-service-caremanagement can remove `LifecareAccessRecorder`, which logs its Lifecare accesses. It keeps its own
   log of its own HTTP requests. It reads an errand's Lifecare accesses from this log by reference, and its follow-up
   of one user combines this log, read by user, with its own.
