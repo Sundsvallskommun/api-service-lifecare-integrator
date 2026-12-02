@@ -36,6 +36,11 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_LSS;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 
 @ExtendWith(MockitoExtension.class)
 class DecisionServiceTest {
@@ -59,6 +64,9 @@ class DecisionServiceTest {
 
 	@Mock
 	private EmployeeIntegration employeeIntegrationMock;
+
+	@Mock
+	private AccessLogService accessLogServiceMock;
 
 	@InjectMocks
 	private DecisionService decisionService;
@@ -93,6 +101,12 @@ class DecisionServiceTest {
 
 		// No bounds: FC is asked for everything
 		verify(familyCareIntegrationMock).getAllDecisions(PERSON_NUMBER, LocalDate.parse("1900-01-01"), LocalDate.parse("2100-12-31"));
+
+		// Every decision given out is logged under its own source
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(ELDERLY_CARE_LSS, DECISION, "2", PARTY_ID, null, null),
+			new AccessedObject(FAMILY_CARE, DECISION, "3", PARTY_ID, null, null),
+			new AccessedObject(ELDERLY_CARE_SOL, DECISION, "1", PARTY_ID, null, null)));
 	}
 
 	/**
@@ -226,6 +240,7 @@ class DecisionServiceTest {
 				tuple("ELDERLY_CARE", "SOL", "OK"),
 				tuple("ELDERLY_CARE", "LSS", "OK"),
 				tuple("FAMILY_CARE", null, "UNAVAILABLE"));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(ELDERLY_CARE_SOL, DECISION, "1", PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -394,6 +409,7 @@ class DecisionServiceTest {
 		verify(elderlyCareIntegrationMock).getSolDecision(DECISION_ID);
 		verifyNoMoreInteractions(elderlyCareIntegrationMock);
 		verifyNoInteractions(familyCareIntegrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(ELDERLY_CARE_SOL, DECISION, DECISION_ID, PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -505,6 +521,9 @@ class DecisionServiceTest {
 			.extracting(RelatedPerson::getPartyId, RelatedPerson::getCoApplicant)
 			.containsExactly(tuple(RELATED_PARTY_ID, true));
 		assertThat(result.toString()).doesNotContain(RELATED_PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(FAMILY_CARE, DECISION, "1001", PARTY_ID, null, null),
+			new AccessedObject(FAMILY_CARE, PERSON, RELATED_PARTY_ID, PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -551,6 +570,7 @@ class DecisionServiceTest {
 
 		// Verify
 		assertThat(exception.getStatus()).isEqualTo(NOT_FOUND);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test

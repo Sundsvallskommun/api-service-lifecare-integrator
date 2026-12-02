@@ -2596,6 +2596,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedCalculationResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -2793,6 +2799,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedActualisationResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -3179,6 +3191,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedServiceResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -3306,6 +3324,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedResourceAllocationResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -5433,6 +5457,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedPaymentResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -5559,6 +5589,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedInvestigationResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -5685,6 +5721,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PagedExecutionResponse"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -5885,6 +5927,12 @@ paths:
               schema:
                 type: string
                 format: byte
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -5981,7 +6029,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: Party is refused at once while its circuit breaker is open
+          description: "Party is refused at once while its circuit breaker is open,\
+            \ or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6093,8 +6142,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6166,6 +6215,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Contact"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -6240,6 +6295,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CalculationProposal"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -6312,6 +6373,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ActualisationProposal"
+        "503":
+          description: "The access could not be logged, so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "404":
           description: Not found
           content:
@@ -6716,7 +6783,15 @@ components:
           type: boolean
         container:
           type: boolean
-        integralNumber:
+        binary:
+          type: boolean
+        floatingPointNumber:
+          type: boolean
+        bigDecimal:
+          type: boolean
+        bigInteger:
+          type: boolean
+        valueNode:
           type: boolean
         nodeType:
           type: string
@@ -6730,37 +6805,29 @@ components:
           - OBJECT
           - POJO
           - STRING
-        floatingPointNumber:
-          type: boolean
-        bigInteger:
-          type: boolean
-        valueNode:
-          type: boolean
-        bigDecimal:
-          type: boolean
         missingNode:
           type: boolean
-        binary:
+        integralNumber:
           type: boolean
         number:
+          type: boolean
+        boolean:
+          type: boolean
+        pojo:
+          type: boolean
+        double:
           type: boolean
         string:
           type: boolean
         short:
           type: boolean
-        double:
-          type: boolean
         int:
+          type: boolean
+        long:
           type: boolean
         textual:
           type: boolean
           deprecated: true
-        boolean:
-          type: boolean
-        pojo:
-          type: boolean
-        long:
-          type: boolean
         embeddedValue:
           type: boolean
     ProfessionalWebExchangeRequest:

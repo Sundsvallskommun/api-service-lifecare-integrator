@@ -2,16 +2,27 @@ package apptest;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.jdbc.Sql;
 import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static net.javacrumbs.jsonunit.core.Option.IGNORING_ARRAY_ORDER;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_LSS;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 
 @WireMockAppTestSuite(files = "classpath:/DecisionsIT/", classes = Application.class)
+@Sql("/db/scripts/truncate.sql")
 class DecisionsIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
@@ -21,6 +32,9 @@ class DecisionsIT extends AbstractAppTest {
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String RESPONSE_FILE = "response.json";
+
+	@Autowired
+	private AccessLogRepository accessLogRepository;
 
 	@Test
 	void test01_getDecisions() {
@@ -33,6 +47,15 @@ class DecisionsIT extends AbstractAppTest {
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.filteredOn(entity -> entity.getObjectType() == DECISION)
+			.extracting(AccessLogEntity::getSource, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
+			.containsExactlyInAnyOrder(
+				tuple(ELDERLY_CARE_SOL, "1001", PARTY_ID),
+				tuple(ELDERLY_CARE_LSS, "2002", PARTY_ID),
+				tuple(ELDERLY_CARE_LSS, "2003", PARTY_ID),
+				tuple(FAMILY_CARE, "3003", PARTY_ID));
 	}
 
 	@Test

@@ -46,6 +46,7 @@ public class AccessLogService {
 
 		final var caller = Caller.current();
 		final var entities = objects.stream()
+			.distinct()
 			.map(object -> toAccessLogEntity(municipalityId, READ, object, caller))
 			.toList();
 		try {
@@ -58,6 +59,11 @@ public class AccessLogService {
 
 	public void logWrite(final String municipalityId, final AccessAction action, final AccessedObject object) {
 		final var caller = Caller.current();
+		if (object.objectId() == null) {
+			LOG.error("Could not log {} of {} {} by {} with reference {}: Lifecare answered without an id",
+				action, object.source(), object.type(), caller.clientId(), caller.reference());
+			return;
+		}
 		try {
 			repository.save(toAccessLogEntity(municipalityId, action, object, caller));
 		} catch (final RuntimeException e) {

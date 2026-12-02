@@ -62,6 +62,7 @@ class PersonResource {
 	@GetMapping(path = "/contacts", produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get the contacts attached to a person.", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+		@ApiResponse(responseCode = "503", description = "The access could not be logged, so the answer is withheld", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<List<Contact>> getContacts(

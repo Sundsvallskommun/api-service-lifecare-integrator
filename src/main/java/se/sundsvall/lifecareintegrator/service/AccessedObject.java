@@ -20,6 +20,10 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.
 public record AccessedObject(AccessSource source, AccessObjectType type, String objectId, String partyId, String serviceId, AccessView view) {
 
 	public static AccessedObject toFamilyCarePerson(final String partyId) {
-		return new AccessedObject(FAMILY_CARE, PERSON, partyId, partyId, null, null);
+		return toFamilyCarePerson(partyId, null);
+	}
+
+	public static AccessedObject toFamilyCarePerson(final String partyId, final AccessView view) {
+		return new AccessedObject(FAMILY_CARE, PERSON, partyId, partyId, null, view);
 	}
 }

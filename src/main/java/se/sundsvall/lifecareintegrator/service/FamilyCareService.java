@@ -22,8 +22,10 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.PagedResourceAllocat
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedServiceResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Person;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
+import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.ActualisationMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.CalculationMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.CaseDataMapper;
@@ -34,6 +36,14 @@ import se.sundsvall.lifecareintegrator.service.mapper.RequestMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
 import static java.util.Collections.emptyList;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.ACTUALISATION_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 
 /**
  * All single-source family care (FC) operations. Every person-scoped operation resolves the public partyId to a person
@@ -61,13 +71,17 @@ public class FamilyCareService {
 
 	public List<Contact> getContacts(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
-		return PersonMapper.toContacts(familyCareIntegration.getContacts(personNumber));
+		final var contacts = PersonMapper.toContacts(familyCareIntegration.getContacts(personNumber));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toContactObjects(contacts, partyId));
+		return contacts;
 	}
 
 	public PagedActualisationResponse getActualisations(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return ActualisationMapper.toActualisations(familyCareIntegration.getActualisations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = ActualisationMapper.toActualisations(familyCareIntegration.getActualisations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toActualisationObjects(response.actualisations(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedCalculationResponse getCalculations(final String municipalityId, final PeriodParameters parameters) {
@@ -75,37 +89,49 @@ public class FamilyCareService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
 		final var calculations = familyCareIntegration.getCalculations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending());
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, CalculationMapper.collectPersonNumbers(calculations));
-		return CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber);
+		final var response = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber);
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(response.calculations(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedPaymentResponse getPayments(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return CaseDataMapper.toPayments(familyCareIntegration.getPayments(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = CaseDataMapper.toPayments(familyCareIntegration.getPayments(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toPaymentObjects(response.payments(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedInvestigationResponse getInvestigations(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return CaseDataMapper.toInvestigations(familyCareIntegration.getInvestigations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = CaseDataMapper.toInvestigations(familyCareIntegration.getInvestigations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toInvestigationObjects(response.investigations(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedServiceResponse getServices(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return CaseDataMapper.toCaseServices(familyCareIntegration.getServices(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = CaseDataMapper.toCaseServices(familyCareIntegration.getServices(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toServiceObjects(response.services(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedExecutionResponse getExecutions(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return CaseDataMapper.toExecutions(familyCareIntegration.getExecutions(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = CaseDataMapper.toExecutions(familyCareIntegration.getExecutions(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toExecutionObjects(response.executions(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedResourceAllocationResponse getResourceAllocations(final String municipalityId, final PeriodParameters parameters) {
 		final var window = DateWindow.of(parameters.getFrom(), parameters.getTo());
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, parameters.getPartyId());
-		return CaseDataMapper.toResourceAllocations(familyCareIntegration.getResourceAllocations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		final var response = CaseDataMapper.toResourceAllocations(familyCareIntegration.getResourceAllocations(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toResourceAllocationObjects(response.resourceAllocations(), parameters.getPartyId()));
+		return response;
 	}
 
 	public PagedDocumentResponse getDocuments(final String municipalityId, final PeriodParameters parameters) {
@@ -114,8 +140,10 @@ public class FamilyCareService {
 		return DocumentMapper.toDocuments(familyCareIntegration.getDocuments(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
 	}
 
-	public byte[] getDocumentContent(final String documentId) {
-		return familyCareIntegration.getDocumentContent(documentId);
+	public byte[] getDocumentContent(final String municipalityId, final String documentId) {
+		final var content = familyCareIntegration.getDocumentContent(documentId);
+		accessLogService.logReads(municipalityId, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, documentId, null, null, null)));
+		return content;
 	}
 
 	public List<Caseworker> getUsers(final Integer limit, final Integer offset,
@@ -125,19 +153,29 @@ public class FamilyCareService {
 
 	public ActualisationProposal getActualisationProposal(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
-		return ProposalMapper.toActualisationProposal(familyCareIntegration.getActualisationProposal(personNumber));
+		final var proposal = ProposalMapper.toActualisationProposal(familyCareIntegration.getActualisationProposal(personNumber));
+		if (proposal != null) {
+			accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId, ACTUALISATION_PROPOSAL)));
+		}
+		return proposal;
 	}
 
 	public Integer createActualisation(final String municipalityId, final CreateActualisationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
-		return familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
+		final var actualisationId = familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(ACTUALISATION, actualisationId, request.getPartyId(), request.getServiceId()));
+		return actualisationId;
 	}
 
 	public CalculationProposal getCalculationProposal(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 		final var proposal = familyCareIntegration.getCalculationProposal(personNumber);
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, ProposalMapper.collectPersonNumbers(proposal));
-		return ProposalMapper.toCalculationProposal(proposal, partyIdsByPersonNumber);
+		final var calculationProposal = ProposalMapper.toCalculationProposal(proposal, partyIdsByPersonNumber);
+		if (calculationProposal != null) {
+			accessLogService.logReads(municipalityId, List.of(AccessedObject.toFamilyCarePerson(partyId, CALCULATION_PROPOSAL)));
+		}
+		return calculationProposal;
 	}
 
 	public Integer createCalculation(final String municipalityId, final CreateCalculationRequest request) {
@@ -150,11 +188,18 @@ public class FamilyCareService {
 			.toList();
 		final var personNumbersByPartyId = partyIntegration.getPersonNumbers(municipalityId, memberPartyIds);
 
-		return familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));
+		final var calculationId = familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(CALCULATION, calculationId, request.getPartyId(), request.getServiceId()));
+		return calculationId;
 	}
 
-	public void addActualisationAttachment(final Integer actualisationId, final String documentType,
+	public void addActualisationAttachment(final String municipalityId, final Integer actualisationId, final String documentType,
 		final String senderType, final String title, final String senderName, final MultipartFile content) {
 		familyCareIntegration.addActualisationAttachment(actualisationId, documentType, senderType, title, senderName, content);
+		accessLogService.logWrite(municipalityId, UPDATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, String.valueOf(actualisationId), null, null, null));
+	}
+
+	private static AccessedObject toCreatedObject(final AccessObjectType type, final Integer id, final String partyId, final Integer serviceId) {
+		return new AccessedObject(FAMILY_CARE, type, Optional.ofNullable(id).map(String::valueOf).orElse(null), partyId, Optional.ofNullable(serviceId).map(String::valueOf).orElse(null), null);
 	}
 }

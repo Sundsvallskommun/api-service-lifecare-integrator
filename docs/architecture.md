@@ -24,9 +24,12 @@ dedicated ProfessionalWeb resources and not exchange.
   `X-Reference`, when sent, is the client's own reference for the call, at most 255 characters.
 - **Lifecare accesses are logged.** After Lifecare has answered, `AccessLogService` writes one row per object the
   answer gives out, with the calling system, the user and the reference, see
-  [adr/0008](adr/0008-access-log-for-lifecare-objects.md). A read whose rows cannot be written answers 503 and gives
-  nothing out. A write whose row cannot be written stands, and the failure goes to the application log. So far only
-  `GET /person` logs. The log is read through `/access-log`, which is not logged itself.
+  [adr/0008](adr/0008-access-log-for-lifecare-objects.md). An object given out twice in one answer is logged once. A
+  person embedded in an answer is logged only when the answer names them by partyId. A read whose rows cannot be
+  written answers 503 and gives nothing out. A write whose row cannot be written stands, and the failure goes to the
+  application log. `AccessedObjectMapper` decides what each FamilyCare and ElderlyCare answer logs. `GET /documents`
+  and `GET /users` log nothing, and the ProfessionalWeb resources do not log yet. The log is read through
+  `/access-log`, which is not logged itself.
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
   the public API.

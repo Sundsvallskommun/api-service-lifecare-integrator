@@ -21,6 +21,7 @@ import se.sundsvall.lifecareintegrator.integration.elderlycare.ElderlyCareIntegr
 import se.sundsvall.lifecareintegrator.integration.employee.EmployeeIntegration;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
+import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.ElderlyCareDecisionMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.FamilyCareDecisionMapper;
 
@@ -59,16 +60,19 @@ public class DecisionService {
 	private final ElderlyCareIntegration elderlyCareIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
 	private final EmployeeIntegration employeeIntegration;
+	private final AccessLogService accessLogService;
 
 	public DecisionService(
 		final PartyIntegration partyIntegration,
 		final ElderlyCareIntegration elderlyCareIntegration,
 		final FamilyCareIntegration familyCareIntegration,
-		final EmployeeIntegration employeeIntegration) {
+		final EmployeeIntegration employeeIntegration,
+		final AccessLogService accessLogService) {
 		this.partyIntegration = partyIntegration;
 		this.elderlyCareIntegration = elderlyCareIntegration;
 		this.familyCareIntegration = familyCareIntegration;
 		this.employeeIntegration = employeeIntegration;
+		this.accessLogService = accessLogService;
 	}
 
 	public DecisionsResponse getDecisions(final String municipalityId, final String partyId, final LocalDate from, final LocalDate to) {
@@ -80,7 +84,7 @@ public class DecisionService {
 			fetchSource(SOURCE_ELDERLY_CARE, LAW_LSS, () -> getLssDecisions(municipalityId, personNumber, from, to)),
 			fetchSource(SOURCE_FAMILY_CARE, null, () -> getFamilyCareDecisions(municipalityId, personNumber, window)));
 
-		return DecisionsResponse.create()
+		final var response = DecisionsResponse.create()
 			.withDecisions(results.stream()
 				.flatMap(result -> result.decisions().stream())
 				.sorted(Comparator.comparing(Decision::getDecided, Comparator.nullsLast(Comparator.reverseOrder())))
@@ -88,6 +92,8 @@ public class DecisionService {
 			.withSources(results.stream()
 				.map(SourceResult::status)
 				.toList());
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toAccessedObjects(response.getDecisions(), partyId));
+		return response;
 	}
 
 	/**
@@ -133,8 +139,10 @@ public class DecisionService {
 
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 
-		return findDecision(municipalityId, personNumber, decisionId, source, law)
+		final var decision = findDecision(municipalityId, personNumber, decisionId, source, law)
 			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, DECISION_NOT_FOUND.formatted(decisionId, describeSource(source, law), partyId)));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toAccessedObjects(List.of(decision), partyId));
+		return decision;
 	}
 
 	private Optional<Decision> findDecision(final String municipalityId, final String personNumber, final String decisionId, final String source, final String law) {

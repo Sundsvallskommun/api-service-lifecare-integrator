@@ -183,4 +183,22 @@ class AccessLogServiceTest {
 			.withSentByType("adAccount")
 			.withReference("ERRAND-42");
 	}
+
+	@Test
+	void logReadsWritesAnObjectGivenOutTwiceOnce() {
+		final var person = AccessedObject.toFamilyCarePerson(PARTY_ID);
+
+		accessLogService.logReads(MUNICIPALITY_ID, List.of(person, person));
+
+		verify(repositoryMock).saveAll(entitiesCaptor.capture());
+		assertThat(entitiesCaptor.getValue()).hasSize(1);
+	}
+
+	@Test
+	void logWriteWithoutAnIdFromLifecareWritesNoRow(final CapturedOutput output) {
+		accessLogService.logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, CALCULATION, null, PARTY_ID, "42", null));
+
+		verifyNoInteractions(repositoryMock);
+		assertThat(output).contains("Could not log CREATE of FAMILY_CARE CALCULATION by caremanagement with reference ERRAND-42: Lifecare answered without an id");
+	}
 }

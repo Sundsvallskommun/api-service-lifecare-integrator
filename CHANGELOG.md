@@ -9,6 +9,7 @@ Every change to the service, newest date first. One short line per change.
 - Add a MariaDB database for the access log, configured with `spring.datasource.url`, `username` and `password`.
 - Log who read a person through `GET /person`, with the client's reference from `X-Reference`, and answer 503 when the access cannot be logged.
 - Add `GET /access-log/objects`, `/references` and `/users` to read the access log.
+- Log who read or changed family care and elderly care objects, and answer 503 when a read cannot be logged.
 
 ## 2026-11-27
 
