@@ -56,17 +56,38 @@ class AccessLogResourceFailureTest {
 		assertThat(response.getStatus()).isEqualTo(BAD_REQUEST);
 		assertThat(response.getViolations())
 			.extracting(Violation::field)
-			.containsExactlyInAnyOrder("getByObject.source", "getByObject.type");
+			.containsExactlyInAnyOrder("source", "type");
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
-	void getByObjectWithInvalidMunicipalityIdAndBlankId() {
+	void getByObjectWithBlankId() {
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(OBJECTS_PATH)
 				.queryParam("source", "FAMILY_CARE")
 				.queryParam("type", "DECISION")
 				.queryParam("id", " ")
+				.build(Map.of("municipalityId", "2281")))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations()).extracting(Violation::field).containsExactly("id");
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getByObjectWithInvalidMunicipalityId() {
+		final var response = webTestClient.get()
+			.uri(builder -> builder.path(OBJECTS_PATH)
+				.queryParam("source", "FAMILY_CARE")
+				.queryParam("type", "DECISION")
+				.queryParam("id", "42")
 				.build(Map.of("municipalityId", "bad-municipality-id")))
 			.header(AUTHORIZATION, BEARER)
 			.header(X_SENT_BY, SENT_BY)
@@ -77,9 +98,7 @@ class AccessLogResourceFailureTest {
 			.getResponseBody();
 
 		assertThat(response).isNotNull();
-		assertThat(response.getViolations())
-			.extracting(Violation::field)
-			.containsExactlyInAnyOrder("getByObject.municipalityId", "getByObject.id");
+		assertThat(response.getViolations()).extracting(Violation::field).containsExactly("getByObject.municipalityId");
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
@@ -135,7 +154,7 @@ class AccessLogResourceFailureTest {
 			.getResponseBody();
 
 		assertThat(response).isNotNull();
-		assertThat(response.getViolations()).extracting(Violation::field).containsExactly("getByUser.user");
+		assertThat(response.getViolations()).extracting(Violation::field).containsExactly("user");
 		verifyNoInteractions(accessLogServiceMock);
 	}
 }

@@ -6,7 +6,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import se.sundsvall.dept44.models.api.paging.AbstractParameterPagingBase;
 import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogObjectParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogReferenceParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogUserParameters;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.PagedAccessLogResponse;
 import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessAction;
@@ -62,22 +66,22 @@ public class AccessLogService {
 		}
 	}
 
-	public PagedAccessLogResponse getByObject(final String municipalityId, final String source, final String objectType, final String objectId, final int page, final int limit) {
+	public PagedAccessLogResponse getByObject(final String municipalityId, final AccessLogObjectParameters parameters) {
 		final var response = toPagedAccessLogResponse(repository.findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(
-			municipalityId, AccessSource.valueOf(source), AccessObjectType.valueOf(objectType), objectId, toPageable(page, limit)));
+			municipalityId, AccessSource.valueOf(parameters.getSource()), AccessObjectType.valueOf(parameters.getType()), parameters.getId(), toPageable(parameters)));
 		response.accessLogEntries().forEach(entry -> entry.setReference(null));
 		return response;
 	}
 
-	public PagedAccessLogResponse getByReference(final String municipalityId, final String reference, final int page, final int limit) {
-		return toPagedAccessLogResponse(repository.findByMunicipalityIdAndReference(municipalityId, reference, toPageable(page, limit)));
+	public PagedAccessLogResponse getByReference(final String municipalityId, final AccessLogReferenceParameters parameters) {
+		return toPagedAccessLogResponse(repository.findByMunicipalityIdAndReference(municipalityId, parameters.getReference(), toPageable(parameters)));
 	}
 
-	public PagedAccessLogResponse getByUser(final String municipalityId, final String user, final int page, final int limit) {
-		return toPagedAccessLogResponse(repository.findByMunicipalityIdAndSentBy(municipalityId, user, toPageable(page, limit)));
+	public PagedAccessLogResponse getByUser(final String municipalityId, final AccessLogUserParameters parameters) {
+		return toPagedAccessLogResponse(repository.findByMunicipalityIdAndSentBy(municipalityId, parameters.getUser(), toPageable(parameters)));
 	}
 
-	private static Pageable toPageable(final int page, final int limit) {
-		return PageRequest.of(page - 1, limit, DESC, "created");
+	private static Pageable toPageable(final AbstractParameterPagingBase parameters) {
+		return PageRequest.of(parameters.getPage() - 1, parameters.getLimit(), DESC, "created");
 	}
 }

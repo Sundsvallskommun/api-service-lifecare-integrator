@@ -6356,12 +6356,16 @@ paths:
         example: 2281
       - name: user
         in: query
-        description: "The user as sent in X-Sent-By, without the type"
+        description: "The user as sent in X-Sent-By, without the type. Matched regardless\
+          \ of case and type"
         required: true
         schema:
           type: string
+          description: "The user as sent in X-Sent-By, without the type. Matched regardless\
+            \ of case and type"
+          examples:
+          - joe01doe
           minLength: 1
-        example: joe01doe
       - name: page
         in: query
         description: Page number
@@ -6451,8 +6455,10 @@ paths:
         required: true
         schema:
           type: string
+          description: The reference the calling system sent in X-Reference
+          examples:
+          - ERRAND-42
           minLength: 1
-        example: ERRAND-42
       - name: page
         in: query
         description: Page number
@@ -6542,24 +6548,30 @@ paths:
         required: true
         schema:
           type: string
+          description: The care area the object was given out by
+          examples:
+          - FAMILY_CARE
           minLength: 1
-        example: FAMILY_CARE
       - name: type
         in: query
         description: The kind of object
         required: true
         schema:
           type: string
+          description: The kind of object
+          examples:
+          - DECISION
           minLength: 1
-        example: DECISION
       - name: id
         in: query
         description: "The object's id in Lifecare, or the partyId for a person"
         required: true
         schema:
           type: string
+          description: "The object's id in Lifecare, or the partyId for a person"
+          examples:
+          - "12345"
           minLength: 1
-        example: 12345
       - name: page
         in: query
         description: Page number
@@ -6655,9 +6667,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer
@@ -6702,15 +6714,9 @@ components:
           type: boolean
         float:
           type: boolean
-        binary:
-          type: boolean
         container:
           type: boolean
-        number:
-          type: boolean
-        valueNode:
-          type: boolean
-        missingNode:
+        integralNumber:
           type: boolean
         nodeType:
           type: string
@@ -6724,30 +6730,36 @@ components:
           - OBJECT
           - POJO
           - STRING
-        integralNumber:
-          type: boolean
         floatingPointNumber:
           type: boolean
         bigInteger:
           type: boolean
+        valueNode:
+          type: boolean
         bigDecimal:
           type: boolean
-        pojo:
+        missingNode:
+          type: boolean
+        binary:
+          type: boolean
+        number:
           type: boolean
         string:
           type: boolean
-        double:
-          type: boolean
-        boolean:
-          type: boolean
         short:
           type: boolean
-        long:
+        double:
+          type: boolean
+        int:
           type: boolean
         textual:
           type: boolean
           deprecated: true
-        int:
+        boolean:
+          type: boolean
+        pojo:
+          type: boolean
+        long:
           type: boolean
         embeddedValue:
           type: boolean

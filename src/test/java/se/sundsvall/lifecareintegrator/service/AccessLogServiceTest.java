@@ -21,6 +21,9 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogObjectParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogReferenceParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogUserParameters;
 import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
@@ -136,7 +139,7 @@ class AccessLogServiceTest {
 		when(repositoryMock.findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(eq(MUNICIPALITY_ID), eq(FAMILY_CARE), eq(PERSON), eq(PARTY_ID), any()))
 			.thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(1, 10), 11));
 
-		final var result = accessLogService.getByObject(MUNICIPALITY_ID, "FAMILY_CARE", "PERSON", PARTY_ID, 2, 10);
+		final var result = accessLogService.getByObject(MUNICIPALITY_ID, AccessLogObjectParameters.create().withSource("FAMILY_CARE").withType("PERSON").withId(PARTY_ID).withPage(2).withLimit(10));
 
 		assertThat(result.accessLogEntries()).singleElement().satisfies(entry -> {
 			assertThat(entry.getObjectId()).isEqualTo(PARTY_ID);
@@ -151,7 +154,7 @@ class AccessLogServiceTest {
 	void getByReferenceKeepsTheReference() {
 		when(repositoryMock.findByMunicipalityIdAndReference(eq(MUNICIPALITY_ID), eq("ERRAND-42"), any())).thenReturn(new PageImpl<>(List.of(createEntity())));
 
-		final var result = accessLogService.getByReference(MUNICIPALITY_ID, "ERRAND-42", 1, 100);
+		final var result = accessLogService.getByReference(MUNICIPALITY_ID, AccessLogReferenceParameters.create().withReference("ERRAND-42"));
 
 		assertThat(result.accessLogEntries()).singleElement().extracting("reference").isEqualTo("ERRAND-42");
 		verify(repositoryMock).findByMunicipalityIdAndReference(MUNICIPALITY_ID, "ERRAND-42", PageRequest.of(0, 100, DESC, "created"));
@@ -161,7 +164,7 @@ class AccessLogServiceTest {
 	void getByUserKeepsTheReference() {
 		when(repositoryMock.findByMunicipalityIdAndSentBy(eq(MUNICIPALITY_ID), eq("JOE01DOE"), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(createEntity())));
 
-		final var result = accessLogService.getByUser(MUNICIPALITY_ID, "JOE01DOE", 1, 100);
+		final var result = accessLogService.getByUser(MUNICIPALITY_ID, AccessLogUserParameters.create().withUser("JOE01DOE"));
 
 		assertThat(result.accessLogEntries()).singleElement().extracting("reference").isEqualTo("ERRAND-42");
 	}

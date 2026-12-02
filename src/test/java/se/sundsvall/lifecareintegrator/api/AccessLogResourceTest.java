@@ -12,6 +12,9 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogEntry;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogObjectParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogReferenceParameters;
+import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogUserParameters;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.PagedAccessLogResponse;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 
@@ -42,7 +45,7 @@ class AccessLogResourceTest {
 
 	@Test
 	void getByObject() {
-		when(accessLogServiceMock.getByObject(MUNICIPALITY_ID, "FAMILY_CARE", "DECISION", "42", 2, 10)).thenReturn(RESPONSE);
+		when(accessLogServiceMock.getByObject(MUNICIPALITY_ID, AccessLogObjectParameters.create().withSource("FAMILY_CARE").withType("DECISION").withId("42").withPage(2).withLimit(10))).thenReturn(RESPONSE);
 
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path("/{municipalityId}/access-log/objects")
@@ -61,12 +64,12 @@ class AccessLogResourceTest {
 			.getResponseBody();
 
 		assertThat(result).isEqualTo(RESPONSE);
-		verify(accessLogServiceMock).getByObject(MUNICIPALITY_ID, "FAMILY_CARE", "DECISION", "42", 2, 10);
+		verify(accessLogServiceMock).getByObject(MUNICIPALITY_ID, AccessLogObjectParameters.create().withSource("FAMILY_CARE").withType("DECISION").withId("42").withPage(2).withLimit(10));
 	}
 
 	@Test
 	void getByReference() {
-		when(accessLogServiceMock.getByReference(MUNICIPALITY_ID, "ERRAND/42", 1, 100)).thenReturn(RESPONSE);
+		when(accessLogServiceMock.getByReference(MUNICIPALITY_ID, AccessLogReferenceParameters.create().withReference("ERRAND/42"))).thenReturn(RESPONSE);
 
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path("/{municipalityId}/access-log/references").queryParam("reference", "ERRAND/42").build(PATH_VARIABLES))
@@ -79,12 +82,12 @@ class AccessLogResourceTest {
 			.getResponseBody();
 
 		assertThat(result).isEqualTo(RESPONSE);
-		verify(accessLogServiceMock).getByReference(MUNICIPALITY_ID, "ERRAND/42", 1, 100);
+		verify(accessLogServiceMock).getByReference(MUNICIPALITY_ID, AccessLogReferenceParameters.create().withReference("ERRAND/42"));
 	}
 
 	@Test
 	void getByUser() {
-		when(accessLogServiceMock.getByUser(MUNICIPALITY_ID, "joe01doe", 1, 100)).thenReturn(RESPONSE);
+		when(accessLogServiceMock.getByUser(MUNICIPALITY_ID, AccessLogUserParameters.create().withUser("joe01doe"))).thenReturn(RESPONSE);
 
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path("/{municipalityId}/access-log/users").queryParam("user", "joe01doe").build(PATH_VARIABLES))
@@ -97,6 +100,6 @@ class AccessLogResourceTest {
 			.getResponseBody();
 
 		assertThat(result).isEqualTo(RESPONSE);
-		verify(accessLogServiceMock).getByUser(MUNICIPALITY_ID, "joe01doe", 1, 100);
+		verify(accessLogServiceMock).getByUser(MUNICIPALITY_ID, AccessLogUserParameters.create().withUser("joe01doe"));
 	}
 }
