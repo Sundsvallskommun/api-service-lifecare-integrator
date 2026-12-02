@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.ACCEPT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
@@ -20,7 +22,12 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
 
 @WireMockAppTestSuite(files = "classpath:/ProfessionalWebIT/", classes = Application.class)
-class ProfessionalWebIT extends CallerAppTest {
+class ProfessionalWebIT extends AbstractAppTest {
+
+	// A JWT whose payload is {"sub":"it-client"}
+	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String X_SENT_BY = "X-Sent-By";
+	private static final String SENT_BY = "joe01doe; type=adAccount";
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String REQUEST_FILE = "request.json";
@@ -29,6 +36,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test01_getCalculationProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations/proposal")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -39,6 +48,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test02_getLatestCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations/latest")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -49,6 +60,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test03_placePersons() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/place-persons")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -60,6 +73,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test04_getCalculationAmount() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/amount")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -71,6 +86,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test05_getCalculationSharedCost() throws ClassNotFoundException {
 		final var sharedCost = setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/shared-cost")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -87,6 +104,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test06_getCalculationJobStimuli() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/job-stimuli")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -98,6 +117,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test07_createCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -109,6 +130,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test08_getCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -119,6 +142,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test09_getCalculationForEdit() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7/edit")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -129,6 +154,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test10_updateCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(PUT)
 			.withRequest(REQUEST_FILE)
@@ -140,6 +167,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test11_deleteCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(DELETE)
 			.withExpectedResponseStatus(NO_CONTENT)
@@ -150,6 +179,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test12_getDecisionProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/decisions/proposal?amountType=TotalSum&calculationId=7")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -160,6 +191,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test13_getDecisionReasons() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decision-codes/12/reasons")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -170,6 +203,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test14_createDecision() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/decisions")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -181,6 +216,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test15_getDecision() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -191,6 +228,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test16_updateDecision() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9")
 			.withHttpMethod(PUT)
 			.withRequest(REQUEST_FILE)
@@ -202,6 +241,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test17_getDocuments() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/persons/" + PARTY_ID + "/documents")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -212,6 +253,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test18_getJournalNoteProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/journal-notes/proposal")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -222,6 +265,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test19_createJournalNote() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -233,6 +278,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test20_getJournalNoteForEdit() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21/edit")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -243,6 +290,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test21_updateJournalNote() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21")
 			.withHttpMethod(PUT)
 			.withRequest(REQUEST_FILE)
@@ -254,6 +303,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test22_getJournalNote() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -264,6 +315,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test23_getDocumentProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/documents/proposal")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -274,6 +327,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test24_createDocument() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -285,6 +340,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test25_getDocumentForEdit() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22/edit")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -295,6 +352,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test26_updateDocument() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22")
 			.withHttpMethod(PUT)
 			.withRequest(REQUEST_FILE)
@@ -306,6 +365,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test27_getDocument() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -316,6 +377,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test28_getJobStimulus() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/job-stimulus")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -326,6 +389,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test29_getJobStimulusEndDate() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/job-stimulus/end-date?fromDate=2026-11-01")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -336,6 +401,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test30_saveJobStimulus() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/job-stimulus")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -347,6 +414,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test31_getPaymentProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments/proposal")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -357,6 +426,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test32_getLatestPayments() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments/latest")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -367,6 +438,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test33_hasHousehold() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/household?date=2026-11-01")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -377,6 +450,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test34_createPayee() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/payees")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -388,6 +463,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test35_createPayment() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -399,6 +476,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test36_getDecisionPdf() throws IOException {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9/pdf")
 			.withHttpMethod(GET)
 			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
@@ -411,6 +490,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test37_getCalculationPdf() throws IOException {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7/pdf")
 			.withHttpMethod(GET)
 			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
@@ -423,6 +504,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test38_getDocumentPdf() throws IOException {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22/pdf")
 			.withHttpMethod(GET)
 			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
@@ -435,6 +518,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test39_listReminders() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/reminders")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -445,6 +530,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test40_getReminderProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/reminders/proposal")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -455,6 +542,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test41_getReminder() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -465,6 +554,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test42_createReminder() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
@@ -476,6 +567,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test43_updateReminder() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(PUT)
 			.withRequest(REQUEST_FILE)
@@ -487,6 +580,8 @@ class ProfessionalWebIT extends CallerAppTest {
 	@Test
 	void test44_removeReminder() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(DELETE)
 			.withExpectedResponseStatus(NO_CONTENT)

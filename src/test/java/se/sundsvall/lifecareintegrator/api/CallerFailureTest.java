@@ -21,8 +21,8 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.toBearer;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -59,7 +59,7 @@ class CallerFailureTest {
 	void callWithoutSentBy() {
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(PERSON_PATH).queryParam("partyId", PARTY_ID).build(PATH_VARIABLES))
-			.header(AUTHORIZATION, toBearer("{\"sub\":\"junit-client\"}"))
+			.header(AUTHORIZATION, BEARER)
 			.exchange()
 			.expectStatus().isBadRequest()
 			.expectBody(Problem.class)

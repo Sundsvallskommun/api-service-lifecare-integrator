@@ -11,13 +11,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.api.CallerHeaders;
 import se.sundsvall.lifecareintegrator.api.model.professionalweb.legacy.ProfessionalWebExchangeResponse;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.legacy.ProfessionalWebExchange;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebResponse;
@@ -30,10 +28,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebResourceTest {
 
@@ -53,6 +54,8 @@ class ProfessionalWebResourceTest {
 
 		final var result = webTestClient.post().uri(PATH)
 			.bodyValue(Map.of("method", "POST", "path", "api2/Decision/Create", "params", Map.of("businessType", "8"), "body", Map.of("a", 1)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(ProfessionalWebExchangeResponse.class)
@@ -76,6 +79,8 @@ class ProfessionalWebResourceTest {
 
 		webTestClient.post().uri(PATH)
 			.bodyValue(Map.of("method", "GET", "path", "RenderPdf/PrintDecision"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody().jsonPath("$.body").isEqualTo("JVA=");
@@ -89,6 +94,8 @@ class ProfessionalWebResourceTest {
 
 		webTestClient.post().uri(PATH)
 			.bodyValue(Map.of("method", "GET", "path", "api2/Calculation/GetCalculation"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk();
 	}
@@ -101,6 +108,8 @@ class ProfessionalWebResourceTest {
 
 		webTestClient.post().uri(PATH)
 			.bodyValue(Map.of("method", "POST", "path", "api2/Reminders/CreateReminder/", "body", Map.of("a", 1)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody().jsonPath("$.status").isEqualTo(200);
@@ -124,6 +133,8 @@ class ProfessionalWebResourceTest {
 				Map.of("name", "51_0_2_1", "value", "false"),
 				Map.of("name", "X-LEGACY-TOKEN", "value", "TOKEN"),
 				Map.of("name", "empty", "value", ""))))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(ProfessionalWebExchangeResponse.class)
@@ -145,6 +156,8 @@ class ProfessionalWebResourceTest {
 		webTestClient.post().uri(PATH)
 			.contentType(MediaType.APPLICATION_JSON)
 			.bodyValue("{\"method\":\"POST\",\"path\":\"RenderPdf/PrintDecision\",\"body\":null,\"form\":[{\"name\":\"a\",\"value\":\"b\"}]}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk();
 

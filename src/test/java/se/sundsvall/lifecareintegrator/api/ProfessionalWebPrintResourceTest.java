@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -17,13 +16,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.NOT_ACCEPTABLE;
 import static org.springframework.http.MediaType.ALL;
 import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebPrintResourceTest {
 
@@ -68,6 +70,8 @@ class ProfessionalWebPrintResourceTest {
 
 		webTestClient.get().uri("/2281/professional-web/decisions/9/pdf")
 			.accept(ALL)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(NOT_ACCEPTABLE);
 	}
@@ -75,6 +79,8 @@ class ProfessionalWebPrintResourceTest {
 	private byte[] getPdf(final String uri) {
 		return webTestClient.get().uri(uri)
 			.accept(APPLICATION_PDF)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentType(APPLICATION_PDF)

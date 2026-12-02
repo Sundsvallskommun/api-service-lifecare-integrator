@@ -6,25 +6,26 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.dept44.problem.violations.Violation;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.api.CallerHeaders;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.legacy.ProfessionalWebExchange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebResourceFailureTest {
 
@@ -43,6 +44,8 @@ class ProfessionalWebResourceFailureTest {
 		final var response = webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", INVALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "api2/Calculation/GetCalculation"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
 			.expectBody(ConstraintViolationProblem.class)
@@ -64,6 +67,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "../WE.Flow.Html"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -75,6 +80,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "PUT", "path", "api2/x"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -91,6 +98,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "api2/../../IdentityPortalWeb/Login"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -102,6 +111,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "api2/../x"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -113,6 +124,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "RenderPdf/../../x"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -124,6 +137,8 @@ class ProfessionalWebResourceFailureTest {
 		webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(Map.of("method", "GET", "path", "api2/a/../../x"))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest();
 
@@ -184,6 +199,8 @@ class ProfessionalWebResourceFailureTest {
 		final var problem = webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", VALID_MUNICIPALITY_ID)))
 			.bodyValue(request)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
 			.expectBody(ConstraintViolationProblem.class)

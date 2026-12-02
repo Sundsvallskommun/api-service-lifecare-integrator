@@ -7,7 +7,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,6 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
@@ -32,10 +32,12 @@ import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebCalculationResourceFailureTest {
 
@@ -88,7 +90,7 @@ class ProfessionalWebCalculationResourceFailureTest {
 		"POST, /services/42/calculations", "PUT, /calculations/7"
 	})
 	void writeWithoutBodyIsRefused(final HttpMethod method, final String path) {
-		assertBadRequest(webTestClient.method(method).uri("/2281/professional-web" + path).contentType(APPLICATION_JSON).exchange());
+		assertBadRequest(webTestClient.method(method).uri("/2281/professional-web" + path).contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -118,6 +120,8 @@ class ProfessionalWebCalculationResourceFailureTest {
 		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Beräkningen är slutlig")).when(serviceMock).deleteCalculation(7);
 
 		webTestClient.delete().uri("/2281/professional-web/calculations/7")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(422)
 			.expectBody()
@@ -129,9 +133,9 @@ class ProfessionalWebCalculationResourceFailureTest {
 
 	private WebTestClient.ResponseSpec exchange(final HttpMethod method, final String uri) {
 		if (GET.equals(method) || DELETE.equals(method)) {
-			return webTestClient.method(method).uri(uri).exchange();
+			return webTestClient.method(method).uri(uri).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange();
 		}
-		return webTestClient.method(method).uri(uri).contentType(APPLICATION_JSON).bodyValue("{}").exchange();
+		return webTestClient.method(method).uri(uri).contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange();
 	}
 
 	private static ConstraintViolationProblem readViolations(final WebTestClient.ResponseSpec response) {

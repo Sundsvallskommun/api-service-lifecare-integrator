@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -24,13 +23,16 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebPaymentResourceFailureTest {
 
@@ -49,7 +51,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 		"0", "-1"
 	})
 	void getPaymentProposalWithServiceIdThatIsNotPositive(final String serviceId) {
-		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/proposal").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/proposal").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getPaymentProposal.serviceId", NOT_POSITIVE);
 
 		verifyNoInteractions(serviceMock);
@@ -60,7 +62,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 		"0", "-1"
 	})
 	void getLatestPaymentsWithServiceIdThatIsNotPositive(final String serviceId) {
-		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/latest").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/latest").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getLatestPayments.serviceId", NOT_POSITIVE);
 
 		verifyNoInteractions(serviceMock);
@@ -72,7 +74,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 	})
 	void createPaymentWithServiceIdThatIsNotPositive(final String serviceId) {
 		assertViolation(readViolations(webTestClient.post().uri("/2281/professional-web/services/" + serviceId + "/payments")
-			.contentType(APPLICATION_JSON).bodyValue("{}").exchange()), "createPayment.serviceId", NOT_POSITIVE);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "createPayment.serviceId", NOT_POSITIVE);
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -82,10 +84,10 @@ class ProfessionalWebPaymentResourceFailureTest {
 		"abc", "99999999999999999999"
 	})
 	void serviceIdThatIsNotANumberIsRefused(final String serviceId) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/proposal").exchange(), "serviceId");
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/latest").exchange(), "serviceId");
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/services/" + serviceId + "/payments").contentType(APPLICATION_JSON).bodyValue("{}").exchange(), "serviceId");
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/household?date=2026-11-01").exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/proposal").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/payments/latest").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/services/" + serviceId + "/payments").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/household?date=2026-11-01").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -95,7 +97,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 		"0", "-1"
 	})
 	void hasHouseholdWithServiceIdThatIsNotPositive(final String serviceId) {
-		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/household?date=2026-11-01").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/household?date=2026-11-01").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"hasHousehold.serviceId", NOT_POSITIVE);
 
 		verifyNoInteractions(serviceMock);
@@ -106,31 +108,31 @@ class ProfessionalWebPaymentResourceFailureTest {
 		"?date=2026-02-30", "?date=2026/11/01", "?date=", ""
 	})
 	void hasHouseholdWithoutAValidDateIsRefused(final String query) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/42/household" + query).exchange(), "date");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/42/household" + query).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "date");
 
 		verifyNoInteractions(serviceMock);
 	}
 
 	@Test
 	void writeWithoutBodyIsRefused() {
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/services/42/payments").contentType(APPLICATION_JSON).exchange());
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/payees").contentType(APPLICATION_JSON).exchange());
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/services/42/payments").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/payees").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		verifyNoInteractions(serviceMock);
 	}
 
 	@Test
 	void invalidMunicipalityIdIsRefused() {
-		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/payments/proposal").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/payments/proposal").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getPaymentProposal.municipalityId", NOT_A_MUNICIPALITY_ID);
-		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/payments/latest").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/payments/latest").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getLatestPayments.municipalityId", NOT_A_MUNICIPALITY_ID);
-		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/household?date=2026-11-01").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/household?date=2026-11-01").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"hasHousehold.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.post().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/payments")
-			.contentType(APPLICATION_JSON).bodyValue("{}").exchange()), "createPayment.municipalityId", NOT_A_MUNICIPALITY_ID);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "createPayment.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.post().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/payees")
-			.contentType(APPLICATION_JSON).bodyValue("{}").exchange()), "createPayee.municipalityId", NOT_A_MUNICIPALITY_ID);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "createPayee.municipalityId", NOT_A_MUNICIPALITY_ID);
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -142,6 +144,8 @@ class ProfessionalWebPaymentResourceFailureTest {
 		webTestClient.post().uri("/2281/professional-web/services/42/payments")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(502)
 			.expectBody()

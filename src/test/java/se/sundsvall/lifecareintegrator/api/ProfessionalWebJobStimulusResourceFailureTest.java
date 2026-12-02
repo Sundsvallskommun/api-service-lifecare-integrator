@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -24,13 +23,16 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
-@Import(CallerHeaders.class)
 @ActiveProfiles("junit")
 class ProfessionalWebJobStimulusResourceFailureTest {
 
@@ -48,7 +50,7 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 		"?fromDate=2026-13-01", "?fromDate=20261101", "?fromDate=2026-11-1", "?fromDate=01-11-2026", "?fromDate=", ""
 	})
 	void getJobStimulusEndDateWithoutAValidDateIsRefused(final String query) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/job-stimulus/end-date" + query).exchange(), "fromDate");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/job-stimulus/end-date" + query).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "fromDate");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -58,7 +60,7 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 		"0", "-1"
 	})
 	void getJobStimulusWithServiceIdThatIsNotPositive(final String serviceId) {
-		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/job-stimulus").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/job-stimulus").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getJobStimulus.serviceId", "must be greater than 0");
 
 		verifyNoInteractions(serviceMock);
@@ -69,26 +71,26 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 		"abc", "99999999999999999999"
 	})
 	void getJobStimulusWithServiceIdThatIsNotANumberIsRefused(final String serviceId) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/job-stimulus").exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/job-stimulus").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
 
 		verifyNoInteractions(serviceMock);
 	}
 
 	@Test
 	void saveJobStimulusWithoutBodyIsRefused() {
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/job-stimulus").contentType(APPLICATION_JSON).exchange());
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/job-stimulus").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		verifyNoInteractions(serviceMock);
 	}
 
 	@Test
 	void invalidMunicipalityIdIsRefused() {
-		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/job-stimulus").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/job-stimulus").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getJobStimulus.municipalityId", NOT_A_MUNICIPALITY_ID);
-		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/job-stimulus/end-date?fromDate=2026-11-01").exchange()),
+		assertViolation(readViolations(webTestClient.get().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/job-stimulus/end-date?fromDate=2026-11-01").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"getJobStimulusEndDate.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.post().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/job-stimulus")
-			.contentType(APPLICATION_JSON).bodyValue("{}").exchange()), "saveJobStimulus.municipalityId", NOT_A_MUNICIPALITY_ID);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "saveJobStimulus.municipalityId", NOT_A_MUNICIPALITY_ID);
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -100,6 +102,8 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 		webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(422)
 			.expectBody()

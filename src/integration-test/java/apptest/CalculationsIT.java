@@ -2,9 +2,11 @@ package apptest;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
@@ -12,7 +14,12 @@ import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
 
 @WireMockAppTestSuite(files = "classpath:/CalculationsIT/", classes = Application.class)
-class CalculationsIT extends CallerAppTest {
+class CalculationsIT extends AbstractAppTest {
+
+	// A JWT whose payload is {"sub":"it-client"}
+	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String X_SENT_BY = "X-Sent-By";
+	private static final String SENT_BY = "joe01doe; type=adAccount";
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String REQUEST_FILE = "request.json";
@@ -21,6 +28,8 @@ class CalculationsIT extends CallerAppTest {
 	@Test
 	void test01_getCalculations() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations?partyId=" + PARTY_ID + "&from=2025-01-01&to=2026-12-31")
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -31,6 +40,8 @@ class CalculationsIT extends CallerAppTest {
 	@Test
 	void test02_getCalculationProposal() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations/proposal?partyId=" + PARTY_ID)
 			.withHttpMethod(GET)
 			.withExpectedResponseStatus(OK)
@@ -41,6 +52,8 @@ class CalculationsIT extends CallerAppTest {
 	@Test
 	void test03_createCalculation() {
 		setupCall()
+			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations")
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
