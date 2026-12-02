@@ -24,10 +24,11 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 public class CallerInterceptor implements HandlerInterceptor {
 
 	public static final String CLIENT_ID_ATTRIBUTE = CallerInterceptor.class.getName() + ".clientId";
+	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the Authorization header";
+	public static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
 
 	private static final String BEARER_PREFIX = "Bearer ";
-	private static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the Authorization header";
-	private static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
+	private static final String OWN_PACKAGE_PREFIX = Application.class.getPackageName() + ".";
 
 	private final JsonMapper jsonMapper;
 
@@ -35,25 +36,24 @@ public class CallerInterceptor implements HandlerInterceptor {
 		this.jsonMapper = jsonMapper;
 	}
 
+	public static boolean isOwnResource(final HandlerMethod handler) {
+		return handler.getBeanType().getPackageName().startsWith(OWN_PACKAGE_PREFIX);
+	}
+
 	@Override
 	public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler) {
-		if (!isOwnResource(handler)) {
+		if (!(handler instanceof final HandlerMethod method && isOwnResource(method))) {
 			return true;
 		}
 
 		final var clientId = getClientId(request.getHeader(AUTHORIZATION))
 			.orElseThrow(() -> Problem.valueOf(UNAUTHORIZED, MISSING_CLIENT));
-		if (Identifier.parse(request.getHeader(Identifier.HEADER_NAME)) == null) {
+		if (Identifier.get() == null) {
 			throw Problem.valueOf(BAD_REQUEST, MISSING_USER);
 		}
 
 		request.setAttribute(CLIENT_ID_ATTRIBUTE, clientId);
 		return true;
-	}
-
-	private static boolean isOwnResource(final Object handler) {
-		return handler instanceof final HandlerMethod method
-			&& method.getBeanType().getPackageName().startsWith(Application.class.getPackageName());
 	}
 
 	private Optional<String> getClientId(final String authorization) {
@@ -70,7 +70,9 @@ public class CallerInterceptor implements HandlerInterceptor {
 
 	private Optional<JsonNode> readPayload(final String encodedPayload) {
 		try {
-			return Optional.of(jsonMapper.readTree(Base64.getUrlDecoder().decode(encodedPayload)));
+			// Accepts plain base64 as well as the base64url a JWT should use
+			final var urlSafePayload = encodedPayload.replace('+', '-').replace('/', '_');
+			return Optional.of(jsonMapper.readTree(Base64.getUrlDecoder().decode(urlSafePayload)));
 		} catch (final IllegalArgumentException | JacksonException _) {
 			return Optional.empty();
 		}

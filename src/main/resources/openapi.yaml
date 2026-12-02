@@ -81,6 +81,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -128,6 +135,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags:
       - ProfessionalWeb reminders
@@ -152,6 +166,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -201,6 +222,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     delete:
       tags:
       - ProfessionalWeb reminders
@@ -224,6 +252,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "204":
           description: Removed
@@ -263,6 +298,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -291,6 +333,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -335,6 +384,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -363,6 +419,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -420,6 +483,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -448,6 +518,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -492,6 +569,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -520,6 +604,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -581,6 +672,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/decisions/{decisionId}:
     get:
       tags:
@@ -605,6 +703,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 9
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -648,6 +753,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -676,6 +788,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 9
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -736,6 +855,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/calculations/{calculationId}:
     get:
       tags:
@@ -760,6 +886,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -807,6 +940,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     put:
       tags:
       - ProfessionalWeb calculations
@@ -831,6 +971,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -891,6 +1038,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     delete:
       tags:
       - ProfessionalWeb calculations
@@ -914,6 +1068,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "204":
           description: Removed
@@ -953,6 +1114,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -982,6 +1150,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1038,6 +1213,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1067,6 +1249,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1123,6 +1312,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1152,6 +1348,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1208,6 +1411,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1228,6 +1438,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1288,6 +1505,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/payees:
     post:
       tags:
@@ -1304,6 +1528,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1364,6 +1595,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/journal-notes:
     post:
       tags:
@@ -1380,6 +1618,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1441,6 +1686,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/job-stimulus:
     post:
       tags:
@@ -1457,6 +1709,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1517,6 +1776,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/exchange:
     post:
       tags:
@@ -1539,6 +1805,13 @@ paths:
         required: true
         schema:
           type: string
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1566,6 +1839,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/documents:
     post:
       tags:
@@ -1582,6 +1862,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1643,6 +1930,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/calculations/shared-cost:
     post:
       tags:
@@ -1659,6 +1953,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1712,6 +2013,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/calculations/place-persons:
     post:
       tags:
@@ -1728,6 +2036,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1777,6 +2092,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1797,6 +2119,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1846,6 +2175,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1866,6 +2202,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -1915,6 +2258,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -1995,6 +2345,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -2022,6 +2379,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Calculations
@@ -2036,6 +2400,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -2065,6 +2436,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -2146,6 +2524,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -2173,6 +2558,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Actualisations
@@ -2187,6 +2579,13 @@ paths:
         schema:
           type: string
         example: 2281
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           application/json:
@@ -2220,6 +2619,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/actualisations/{actualisationId}/attachments:
     post:
       tags:
@@ -2243,6 +2649,13 @@ paths:
           type: integer
           format: int32
         example: 12345
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       requestBody:
         content:
           multipart/form-data:
@@ -2294,6 +2707,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/users:
     get:
       tags:
@@ -2341,6 +2761,13 @@ paths:
         schema:
           type: string
           format: date-time
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -2360,6 +2787,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -2440,6 +2874,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -2463,6 +2904,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -2544,6 +2992,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -2567,6 +3022,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -2595,6 +3057,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2638,6 +3107,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -2666,6 +3142,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2713,6 +3196,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/payments/proposal:
     get:
       tags:
@@ -2737,6 +3227,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2784,6 +3281,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/payments/latest:
     get:
       tags:
@@ -2808,6 +3312,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2855,6 +3366,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/journal-notes/proposal:
     get:
       tags:
@@ -2879,6 +3397,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2927,6 +3452,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/job-stimulus:
     get:
       tags:
@@ -2951,6 +3483,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -2998,6 +3537,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/household:
     get:
       tags:
@@ -3032,6 +3578,13 @@ paths:
           type: string
           format: date
         example: 2026-11-01
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3079,6 +3632,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/documents/proposal:
     get:
       tags:
@@ -3103,6 +3663,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3147,6 +3714,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -3197,6 +3771,13 @@ paths:
           default: 0
           minimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3240,6 +3821,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -3268,6 +3856,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3315,6 +3910,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/calculations/latest:
     get:
       tags:
@@ -3339,6 +3941,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 42
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3386,6 +3995,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/persons/{partyId}/documents:
     get:
       tags:
@@ -3408,6 +4024,13 @@ paths:
         schema:
           type: string
         example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3452,6 +4075,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -3481,6 +4111,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3529,6 +4166,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/job-stimulus/end-date:
     get:
       tags:
@@ -3553,6 +4197,13 @@ paths:
           type: string
           format: date
         example: 2026-11-01
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3596,6 +4247,13 @@ paths:
         "503":
           description: An integration is refused at once while its circuit breaker
             is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -3625,6 +4283,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's PDF
@@ -3673,6 +4338,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/documents/{id}/edit:
     get:
       tags:
@@ -3698,6 +4370,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3746,6 +4425,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/decisions/{decisionId}/pdf:
     get:
       tags:
@@ -3771,6 +4457,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 9
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's PDF
@@ -3819,6 +4512,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/decision-codes/{decisionCode}/reasons:
     get:
       tags:
@@ -3843,6 +4543,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 5
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -3890,6 +4597,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/calculations/{calculationId}/pdf:
     get:
       tags:
@@ -3915,6 +4629,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's PDF
@@ -3963,6 +4684,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/calculations/{calculationId}/edit:
     get:
       tags:
@@ -3988,6 +4716,13 @@ paths:
           format: int64
           exclusiveMinimum: 0
         example: 7
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Lifecare's answer
@@ -4035,6 +4770,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/person:
     get:
       tags:
@@ -4056,6 +4798,13 @@ paths:
         schema:
           type: string
         example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4079,6 +4828,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4159,6 +4915,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4182,6 +4945,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4262,6 +5032,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4285,6 +5062,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4365,6 +5149,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4388,6 +5179,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4469,6 +5267,13 @@ paths:
           examples:
           - 15
           minimum: 1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4496,6 +5301,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/documents/{documentId}/content:
     get:
       tags:
@@ -4518,6 +5330,13 @@ paths:
           type: string
           minLength: 1
         example: 12345
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4542,6 +5361,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4585,6 +5411,13 @@ paths:
           type: string
           format: date
         example: 2026-12-31
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4614,6 +5447,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4668,6 +5508,13 @@ paths:
         schema:
           type: string
         example: SOL
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4708,6 +5555,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/contacts:
     get:
       tags:
@@ -4729,6 +5583,13 @@ paths:
         schema:
           type: string
         example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4758,6 +5619,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/calculations/proposal:
     get:
       tags:
@@ -4782,6 +5650,13 @@ paths:
         schema:
           type: string
         example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4809,6 +5684,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/actualisations/proposal:
     get:
       tags:
@@ -4831,6 +5713,13 @@ paths:
         schema:
           type: string
         example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: X-Sent-By
+        in: header
+        description: The user in the client system
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
       responses:
         "200":
           description: Successful operation
@@ -4854,6 +5743,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            Authorization header
           content:
             application/problem+json:
               schema:
@@ -4934,38 +5830,7 @@ components:
           type: boolean
         container:
           type: boolean
-        string:
-          type: boolean
-        short:
-          type: boolean
-        int:
-          type: boolean
-        double:
-          type: boolean
-        textual:
-          type: boolean
-          deprecated: true
-        boolean:
-          type: boolean
-        long:
-          type: boolean
-        pojo:
-          type: boolean
-        binary:
-          type: boolean
-        number:
-          type: boolean
-        floatingPointNumber:
-          type: boolean
         missingNode:
-          type: boolean
-        valueNode:
-          type: boolean
-        bigInteger:
-          type: boolean
-        integralNumber:
-          type: boolean
-        bigDecimal:
           type: boolean
         nodeType:
           type: string
@@ -4979,6 +5844,37 @@ components:
           - OBJECT
           - POJO
           - STRING
+        valueNode:
+          type: boolean
+        integralNumber:
+          type: boolean
+        floatingPointNumber:
+          type: boolean
+        bigDecimal:
+          type: boolean
+        bigInteger:
+          type: boolean
+        binary:
+          type: boolean
+        number:
+          type: boolean
+        pojo:
+          type: boolean
+        short:
+          type: boolean
+        int:
+          type: boolean
+        long:
+          type: boolean
+        string:
+          type: boolean
+        boolean:
+          type: boolean
+        textual:
+          type: boolean
+          deprecated: true
+        double:
+          type: boolean
         embeddedValue:
           type: boolean
     ProfessionalWebExchangeRequest:
@@ -5025,7 +5921,7 @@ components:
           type: string
           description: "Field name, which may repeat across the fields of one form"
           examples:
-          - 51_0_2_1
+          - "51_0_2_1"
           minLength: 1
         value:
           type: string

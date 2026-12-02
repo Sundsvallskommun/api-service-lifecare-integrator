@@ -11,6 +11,6 @@ What every environment needs before the changes since 2026-11-19 can start there
 - Clients that match on the problem `detail` see `elderlycare error: …` and `familycare error: …` instead of
   `lifecare-ec error: …` and `lifecare-fc error: …`.
 - Every client sends a JWT from WSO2 in `Authorization` and the user in `X-Sent-By` (`<value>; type=<type>`). Calls
-  without them are refused with 401 and 400 since 2026-12-02. api-service-caremanagement included.
+  without them are refused with 401 and 400 since 2026-12-02, api-service-caremanagement included.
 
 Done when every environment runs the new configuration. Then delete this file.

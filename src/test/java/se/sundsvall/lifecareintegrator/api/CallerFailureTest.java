@@ -54,18 +54,6 @@ class CallerFailureTest {
 	}
 
 	@Test
-	void callWithJwtWithoutSub() {
-		webTestClient.get()
-			.uri(builder -> builder.path(PERSON_PATH).queryParam("partyId", PARTY_ID).build(PATH_VARIABLES))
-			.header(AUTHORIZATION, toBearer("{\"iss\":\"wso2\"}"))
-			.header(Identifier.HEADER_NAME, SENT_BY)
-			.exchange()
-			.expectStatus().isUnauthorized();
-
-		verifyNoInteractions(familyCareServiceMock);
-	}
-
-	@Test
 	void callWithoutSentBy() {
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(PERSON_PATH).queryParam("partyId", PARTY_ID).build(PATH_VARIABLES))

@@ -5,6 +5,7 @@ Every change to the service, newest date first. One short line per change.
 ## 2026-12-02
 
 - Refuse calls without a JWT naming the calling system (401) or without the user in `X-Sent-By` (400).
+- Describe `X-Sent-By` and the 401 answer on every operation in the OpenAPI.
 
 ## 2026-11-27
 
