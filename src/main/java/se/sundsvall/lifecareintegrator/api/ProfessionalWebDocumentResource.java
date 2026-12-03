@@ -49,7 +49,7 @@ import static org.springframework.http.ResponseEntity.status;
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebDocumentResource {
 
@@ -82,7 +82,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
-		return ok(service.getJournalNote(id));
+		return ok(service.getJournalNote(municipalityId, id));
 	}
 
 	@GetMapping(path = "/journal-notes/{id}/edit", produces = APPLICATION_JSON_VALUE)
@@ -95,7 +95,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
-		return ok(service.getJournalNoteForEdit(id));
+		return ok(service.getJournalNoteForEdit(municipalityId, id));
 	}
 
 	@GetMapping(path = "/documents/{id}", produces = APPLICATION_JSON_VALUE)
@@ -108,7 +108,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
-		return ok(service.getDocument(id));
+		return ok(service.getDocument(municipalityId, id));
 	}
 
 	@GetMapping(path = "/documents/{id}/edit", produces = APPLICATION_JSON_VALUE)
@@ -121,7 +121,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
-		return ok(service.getDocumentForEdit(id));
+		return ok(service.getDocumentForEdit(municipalityId, id));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/journal-notes/proposal", produces = APPLICATION_JSON_VALUE)
@@ -134,7 +134,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getJournalNoteProposal(serviceId));
+		return ok(service.getJournalNoteProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/documents/proposal", produces = APPLICATION_JSON_VALUE)
@@ -147,7 +147,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getDocumentProposal(serviceId));
+		return ok(service.getDocumentProposal(municipalityId, serviceId));
 	}
 
 	@PostMapping(path = "/journal-notes", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -165,7 +165,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return service.createJournalNote(body)
+		return service.createJournalNote(municipalityId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}
@@ -186,7 +186,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 
-		return service.updateJournalNote(id, body)
+		return service.updateJournalNote(municipalityId, id, body)
 			.map(ResponseEntity::ok)
 			.orElseGet(() -> noContent().build());
 	}
@@ -206,7 +206,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return service.createDocument(body)
+		return service.createDocument(municipalityId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}
@@ -227,7 +227,7 @@ class ProfessionalWebDocumentResource {
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 
-		return service.updateDocument(id, body)
+		return service.updateDocument(municipalityId, id, body)
 			.map(ResponseEntity::ok)
 			.orElseGet(() -> noContent().build());
 	}

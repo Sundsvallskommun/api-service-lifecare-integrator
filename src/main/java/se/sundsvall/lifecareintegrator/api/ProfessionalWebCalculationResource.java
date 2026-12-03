@@ -49,7 +49,7 @@ import static org.springframework.http.ResponseEntity.status;
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebCalculationResource {
 
@@ -69,7 +69,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getCalculationProposal(serviceId));
+		return ok(service.getCalculationProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/calculations/latest", produces = APPLICATION_JSON_VALUE)
@@ -82,7 +82,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getLatestCalculation(serviceId));
+		return ok(service.getLatestCalculation(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)
@@ -95,7 +95,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		return ok(service.getCalculation(calculationId));
+		return ok(service.getCalculation(municipalityId, calculationId));
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}/edit", produces = APPLICATION_JSON_VALUE)
@@ -108,7 +108,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		return ok(service.getCalculationForEdit(calculationId));
+		return ok(service.getCalculationForEdit(municipalityId, calculationId));
 	}
 
 	@PostMapping(path = "/calculations/place-persons", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -187,7 +187,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return service.createCalculation(serviceId, body)
+		return service.createCalculation(municipalityId, serviceId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}
@@ -208,7 +208,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId,
 		@RequestBody final byte[] body) {
 
-		return service.updateCalculation(calculationId, body)
+		return service.updateCalculation(municipalityId, calculationId, body)
 			.map(ResponseEntity::ok)
 			.orElseGet(() -> noContent().build());
 	}
@@ -221,7 +221,7 @@ class ProfessionalWebCalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		service.deleteCalculation(calculationId);
+		service.deleteCalculation(municipalityId, calculationId);
 		return noContent().build();
 	}
 }

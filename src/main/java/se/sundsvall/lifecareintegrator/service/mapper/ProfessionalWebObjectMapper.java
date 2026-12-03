@@ -12,6 +12,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.JOB_STIMULUS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
@@ -63,6 +64,10 @@ public final class ProfessionalWebObjectMapper {
 
 	public static List<AccessedObject> toReminderObjects(final byte[] answer, final long serviceId) {
 		return toObjects(answer, node -> node.path("reminders"), "reminderId", REMINDER, serviceId);
+	}
+
+	public static List<AccessedObject> toLatestCalculationObjects(final byte[] answer, final long serviceId) {
+		return toObjects(answer, node -> node, "calculationId", CALCULATION, serviceId);
 	}
 
 	public static List<AccessedObject> toLatestPaymentObjects(final byte[] answer, final long serviceId) {

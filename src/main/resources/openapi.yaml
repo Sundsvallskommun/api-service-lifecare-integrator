@@ -419,8 +419,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -527,8 +527,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -622,8 +622,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -730,8 +730,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1025,8 +1025,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1132,8 +1132,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1221,8 +1221,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1545,8 +1545,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1843,8 +1843,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2042,8 +2042,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2134,8 +2134,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2226,8 +2226,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2318,8 +2318,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2410,8 +2410,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3741,8 +3741,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4034,8 +4034,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4244,8 +4244,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4338,8 +4338,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4431,8 +4431,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4527,8 +4527,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4813,8 +4813,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5194,8 +5194,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: An integration is refused at once while its circuit breaker
-            is open
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:

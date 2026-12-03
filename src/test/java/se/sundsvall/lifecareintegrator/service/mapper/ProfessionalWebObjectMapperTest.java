@@ -13,6 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.JOB_STIMULUS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
@@ -105,6 +106,14 @@ class ProfessionalWebObjectMapperTest {
 
 		assertThat(ProfessionalWebObjectMapper.toReminderObjects(bytes, 42)).isEmpty();
 		assertThat(output).doesNotContain("Could not log");
+	}
+
+	@Test
+	void toLatestCalculationObjects() {
+		final var answer = "[{\"calculationId\":6,\"totalSum\":1200.0}]".getBytes(UTF_8);
+
+		assertThat(ProfessionalWebObjectMapper.toLatestCalculationObjects(answer, 42))
+			.containsExactly(new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null));
 	}
 
 	@Test

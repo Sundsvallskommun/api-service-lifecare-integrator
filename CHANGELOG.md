@@ -13,6 +13,8 @@ Every change to the service, newest date first. One short line per change.
 - Remove `POST /professional-web/exchange`, which passed any ProfessionalWeb call through.
 - Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
 - Refuse a ProfessionalWeb reminder or job stimulus write whose `serviceId` is not one whole number in one spelling (400).
+- Log who read or changed ProfessionalWeb documents, journal notes and calculations.
+- Refuse a ProfessionalWeb journal note, document or calculation write whose `serviceId` is not one whole number in one spelling (400).
 
 ## 2026-11-27
 

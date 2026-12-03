@@ -117,7 +117,7 @@ class ProfessionalWebCalculationResourceFailureTest {
 
 	@Test
 	void deleteCalculationRefusedByLifecareIsUnprocessable() {
-		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Beräkningen är slutlig")).when(serviceMock).deleteCalculation(7);
+		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Beräkningen är slutlig")).when(serviceMock).deleteCalculation("2281", 7);
 
 		webTestClient.delete().uri("/2281/professional-web/calculations/7")
 			.header(AUTHORIZATION, BEARER)
@@ -127,7 +127,7 @@ class ProfessionalWebCalculationResourceFailureTest {
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Beräkningen är slutlig");
 
-		verify(serviceMock).deleteCalculation(7);
+		verify(serviceMock).deleteCalculation("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
