@@ -104,6 +104,15 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
+	void getPersonLifecareDoesNotKnowLogsNothing() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+
+		assertThat(familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isNull();
+
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
 	void getPersonThatLifecareRefusesLogsNothing() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);

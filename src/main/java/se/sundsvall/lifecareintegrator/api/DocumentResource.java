@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -60,12 +61,14 @@ class DocumentResource {
 	@GetMapping(path = "/{documentId}/content", produces = APPLICATION_PDF_VALUE)
 	@Operation(description = "Get the content of a document as a PDF", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "503", description = "The access could not be logged, so the answer is withheld", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+		@ApiResponse(responseCode = "503",
+			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<byte[]> getDocumentContent(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
-		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @PathVariable final String documentId) {
+		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(max = 255) @PathVariable final String documentId) {
 
 		return ok(familyCareService.getDocumentContent(municipalityId, documentId));
 	}

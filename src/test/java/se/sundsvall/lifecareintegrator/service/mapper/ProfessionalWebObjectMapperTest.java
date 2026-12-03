@@ -14,7 +14,6 @@ import tools.jackson.databind.json.JsonMapper;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
-import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.JOB_STIMULUS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
@@ -26,9 +25,11 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HO
 class ProfessionalWebObjectMapperTest {
 
 	@Test
-	void toFamilyCareObject() {
-		assertThat(ProfessionalWebObjectMapper.toFamilyCareObject(DECISION, 9, "42"))
-			.isEqualTo(new AccessedObject(FAMILY_CARE, DECISION, "9", null, "42", null));
+	void toJsonNode() {
+		assertThat(ProfessionalWebObjectMapper.toJsonNode("{\"a\":1}".getBytes(UTF_8))).hasValueSatisfying(node -> assertThat(node.path("a").asInt()).isEqualTo(1));
+		assertThat(ProfessionalWebObjectMapper.toJsonNode("{not json".getBytes(UTF_8))).isEmpty();
+		assertThat(ProfessionalWebObjectMapper.toJsonNode(new byte[0])).isEmpty();
+		assertThat(ProfessionalWebObjectMapper.toJsonNode(null)).isEmpty();
 	}
 
 	@Test

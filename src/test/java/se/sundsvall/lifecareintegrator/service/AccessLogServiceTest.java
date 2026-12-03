@@ -17,6 +17,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -55,6 +56,7 @@ class AccessLogServiceTest {
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final Caller CALLER = new Caller("caremanagement", "joe01doe", "adAccount", "ERRAND-42");
+	private static final Sort NEWEST_FIRST = Sort.by(DESC, "created").and(Sort.by(DESC, "id"));
 
 	@Mock
 	private AccessLogRepository repositoryMock;
@@ -148,7 +150,7 @@ class AccessLogServiceTest {
 		});
 		assertThat(result.metaData().getPage()).isEqualTo(2);
 		assertThat(result.metaData().getTotalRecords()).isEqualTo(11);
-		verify(repositoryMock).findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(MUNICIPALITY_ID, FAMILY_CARE, PERSON, PARTY_ID, PageRequest.of(1, 10, DESC, "created"));
+		verify(repositoryMock).findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(MUNICIPALITY_ID, FAMILY_CARE, PERSON, PARTY_ID, PageRequest.of(1, 10, NEWEST_FIRST));
 	}
 
 	@Test
@@ -158,7 +160,7 @@ class AccessLogServiceTest {
 		final var result = accessLogService.getByReference(MUNICIPALITY_ID, AccessLogReferenceParameters.create().withReference("ERRAND-42"));
 
 		assertThat(result.accessLogEntries()).singleElement().extracting("reference").isEqualTo("ERRAND-42");
-		verify(repositoryMock).findByMunicipalityIdAndReference(MUNICIPALITY_ID, "ERRAND-42", PageRequest.of(0, 100, DESC, "created"));
+		verify(repositoryMock).findByMunicipalityIdAndReference(MUNICIPALITY_ID, "ERRAND-42", PageRequest.of(0, 100, NEWEST_FIRST));
 	}
 
 	@Test

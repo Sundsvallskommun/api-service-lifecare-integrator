@@ -7,9 +7,7 @@ import org.springframework.stereotype.Service;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
@@ -28,9 +26,10 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HO
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.JOURNAL_NOTE_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.PAYMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.REMINDER_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toCreatedObject;
-import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toJobStimulusObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toJsonNode;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toLatestCalculationObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toLatestPaymentObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toReminderObject;
@@ -48,8 +47,6 @@ public class ProfessionalWebService {
 
 	private static final String SERVICE_ID = "serviceId";
 
-	private static final JsonMapper JSON = JsonMapper.builder().build();
-
 	private final ProfessionalWebIntegration integration;
 	private final PartyIntegration partyIntegration;
 	private final AccessLogService accessLogService;
@@ -62,25 +59,25 @@ public class ProfessionalWebService {
 
 	public byte[] getCalculationProposal(final String municipalityId, final long serviceId) {
 		final var answer = integration.getCalculationProposal(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, CALCULATION_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, CALCULATION_PROPOSAL)));
 		return answer;
 	}
 
 	public byte[] getLatestCalculation(final String municipalityId, final long serviceId) {
 		final var answer = integration.getLatestCalculation(serviceId);
-		accessLogService.logReads(municipalityId, toLatestCalculationObjects(answer, serviceId));
+		logReadsOfAnswer(municipalityId, answer, toLatestCalculationObjects(answer, serviceId));
 		return answer;
 	}
 
 	public byte[] getCalculation(final String municipalityId, final long calculationId) {
 		final var answer = integration.getCalculation(calculationId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
 		return answer;
 	}
 
 	public byte[] getCalculationForEdit(final String municipalityId, final long calculationId) {
 		final var answer = integration.getCalculationForEdit(calculationId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
 		return answer;
 	}
 
@@ -125,7 +122,7 @@ public class ProfessionalWebService {
 
 	public byte[] getJobStimulus(final String municipalityId, final long serviceId) {
 		final var answer = integration.getJobStimulus(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toJobStimulusObject(serviceId)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toJobStimulusObject(serviceId)));
 		return answer;
 	}
 
@@ -142,7 +139,7 @@ public class ProfessionalWebService {
 
 	public byte[] getDecisionProposal(final String municipalityId, final long serviceId, final String amountType, final long calculationId) {
 		final var answer = integration.getDecisionProposal(serviceId, amountType, calculationId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, DECISION_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, DECISION_PROPOSAL)));
 		return answer;
 	}
 
@@ -152,7 +149,7 @@ public class ProfessionalWebService {
 
 	public byte[] getDecision(final String municipalityId, final long decisionId) {
 		final var answer = integration.getDecision(decisionId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DECISION, decisionId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DECISION, decisionId, null)));
 		return answer;
 	}
 
@@ -176,37 +173,37 @@ public class ProfessionalWebService {
 
 	public byte[] getJournalNote(final String municipalityId, final long id) {
 		final var answer = integration.getJournalNote(id);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, id, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DOCUMENT, id, null)));
 		return answer;
 	}
 
 	public byte[] getJournalNoteForEdit(final String municipalityId, final long id) {
 		final var answer = integration.getJournalNoteForEdit(id);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, id, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DOCUMENT, id, null)));
 		return answer;
 	}
 
 	public byte[] getDocument(final String municipalityId, final long id) {
 		final var answer = integration.getDocument(id);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, id, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DOCUMENT, id, null)));
 		return answer;
 	}
 
 	public byte[] getDocumentForEdit(final String municipalityId, final long id) {
 		final var answer = integration.getDocumentForEdit(id);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, id, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DOCUMENT, id, null)));
 		return answer;
 	}
 
 	public byte[] getJournalNoteProposal(final String municipalityId, final long serviceId) {
 		final var answer = integration.getJournalNoteProposal(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, JOURNAL_NOTE_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, JOURNAL_NOTE_PROPOSAL)));
 		return answer;
 	}
 
 	public byte[] getDocumentProposal(final String municipalityId, final long serviceId) {
 		final var answer = integration.getDocumentProposal(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, DOCUMENT_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, DOCUMENT_PROPOSAL)));
 		return answer;
 	}
 
@@ -240,19 +237,19 @@ public class ProfessionalWebService {
 
 	public byte[] getPaymentProposal(final String municipalityId, final long serviceId) {
 		final var answer = integration.getPaymentProposal(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, PAYMENT_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, PAYMENT_PROPOSAL)));
 		return answer;
 	}
 
 	public byte[] getLatestPayments(final String municipalityId, final long serviceId) {
 		final var answer = integration.getLatestPayments(serviceId);
-		accessLogService.logReads(municipalityId, toLatestPaymentObjects(answer, serviceId));
+		logReadsOfAnswer(municipalityId, answer, toLatestPaymentObjects(answer, serviceId));
 		return answer;
 	}
 
 	public byte[] hasHousehold(final String municipalityId, final long serviceId, final LocalDate date) {
 		final var answer = integration.hasHousehold(serviceId, date);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, HOUSEHOLD)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, HOUSEHOLD)));
 		return answer;
 	}
 
@@ -272,37 +269,37 @@ public class ProfessionalWebService {
 
 	public byte[] getCalculationPdf(final String municipalityId, final long calculationId) {
 		final var pdf = integration.getCalculationPdf(calculationId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
+		logReadsOfAnswer(municipalityId, pdf, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
 		return pdf;
 	}
 
 	public byte[] getDecisionPdf(final String municipalityId, final long decisionId) {
 		final var pdf = integration.getDecisionPdf(decisionId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DECISION, decisionId, null)));
+		logReadsOfAnswer(municipalityId, pdf, List.of(toFamilyCareObject(DECISION, decisionId, null)));
 		return pdf;
 	}
 
 	public byte[] getDocumentPdf(final String municipalityId, final long documentId) {
 		final var pdf = integration.getDocumentPdf(documentId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, documentId, null)));
+		logReadsOfAnswer(municipalityId, pdf, List.of(toFamilyCareObject(DOCUMENT, documentId, null)));
 		return pdf;
 	}
 
 	public byte[] listReminders(final String municipalityId, final long serviceId) {
 		final var answer = integration.listReminders(serviceId);
-		accessLogService.logReads(municipalityId, toReminderObjects(answer, serviceId));
+		logReadsOfAnswer(municipalityId, answer, toReminderObjects(answer, serviceId));
 		return answer;
 	}
 
 	public byte[] getReminderProposal(final String municipalityId, final long serviceId) {
 		final var answer = integration.getReminderProposal(serviceId);
-		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, REMINDER_PROPOSAL)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toServiceObject(serviceId, REMINDER_PROPOSAL)));
 		return answer;
 	}
 
 	public byte[] getReminder(final String municipalityId, final long reminderId) {
 		final var answer = integration.getReminder(reminderId);
-		accessLogService.logReads(municipalityId, List.of(toReminderObject(answer, reminderId)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toReminderObject(answer, reminderId)));
 		return answer;
 	}
 
@@ -322,6 +319,13 @@ public class ProfessionalWebService {
 	public void removeReminder(final String municipalityId, final long reminderId) {
 		integration.removeReminder(reminderId);
 		accessLogService.logWrite(municipalityId, DELETE, toFamilyCareObject(REMINDER, reminderId, null));
+	}
+
+	/** An empty answer gives nothing out, so it logs nothing. */
+	private void logReadsOfAnswer(final String municipalityId, final byte[] answer, final List<AccessedObject> objects) {
+		if (answer != null && answer.length > 0) {
+			accessLogService.logReads(municipalityId, objects);
+		}
 	}
 
 	private static JsonNode requireSameId(final byte[] body, final String field, final long id, final String mismatch) {
@@ -346,7 +350,7 @@ public class ProfessionalWebService {
 	}
 
 	private static boolean isWholeNumberOrAbsent(final JsonNode serviceId) {
-		return serviceId.isMissingNode() || serviceId.isNull() || serviceId.isIntegralNumber();
+		return serviceId.isMissingNode() || serviceId.isNull() || (serviceId.isIntegralNumber() && serviceId.canConvertToLong());
 	}
 
 	// Lifecare may read field names without regard to case, so a second spelling could name another object
@@ -356,7 +360,7 @@ public class ProfessionalWebService {
 	}
 
 	private static JsonNode requireJsonObject(final byte[] body) {
-		return parse(body)
+		return toJsonNode(body)
 			.filter(JsonNode::isObject)
 			.orElseThrow(() -> Problem.valueOf(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT));
 	}
@@ -366,11 +370,4 @@ public class ProfessionalWebService {
 			.filter(bytes -> bytes.length > 0);
 	}
 
-	private static Optional<JsonNode> parse(final byte[] body) {
-		try {
-			return Optional.ofNullable(JSON.readTree(body));
-		} catch (final JacksonException _) {
-			return Optional.empty();
-		}
-	}
 }

@@ -71,6 +71,8 @@ resilience4j:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
       lifecare-professionalweb:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
+      accessLogRepository:
+        ignoreExceptions: org.springframework.dao.DataIntegrityViolationException
 
 logbook:
   excluded:

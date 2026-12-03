@@ -87,4 +87,17 @@ class AccessLogMapperTest {
 
 		assertThat(result.accessLogEntries().getFirst().getView()).isNull();
 	}
+
+	@Test
+	void toPagedAccessLogResponseWithoutReferences() {
+		final var entity = AccessLogEntity.create().withAction(READ).withSource(FAMILY_CARE).withObjectType(SERVICE).withReference("ERRAND-42");
+
+		final var result = AccessLogMapper.toPagedAccessLogResponseWithoutReferences(new PageImpl<>(List.of(entity)));
+
+		assertThat(result.accessLogEntries()).singleElement().satisfies(entry -> {
+			assertThat(entry.getObjectType()).isEqualTo("SERVICE");
+			assertThat(entry.getReference()).isNull();
+		});
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+	}
 }

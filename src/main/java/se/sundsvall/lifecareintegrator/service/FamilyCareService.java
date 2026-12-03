@@ -62,7 +62,9 @@ public class FamilyCareService {
 	public Person getPerson(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 		final var person = PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
-		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
+		if (person != null) {
+			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
+		}
 		return person;
 	}
 

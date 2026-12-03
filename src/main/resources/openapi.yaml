@@ -2523,7 +2523,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedCalculationResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -2726,7 +2727,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedActualisationResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3118,7 +3120,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedServiceResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3251,7 +3254,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedResourceAllocationResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5258,7 +5262,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5384,7 +5389,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedPaymentResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5516,7 +5522,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedInvestigationResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5648,7 +5655,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/PagedExecutionResponse"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5827,7 +5835,8 @@ paths:
         required: true
         schema:
           type: string
-          minLength: 1
+          maxLength: 255
+          minLength: 0
         example: 12345
       - name: X-Sent-By
         in: header
@@ -5854,7 +5863,8 @@ paths:
                 type: string
                 format: byte
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6142,7 +6152,8 @@ paths:
                 items:
                   $ref: "#/components/schemas/Contact"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6222,7 +6233,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/CalculationProposal"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6300,7 +6312,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ActualisationProposal"
         "503":
-          description: "The access could not be logged, so the answer is withheld"
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -6420,6 +6433,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "503":
+          description: The access log is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
             Authorization header
@@ -6509,6 +6529,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: The access log is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -6622,6 +6649,13 @@ paths:
                 - $ref: "#/components/schemas/ConstraintViolationProblem"
         "500":
           description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: The access log is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:

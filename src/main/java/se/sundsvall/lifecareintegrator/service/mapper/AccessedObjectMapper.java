@@ -115,6 +115,11 @@ public final class AccessedObjectMapper {
 		return new AccessedObject(FAMILY_CARE, type, toStringValue(id), partyId, toStringValue(serviceId), null);
 	}
 
+	/** An object a ProfessionalWeb call names by its id, which names no person. */
+	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final long id, final String serviceId) {
+		return new AccessedObject(FAMILY_CARE, type, String.valueOf(id), null, serviceId, null);
+	}
+
 	/**
 	 * @param personPartyId the person whose data the answer gives out
 	 * @param partyId       the person the call asked for

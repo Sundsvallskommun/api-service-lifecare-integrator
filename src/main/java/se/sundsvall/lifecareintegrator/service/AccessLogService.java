@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import se.sundsvall.dept44.models.api.paging.AbstractParameterPagingBase;
 import se.sundsvall.dept44.problem.Problem;
@@ -22,6 +23,7 @@ import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessLogMapper.toAccessLogEntity;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessLogMapper.toPagedAccessLogResponse;
+import static se.sundsvall.lifecareintegrator.service.mapper.AccessLogMapper.toPagedAccessLogResponseWithoutReferences;
 
 /**
  * Writes and reads the log of who accessed which Lifecare object. A read is not answered unless its rows are written;
@@ -75,10 +77,8 @@ public class AccessLogService {
 	}
 
 	public PagedAccessLogResponse getByObject(final String municipalityId, final AccessLogObjectParameters parameters) {
-		final var response = toPagedAccessLogResponse(repository.findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(
+		return toPagedAccessLogResponseWithoutReferences(repository.findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(
 			municipalityId, AccessSource.valueOf(parameters.getSource()), AccessObjectType.valueOf(parameters.getType()), parameters.getId(), toPageable(parameters)));
-		response.accessLogEntries().forEach(entry -> entry.setReference(null));
-		return response;
 	}
 
 	public PagedAccessLogResponse getByReference(final String municipalityId, final AccessLogReferenceParameters parameters) {
@@ -90,7 +90,7 @@ public class AccessLogService {
 	}
 
 	private static Pageable toPageable(final AbstractParameterPagingBase parameters) {
-		return PageRequest.of(parameters.getPage() - 1, parameters.getLimit(), DESC, "created");
+		return PageRequest.of(parameters.getPage() - 1, parameters.getLimit(), Sort.by(DESC, "created").and(Sort.by(DESC, "id")));
 	}
 
 	/** An object Lifecare gave no id cannot be logged; the call stands and the gap goes to the application log. */

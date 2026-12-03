@@ -154,6 +154,27 @@ class CallerInterceptorTest {
 		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
 	}
 
+	@Test
+	void preHandleRefusesACallerTheLogCannotKeep() throws Exception {
+		final var handler = createOwnHandler();
+		final var longSub = createRequest(toBearer("{\"sub\":\"" + "c".repeat(256) + "\"}"), SENT_BY);
+		assertThatThrownBy(() -> interceptor.preHandle(longSub, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.CLIENT_TOO_LONG);
+
+		final var longUser = createRequest(BEARER, "u".repeat(256) + "; type=adAccount");
+		assertThatThrownBy(() -> interceptor.preHandle(longUser, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.USER_TOO_LONG);
+
+		final var longType = createRequest(BEARER, "joe01doe; type=" + "t".repeat(65));
+		assertThatThrownBy(() -> interceptor.preHandle(longType, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.USER_TOO_LONG);
+	}
+
+	@Test
+	void preHandleKeepsACallerAtTheLimitsOfTheLog() throws Exception {
+		final var request = createRequest(toBearer("{\"sub\":\"" + "c".repeat(255) + "\"}"), "u".repeat(255) + "; type=" + "t".repeat(64));
+
+		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
+		assertThat(Caller.current().user()).hasSize(255);
+	}
+
 	/** Sets the user the way dept44's IdentifierFilter does before the interceptor runs. */
 	private static MockHttpServletRequest createRequest(final String authorization, final String sentBy) {
 		final var request = new MockHttpServletRequest();

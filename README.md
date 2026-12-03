@@ -166,9 +166,14 @@ in. It is a live credential, and it has to be replaced when Lifecare stops accep
 ### Circuit breakers
 
 `resilience4j.circuitbreaker.instances` has one instance per integration: `elderlycare`, `familycare`, `employee`,
-`party` and `lifecare-professionalweb`. The access log repository has its own, `accessLogRepository`, with dept44's
-defaults. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
-4xx from the integration does not count towards opening its breaker. Thresholds and wait time are dept44's defaults.
+`party` and `lifecare-professionalweb`. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
+4xx from the integration does not count towards opening its breaker.
+
+The access log has two: `accessLogRepository` for writing rows, which ignores
+`org.springframework.dao.DataIntegrityViolationException` so a value too long for a column does not count, and
+`accessLogReadRepository` for the read API. A failing read API never stops the Lifecare reads that are logged.
+
+Thresholds and wait time are dept44's defaults.
 
 ### Logging
 

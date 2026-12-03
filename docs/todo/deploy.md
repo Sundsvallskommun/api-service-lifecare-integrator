@@ -19,5 +19,6 @@ What every environment needs before the changes since 2026-11-19 can start there
 - ProfessionalWeb writes whose body gives `serviceId` in another case, or as something other than a whole number,
   are refused with 400.
 - Clients may send their own reference in `X-Reference`, at most 255 characters, to find their accesses in the log.
+- A calling system or user longer than 255 characters, or a user type longer than 64, is refused with 400.
 
 Done when every environment runs the new configuration. Then delete this file.

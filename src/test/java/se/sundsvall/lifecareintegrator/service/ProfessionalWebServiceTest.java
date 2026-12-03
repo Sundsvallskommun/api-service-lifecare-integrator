@@ -2,10 +2,12 @@ package se.sundsvall.lifecareintegrator.service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -838,6 +840,20 @@ class ProfessionalWebServiceTest {
 		when(integrationMock.getDecision(9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "lifecare-professionalweb error"));
 
 		assertThatThrownBy(() -> service.getDecision(MUNICIPALITY_ID, 9)).isInstanceOf(ThrowableProblem.class);
+
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = "")
+	void aReadLifecareAnswersEmptyLogsNothing(final String answer) {
+		final var bytes = Optional.ofNullable(answer).map(value -> value.getBytes(UTF_8)).orElse(null);
+		when(integrationMock.getDecision(9)).thenReturn(bytes);
+		when(integrationMock.getReminderProposal(42)).thenReturn(bytes);
+
+		service.getDecision(MUNICIPALITY_ID, 9);
+		service.getReminderProposal(MUNICIPALITY_ID, 42);
 
 		verifyNoInteractions(accessLogServiceMock);
 	}

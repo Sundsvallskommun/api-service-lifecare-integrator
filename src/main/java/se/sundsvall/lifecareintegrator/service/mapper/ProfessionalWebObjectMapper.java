@@ -30,10 +30,6 @@ public final class ProfessionalWebObjectMapper {
 
 	private ProfessionalWebObjectMapper() {}
 
-	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final long id, final String serviceId) {
-		return new AccessedObject(FAMILY_CARE, type, String.valueOf(id), null, serviceId, null);
-	}
-
 	public static AccessedObject toServiceObject(final long serviceId, final AccessView view) {
 		return new AccessedObject(FAMILY_CARE, SERVICE, String.valueOf(serviceId), null, String.valueOf(serviceId), view);
 	}
@@ -53,12 +49,12 @@ public final class ProfessionalWebObjectMapper {
 
 	/** The object a create made, with the id Lifecare answered in {@code idField}, or no id when it answered none. */
 	public static AccessedObject toCreatedObject(final AccessObjectType type, final byte[] answer, final String idField, final String serviceId) {
-		final var id = readTree(answer).map(node -> node.path(idField)).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
+		final var id = toJsonNode(answer).map(node -> node.path(idField)).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
 		return new AccessedObject(FAMILY_CARE, type, id, null, serviceId, null);
 	}
 
 	public static AccessedObject toReminderObject(final byte[] answer, final long reminderId) {
-		final var serviceId = readTree(answer).map(node -> node.path("reminder").path("serviceId")).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
+		final var serviceId = toJsonNode(answer).map(node -> node.path("reminder").path("serviceId")).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
 		return new AccessedObject(FAMILY_CARE, REMINDER, String.valueOf(reminderId), null, serviceId, null);
 	}
 
@@ -88,7 +84,7 @@ public final class ProfessionalWebObjectMapper {
 		if (answer == null || answer.length == 0) {
 			return List.of();
 		}
-		final var items = readTree(answer).map(toList).filter(JsonNode::isArray);
+		final var items = toJsonNode(answer).map(toList).filter(JsonNode::isArray);
 		if (items.isEmpty()) {
 			LOG.error("Could not log the {} objects Lifecare answered: the answer holds no list of them", type);
 			return List.of();
@@ -104,7 +100,8 @@ public final class ProfessionalWebObjectMapper {
 			.map(JsonNode::asString);
 	}
 
-	private static Optional<JsonNode> readTree(final byte[] json) {
+	/** Lifecare's or a client's JSON, or nothing when it is empty or cannot be read. */
+	public static Optional<JsonNode> toJsonNode(final byte[] json) {
 		try {
 			return Optional.ofNullable(json).filter(bytes -> bytes.length > 0).map(JSON::readTree);
 		} catch (final JacksonException _) {

@@ -150,6 +150,11 @@ class AccessedObjectMapperTest {
 	}
 
 	@Test
+	void toFamilyCareObjectNamedByAProfessionalWebCall() {
+		assertThat(AccessedObjectMapper.toFamilyCareObject(DECISION, 9L, "42")).isEqualTo(new AccessedObject(FAMILY_CARE, DECISION, "9", null, "42", null));
+	}
+
+	@Test
 	void toDocumentObject() {
 		assertThat(AccessedObjectMapper.toDocumentObject("doc-1")).isEqualTo(new AccessedObject(FAMILY_CARE, DOCUMENT, "doc-1", null, null, null));
 	}

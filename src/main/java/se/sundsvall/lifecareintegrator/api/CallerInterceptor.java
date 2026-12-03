@@ -26,9 +26,14 @@ public class CallerInterceptor implements HandlerInterceptor {
 
 	public static final String REFERENCE_HEADER = "X-Reference";
 	public static final int REFERENCE_MAX_LENGTH = 255;
+	public static final int CLIENT_MAX_LENGTH = 255;
+	public static final int USER_MAX_LENGTH = 255;
+	public static final int USER_TYPE_MAX_LENGTH = 64;
 	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the Authorization header";
 	public static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
 	public static final String REFERENCE_TOO_LONG = "The X-Reference header must not be longer than " + REFERENCE_MAX_LENGTH + " characters";
+	public static final String CLIENT_TOO_LONG = "The calling system in the JWT's 'sub' must not be longer than " + CLIENT_MAX_LENGTH + " characters";
+	public static final String USER_TOO_LONG = "The user in the X-Sent-By header must not be longer than " + USER_MAX_LENGTH + " characters, and its type not longer than " + USER_TYPE_MAX_LENGTH;
 
 	private static final String BEARER_PREFIX = "Bearer ";
 	private static final String OWN_PACKAGE_PREFIX = Application.class.getPackageName() + ".";
@@ -54,12 +59,20 @@ public class CallerInterceptor implements HandlerInterceptor {
 		final var user = Optional.ofNullable(Identifier.get())
 			.orElseThrow(() -> Problem.valueOf(BAD_REQUEST, MISSING_USER));
 		final var reference = request.getHeader(REFERENCE_HEADER);
-		if (reference != null && reference.length() > REFERENCE_MAX_LENGTH) {
-			throw Problem.valueOf(BAD_REQUEST, REFERENCE_TOO_LONG);
-		}
+		requireFitsTheLog(clientId, CLIENT_MAX_LENGTH, CLIENT_TOO_LONG);
+		requireFitsTheLog(user.getValue(), USER_MAX_LENGTH, USER_TOO_LONG);
+		requireFitsTheLog(user.getTypeString(), USER_TYPE_MAX_LENGTH, USER_TOO_LONG);
+		requireFitsTheLog(reference, REFERENCE_MAX_LENGTH, REFERENCE_TOO_LONG);
 
 		new Caller(clientId, user.getValue(), user.getTypeString(), reference).setForCurrentRequest();
 		return true;
+	}
+
+	/** The access log keeps each of these in a column of a fixed width. */
+	private static void requireFitsTheLog(final String value, final int maxLength, final String detail) {
+		if (value != null && value.length() > maxLength) {
+			throw Problem.valueOf(BAD_REQUEST, detail);
+		}
 	}
 
 	private Optional<String> getClientId(final String authorization) {

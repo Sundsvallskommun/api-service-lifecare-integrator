@@ -2,6 +2,17 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-03
+
+- Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
+- Refuse a ProfessionalWeb reminder or job stimulus write whose `serviceId` is not one whole number in one spelling (400).
+- Log who read or changed ProfessionalWeb documents, journal notes and calculations.
+- Refuse a ProfessionalWeb journal note or document write, or a calculation update, whose `serviceId` is not one whole number in one spelling (400).
+- Refuse calls whose calling system, user or user type is longer than the access log keeps (400).
+- Stop logging a read when Lifecare answered with nothing.
+- Keep reads of the access log from stopping the Lifecare reads it logs when they fail.
+- Make the access log's circuit breaker cover writing rows, which it did not.
+
 ## 2026-12-02
 
 - Refuse calls without a JWT naming the calling system (401) or without the user in `X-Sent-By` (400).
@@ -11,10 +22,7 @@ Every change to the service, newest date first. One short line per change.
 - Add `GET /access-log/objects`, `/references` and `/users` to read the access log.
 - Log who read or changed family care and elderly care objects, and answer 503 when a read cannot be logged.
 - Remove `POST /professional-web/exchange`, which passed any ProfessionalWeb call through.
-- Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
-- Refuse a ProfessionalWeb reminder or job stimulus write whose `serviceId` is not one whole number in one spelling (400).
-- Log who read or changed ProfessionalWeb documents, journal notes and calculations.
-- Refuse a ProfessionalWeb journal note or document write, or a calculation update, whose `serviceId` is not one whole number in one spelling (400).
+- Refuse an `X-Reference` longer than 255 characters (400).
 
 ## 2026-11-27
 

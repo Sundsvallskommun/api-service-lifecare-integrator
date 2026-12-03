@@ -31,14 +31,21 @@ public final class AccessLogMapper {
 	}
 
 	public static PagedAccessLogResponse toPagedAccessLogResponse(final Page<AccessLogEntity> page) {
-		return new PagedAccessLogResponse(
-			page.map(AccessLogMapper::toAccessLogEntry).getContent(),
-			PagingMetaData.create()
-				.withPage(page.getNumber() + 1)
-				.withLimit(page.getSize())
-				.withCount(page.getNumberOfElements())
-				.withTotalPages(page.getTotalPages())
-				.withTotalRecords(page.getTotalElements()));
+		return new PagedAccessLogResponse(page.map(AccessLogMapper::toAccessLogEntry).getContent(), toPagingMetaData(page));
+	}
+
+	/** Reading by object leaves the references out, since they belong to the systems that sent them. */
+	public static PagedAccessLogResponse toPagedAccessLogResponseWithoutReferences(final Page<AccessLogEntity> page) {
+		return new PagedAccessLogResponse(page.map(entity -> toAccessLogEntry(entity).withReference(null)).getContent(), toPagingMetaData(page));
+	}
+
+	private static PagingMetaData toPagingMetaData(final Page<AccessLogEntity> page) {
+		return PagingMetaData.create()
+			.withPage(page.getNumber() + 1)
+			.withLimit(page.getSize())
+			.withCount(page.getNumberOfElements())
+			.withTotalPages(page.getTotalPages())
+			.withTotalRecords(page.getTotalElements());
 	}
 
 	static AccessLogEntry toAccessLogEntry(final AccessLogEntity entity) {

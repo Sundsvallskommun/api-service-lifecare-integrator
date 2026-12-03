@@ -61,7 +61,9 @@ class ActualisationResource {
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get the actualisations (case intakes) registered on a person in the given period", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "503", description = "The access could not be logged, so the answer is withheld", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+		@ApiResponse(responseCode = "503",
+			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<PagedActualisationResponse> getActualisations(
@@ -74,7 +76,9 @@ class ActualisationResource {
 	@GetMapping(path = "/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get the proposal (valid code lists) needed to create an actualisation for a person", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "503", description = "The access could not be logged, so the answer is withheld", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+		@ApiResponse(responseCode = "503",
+			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<ActualisationProposal> getActualisationProposal(
