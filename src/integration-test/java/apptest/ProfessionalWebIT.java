@@ -4,9 +4,13 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.jdbc.Sql;
 import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.ACCEPT;
@@ -20,8 +24,14 @@ import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DECISION_PROPOSAL;
 
 @WireMockAppTestSuite(files = "classpath:/ProfessionalWebIT/", classes = Application.class)
+@Sql("/db/scripts/truncate.sql")
 class ProfessionalWebIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
@@ -32,6 +42,9 @@ class ProfessionalWebIT extends AbstractAppTest {
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final String REQUEST_FILE = "request.json";
 	private static final String RESPONSE_FILE = "response.json";
+
+	@Autowired
+	private AccessLogRepository accessLogRepository;
 
 	@Test
 	void test01_getCalculationProposal() {
@@ -186,6 +199,11 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.singleElement()
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getView)
+			.containsExactly(READ, SERVICE, "42", "42", DECISION_PROPOSAL);
 	}
 
 	@Test
@@ -562,6 +580,11 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withExpectedResponseStatus(CREATED)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.singleElement()
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(CREATE, REMINDER, "7", "42");
 	}
 
 	@Test

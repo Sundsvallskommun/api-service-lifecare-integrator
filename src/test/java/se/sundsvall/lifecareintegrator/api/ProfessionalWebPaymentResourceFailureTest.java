@@ -139,7 +139,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 
 	@Test
 	void createPaymentFailingInLifecareIsBadGateway() {
-		when(serviceMock.createPayment(42, "{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500: Fel"));
+		when(serviceMock.createPayment("2281", 42, "{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500: Fel"));
 
 		webTestClient.post().uri("/2281/professional-web/services/42/payments")
 			.contentType(APPLICATION_JSON)
@@ -151,7 +151,7 @@ class ProfessionalWebPaymentResourceFailureTest {
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Lifecare answered with status 500: Fel");
 
-		verify(serviceMock).createPayment(42, "{}".getBytes(UTF_8));
+		verify(serviceMock).createPayment("2281", 42, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

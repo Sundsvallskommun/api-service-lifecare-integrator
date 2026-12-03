@@ -49,7 +49,7 @@ import static org.springframework.http.ResponseEntity.ok;
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebJobStimulusResource {
 
@@ -69,7 +69,7 @@ class ProfessionalWebJobStimulusResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getJobStimulus(serviceId));
+		return ok(service.getJobStimulus(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/job-stimulus/end-date", produces = APPLICATION_JSON_VALUE)
@@ -100,7 +100,7 @@ class ProfessionalWebJobStimulusResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return service.saveJobStimulus(body)
+		return service.saveJobStimulus(municipalityId, body)
 			.map(ResponseEntity::ok)
 			.orElseGet(() -> noContent().build());
 	}

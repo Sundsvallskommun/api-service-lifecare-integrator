@@ -40,7 +40,7 @@ class ProfessionalWebJobStimulusResourceTest {
 
 	@Test
 	void getJobStimulus() {
-		when(serviceMock.getJobStimulus(42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
+		when(serviceMock.getJobStimulus("2281", 42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/job-stimulus")
 			.header(AUTHORIZATION, BEARER)
@@ -51,7 +51,7 @@ class ProfessionalWebJobStimulusResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"periods\":[]}");
-		verify(serviceMock).getJobStimulus(42);
+		verify(serviceMock).getJobStimulus("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -74,7 +74,7 @@ class ProfessionalWebJobStimulusResourceTest {
 
 	@Test
 	void saveJobStimulusAnswersOkWithLifecaresBody() {
-		when(serviceMock.saveJobStimulus(BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"saved\":true}".getBytes(UTF_8)));
+		when(serviceMock.saveJobStimulus("2281", BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"saved\":true}".getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
@@ -87,13 +87,13 @@ class ProfessionalWebJobStimulusResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"saved\":true}");
-		verify(serviceMock).saveJobStimulus(BODY.getBytes(UTF_8));
+		verify(serviceMock).saveJobStimulus("2281", BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void saveJobStimulusWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.saveJobStimulus("{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.saveJobStimulus("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
@@ -104,7 +104,7 @@ class ProfessionalWebJobStimulusResourceTest {
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).saveJobStimulus("{}".getBytes(UTF_8));
+		verify(serviceMock).saveJobStimulus("2281", "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 }

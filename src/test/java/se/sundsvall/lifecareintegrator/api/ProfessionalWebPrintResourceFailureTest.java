@@ -85,14 +85,14 @@ class ProfessionalWebPrintResourceFailureTest {
 
 	@Test
 	void printThatIsNotAPdfIsBadGateway() {
-		when(serviceMock.getDecisionPdf(9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered the print with something that is not a PDF"));
+		when(serviceMock.getDecisionPdf("2281", 9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered the print with something that is not a PDF"));
 
 		getPdf("/2281/professional-web/decisions/9/pdf")
 			.expectStatus().isEqualTo(502)
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Lifecare answered the print with something that is not a PDF");
 
-		verify(serviceMock).getDecisionPdf(9);
+		verify(serviceMock).getDecisionPdf("2281", 9);
 		verifyNoMoreInteractions(serviceMock);
 	}
 

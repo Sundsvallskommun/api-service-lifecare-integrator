@@ -39,34 +39,34 @@ class ProfessionalWebPrintResourceTest {
 
 	@Test
 	void getCalculationPdf() {
-		when(serviceMock.getCalculationPdf(7)).thenReturn(PDF);
+		when(serviceMock.getCalculationPdf("2281", 7)).thenReturn(PDF);
 
 		assertThat(getPdf("/2281/professional-web/calculations/7/pdf")).isEqualTo(PDF);
-		verify(serviceMock).getCalculationPdf(7);
+		verify(serviceMock).getCalculationPdf("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getDecisionPdf() {
-		when(serviceMock.getDecisionPdf(9)).thenReturn(PDF);
+		when(serviceMock.getDecisionPdf("2281", 9)).thenReturn(PDF);
 
 		assertThat(getPdf("/2281/professional-web/decisions/9/pdf")).isEqualTo(PDF);
-		verify(serviceMock).getDecisionPdf(9);
+		verify(serviceMock).getDecisionPdf("2281", 9);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getDocumentPdf() {
-		when(serviceMock.getDocumentPdf(1)).thenReturn(PDF);
+		when(serviceMock.getDocumentPdf("2281", 1)).thenReturn(PDF);
 
 		assertThat(getPdf("/2281/professional-web/documents/1/pdf")).isEqualTo(PDF);
-		verify(serviceMock).getDocumentPdf(1);
+		verify(serviceMock).getDocumentPdf("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void printAskedForWithAnyMediaTypeIsNotAcceptable() {
-		when(serviceMock.getDecisionPdf(9)).thenReturn(PDF);
+		when(serviceMock.getDecisionPdf("2281", 9)).thenReturn(PDF);
 
 		webTestClient.get().uri("/2281/professional-web/decisions/9/pdf")
 			.accept(ALL)

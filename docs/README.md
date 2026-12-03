@@ -22,5 +22,6 @@ Getting started and configuration are in the [root README](../README.md). The AP
 | [todo/deploy.md](todo/deploy.md)                                                                                     | Configuration every environment needs before the next deploy                    |
 | [todo/bugs.md](todo/bugs.md)                                                                                         | Known bugs                                                                      |
 | [todo/decisions-needed.md](todo/decisions-needed.md)                                                                 | Behaviour that needs a decision before it changes                               |
+| [todo/unverified.md](todo/unverified.md)                                                                             | What the code assumes about Lifecare that is not yet checked against it         |
 
 Ownership, environments and contacts: Confluence. TODO: link to the service page.

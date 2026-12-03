@@ -159,7 +159,7 @@ class ProfessionalWebDecisionResourceFailureTest {
 
 	@Test
 	void updateDecisionRefusedByLifecareIsUnprocessable() {
-		when(serviceMock.updateDecision(9, "{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Beslutet är verkställt"));
+		when(serviceMock.updateDecision("2281", 9, "{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Beslutet är verkställt"));
 
 		webTestClient.put().uri("/2281/professional-web/decisions/9")
 			.contentType(APPLICATION_JSON)
@@ -171,7 +171,7 @@ class ProfessionalWebDecisionResourceFailureTest {
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Beslutet är verkställt");
 
-		verify(serviceMock).updateDecision(9, "{}".getBytes(UTF_8));
+		verify(serviceMock).updateDecision("2281", 9, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

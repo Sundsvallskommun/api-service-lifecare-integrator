@@ -41,34 +41,34 @@ class ProfessionalWebPaymentResourceTest {
 
 	@Test
 	void getPaymentProposal() {
-		when(serviceMock.getPaymentProposal(42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getPaymentProposal("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/payments/proposal")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getPaymentProposal(42);
+		verify(serviceMock).getPaymentProposal("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getLatestPayments() {
-		when(serviceMock.getLatestPayments(42)).thenReturn("[]".getBytes(UTF_8));
+		when(serviceMock.getLatestPayments("2281", 42)).thenReturn("[]".getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/payments/latest")).isEqualTo("[]");
-		verify(serviceMock).getLatestPayments(42);
+		verify(serviceMock).getLatestPayments("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void hasHouseholdReturnsLifecaresBoolean() {
-		when(serviceMock.hasHousehold(42, LocalDate.of(2026, NOVEMBER, 1))).thenReturn("true".getBytes(UTF_8));
+		when(serviceMock.hasHousehold("2281", 42, LocalDate.of(2026, NOVEMBER, 1))).thenReturn("true".getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/household?date=2026-11-01")).isEqualTo("true");
-		verify(serviceMock).hasHousehold(42, LocalDate.of(2026, NOVEMBER, 1));
+		verify(serviceMock).hasHousehold("2281", 42, LocalDate.of(2026, NOVEMBER, 1));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createPaymentAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createPayment(42, BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"paymentId\":5}".getBytes(UTF_8)));
+		when(serviceMock.createPayment("2281", 42, BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"paymentId\":5}".getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/services/42/payments")
 			.contentType(APPLICATION_JSON)
@@ -81,13 +81,13 @@ class ProfessionalWebPaymentResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"paymentId\":5}");
-		verify(serviceMock).createPayment(42, BODY.getBytes(UTF_8));
+		verify(serviceMock).createPayment("2281", 42, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createPaymentWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.createPayment(42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createPayment("2281", 42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.post().uri("/2281/professional-web/services/42/payments")
 			.contentType(APPLICATION_JSON)
@@ -98,13 +98,13 @@ class ProfessionalWebPaymentResourceTest {
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).createPayment(42, "{}".getBytes(UTF_8));
+		verify(serviceMock).createPayment("2281", 42, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createPayeeAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createPayee(BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"payeeId\":3}".getBytes(UTF_8)));
+		when(serviceMock.createPayee("2281", BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"payeeId\":3}".getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/payees")
 			.contentType(APPLICATION_JSON)
@@ -116,7 +116,7 @@ class ProfessionalWebPaymentResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"payeeId\":3}");
-		verify(serviceMock).createPayee(BODY.getBytes(UTF_8));
+		verify(serviceMock).createPayee("2281", BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

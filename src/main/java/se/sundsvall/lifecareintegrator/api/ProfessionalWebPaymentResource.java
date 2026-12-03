@@ -51,7 +51,7 @@ import static org.springframework.http.ResponseEntity.status;
 	description = "Lifecare could not be reached, would not give a session, answered with an error or named no person for the service",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebPaymentResource {
 
@@ -71,7 +71,7 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getPaymentProposal(serviceId));
+		return ok(service.getPaymentProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/payments/latest", produces = APPLICATION_JSON_VALUE)
@@ -84,7 +84,7 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getLatestPayments(serviceId));
+		return ok(service.getLatestPayments(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/household", produces = APPLICATION_JSON_VALUE)
@@ -98,7 +98,7 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "date", description = "The date", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate date) {
 
-		return ok(service.hasHousehold(serviceId, date));
+		return ok(service.hasHousehold(municipalityId, serviceId, date));
 	}
 
 	@PostMapping(path = "/services/{serviceId}/payments", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -117,7 +117,7 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return service.createPayment(serviceId, body)
+		return service.createPayment(municipalityId, serviceId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}
@@ -137,7 +137,7 @@ class ProfessionalWebPaymentResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return service.createPayee(body)
+		return service.createPayee(municipalityId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}

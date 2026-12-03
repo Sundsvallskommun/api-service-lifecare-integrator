@@ -1,16 +1,36 @@
 package se.sundsvall.lifecareintegrator.service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
+import se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.DELETE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYEE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DECISION_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HOUSEHOLD;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.PAYMENT_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.REMINDER_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toCreatedObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toJobStimulusObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toServiceIdFromBody;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toServiceObject;
 
 @Service
 public class ProfessionalWebService {
@@ -23,10 +43,12 @@ public class ProfessionalWebService {
 
 	private final ProfessionalWebIntegration integration;
 	private final PartyIntegration partyIntegration;
+	private final AccessLogService accessLogService;
 
-	public ProfessionalWebService(final ProfessionalWebIntegration integration, final PartyIntegration partyIntegration) {
+	public ProfessionalWebService(final ProfessionalWebIntegration integration, final PartyIntegration partyIntegration, final AccessLogService accessLogService) {
 		this.integration = integration;
 		this.partyIntegration = partyIntegration;
+		this.accessLogService = accessLogService;
 	}
 
 	public byte[] getCalculationProposal(final long serviceId) {
@@ -79,39 +101,51 @@ public class ProfessionalWebService {
 		integration.deleteCalculation(calculationId);
 	}
 
-	public byte[] getJobStimulus(final long serviceId) {
-		return integration.getJobStimulus(serviceId);
+	public byte[] getJobStimulus(final String municipalityId, final long serviceId) {
+		final var answer = integration.getJobStimulus(serviceId);
+		accessLogService.logReads(municipalityId, List.of(toJobStimulusObject(String.valueOf(serviceId))));
+		return answer;
 	}
 
 	public byte[] getJobStimulusEndDate(final LocalDate fromDate) {
 		return integration.getJobStimulusEndDate(fromDate);
 	}
 
-	public Optional<byte[]> saveJobStimulus(final byte[] body) {
+	public Optional<byte[]> saveJobStimulus(final String municipalityId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.saveJobStimulus(body));
+		final var answer = integration.saveJobStimulus(body);
+		accessLogService.logWrite(municipalityId, UPDATE, toJobStimulusObject(toServiceIdFromBody(body)));
+		return toAnswer(answer);
 	}
 
-	public byte[] getDecisionProposal(final long serviceId, final String amountType, final long calculationId) {
-		return integration.getDecisionProposal(serviceId, amountType, calculationId);
+	public byte[] getDecisionProposal(final String municipalityId, final long serviceId, final String amountType, final long calculationId) {
+		final var answer = integration.getDecisionProposal(serviceId, amountType, calculationId);
+		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, DECISION_PROPOSAL)));
+		return answer;
 	}
 
 	public byte[] getDecisionReasons(final long decisionCode) {
 		return integration.getDecisionReasons(decisionCode);
 	}
 
-	public byte[] getDecision(final long decisionId) {
-		return integration.getDecision(decisionId);
+	public byte[] getDecision(final String municipalityId, final long decisionId) {
+		final var answer = integration.getDecision(decisionId);
+		accessLogService.logReads(municipalityId, List.of(toObject(DECISION, decisionId, null)));
+		return answer;
 	}
 
-	public Optional<byte[]> createDecision(final long serviceId, final byte[] body) {
+	public Optional<byte[]> createDecision(final String municipalityId, final long serviceId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.createDecision(serviceId, body));
+		final var answer = integration.createDecision(serviceId, body);
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(DECISION, answer, "decisionId", String.valueOf(serviceId)));
+		return toAnswer(answer);
 	}
 
-	public Optional<byte[]> updateDecision(final long decisionId, final byte[] body) {
+	public Optional<byte[]> updateDecision(final String municipalityId, final long decisionId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.updateDecision(decisionId, body));
+		final var answer = integration.updateDecision(decisionId, body);
+		accessLogService.logWrite(municipalityId, UPDATE, toObject(DECISION, decisionId, null));
+		return toAnswer(answer);
 	}
 
 	public byte[] getDocuments(final String municipalityId, final String partyId) {
@@ -162,64 +196,90 @@ public class ProfessionalWebService {
 		return toAnswer(integration.updateDocument(body));
 	}
 
-	public byte[] getPaymentProposal(final long serviceId) {
-		return integration.getPaymentProposal(serviceId);
+	public byte[] getPaymentProposal(final String municipalityId, final long serviceId) {
+		final var answer = integration.getPaymentProposal(serviceId);
+		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, PAYMENT_PROPOSAL)));
+		return answer;
 	}
 
-	public byte[] getLatestPayments(final long serviceId) {
-		return integration.getLatestPayments(serviceId);
+	public byte[] getLatestPayments(final String municipalityId, final long serviceId) {
+		final var answer = integration.getLatestPayments(serviceId);
+		accessLogService.logReads(municipalityId, ProfessionalWebObjectMapper.toLatestPaymentObjects(answer, serviceId));
+		return answer;
 	}
 
-	public byte[] hasHousehold(final long serviceId, final LocalDate date) {
-		return integration.hasHousehold(serviceId, date);
+	public byte[] hasHousehold(final String municipalityId, final long serviceId, final LocalDate date) {
+		final var answer = integration.hasHousehold(serviceId, date);
+		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, HOUSEHOLD)));
+		return answer;
 	}
 
-	public Optional<byte[]> createPayment(final long serviceId, final byte[] body) {
+	public Optional<byte[]> createPayment(final String municipalityId, final long serviceId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.createPayment(serviceId, body));
+		final var answer = integration.createPayment(serviceId, body);
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(PAYMENT, answer, "paymentId", String.valueOf(serviceId)));
+		return toAnswer(answer);
 	}
 
-	public Optional<byte[]> createPayee(final byte[] body) {
+	public Optional<byte[]> createPayee(final String municipalityId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.createPayee(body));
+		final var answer = integration.createPayee(body);
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(PAYEE, answer, "payeeId", null));
+		return toAnswer(answer);
 	}
 
-	public byte[] getCalculationPdf(final long calculationId) {
-		return integration.getCalculationPdf(calculationId);
+	public byte[] getCalculationPdf(final String municipalityId, final long calculationId) {
+		final var pdf = integration.getCalculationPdf(calculationId);
+		accessLogService.logReads(municipalityId, List.of(toObject(CALCULATION, calculationId, null)));
+		return pdf;
 	}
 
-	public byte[] getDecisionPdf(final long decisionId) {
-		return integration.getDecisionPdf(decisionId);
+	public byte[] getDecisionPdf(final String municipalityId, final long decisionId) {
+		final var pdf = integration.getDecisionPdf(decisionId);
+		accessLogService.logReads(municipalityId, List.of(toObject(DECISION, decisionId, null)));
+		return pdf;
 	}
 
-	public byte[] getDocumentPdf(final long documentId) {
-		return integration.getDocumentPdf(documentId);
+	public byte[] getDocumentPdf(final String municipalityId, final long documentId) {
+		final var pdf = integration.getDocumentPdf(documentId);
+		accessLogService.logReads(municipalityId, List.of(toObject(DOCUMENT, documentId, null)));
+		return pdf;
 	}
 
-	public byte[] listReminders(final long serviceId) {
-		return integration.listReminders(serviceId);
+	public byte[] listReminders(final String municipalityId, final long serviceId) {
+		final var answer = integration.listReminders(serviceId);
+		accessLogService.logReads(municipalityId, ProfessionalWebObjectMapper.toReminderObjects(answer, serviceId));
+		return answer;
 	}
 
-	public byte[] getReminderProposal(final long serviceId) {
-		return integration.getReminderProposal(serviceId);
+	public byte[] getReminderProposal(final String municipalityId, final long serviceId) {
+		final var answer = integration.getReminderProposal(serviceId);
+		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, REMINDER_PROPOSAL)));
+		return answer;
 	}
 
-	public byte[] getReminder(final long reminderId) {
-		return integration.getReminder(reminderId);
+	public byte[] getReminder(final String municipalityId, final long reminderId) {
+		final var answer = integration.getReminder(reminderId);
+		accessLogService.logReads(municipalityId, List.of(ProfessionalWebObjectMapper.toReminderObject(reminderId, answer)));
+		return answer;
 	}
 
-	public Optional<byte[]> createReminder(final byte[] body) {
+	public Optional<byte[]> createReminder(final String municipalityId, final byte[] body) {
 		requireJsonObject(body);
-		return toAnswer(integration.createReminder(body));
+		final var answer = integration.createReminder(body);
+		accessLogService.logWrite(municipalityId, CREATE, toCreatedObject(REMINDER, answer, "reminderId", toServiceIdFromBody(body)));
+		return toAnswer(answer);
 	}
 
-	public void updateReminder(final long reminderId, final byte[] body) {
+	public void updateReminder(final String municipalityId, final long reminderId, final byte[] body) {
 		requireSameId(body, "reminderId", reminderId, REMINDER_ID_MISMATCH);
 		integration.updateReminder(body);
+		accessLogService.logWrite(municipalityId, UPDATE, toObject(REMINDER, reminderId, toServiceIdFromBody(body)));
 	}
 
-	public void removeReminder(final long reminderId) {
+	public void removeReminder(final String municipalityId, final long reminderId) {
 		integration.removeReminder(reminderId);
+		accessLogService.logWrite(municipalityId, DELETE, toObject(REMINDER, reminderId, null));
 	}
 
 	private static void requireSameId(final byte[] body, final String field, final long id, final String mismatch) {

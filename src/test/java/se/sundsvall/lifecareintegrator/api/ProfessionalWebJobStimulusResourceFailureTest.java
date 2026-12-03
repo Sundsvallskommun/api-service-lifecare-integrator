@@ -97,7 +97,7 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 
 	@Test
 	void saveJobStimulusRefusedByLifecareIsUnprocessable() {
-		when(serviceMock.saveJobStimulus("{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Perioden överlappar"));
+		when(serviceMock.saveJobStimulus("2281", "{}".getBytes(UTF_8))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Perioden överlappar"));
 
 		webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
@@ -109,7 +109,7 @@ class ProfessionalWebJobStimulusResourceFailureTest {
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Perioden överlappar");
 
-		verify(serviceMock).saveJobStimulus("{}".getBytes(UTF_8));
+		verify(serviceMock).saveJobStimulus("2281", "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

@@ -1,7 +1,8 @@
 # Lifecare ProfessionalWeb
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The answers
-are passed on as Lifecare's JSON, not interpreted.
+are passed on as Lifecare's JSON, not interpreted. The access log reads the ids it needs out of them, see
+[architecture.md](../architecture.md).
 
 ## Used by
 

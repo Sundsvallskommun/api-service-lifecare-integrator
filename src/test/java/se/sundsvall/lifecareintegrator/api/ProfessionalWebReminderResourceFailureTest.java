@@ -151,7 +151,7 @@ class ProfessionalWebReminderResourceFailureTest {
 
 	@Test
 	void updateReminderRefusedByTheService() {
-		doThrow(Problem.valueOf(BAD_REQUEST, "The body's reminderId must be 7")).when(serviceMock).updateReminder(7, "{\"reminderId\": 8}".getBytes(UTF_8));
+		doThrow(Problem.valueOf(BAD_REQUEST, "The body's reminderId must be 7")).when(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 8}".getBytes(UTF_8));
 
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
@@ -164,13 +164,13 @@ class ProfessionalWebReminderResourceFailureTest {
 			.jsonPath("$.status").isEqualTo(400)
 			.jsonPath("$.detail").isEqualTo("The body's reminderId must be 7");
 
-		verify(serviceMock).updateReminder(7, "{\"reminderId\": 8}".getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 8}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getReminderNotFoundInLifecare() {
-		when(serviceMock.getReminder(7)).thenThrow(Problem.valueOf(NOT_FOUND, "Lifecare found nothing there"));
+		when(serviceMock.getReminder("2281", 7)).thenThrow(Problem.valueOf(NOT_FOUND, "Lifecare found nothing there"));
 
 		webTestClient.get().uri("/2281/professional-web/reminders/7")
 			.header(AUTHORIZATION, BEARER)
@@ -181,13 +181,13 @@ class ProfessionalWebReminderResourceFailureTest {
 			.jsonPath("$.status").isEqualTo(404)
 			.jsonPath("$.detail").isEqualTo("Lifecare found nothing there");
 
-		verify(serviceMock).getReminder(7);
+		verify(serviceMock).getReminder("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateReminderRefusedByLifecare() {
-		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Påminnelsen är klar")).when(serviceMock).updateReminder(eq(7L), any(byte[].class));
+		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Påminnelsen är klar")).when(serviceMock).updateReminder(eq("2281"), eq(7L), any(byte[].class));
 
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
@@ -199,7 +199,7 @@ class ProfessionalWebReminderResourceFailureTest {
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Påminnelsen är klar");
 
-		verify(serviceMock).updateReminder(7, "{\"reminderId\": 7}".getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 7}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

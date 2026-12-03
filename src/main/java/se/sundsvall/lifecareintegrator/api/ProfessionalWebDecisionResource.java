@@ -50,7 +50,7 @@ import static org.springframework.http.ResponseEntity.status;
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebDecisionResource {
 
@@ -72,7 +72,7 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "amountType", description = "Which of the calculation's amounts the decision takes, empty without a calculation", example = "TotalSum") @RequestParam(defaultValue = "") final String amountType,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id, 0 without a calculation", example = "7") @PositiveOrZero @RequestParam(defaultValue = "0") final Long calculationId) {
 
-		return ok(service.getDecisionProposal(serviceId, amountType, calculationId));
+		return ok(service.getDecisionProposal(municipalityId, serviceId, amountType, calculationId));
 	}
 
 	@GetMapping(path = "/decision-codes/{decisionCode}/reasons", produces = APPLICATION_JSON_VALUE)
@@ -98,7 +98,7 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId) {
 
-		return ok(service.getDecision(decisionId));
+		return ok(service.getDecision(municipalityId, decisionId));
 	}
 
 	@PostMapping(path = "/services/{serviceId}/decisions", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -117,7 +117,7 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return service.createDecision(serviceId, body)
+		return service.createDecision(municipalityId, serviceId, body)
 			.map(answer -> status(CREATED).body(answer))
 			.orElseGet(() -> noContent().build());
 	}
@@ -138,7 +138,7 @@ class ProfessionalWebDecisionResource {
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId,
 		@RequestBody final byte[] body) {
 
-		return service.updateDecision(decisionId, body)
+		return service.updateDecision(municipalityId, decisionId, body)
 			.map(ResponseEntity::ok)
 			.orElseGet(() -> noContent().build());
 	}

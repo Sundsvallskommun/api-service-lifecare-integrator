@@ -29,7 +29,9 @@ dedicated ProfessionalWeb resources.
   id is not logged, and the gap goes to the application log. A read whose rows cannot be
   written answers 503 and gives nothing out. A write whose row cannot be written stands, and the failure goes to the
   application log. `AccessedObjectMapper` decides what each FamilyCare and ElderlyCare answer logs. `GET /documents`
-  and `GET /users` log nothing, and the ProfessionalWeb resources do not log yet. The log is read through
+  and `GET /users` log nothing. `ProfessionalWebObjectMapper` reads the ids out of Lifecare's JSON for the
+  ProfessionalWeb reminder, decision, print, job stimulus and payment resources; the document, journal note and
+  calculation resources do not log yet. The log is read through
   `/access-log`, which is not logged itself.
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in

@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.service;
 
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,8 +24,25 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.DELETE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.JOB_STIMULUS;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYEE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DECISION_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HOUSEHOLD;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.PAYMENT_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.REMINDER_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.ProfessionalWebService.BODY_NOT_A_JSON_OBJECT;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,7 +57,7 @@ class ProfessionalWebServiceTest {
 	private static final byte[] DOCUMENT_JSON = "{\"documentId\":1,\"content\":\"Anteckning åäö\",\"personnummer\":\"191212121212\"}".getBytes(UTF_8);
 	private static final byte[] DOCUMENT_UPDATE_BODY = "{\"documentId\": 1, \"content\": \"Anteckning åäö\", \"unknown\": {\"a\": [1]}}".getBytes(UTF_8);
 	private static final byte[] DOCUMENT_CREATE_BODY = "{ \"serviceId\": 42,\n \"content\": \"Anteckning åäö\" }".getBytes(UTF_8);
-	private static final byte[] JOB_STIMULUS_BODY = "{ \"personId\": \"19121212-1212\",\n \"text\": \"åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
+	private static final byte[] JOB_STIMULUS_BODY = "{ \"serviceId\": 42, \"personId\": \"19121212-1212\",\n \"text\": \"åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final byte[] PAYMENT_JSON = "{\"payment\":{\"amount\":1250.50},\"personnummer\":\"191212121212\"}".getBytes(UTF_8);
 	private static final byte[] PAYMENT_BODY = "{ \"amount\": 1250.50,\n \"text\": \"Utbetalning åäö\", \"unknown\": {\"a\": [1]} }".getBytes(UTF_8);
 	private static final byte[] PDF = "%PDF-1.4\nbinaryå".getBytes(UTF_8);
@@ -52,6 +70,9 @@ class ProfessionalWebServiceTest {
 
 	@Mock
 	private PartyIntegration partyIntegrationMock;
+
+	@Mock
+	private AccessLogService accessLogServiceMock;
 
 	@InjectMocks
 	private ProfessionalWebService service;
@@ -203,17 +224,18 @@ class ProfessionalWebServiceTest {
 	void getDecisionProposal() {
 		when(integrationMock.getDecisionProposal(42, "TotalSum", 7)).thenReturn(DECISION_JSON);
 
-		assertThat(service.getDecisionProposal(42, "TotalSum", 7)).isEqualTo(DECISION_JSON);
+		assertThat(service.getDecisionProposal(MUNICIPALITY_ID, 42, "TotalSum", 7)).isEqualTo(DECISION_JSON);
 
 		verify(integrationMock).getDecisionProposal(42, "TotalSum", 7);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, SERVICE, "42", null, "42", DECISION_PROPOSAL)));
 	}
 
 	@Test
 	void getDecisionProposalPassesAnEmptyAmountTypeAndCalculationIdZeroAsTheyAre() {
 		when(integrationMock.getDecisionProposal(42, "", 0)).thenReturn(DECISION_JSON);
 
-		assertThat(service.getDecisionProposal(42, "", 0)).isEqualTo(DECISION_JSON);
+		assertThat(service.getDecisionProposal(MUNICIPALITY_ID, 42, "", 0)).isEqualTo(DECISION_JSON);
 
 		verify(integrationMock).getDecisionProposal(42, "", 0);
 		verifyNoMoreInteractions(integrationMock);
@@ -227,50 +249,55 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).getDecisionReasons(5);
 		verifyNoMoreInteractions(integrationMock);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
 	void getDecision() {
 		when(integrationMock.getDecision(9)).thenReturn(DECISION_JSON);
 
-		assertThat(service.getDecision(9)).isEqualTo(DECISION_JSON);
+		assertThat(service.getDecision(MUNICIPALITY_ID, 9)).isEqualTo(DECISION_JSON);
 
 		verify(integrationMock).getDecision(9);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "9", null, null, null)));
 	}
 
 	@Test
 	void createDecisionSendsTheBodyUnchanged() {
 		when(integrationMock.createDecision(42, DECISION_BODY)).thenReturn(DECISION_JSON);
 
-		assertThat(service.createDecision(42, DECISION_BODY)).hasValue(DECISION_JSON);
+		assertThat(service.createDecision(MUNICIPALITY_ID, 42, DECISION_BODY)).hasValue(DECISION_JSON);
 
 		verify(integrationMock).createDecision(42, DECISION_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, DECISION, "9", null, "42", null));
 	}
 
 	@Test
 	void createDecisionWithAnEmptyAnswerReturnsNothing() {
 		when(integrationMock.createDecision(42, DECISION_BODY)).thenReturn(new byte[0]);
 
-		assertThat(service.createDecision(42, DECISION_BODY)).isEmpty();
+		assertThat(service.createDecision(MUNICIPALITY_ID, 42, DECISION_BODY)).isEmpty();
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, DECISION, null, null, "42", null));
 	}
 
 	@Test
 	void updateDecisionSendsTheBodyUnchanged() {
 		when(integrationMock.updateDecision(9, DECISION_BODY)).thenReturn(DECISION_JSON);
 
-		assertThat(service.updateDecision(9, DECISION_BODY)).hasValue(DECISION_JSON);
+		assertThat(service.updateDecision(MUNICIPALITY_ID, 9, DECISION_BODY)).hasValue(DECISION_JSON);
 
 		verify(integrationMock).updateDecision(9, DECISION_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DECISION, "9", null, null, null));
 	}
 
 	@Test
 	void updateDecisionWithANullAnswerReturnsNothing() {
 		when(integrationMock.updateDecision(9, DECISION_BODY)).thenReturn(null);
 
-		assertThat(service.updateDecision(9, DECISION_BODY)).isEmpty();
+		assertThat(service.updateDecision(MUNICIPALITY_ID, 9, DECISION_BODY)).isEmpty();
 	}
 
 	@ParameterizedTest
@@ -278,11 +305,11 @@ class ProfessionalWebServiceTest {
 		"[{\"decisionId\": 9}]", "\"text\"", "42", "null", "{not json", ""
 	})
 	void decisionWriteWithABodyThatIsNotAJsonObjectAsksNothingOfLifecare(final String body) {
-		assertThatThrownBy(() -> service.createDecision(42, body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.createDecision(MUNICIPALITY_ID, 42, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
-		assertThatThrownBy(() -> service.updateDecision(9, body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.updateDecision(MUNICIPALITY_ID, 9, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -449,10 +476,11 @@ class ProfessionalWebServiceTest {
 	void getJobStimulus() {
 		when(integrationMock.getJobStimulus(42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
 
-		assertThat(new String(service.getJobStimulus(42), UTF_8)).isEqualTo("{\"periods\":[]}");
+		assertThat(new String(service.getJobStimulus(MUNICIPALITY_ID, 42), UTF_8)).isEqualTo("{\"periods\":[]}");
 
 		verify(integrationMock).getJobStimulus(42);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, JOB_STIMULUS, "42", null, "42", null)));
 	}
 
 	@Test
@@ -463,30 +491,32 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).getJobStimulusEndDate(LocalDate.of(2026, JANUARY, 5));
 		verifyNoMoreInteractions(integrationMock);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
 	void saveJobStimulusSendsTheBodyUnchangedAndReturnsLifecaresAnswer() {
 		when(integrationMock.saveJobStimulus(JOB_STIMULUS_BODY)).thenReturn("{\"saved\":true}".getBytes(UTF_8));
 
-		assertThat(service.saveJobStimulus(JOB_STIMULUS_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"saved\":true}"));
+		assertThat(service.saveJobStimulus(MUNICIPALITY_ID, JOB_STIMULUS_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"saved\":true}"));
 
 		verify(integrationMock).saveJobStimulus(JOB_STIMULUS_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, JOB_STIMULUS, "42", null, "42", null));
 	}
 
 	@Test
 	void saveJobStimulusWithAnEmptyAnswerReturnsNothing() {
 		when(integrationMock.saveJobStimulus(JOB_STIMULUS_BODY)).thenReturn(new byte[0]);
 
-		assertThat(service.saveJobStimulus(JOB_STIMULUS_BODY)).isEmpty();
+		assertThat(service.saveJobStimulus(MUNICIPALITY_ID, JOB_STIMULUS_BODY)).isEmpty();
 	}
 
 	@Test
 	void saveJobStimulusWithANullAnswerReturnsNothing() {
 		when(integrationMock.saveJobStimulus(JOB_STIMULUS_BODY)).thenReturn(null);
 
-		assertThat(service.saveJobStimulus(JOB_STIMULUS_BODY)).isEmpty();
+		assertThat(service.saveJobStimulus(MUNICIPALITY_ID, JOB_STIMULUS_BODY)).isEmpty();
 	}
 
 	@ParameterizedTest
@@ -494,7 +524,7 @@ class ProfessionalWebServiceTest {
 		"[{\"a\": 1}]", "\"text\"", "42", "null", "{not json", ""
 	})
 	void saveJobStimulusWithABodyThatIsNotAJsonObject(final String body) {
-		assertThatThrownBy(() -> service.saveJobStimulus(body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.saveJobStimulus(MUNICIPALITY_ID, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -506,17 +536,18 @@ class ProfessionalWebServiceTest {
 	void getPaymentProposal() {
 		when(integrationMock.getPaymentProposal(42)).thenReturn(PAYMENT_JSON);
 
-		assertThat(service.getPaymentProposal(42)).isEqualTo(PAYMENT_JSON);
+		assertThat(service.getPaymentProposal(MUNICIPALITY_ID, 42)).isEqualTo(PAYMENT_JSON);
 
 		verify(integrationMock).getPaymentProposal(42);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, SERVICE, "42", null, "42", PAYMENT_PROPOSAL)));
 	}
 
 	@Test
 	void getLatestPayments() {
 		when(integrationMock.getLatestPayments(42)).thenReturn(PAYMENT_JSON);
 
-		assertThat(service.getLatestPayments(42)).isEqualTo(PAYMENT_JSON);
+		assertThat(service.getLatestPayments(MUNICIPALITY_ID, 42)).isEqualTo(PAYMENT_JSON);
 
 		verify(integrationMock).getLatestPayments(42);
 		verifyNoMoreInteractions(integrationMock);
@@ -526,44 +557,47 @@ class ProfessionalWebServiceTest {
 	void hasHousehold() {
 		when(integrationMock.hasHousehold(42, LocalDate.of(2026, JANUARY, 5))).thenReturn("false".getBytes(UTF_8));
 
-		assertThat(new String(service.hasHousehold(42, LocalDate.of(2026, JANUARY, 5)), UTF_8)).isEqualTo("false");
+		assertThat(new String(service.hasHousehold(MUNICIPALITY_ID, 42, LocalDate.of(2026, JANUARY, 5)), UTF_8)).isEqualTo("false");
 
 		verify(integrationMock).hasHousehold(42, LocalDate.of(2026, JANUARY, 5));
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, SERVICE, "42", null, "42", HOUSEHOLD)));
 	}
 
 	@Test
 	void createPaymentSendsTheBodyUnchanged() {
 		when(integrationMock.createPayment(42, PAYMENT_BODY)).thenReturn("{\"paymentId\":5}".getBytes(UTF_8));
 
-		assertThat(service.createPayment(42, PAYMENT_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"paymentId\":5}"));
+		assertThat(service.createPayment(MUNICIPALITY_ID, 42, PAYMENT_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"paymentId\":5}"));
 
 		verify(integrationMock).createPayment(42, PAYMENT_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, PAYMENT, "5", null, "42", null));
 	}
 
 	@Test
 	void createPaymentWithAnEmptyAnswerReturnsNothing() {
 		when(integrationMock.createPayment(42, PAYMENT_BODY)).thenReturn(new byte[0]);
 
-		assertThat(service.createPayment(42, PAYMENT_BODY)).isEmpty();
+		assertThat(service.createPayment(MUNICIPALITY_ID, 42, PAYMENT_BODY)).isEmpty();
 	}
 
 	@Test
 	void createPayeeSendsTheBodyUnchanged() {
 		when(integrationMock.createPayee(PAYMENT_BODY)).thenReturn("{\"payeeId\":3}".getBytes(UTF_8));
 
-		assertThat(service.createPayee(PAYMENT_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"payeeId\":3}"));
+		assertThat(service.createPayee(MUNICIPALITY_ID, PAYMENT_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"payeeId\":3}"));
 
 		verify(integrationMock).createPayee(PAYMENT_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, PAYEE, "3", null, null, null));
 	}
 
 	@Test
 	void createPayeeWithANullAnswerReturnsNothing() {
 		when(integrationMock.createPayee(PAYMENT_BODY)).thenReturn(null);
 
-		assertThat(service.createPayee(PAYMENT_BODY)).isEmpty();
+		assertThat(service.createPayee(MUNICIPALITY_ID, PAYMENT_BODY)).isEmpty();
 	}
 
 	@ParameterizedTest
@@ -571,7 +605,7 @@ class ProfessionalWebServiceTest {
 		"[{\"amount\": 1}]", "\"text\"", "42", "null", "{not json", ""
 	})
 	void createPaymentWithABodyThatIsNotAJsonObject(final String body) {
-		assertThatThrownBy(() -> service.createPayment(42, body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.createPayment(MUNICIPALITY_ID, 42, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -584,7 +618,7 @@ class ProfessionalWebServiceTest {
 		"[{\"amount\": 1}]", "\"text\"", "42", "null", "{not json", ""
 	})
 	void createPayeeWithABodyThatIsNotAJsonObject(final String body) {
-		assertThatThrownBy(() -> service.createPayee(body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.createPayee(MUNICIPALITY_ID, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -596,37 +630,40 @@ class ProfessionalWebServiceTest {
 	void getCalculationPdf() {
 		when(integrationMock.getCalculationPdf(7)).thenReturn(PDF);
 
-		assertThat(service.getCalculationPdf(7)).isEqualTo(PDF);
+		assertThat(service.getCalculationPdf(MUNICIPALITY_ID, 7)).isEqualTo(PDF);
 
 		verify(integrationMock).getCalculationPdf(7);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null)));
 	}
 
 	@Test
 	void getDecisionPdf() {
 		when(integrationMock.getDecisionPdf(9)).thenReturn(PDF);
 
-		assertThat(service.getDecisionPdf(9)).isEqualTo(PDF);
+		assertThat(service.getDecisionPdf(MUNICIPALITY_ID, 9)).isEqualTo(PDF);
 
 		verify(integrationMock).getDecisionPdf(9);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "9", null, null, null)));
 	}
 
 	@Test
 	void getDocumentPdf() {
 		when(integrationMock.getDocumentPdf(1)).thenReturn(PDF);
 
-		assertThat(service.getDocumentPdf(1)).isEqualTo(PDF);
+		assertThat(service.getDocumentPdf(MUNICIPALITY_ID, 1)).isEqualTo(PDF);
 
 		verify(integrationMock).getDocumentPdf(1);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, "1", null, null, null)));
 	}
 
 	@Test
 	void listReminders() {
 		when(integrationMock.listReminders(42)).thenReturn(REMINDER_JSON);
 
-		assertThat(service.listReminders(42)).isEqualTo(REMINDER_JSON);
+		assertThat(service.listReminders(MUNICIPALITY_ID, 42)).isEqualTo(REMINDER_JSON);
 
 		verify(integrationMock).listReminders(42);
 		verifyNoMoreInteractions(integrationMock);
@@ -636,37 +673,40 @@ class ProfessionalWebServiceTest {
 	void getReminderProposal() {
 		when(integrationMock.getReminderProposal(42)).thenReturn(REMINDER_JSON);
 
-		assertThat(service.getReminderProposal(42)).isEqualTo(REMINDER_JSON);
+		assertThat(service.getReminderProposal(MUNICIPALITY_ID, 42)).isEqualTo(REMINDER_JSON);
 
 		verify(integrationMock).getReminderProposal(42);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, SERVICE, "42", null, "42", REMINDER_PROPOSAL)));
 	}
 
 	@Test
 	void getReminder() {
 		when(integrationMock.getReminder(7)).thenReturn(REMINDER_JSON);
 
-		assertThat(service.getReminder(7)).isEqualTo(REMINDER_JSON);
+		assertThat(service.getReminder(MUNICIPALITY_ID, 7)).isEqualTo(REMINDER_JSON);
 
 		verify(integrationMock).getReminder(7);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, REMINDER, "7", null, null, null)));
 	}
 
 	@Test
 	void createReminderSendsTheBodyUnchangedAndReturnsLifecaresAnswer() {
-		when(integrationMock.createReminder(REMINDER_CREATE_BODY)).thenReturn("{\"id\":9}".getBytes(UTF_8));
+		when(integrationMock.createReminder(REMINDER_CREATE_BODY)).thenReturn("{\"reminderId\":9}".getBytes(UTF_8));
 
-		assertThat(service.createReminder(REMINDER_CREATE_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"id\":9}"));
+		assertThat(service.createReminder(MUNICIPALITY_ID, REMINDER_CREATE_BODY)).hasValueSatisfying(answer -> assertThat(new String(answer, UTF_8)).isEqualTo("{\"reminderId\":9}"));
 
 		verify(integrationMock).createReminder(REMINDER_CREATE_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, REMINDER, "9", null, "42", null));
 	}
 
 	@Test
 	void createReminderWithAnEmptyLifecareAnswerReturnsNothing() {
 		when(integrationMock.createReminder("{}".getBytes(UTF_8))).thenReturn(new byte[0]);
 
-		assertThat(service.createReminder("{}".getBytes(UTF_8))).isEmpty();
+		assertThat(service.createReminder(MUNICIPALITY_ID, "{}".getBytes(UTF_8))).isEmpty();
 
 		verify(integrationMock).createReminder("{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(integrationMock);
@@ -676,7 +716,7 @@ class ProfessionalWebServiceTest {
 	void createReminderWithANullLifecareAnswerReturnsNothing() {
 		when(integrationMock.createReminder("{}".getBytes(UTF_8))).thenReturn(null);
 
-		assertThat(service.createReminder("{}".getBytes(UTF_8))).isEmpty();
+		assertThat(service.createReminder(MUNICIPALITY_ID, "{}".getBytes(UTF_8))).isEmpty();
 
 		verify(integrationMock).createReminder("{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(integrationMock);
@@ -687,7 +727,7 @@ class ProfessionalWebServiceTest {
 		"[{\"reminderId\": 7}]", "\"text\"", "42", "null", "{not json"
 	})
 	void createReminderWithABodyThatIsNotAJsonObject(final String body) {
-		assertThatThrownBy(() -> service.createReminder(body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.createReminder(MUNICIPALITY_ID, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -697,10 +737,11 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void updateReminderSendsTheBodyUnchanged() {
-		service.updateReminder(7, REMINDER_UPDATE_BODY);
+		service.updateReminder(MUNICIPALITY_ID, 7, REMINDER_UPDATE_BODY);
 
 		verify(integrationMock).updateReminder(REMINDER_UPDATE_BODY);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, REMINDER, "7", null, null, null));
 	}
 
 	@ParameterizedTest
@@ -710,7 +751,7 @@ class ProfessionalWebServiceTest {
 		"{\"reminderId\": 7, \"ReminderId\": 8}", "{\"REMINDERID\": 8, \"reminderId\": 7}"
 	})
 	void updateReminderWhoseBodyDoesNotNameTheSameReminder(final String body) {
-		assertThatThrownBy(() -> service.updateReminder(7, body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.updateReminder(MUNICIPALITY_ID, 7, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, "The body's reminderId must be 7");
@@ -723,7 +764,7 @@ class ProfessionalWebServiceTest {
 		"[{\"reminderId\": 7}]", "\"text\"", "42", "null", "{not json"
 	})
 	void updateReminderWithABodyThatIsNotAJsonObject(final String body) {
-		assertThatThrownBy(() -> service.updateReminder(7, body.getBytes(UTF_8)))
+		assertThatThrownBy(() -> service.updateReminder(MUNICIPALITY_ID, 7, body.getBytes(UTF_8)))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_REQUEST, BODY_NOT_A_JSON_OBJECT);
@@ -733,10 +774,49 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void removeReminder() {
-		service.removeReminder(7);
+		service.removeReminder(MUNICIPALITY_ID, 7);
 
 		verify(integrationMock).removeReminder(7);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, DELETE, new AccessedObject(FAMILY_CARE, REMINDER, "7", null, null, null));
+	}
+
+	@Test
+	void listRemindersLogsEveryReminder() {
+		when(integrationMock.listReminders(42)).thenReturn("{\"reminders\":[{\"reminderId\":7},{\"reminderId\":8}]}".getBytes(UTF_8));
+
+		service.listReminders(MUNICIPALITY_ID, 42);
+
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(FAMILY_CARE, REMINDER, "7", null, "42", null),
+			new AccessedObject(FAMILY_CARE, REMINDER, "8", null, "42", null)));
+	}
+
+	@Test
+	void getReminderLogsTheServiceItBelongsTo() {
+		when(integrationMock.getReminder(7)).thenReturn("{\"reminder\":{\"reminderId\":7,\"serviceId\":42}}".getBytes(UTF_8));
+
+		service.getReminder(MUNICIPALITY_ID, 7);
+
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, REMINDER, "7", null, "42", null)));
+	}
+
+	@Test
+	void getLatestPaymentsLogsEveryPayment() {
+		when(integrationMock.getLatestPayments(42)).thenReturn("[{\"paymentId\":5,\"amount\":1200.0}]".getBytes(UTF_8));
+
+		service.getLatestPayments(MUNICIPALITY_ID, 42);
+
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PAYMENT, "5", null, "42", null)));
+	}
+
+	@Test
+	void aReadLifecareRefusesLogsNothing() {
+		when(integrationMock.getDecision(9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "lifecare-professionalweb error"));
+
+		assertThatThrownBy(() -> service.getDecision(MUNICIPALITY_ID, 9)).isInstanceOf(ThrowableProblem.class);
+
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	private static void assertBadBody(final org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {

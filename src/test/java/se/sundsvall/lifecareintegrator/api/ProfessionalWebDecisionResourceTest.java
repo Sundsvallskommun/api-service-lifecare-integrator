@@ -41,10 +41,10 @@ class ProfessionalWebDecisionResourceTest {
 
 	@Test
 	void getDecisionProposal() {
-		when(serviceMock.getDecisionProposal(42, "TotalSum", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getDecisionProposal("2281", 42, "TotalSum", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/decisions/proposal?amountType=TotalSum&calculationId=7")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getDecisionProposal(42, "TotalSum", 7);
+		verify(serviceMock).getDecisionProposal("2281", 42, "TotalSum", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -53,10 +53,10 @@ class ProfessionalWebDecisionResourceTest {
 		"", "?amountType=&calculationId=0"
 	})
 	void getDecisionProposalWithoutACalculationPassesAnEmptyAmountTypeAndCalculationIdZero(final String query) {
-		when(serviceMock.getDecisionProposal(42, "", 0)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getDecisionProposal("2281", 42, "", 0)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/decisions/proposal" + query)).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getDecisionProposal(42, "", 0);
+		verify(serviceMock).getDecisionProposal("2281", 42, "", 0);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -71,16 +71,16 @@ class ProfessionalWebDecisionResourceTest {
 
 	@Test
 	void getDecision() {
-		when(serviceMock.getDecision(9)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getDecision("2281", 9)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/decisions/9")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getDecision(9);
+		verify(serviceMock).getDecision("2281", 9);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createDecisionAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createDecision(42, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.createDecision("2281", 42, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/services/42/decisions")
 			.contentType(APPLICATION_JSON)
@@ -93,13 +93,13 @@ class ProfessionalWebDecisionResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).createDecision(42, BODY.getBytes(UTF_8));
+		verify(serviceMock).createDecision("2281", 42, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createDecisionWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.createDecision(42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createDecision("2281", 42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.post().uri("/2281/professional-web/services/42/decisions")
 			.contentType(APPLICATION_JSON)
@@ -110,13 +110,13 @@ class ProfessionalWebDecisionResourceTest {
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).createDecision(42, "{}".getBytes(UTF_8));
+		verify(serviceMock).createDecision("2281", 42, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateDecisionAnswersOkWithLifecaresBody() {
-		when(serviceMock.updateDecision(9, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.updateDecision("2281", 9, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		final var body = webTestClient.put().uri("/2281/professional-web/decisions/9")
 			.contentType(APPLICATION_JSON)
@@ -130,13 +130,13 @@ class ProfessionalWebDecisionResourceTest {
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).updateDecision(9, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateDecision("2281", 9, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateDecisionWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.updateDecision(9, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.updateDecision("2281", 9, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.put().uri("/2281/professional-web/decisions/9")
 			.contentType(APPLICATION_JSON)
@@ -147,7 +147,7 @@ class ProfessionalWebDecisionResourceTest {
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).updateDecision(9, "{}".getBytes(UTF_8));
+		verify(serviceMock).updateDecision("2281", 9, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 

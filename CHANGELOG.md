@@ -11,6 +11,7 @@ Every change to the service, newest date first. One short line per change.
 - Add `GET /access-log/objects`, `/references` and `/users` to read the access log.
 - Log who read or changed family care and elderly care objects, and answer 503 when a read cannot be logged.
 - Remove `POST /professional-web/exchange`, which passed any ProfessionalWeb call through.
+- Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
 
 ## 2026-11-27
 
