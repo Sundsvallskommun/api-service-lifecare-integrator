@@ -48,9 +48,6 @@ import static org.springframework.http.ResponseEntity.status;
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-@ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
-	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebReminderResource {
 
 	private final ProfessionalWebService service;
@@ -122,7 +119,10 @@ class ProfessionalWebReminderResource {
 			@ApiResponse(responseCode = "201",
 				description = "Created, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> createReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
@@ -138,7 +138,12 @@ class ProfessionalWebReminderResource {
 		description = "Lifecare's api2/Reminders/UpdateReminder. The body is sent to Lifecare as it is, and its reminderId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "204", description = "Updated"))
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Updated"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<Void> updateReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "reminderId", description = "The Lifecare reminder id", example = "7") @Positive @PathVariable final Long reminderId,
@@ -151,7 +156,12 @@ class ProfessionalWebReminderResource {
 	@DeleteMapping(path = "/reminders/{reminderId}")
 	@Operation(summary = "Remove a reminder",
 		description = "Lifecare's api2/Reminders/RemoveReminder",
-		responses = @ApiResponse(responseCode = "204", description = "Removed"))
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Removed"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<Void> removeReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "reminderId", description = "The Lifecare reminder id", example = "7") @Positive @PathVariable final Long reminderId) {

@@ -48,9 +48,6 @@ import static org.springframework.http.ResponseEntity.ok;
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-@ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
-	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebJobStimulusResource {
 
 	private final ProfessionalWebService service;
@@ -80,9 +77,14 @@ class ProfessionalWebJobStimulusResource {
 	@GetMapping(path = "/job-stimulus/end-date", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get the end Lifecare gives a job stimulus period starting on a date",
 		description = "Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "string"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "string"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getJobStimulusEndDate(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "fromDate", description = "The first day of the period", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate fromDate) {
@@ -99,7 +101,10 @@ class ProfessionalWebJobStimulusResource {
 			@ApiResponse(responseCode = "200",
 				description = "Saved, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Saved, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Saved, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> saveJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,

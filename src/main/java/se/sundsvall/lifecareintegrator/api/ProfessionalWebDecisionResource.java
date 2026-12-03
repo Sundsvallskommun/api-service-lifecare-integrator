@@ -49,9 +49,6 @@ import static org.springframework.http.ResponseEntity.status;
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-@ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open",
-	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebDecisionResource {
 
 	private final ProfessionalWebService service;
@@ -83,9 +80,14 @@ class ProfessionalWebDecisionResource {
 	@GetMapping(path = "/decision-codes/{decisionCode}/reasons", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get Lifecare's reasons for a decision type",
 		description = "Lifecare's api2/Decision/GetMappedDecisionReasons",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDecisionReasons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionCode", description = "The Lifecare decision type (beslutstyp) code", example = "5") @Positive @PathVariable final Long decisionCode) {
@@ -120,7 +122,10 @@ class ProfessionalWebDecisionResource {
 			@ApiResponse(responseCode = "201",
 				description = "Created, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> createDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
@@ -141,7 +146,10 @@ class ProfessionalWebDecisionResource {
 			@ApiResponse(responseCode = "200",
 				description = "Updated, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> updateDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
