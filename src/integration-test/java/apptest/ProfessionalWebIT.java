@@ -26,6 +26,8 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.JOB_STIMULUS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.REMINDER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DECISION_PROPOSAL;
@@ -427,6 +429,11 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.singleElement()
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(UPDATE, JOB_STIMULUS, "42", "42");
 	}
 
 	@Test
@@ -543,6 +550,11 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.singleElement()
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(READ, REMINDER, "7", "42");
 	}
 
 	@Test

@@ -44,6 +44,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HO
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.PAYMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.REMINDER_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.ProfessionalWebService.BODY_NOT_A_JSON_OBJECT;
+import static se.sundsvall.lifecareintegrator.service.ProfessionalWebService.SERVICE_ID_INVALID;
 
 @ExtendWith(MockitoExtension.class)
 class ProfessionalWebServiceTest {
@@ -817,6 +818,47 @@ class ProfessionalWebServiceTest {
 		assertThatThrownBy(() -> service.getDecision(MUNICIPALITY_ID, 9)).isInstanceOf(ThrowableProblem.class);
 
 		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void aWriteLifecareRefusesLogsNothing() {
+		when(integrationMock.createReminder(REMINDER_CREATE_BODY)).thenThrow(Problem.valueOf(BAD_GATEWAY, "lifecare-professionalweb error"));
+
+		assertThatThrownBy(() -> service.createReminder(MUNICIPALITY_ID, REMINDER_CREATE_BODY)).isInstanceOf(ThrowableProblem.class);
+
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"{\"ServiceId\": 42}", "{\"serviceId\": 42, \"SERVICEID\": 7}", "{\"serviceId\": \"42\"}", "{\"serviceId\": 42.5}", "{\"serviceId\": {}}"
+	})
+	void aWriteWhoseServiceIdIsNotOneWholeNumberAsksNothingOfLifecare(final String body) {
+		final var bytes = body.getBytes(UTF_8);
+		final var reminderUpdate = body.replaceFirst("\\{", "{\"reminderId\": 7, ").getBytes(UTF_8);
+
+		assertBadServiceId(() -> service.saveJobStimulus(MUNICIPALITY_ID, bytes));
+		assertBadServiceId(() -> service.createReminder(MUNICIPALITY_ID, bytes));
+		assertBadServiceId(() -> service.updateReminder(MUNICIPALITY_ID, 7, reminderUpdate));
+
+		verifyNoInteractions(integrationMock, accessLogServiceMock);
+	}
+
+	@Test
+	void saveJobStimulusWithoutServiceIdIsSentAndLoggedWithoutAnId() {
+		final var body = "{\"serviceId\": null, \"periods\": []}".getBytes(UTF_8);
+		when(integrationMock.saveJobStimulus(body)).thenReturn(new byte[0]);
+
+		service.saveJobStimulus(MUNICIPALITY_ID, body);
+
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, JOB_STIMULUS, null, null, null, null));
+	}
+
+	private static void assertBadServiceId(final org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {
+		assertThatThrownBy(call)
+			.asInstanceOf(type(ThrowableProblem.class))
+			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
+			.containsExactly(BAD_REQUEST, SERVICE_ID_INVALID);
 	}
 
 	private static void assertBadBody(final org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {

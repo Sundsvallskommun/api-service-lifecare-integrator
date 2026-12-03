@@ -2,6 +2,9 @@ package se.sundsvall.lifecareintegrator.service.mapper;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessView;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
@@ -21,12 +24,21 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.
  */
 public final class ProfessionalWebObjectMapper {
 
+	private static final Logger LOG = LoggerFactory.getLogger(ProfessionalWebObjectMapper.class);
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
 	private ProfessionalWebObjectMapper() {}
 
-	public static AccessedObject toObject(final AccessObjectType type, final long id, final String serviceId) {
+	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final long id, final String serviceId) {
 		return new AccessedObject(FAMILY_CARE, type, String.valueOf(id), null, serviceId, null);
+	}
+
+	public static AccessedObject toServiceObject(final long serviceId, final AccessView view) {
+		return new AccessedObject(FAMILY_CARE, SERVICE, String.valueOf(serviceId), null, String.valueOf(serviceId), view);
+	}
+
+	public static AccessedObject toJobStimulusObject(final long serviceId) {
+		return toJobStimulusObject(String.valueOf(serviceId));
 	}
 
 	/** Job stimulus has no id of its own and goes by the id of its service. */
@@ -34,43 +46,56 @@ public final class ProfessionalWebObjectMapper {
 		return new AccessedObject(FAMILY_CARE, JOB_STIMULUS, serviceId, null, serviceId, null);
 	}
 
-	public static AccessedObject toServiceObject(final long serviceId, final AccessView view) {
-		return new AccessedObject(FAMILY_CARE, SERVICE, String.valueOf(serviceId), null, String.valueOf(serviceId), view);
+	public static AccessedObject toCreatedObject(final AccessObjectType type, final byte[] answer, final String idField, final long serviceId) {
+		return toCreatedObject(type, answer, idField, String.valueOf(serviceId));
 	}
 
 	/** The object a create made, with the id Lifecare answered in {@code idField}, or no id when it answered none. */
 	public static AccessedObject toCreatedObject(final AccessObjectType type, final byte[] answer, final String idField, final String serviceId) {
-		final var id = readTree(answer).map(node -> node.path(idField)).flatMap(ProfessionalWebObjectMapper::toText).orElse(null);
+		final var id = readTree(answer).map(node -> node.path(idField)).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
 		return new AccessedObject(FAMILY_CARE, type, id, null, serviceId, null);
 	}
 
-	public static AccessedObject toReminderObject(final long reminderId, final byte[] answer) {
-		final var serviceId = readTree(answer).map(node -> node.path("reminder").path("serviceId")).flatMap(ProfessionalWebObjectMapper::toText).orElse(null);
+	public static AccessedObject toReminderObject(final byte[] answer, final long reminderId) {
+		final var serviceId = readTree(answer).map(node -> node.path("reminder").path("serviceId")).flatMap(ProfessionalWebObjectMapper::toId).orElse(null);
 		return new AccessedObject(FAMILY_CARE, REMINDER, String.valueOf(reminderId), null, serviceId, null);
 	}
 
 	public static List<AccessedObject> toReminderObjects(final byte[] answer, final long serviceId) {
-		return toObjects(readTree(answer).map(node -> node.path("reminders")), "reminderId", REMINDER, serviceId);
+		return toObjects(answer, node -> node.path("reminders"), "reminderId", REMINDER, serviceId);
 	}
 
 	public static List<AccessedObject> toLatestPaymentObjects(final byte[] answer, final long serviceId) {
-		return toObjects(readTree(answer), "paymentId", PAYMENT, serviceId);
+		return toObjects(answer, node -> node, "paymentId", PAYMENT, serviceId);
 	}
 
-	public static String toServiceIdFromBody(final byte[] body) {
-		return readTree(body).map(node -> node.path("serviceId")).flatMap(ProfessionalWebObjectMapper::toText).orElse(null);
+	/** The {@code serviceId} a request body names, or {@code null} when it names none. */
+	public static String toServiceId(final JsonNode request) {
+		return toId(request.path("serviceId")).orElse(null);
 	}
 
-	private static List<AccessedObject> toObjects(final Optional<JsonNode> items, final String idField, final AccessObjectType type, final long serviceId) {
-		return items.filter(JsonNode::isArray).stream()
-			.flatMap(array -> array.values().stream())
-			.map(item -> new AccessedObject(FAMILY_CARE, type, toText(item.path(idField)).orElse(null), null, String.valueOf(serviceId), null))
+	/**
+	 * An empty answer gives nothing out. An answer that does not hold the expected list is logged, since its objects
+	 * cannot be.
+	 */
+	private static List<AccessedObject> toObjects(final byte[] answer, final UnaryOperator<JsonNode> toList, final String idField,
+		final AccessObjectType type, final long serviceId) {
+		if (answer == null || answer.length == 0) {
+			return List.of();
+		}
+		final var items = readTree(answer).map(toList).filter(JsonNode::isArray);
+		if (items.isEmpty()) {
+			LOG.error("Could not log the {} objects Lifecare answered: the answer holds no list of them", type);
+			return List.of();
+		}
+		return items.get().values().stream()
+			.map(item -> new AccessedObject(FAMILY_CARE, type, toId(item.path(idField)).orElse(null), null, String.valueOf(serviceId), null))
 			.toList();
 	}
 
-	private static Optional<String> toText(final JsonNode node) {
+	private static Optional<String> toId(final JsonNode node) {
 		return Optional.of(node)
-			.filter(value -> value.isNumber() || value.isString())
+			.filter(value -> value.isIntegralNumber() || value.isString())
 			.map(JsonNode::asString);
 	}
 

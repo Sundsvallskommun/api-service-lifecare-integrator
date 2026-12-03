@@ -2,10 +2,14 @@ package se.sundsvall.lifecareintegrator.service.mapper;
 
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
+import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,17 +21,18 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.HOUSEHOLD;
 
+@ExtendWith(OutputCaptureExtension.class)
 class ProfessionalWebObjectMapperTest {
 
 	@Test
-	void toObject() {
-		assertThat(ProfessionalWebObjectMapper.toObject(DECISION, 9, "42"))
+	void toFamilyCareObject() {
+		assertThat(ProfessionalWebObjectMapper.toFamilyCareObject(DECISION, 9, "42"))
 			.isEqualTo(new AccessedObject(FAMILY_CARE, DECISION, "9", null, "42", null));
 	}
 
 	@Test
 	void toJobStimulusObjectGoesByTheService() {
-		assertThat(ProfessionalWebObjectMapper.toJobStimulusObject("42"))
+		assertThat(ProfessionalWebObjectMapper.toJobStimulusObject(42))
 			.isEqualTo(new AccessedObject(FAMILY_CARE, JOB_STIMULUS, "42", null, "42", null));
 	}
 
@@ -49,7 +54,7 @@ class ProfessionalWebObjectMapperTest {
 	@ParameterizedTest
 	@NullSource
 	@ValueSource(strings = {
-		"", "{not json", "{\"id\":5}", "{\"paymentId\":null}", "{\"paymentId\":{\"a\":1}}", "[5]"
+		"", "{not json", "{\"id\":5}", "{\"paymentId\":null}", "{\"paymentId\":5.0}", "{\"paymentId\":{\"a\":1}}", "[5]"
 	})
 	void toCreatedObjectWithoutAnIdInTheAnswer(final String answer) {
 		final var bytes = Optional.ofNullable(answer).map(value -> value.getBytes(UTF_8)).orElse(null);
@@ -62,13 +67,13 @@ class ProfessionalWebObjectMapperTest {
 	void toReminderObjectReadsTheServiceFromTheAnswer() {
 		final var answer = "{\"reminder\":{\"reminderId\":7,\"serviceId\":42}}".getBytes(UTF_8);
 
-		assertThat(ProfessionalWebObjectMapper.toReminderObject(7, answer))
+		assertThat(ProfessionalWebObjectMapper.toReminderObject(answer, 7))
 			.isEqualTo(new AccessedObject(FAMILY_CARE, REMINDER, "7", null, "42", null));
 	}
 
 	@Test
 	void toReminderObjectWithoutServiceInTheAnswer() {
-		assertThat(ProfessionalWebObjectMapper.toReminderObject(7, "{}".getBytes(UTF_8)))
+		assertThat(ProfessionalWebObjectMapper.toReminderObject("{}".getBytes(UTF_8), 7))
 			.isEqualTo(new AccessedObject(FAMILY_CARE, REMINDER, "7", null, null, null));
 	}
 
@@ -85,8 +90,21 @@ class ProfessionalWebObjectMapperTest {
 	@ValueSource(strings = {
 		"{}", "{\"reminders\":null}", "{\"reminders\":{}}", "[]", "{not json"
 	})
-	void toReminderObjectsWithoutAList(final String answer) {
+	void toReminderObjectsWithoutAListLogsTheGap(final String answer, final CapturedOutput output) {
 		assertThat(ProfessionalWebObjectMapper.toReminderObjects(answer.getBytes(UTF_8), 42)).isEmpty();
+		assertThat(output).contains("Could not log the REMINDER objects Lifecare answered: the answer holds no list of them");
+	}
+
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = {
+		"", "{\"reminders\":[]}"
+	})
+	void toReminderObjectsWithNothingGivenOut(final String answer, final CapturedOutput output) {
+		final var bytes = Optional.ofNullable(answer).map(value -> value.getBytes(UTF_8)).orElse(null);
+
+		assertThat(ProfessionalWebObjectMapper.toReminderObjects(bytes, 42)).isEmpty();
+		assertThat(output).doesNotContain("Could not log");
 	}
 
 	@Test
@@ -98,13 +116,14 @@ class ProfessionalWebObjectMapperTest {
 	}
 
 	@Test
-	void toLatestPaymentObjectsWithoutAList() {
+	void toLatestPaymentObjectsWithoutAListLogsTheGap(final CapturedOutput output) {
 		assertThat(ProfessionalWebObjectMapper.toLatestPaymentObjects("{\"paymentId\":5}".getBytes(UTF_8), 42)).isEmpty();
+		assertThat(output).contains("Could not log the PAYMENT objects Lifecare answered");
 	}
 
 	@Test
-	void toServiceIdFromBody() {
-		assertThat(ProfessionalWebObjectMapper.toServiceIdFromBody("{\"serviceId\":42}".getBytes(UTF_8))).isEqualTo("42");
-		assertThat(ProfessionalWebObjectMapper.toServiceIdFromBody("{}".getBytes(UTF_8))).isNull();
+	void toServiceId() {
+		assertThat(ProfessionalWebObjectMapper.toServiceId(JsonMapper.builder().build().readTree("{\"serviceId\":42}"))).isEqualTo("42");
+		assertThat(ProfessionalWebObjectMapper.toServiceId(JsonMapper.builder().build().readTree("{}"))).isNull();
 	}
 }
