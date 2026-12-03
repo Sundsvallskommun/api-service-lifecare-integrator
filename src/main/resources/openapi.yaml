@@ -105,6 +105,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -134,13 +141,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -235,8 +235,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -324,8 +324,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -384,6 +384,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -414,13 +421,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -527,8 +527,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -587,6 +587,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -617,13 +624,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -730,8 +730,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -790,6 +790,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -819,13 +826,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -931,8 +931,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -991,6 +991,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -1020,13 +1027,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -1132,8 +1132,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1221,8 +1221,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1329,8 +1329,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1437,8 +1437,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1545,8 +1545,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1644,8 +1644,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1743,8 +1743,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1843,8 +1843,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -1942,8 +1942,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -2042,8 +2042,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -2134,8 +2134,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -2226,8 +2226,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -2318,8 +2318,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -2410,8 +2410,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -3330,6 +3330,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3359,13 +3366,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3424,6 +3424,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3453,13 +3460,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3518,6 +3518,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3547,13 +3554,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or named no person for the service"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3612,6 +3612,13 @@ paths:
             application/json:
               schema:
                 type: array
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3641,13 +3648,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or named no person for the service"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3706,6 +3706,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3736,13 +3743,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3801,6 +3801,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3830,13 +3837,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3905,6 +3905,13 @@ paths:
             application/json:
               schema:
                 type: boolean
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3934,13 +3941,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or named no person for the service"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -3999,6 +3999,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4029,13 +4036,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4116,6 +4116,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4145,13 +4152,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4210,6 +4210,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4239,13 +4246,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4304,6 +4304,13 @@ paths:
             application/json:
               schema:
                 type: array
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4333,13 +4340,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4431,8 +4431,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -4492,6 +4492,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4522,13 +4529,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4621,8 +4621,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -4683,6 +4683,13 @@ paths:
               schema:
                 type: string
                 format: binary
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4712,13 +4719,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or with something that is not a PDF"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4778,6 +4778,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4808,13 +4815,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -4875,6 +4875,13 @@ paths:
               schema:
                 type: string
                 format: binary
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -4904,13 +4911,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or with something that is not a PDF"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5003,8 +5003,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
+          description: An integration is refused at once while its circuit breaker
+            is open
           content:
             application/problem+json:
               schema:
@@ -5065,6 +5065,13 @@ paths:
               schema:
                 type: string
                 format: binary
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -5094,13 +5101,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
             \ with an error or with something that is not a PDF"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:
@@ -5160,6 +5160,13 @@ paths:
             application/json:
               schema:
                 type: object
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -5189,13 +5196,6 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "503":
-          description: "An integration is refused at once while its circuit breaker\
-            \ is open, or the access could not be logged so the answer is withheld"
           content:
             application/problem+json:
               schema:

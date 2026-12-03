@@ -14,7 +14,7 @@ Every change to the service, newest date first. One short line per change.
 - Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
 - Refuse a ProfessionalWeb reminder or job stimulus write whose `serviceId` is not one whole number in one spelling (400).
 - Log who read or changed ProfessionalWeb documents, journal notes and calculations.
-- Refuse a ProfessionalWeb journal note, document or calculation write whose `serviceId` is not one whole number in one spelling (400).
+- Refuse a ProfessionalWeb journal note or document write, or a calculation update, whose `serviceId` is not one whole number in one spelling (400).
 
 ## 2026-11-27
 

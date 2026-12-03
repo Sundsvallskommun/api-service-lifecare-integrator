@@ -22,9 +22,18 @@ through both and the ids compared.
 
 ## The service of a ProfessionalWeb journal note, document or calculation
 
-`GET /professional-web/journal-notes/{id}`, `GET …/documents/{id}` and `GET …/calculations/{calculationId}`, with
-their `/edit` variants, log without a service id. The answers seen are hand-written. Only the proposals are known to carry `serviceId`; the
-edit answer of a calculation does not.
+`GET /professional-web/journal-notes/{id}` and `GET …/documents/{id}`, with their `/edit` variants, and
+`GET …/calculations/{calculationId}` log without a service id. The answers seen are hand-written, and only the
+proposals are known to carry `serviceId`. The edit answer of a calculation is known not to carry it.
 
 Code: `ProfessionalWebService`. Done when real answers have been read and the log takes the service from them, or
 they are known not to carry one.
+
+## The service in a ProfessionalWeb calculation update
+
+`PUT /professional-web/calculations/{calculationId}` logs the `serviceId` at the top of the body. The edit answer it
+is built from nests the calculation under `calculation`, so a real body may do the same, and the update is then logged
+without a service. The body seen is hand-written.
+
+Code: `ProfessionalWebService.updateCalculation`. Done when a real body has been read and the log takes the service
+from where it is.

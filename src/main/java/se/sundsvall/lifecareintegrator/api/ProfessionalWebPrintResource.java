@@ -43,7 +43,7 @@ import static org.springframework.http.ResponseEntity.ok;
 	description = "Lifecare could not be reached, would not give a session, answered with an error or with something that is not a PDF",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "503",
-	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+	description = "An integration is refused at once while its circuit breaker is open",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 class ProfessionalWebPrintResource {
 
@@ -56,9 +56,14 @@ class ProfessionalWebPrintResource {
 	@GetMapping(path = "/calculations/{calculationId}/pdf", produces = APPLICATION_PDF_VALUE)
 	@Operation(summary = "Get Lifecare's print of a calculation",
 		description = "Lifecare's RenderPdf/PrintContainer, with the configured calculation template",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's PDF",
-			content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's PDF",
+				content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
@@ -69,9 +74,14 @@ class ProfessionalWebPrintResource {
 	@GetMapping(path = "/decisions/{decisionId}/pdf", produces = APPLICATION_PDF_VALUE)
 	@Operation(summary = "Get Lifecare's print of a decision",
 		description = "Lifecare's RenderPdf/PrintDecision, with the configured decision template. Parameter questions are answered with Lifecare's defaults",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's PDF",
-			content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's PDF",
+				content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDecisionPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId) {
@@ -82,9 +92,14 @@ class ProfessionalWebPrintResource {
 	@GetMapping(path = "/documents/{id}/pdf", produces = APPLICATION_PDF_VALUE)
 	@Operation(summary = "Get Lifecare's print of a written document or form",
 		description = "Lifecare's RenderPdf/PrintDocument, with the configured document template",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's PDF",
-			content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's PDF",
+				content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDocumentPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {

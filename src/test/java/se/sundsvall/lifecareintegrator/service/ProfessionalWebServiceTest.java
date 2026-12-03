@@ -53,13 +53,13 @@ import static se.sundsvall.lifecareintegrator.service.ProfessionalWebService.SER
 class ProfessionalWebServiceTest {
 
 	private static final byte[] CALCULATION_JSON = "{\"calculationId\":7,\"personnummer\":\"191212121212\",\"rows\":[{\"amount\":12.50}]}".getBytes(UTF_8);
-	private static final byte[] CALCULATION_BODY = "{ \"calculationId\": 7,\n \"text\": \"Beräkning åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
+	private static final byte[] CALCULATION_BODY = "{ \"calculationId\": 7, \"serviceId\": 42,\n \"text\": \"Beräkning åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final byte[] DECISION_JSON = "{\"decisionId\":9,\"personnummer\":\"191212121212\",\"unknown\":[1]}".getBytes(UTF_8);
 	private static final byte[] DECISION_BODY = "{ \"decisionId\": 9,\n \"text\": \"Beslut åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final byte[] DOCUMENT_JSON = "{\"documentId\":1,\"content\":\"Anteckning åäö\",\"personnummer\":\"191212121212\"}".getBytes(UTF_8);
-	private static final byte[] DOCUMENT_UPDATE_BODY = "{\"documentId\": 1, \"content\": \"Anteckning åäö\", \"unknown\": {\"a\": [1]}}".getBytes(UTF_8);
+	private static final byte[] DOCUMENT_UPDATE_BODY = "{\"documentId\": 1, \"serviceId\": 42, \"content\": \"Anteckning åäö\", \"unknown\": {\"a\": [1]}}".getBytes(UTF_8);
 	private static final byte[] DOCUMENT_CREATE_BODY = "{ \"serviceId\": 42,\n \"content\": \"Anteckning åäö\" }".getBytes(UTF_8);
 	private static final byte[] JOB_STIMULUS_BODY = "{ \"serviceId\": 42, \"personId\": \"19121212-1212\",\n \"text\": \"åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final byte[] PAYMENT_JSON = "{\"payment\":{\"amount\":1250.50},\"personnummer\":\"191212121212\"}".getBytes(UTF_8);
@@ -67,7 +67,7 @@ class ProfessionalWebServiceTest {
 	private static final byte[] PDF = "%PDF-1.4\nbinaryå".getBytes(UTF_8);
 	private static final byte[] REMINDER_JSON = "{\"id\":42,\"unknownField\":{\"nested\":[1,2]},\"personnummer\":\"191212121212\"}".getBytes(UTF_8);
 	private static final byte[] REMINDER_CREATE_BODY = "{ \"serviceId\": 42,\n  \"text\": \"Påminnelse åäö\", \"personnummer\": \"19121212-1212\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
-	private static final byte[] REMINDER_UPDATE_BODY = "{\"reminderId\": 7, \"text\": \"Påminnelse åäö\", \"personnummer\": \"191212121212\", \"unknown\": {\"a\": [1]}}".getBytes(UTF_8);
+	private static final byte[] REMINDER_UPDATE_BODY = "{\"reminderId\": 7, \"serviceId\": 42, \"text\": \"Påminnelse åäö\", \"personnummer\": \"191212121212\", \"unknown\": {\"a\": [1]}}".getBytes(UTF_8);
 
 	@Mock
 	private ProfessionalWebIntegration integrationMock;
@@ -99,13 +99,14 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void getLatestCalculation() {
-		when(integrationMock.getLatestCalculation(42)).thenReturn(CALCULATION_JSON);
+		final var answer = "[{\"calculationId\":6,\"totalSum\":1200.0}]".getBytes(UTF_8);
+		when(integrationMock.getLatestCalculation(42)).thenReturn(answer);
 
-		assertThat(service.getLatestCalculation(MUNICIPALITY_ID, 42)).isEqualTo(CALCULATION_JSON);
+		assertThat(service.getLatestCalculation(MUNICIPALITY_ID, 42)).isEqualTo(answer);
 
 		verify(integrationMock).getLatestCalculation(42);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of());
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null)));
 	}
 
 	@Test
@@ -201,7 +202,7 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).updateCalculation(7, CALCULATION_BODY);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, "42", null));
 	}
 
 	@Test
@@ -209,6 +210,8 @@ class ProfessionalWebServiceTest {
 		when(integrationMock.updateCalculation(7, CALCULATION_BODY)).thenReturn(null);
 
 		assertThat(service.updateCalculation(MUNICIPALITY_ID, 7, CALCULATION_BODY)).isEmpty();
+
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, "42", null));
 	}
 
 	@Test
@@ -448,7 +451,7 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).updateJournalNote(DOCUMENT_UPDATE_BODY);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DOCUMENT, "1", null, null, null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DOCUMENT, "1", null, "42", null));
 	}
 
 	@Test
@@ -459,7 +462,7 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).updateDocument(DOCUMENT_UPDATE_BODY);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DOCUMENT, "1", null, null, null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DOCUMENT, "1", null, "42", null));
 	}
 
 	@ParameterizedTest
@@ -572,12 +575,14 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void getLatestPayments() {
-		when(integrationMock.getLatestPayments(42)).thenReturn(PAYMENT_JSON);
+		final var answer = "[{\"paymentId\":5,\"amount\":1200.0}]".getBytes(UTF_8);
+		when(integrationMock.getLatestPayments(42)).thenReturn(answer);
 
-		assertThat(service.getLatestPayments(MUNICIPALITY_ID, 42)).isEqualTo(PAYMENT_JSON);
+		assertThat(service.getLatestPayments(MUNICIPALITY_ID, 42)).isEqualTo(answer);
 
 		verify(integrationMock).getLatestPayments(42);
 		verifyNoMoreInteractions(integrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PAYMENT, "5", null, "42", null)));
 	}
 
 	@Test
@@ -768,7 +773,7 @@ class ProfessionalWebServiceTest {
 
 		verify(integrationMock).updateReminder(REMINDER_UPDATE_BODY);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, REMINDER, "7", null, null, null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, REMINDER, "7", null, "42", null));
 	}
 
 	@ParameterizedTest
@@ -826,15 +831,6 @@ class ProfessionalWebServiceTest {
 		service.getReminder(MUNICIPALITY_ID, 7);
 
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, REMINDER, "7", null, "42", null)));
-	}
-
-	@Test
-	void getLatestPaymentsLogsEveryPayment() {
-		when(integrationMock.getLatestPayments(42)).thenReturn("[{\"paymentId\":5,\"amount\":1200.0}]".getBytes(UTF_8));
-
-		service.getLatestPayments(MUNICIPALITY_ID, 42);
-
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PAYMENT, "5", null, "42", null)));
 	}
 
 	@Test
