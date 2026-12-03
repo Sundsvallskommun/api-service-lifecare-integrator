@@ -1,0 +1,37 @@
+{
+	"accessLogEntries": [
+		{
+			"created": "${json-unit.any-string}",
+			"action": "READ",
+			"source": "FAMILY_CARE",
+			"objectType": "SERVICE",
+			"objectId": "7",
+			"serviceId": "7",
+			"view": "DECISION_PROPOSAL",
+			"clientId": "other-system",
+			"user": "JOE01DOE",
+			"userType": "adAccount",
+			"reference": "ERRAND-42"
+		},
+		{
+			"created": "${json-unit.any-string}",
+			"action": "READ",
+			"source": "FAMILY_CARE",
+			"objectType": "DECISION",
+			"objectId": "42",
+			"partyId": "81471222-5798-11e9-ae24-57fa13b361e1",
+			"serviceId": "7",
+			"clientId": "caremanagement",
+			"user": "joe01doe",
+			"userType": "adAccount",
+			"reference": "ERRAND-42"
+		}
+	],
+	"_meta": {
+		"page": 1,
+		"limit": 100,
+		"count": 2,
+		"totalRecords": 2,
+		"totalPages": 1
+	}
+}

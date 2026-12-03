@@ -12,7 +12,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedCalculationResponse;
@@ -25,6 +25,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -44,9 +48,7 @@ class CalculationResourceTest {
 	@Test
 	void getCalculations() {
 		// Mock
-		final var response = PagedCalculationResponse.create()
-			.withCalculations(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedCalculationResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getCalculations(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call
@@ -59,6 +61,8 @@ class CalculationResourceTest {
 				.queryParam("limit", 20)
 				.queryParam("ascending", true)
 				.build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(PagedCalculationResponse.class)
@@ -79,6 +83,8 @@ class CalculationResourceTest {
 		// Call
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path(PATH + "/proposal").queryParam("partyId", PARTY_ID).build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(CalculationProposal.class)
@@ -107,10 +113,12 @@ class CalculationResourceTest {
 		final var result = webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", MUNICIPALITY_ID)))
 			.bodyValue(request)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().location("/" + MUNICIPALITY_ID + "/calculations/12345")
-			.expectBody(CreatedResource.class)
+			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();
 

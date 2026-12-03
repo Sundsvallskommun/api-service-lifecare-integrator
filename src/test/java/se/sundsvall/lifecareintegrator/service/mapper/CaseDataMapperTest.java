@@ -29,8 +29,8 @@ class CaseDataMapperTest {
 	void toPaymentsWithNull() {
 		final var result = CaseDataMapper.toPayments(null);
 		assertThat(result).isNotNull();
-		assertThat(result.getPayments()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.payments()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -67,13 +67,13 @@ class CaseDataMapperTest {
 		final var result = CaseDataMapper.toPayments(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var payment = result.getPayments().getFirst();
+		final var payment = result.payments().getFirst();
 		assertThat(payment.getId()).isEqualTo(1);
 		assertThat(payment.getAmount()).isEqualByComparingTo(BigDecimal.valueOf(5000.0));
 		assertThat(payment.getPaymentMethod()).isEqualTo("Bankgiro");
@@ -105,7 +105,7 @@ class CaseDataMapperTest {
 
 		final var result = CaseDataMapper.toPayments(composite);
 
-		assertThat(result.getPayments().getFirst().getPayDate()).isNull();
+		assertThat(result.payments().getFirst().getPayDate()).isNull();
 	}
 
 	@Test
@@ -115,8 +115,8 @@ class CaseDataMapperTest {
 
 		final var result = CaseDataMapper.toPayments(composite);
 
-		assertThat(result.getPayments()).hasSize(1);
-		assertThat(result.getPayments().getFirst().getId()).isEqualTo(1);
+		assertThat(result.payments()).hasSize(1);
+		assertThat(result.payments().getFirst().getId()).isEqualTo(1);
 	}
 
 	@Test
@@ -128,17 +128,17 @@ class CaseDataMapperTest {
 		final var services = CaseDataMapper.toCaseServices(new ApiPaginationCompositePersonBasedServiceDTO()
 			.result(List.of(new PersonBasedServiceDTO().servicePersonDTOs(null))));
 
-		assertThat(payments.getPayments().getFirst().getPersons()).isEmpty();
-		assertThat(investigations.getInvestigations().getFirst().getPersons()).isEmpty();
-		assertThat(services.getServices().getFirst().getPersons()).isEmpty();
+		assertThat(payments.payments().getFirst().getPersons()).isEmpty();
+		assertThat(investigations.investigations().getFirst().getPersons()).isEmpty();
+		assertThat(services.services().getFirst().getPersons()).isEmpty();
 	}
 
 	@Test
 	void toInvestigationsWithNull() {
 		final var result = CaseDataMapper.toInvestigations(null);
 		assertThat(result).isNotNull();
-		assertThat(result.getInvestigations()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.investigations()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -167,13 +167,13 @@ class CaseDataMapperTest {
 		final var result = CaseDataMapper.toInvestigations(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var investigation = result.getInvestigations().getFirst();
+		final var investigation = result.investigations().getFirst();
 		assertThat(investigation.getId()).isEqualTo(1);
 		assertThat(investigation.getType()).isEqualTo("Utredning EB");
 		assertThat(investigation.getFromDate()).isEqualTo(LocalDate.parse("2026-05-01"));
@@ -195,16 +195,16 @@ class CaseDataMapperTest {
 
 		final var result = CaseDataMapper.toInvestigations(composite);
 
-		assertThat(result.getInvestigations().getFirst().getFromDate()).isNull();
-		assertThat(result.getInvestigations().getFirst().getToDate()).isNull();
+		assertThat(result.investigations().getFirst().getFromDate()).isNull();
+		assertThat(result.investigations().getFirst().getToDate()).isNull();
 	}
 
 	@Test
 	void toCaseServicesWithNull() {
 		final var result = CaseDataMapper.toCaseServices(null);
 		assertThat(result).isNotNull();
-		assertThat(result.getServices()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.services()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -233,13 +233,13 @@ class CaseDataMapperTest {
 		final var result = CaseDataMapper.toCaseServices(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var service = result.getServices().getFirst();
+		final var service = result.services().getFirst();
 		assertThat(service.getId()).isEqualTo(1);
 		assertThat(service.getType()).isEqualTo("Insats EB");
 		assertThat(service.getOrganization()).isEqualTo("Vuxen försörjningsstöd");
@@ -260,8 +260,8 @@ class CaseDataMapperTest {
 	void toExecutionsWithNull() {
 		final var result = CaseDataMapper.toExecutions(null);
 		assertThat(result).isNotNull();
-		assertThat(result.getExecutions()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.executions()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -285,13 +285,13 @@ class CaseDataMapperTest {
 		final var result = CaseDataMapper.toExecutions(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var execution = result.getExecutions().getFirst();
+		final var execution = result.executions().getFirst();
 		assertThat(execution.getId()).isEqualTo(1);
 		assertThat(execution.getType()).isEqualTo("Verkställighet");
 		assertThat(execution.getFromDate()).isEqualTo(LocalDate.parse("2026-05-01"));
@@ -305,8 +305,8 @@ class CaseDataMapperTest {
 	void toResourceAllocationsWithNull() {
 		final var result = CaseDataMapper.toResourceAllocations(null);
 		assertThat(result).isNotNull();
-		assertThat(result.getResourceAllocations()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.resourceAllocations()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -330,13 +330,13 @@ class CaseDataMapperTest {
 		final var result = CaseDataMapper.toResourceAllocations(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(1);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(10);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(2);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(15L);
+		assertThat(result.metaData().getPage()).isEqualTo(1);
+		assertThat(result.metaData().getLimit()).isEqualTo(10);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(2);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(15L);
 
-		final var allocation = result.getResourceAllocations().getFirst();
+		final var allocation = result.resourceAllocations().getFirst();
 		assertThat(allocation.getId()).isEqualTo(1);
 		assertThat(allocation.getStartDate()).isEqualTo(LocalDate.parse("2026-05-01"));
 		assertThat(allocation.getEndDate()).isEqualTo(LocalDate.parse("2026-05-31"));

@@ -12,29 +12,29 @@ import org.jsoup.nodes.Element;
 import org.springframework.util.StringUtils;
 
 /**
- * One HTML form of the Lifecare sign-in flow.
- *
- * <p>
- * Two hops of the flow are forms rather than redirects: the identity provider's sign-in page, and the page that posts
- * the SAML response back to Lifecare (a browser submits that one with script the moment it loads). Both are read off
- * the page rather than hardcoded, because their field names belong to the identity provider and change without asking
- * us.
- * </p>
+ * One HTML form of the sign-in flow, read off the page rather than hardcoded, since the identity provider owns the
+ * field names.
  *
  * @param action        absolute URL the form posts to
  * @param fields        every field the form carries, hidden state included, ready to be posted back
  * @param passwordField the name of the password field, when this form is a sign-in form
  * @param usernameField the name of the field the username belongs in, when this form is a sign-in form
+ * @param codeField     the name of the field the one-time code belongs in, when this form asks for one
  */
-public record SignInForm(String action, Map<String, String> fields, String passwordField, String usernameField) {
+public record SignInForm(String action, Map<String, String> fields, String passwordField, String usernameField, String codeField) {
 
 	/**
-	 * Where MobilityGuard's web login actually posts the credentials. Its visible boxes sit outside the form next to a
-	 * scrambled keypad; on submit the page script copies both values verbatim into these two hidden fields, so filling
-	 * them is exactly what the page itself sends.
+	 * MobilityGuard's visible boxes sit outside the form; on submit the page script copies their values into these hidden
+	 * fields, so filling them sends what the page sends.
 	 */
 	static final String MOBILITYGUARD_USERNAME = "uid";
 	static final String MOBILITYGUARD_PASSWORD = "otp";
+
+	/**
+	 * The hidden field MobilityGuard's TOTP login posts the code in. Its page holds both forms; the code form's submit
+	 * stays disabled until the credentials are accepted, which is the only sign of which step the page is on.
+	 */
+	static final String MOBILITYGUARD_CODE = "token";
 
 	private static final Pattern USERNAME_HINT = Pattern.compile("user|login|uid|account", Pattern.CASE_INSENSITIVE);
 	private static final List<String> IGNORED_TYPES = List.of("submit", "button", "reset", "image");
@@ -43,17 +43,13 @@ public record SignInForm(String action, Map<String, String> fields, String passw
 		return passwordField != null;
 	}
 
+	public boolean isOneTimeCode() {
+		return codeField != null;
+	}
+
 	/**
-	 * Reads the form a page carries the flow forward with.
-	 *
-	 * <p>
-	 * A sign-in page is rarely one form, so the form holding a password field wins when there is one; the first form is
-	 * the fallback for the pages that merely post a SAML assertion onwards.
-	 * </p>
-	 *
-	 * @param  html    the page as delivered
-	 * @param  pageUrl the URL it was fetched from, so a relative or empty action resolves correctly
-	 * @return         the form, or empty when the page has none
+	 * The form that carries the flow forward: one asking for a code, else one with a password field, else the first, which
+	 * posts a SAML assertion onwards. {@code pageUrl} resolves a relative or empty action.
 	 */
 	public static Optional<SignInForm> extract(final String html, final String pageUrl) {
 		final var forms = Jsoup.parse(html, pageUrl).select("form").stream()
@@ -61,8 +57,9 @@ public record SignInForm(String action, Map<String, String> fields, String passw
 			.toList();
 
 		return forms.stream()
-			.filter(SignInForm::isSignIn)
+			.filter(SignInForm::isOneTimeCode)
 			.findFirst()
+			.or(() -> forms.stream().filter(SignInForm::isSignIn).findFirst())
 			.or(() -> forms.stream().findFirst());
 	}
 
@@ -95,12 +92,19 @@ public record SignInForm(String action, Map<String, String> fields, String passw
 		final var action = resolve(form.attr("action"), pageUrl);
 
 		if (fields.containsKey(MOBILITYGUARD_USERNAME) && fields.containsKey(MOBILITYGUARD_PASSWORD)) {
-			return new SignInForm(action, fields, MOBILITYGUARD_PASSWORD, MOBILITYGUARD_USERNAME);
+			return new SignInForm(action, fields, MOBILITYGUARD_PASSWORD, MOBILITYGUARD_USERNAME, null);
+		}
+		if (passwordField == null && fields.containsKey(MOBILITYGUARD_CODE) && acceptsSubmit(form)) {
+			return new SignInForm(action, fields, null, null, MOBILITYGUARD_CODE);
 		}
 		if (passwordField == null) {
-			return new SignInForm(action, fields, null, null);
+			return new SignInForm(action, fields, null, null, null);
 		}
-		return new SignInForm(action, fields, passwordField, Optional.ofNullable(hintedUsernameField).orElse(firstTextField));
+		return new SignInForm(action, fields, passwordField, Optional.ofNullable(hintedUsernameField).orElse(firstTextField), null);
+	}
+
+	private static boolean acceptsSubmit(final Element form) {
+		return form.select("[type=submit][disabled]").isEmpty();
 	}
 
 	private static String firstHint(final String current, final String name) {

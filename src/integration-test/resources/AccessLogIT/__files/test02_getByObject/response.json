@@ -1,0 +1,33 @@
+{
+	"accessLogEntries": [
+		{
+			"created": "${json-unit.any-string}",
+			"action": "UPDATE",
+			"source": "FAMILY_CARE",
+			"objectType": "DECISION",
+			"objectId": "42",
+			"clientId": "caremanagement",
+			"user": "ann02doe",
+			"userType": "adAccount"
+		},
+		{
+			"created": "${json-unit.any-string}",
+			"action": "READ",
+			"source": "FAMILY_CARE",
+			"objectType": "DECISION",
+			"objectId": "42",
+			"partyId": "81471222-5798-11e9-ae24-57fa13b361e1",
+			"serviceId": "7",
+			"clientId": "caremanagement",
+			"user": "joe01doe",
+			"userType": "adAccount"
+		}
+	],
+	"_meta": {
+		"page": 1,
+		"limit": 100,
+		"count": 2,
+		"totalRecords": 2,
+		"totalPages": 1
+	}
+}

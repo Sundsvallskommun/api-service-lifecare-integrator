@@ -8,6 +8,21 @@ openapi:
 spring:
   application:
     name: api-lifecare-integrator
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: override-me
+    username: override-me
+    password: override-me
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    properties:
+      jakarta:
+        persistence:
+          schema-generation:
+            database:
+              action: none
   security:
     oauth2:
       client:
@@ -38,6 +53,8 @@ integration:
     federation-profile:
     username:
     password:
+    two-factor-enabled: false
+    totp-secret:
     session-cookie:
     keep-alive-interval: 5m
 
@@ -50,8 +67,12 @@ resilience4j:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
       employee:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
+      party:
+        ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
       lifecare-professionalweb:
         ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem
+      accessLogRepository:
+        ignoreExceptions: org.springframework.dao.DataIntegrityViolationException
 
 logbook:
   excluded:

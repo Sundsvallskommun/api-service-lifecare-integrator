@@ -22,12 +22,12 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toCreated;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
+import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @Validated
@@ -59,53 +59,73 @@ class ProfessionalWebCalculationResource {
 	@GetMapping(path = "/services/{serviceId}/calculations/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get Lifecare's underlag for a new calculation on a service",
 		description = "Lifecare's api2/Calculation/GetProposalService",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getCalculationProposal(serviceId));
+		return ok(service.getCalculationProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/calculations/latest", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get the latest calculation on a service",
 		description = "Lifecare's api2/Calculation/ListCalculations, only the latest",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getLatestCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getLatestCalculation(serviceId));
+		return ok(service.getLatestCalculation(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a calculation to show",
 		description = "Lifecare's api2/Calculation/GetCalculation",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		return ok(service.getCalculation(calculationId));
+		return ok(service.getCalculation(municipalityId, calculationId));
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}/edit", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a calculation to edit",
 		description = "Lifecare's api2/Calculation/GetCalculationForEdit, the object an update takes back",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationForEdit(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		return ok(service.getCalculationForEdit(calculationId));
+		return ok(service.getCalculationForEdit(municipalityId, calculationId));
 	}
 
 	@PostMapping(path = "/calculations/place-persons", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -113,9 +133,14 @@ class ProfessionalWebCalculationResource {
 		description = "Lifecare's api2/Calculation/PlacePersons. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> placePersons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
@@ -128,9 +153,14 @@ class ProfessionalWebCalculationResource {
 		description = "Lifecare's api2/Calculation/GetAmount. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationAmount(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
@@ -143,9 +173,14 @@ class ProfessionalWebCalculationResource {
 		description = "Lifecare's api2/Calculation/GetSharedCost. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "number"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "number"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationSharedCost(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
@@ -158,9 +193,14 @@ class ProfessionalWebCalculationResource {
 		description = "Lifecare's api2/Calculation/GetJobStimuliForCalculation. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getCalculationJobStimuli(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
@@ -177,14 +217,19 @@ class ProfessionalWebCalculationResource {
 			@ApiResponse(responseCode = "201",
 				description = "Created, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> createCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createCalculation(serviceId, body));
+		return service.createCalculation(municipalityId, serviceId, body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/calculations/{calculationId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -196,25 +241,35 @@ class ProfessionalWebCalculationResource {
 			@ApiResponse(responseCode = "200",
 				description = "Updated, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> updateCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.updateCalculation(calculationId, body));
+		return service.updateCalculation(municipalityId, calculationId, body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 
 	@DeleteMapping(path = "/calculations/{calculationId}")
 	@Operation(summary = "Remove a calculation",
 		description = "Lifecare's api2/Calculation/Delete",
-		responses = @ApiResponse(responseCode = "204", description = "Removed"))
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Removed"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<Void> deleteCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
-		service.deleteCalculation(calculationId);
+		service.deleteCalculation(municipalityId, calculationId);
 		return noContent().build();
 	}
 }

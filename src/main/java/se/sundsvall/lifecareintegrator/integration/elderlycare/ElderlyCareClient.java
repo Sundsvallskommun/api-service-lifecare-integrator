@@ -4,6 +4,7 @@ import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1Deci
 import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1LssDecision;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +24,7 @@ public interface ElderlyCareClient {
 		@RequestParam(value = "limit", required = false) final Integer limit);
 
 	@GetMapping(path = "/api/v1/sol_decisions/{id}", produces = APPLICATION_JSON_VALUE)
-	WEECIntegrationContractsDecisionV1Decision getSolDecision(@PathVariable final String id);
+	Optional<WEECIntegrationContractsDecisionV1Decision> getSolDecision(@PathVariable final String id);
 
 	@GetMapping(path = "/api/v1/lss_decisions", produces = APPLICATION_JSON_VALUE)
 	List<WEECIntegrationContractsDecisionV1LssDecision> getLssDecisions(
@@ -31,5 +32,5 @@ public interface ElderlyCareClient {
 		@RequestParam(value = "limit", required = false) final Integer limit);
 
 	@GetMapping(path = "/api/v1/lss_decisions/{id}", produces = APPLICATION_JSON_VALUE)
-	WEECIntegrationContractsDecisionV1LssDecision getLssDecision(@PathVariable final String id);
+	Optional<WEECIntegrationContractsDecisionV1LssDecision> getLssDecision(@PathVariable final String id);
 }

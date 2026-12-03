@@ -59,40 +59,55 @@ class ProfessionalWebReminderResource {
 	@GetMapping(path = "/services/{serviceId}/reminders", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "List the reminders of a service",
 		description = "Lifecare's api2/Reminders/ListRemindersByServiceId",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> listReminders(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.listReminders(serviceId));
+		return ok(service.listReminders(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/reminders/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get Lifecare's proposal for a new reminder on a service",
 		description = "Lifecare's api2/Reminders/GetProposalForService",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getReminderProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getReminderProposal(serviceId));
+		return ok(service.getReminderProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/reminders/{reminderId}", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a reminder",
 		description = "Lifecare's api2/Reminders/GetReminderEditComposite",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "reminderId", description = "The Lifecare reminder id", example = "7") @Positive @PathVariable final Long reminderId) {
 
-		return ok(service.getReminder(reminderId));
+		return ok(service.getReminder(municipalityId, reminderId));
 	}
 
 	@PostMapping(path = "/reminders", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -100,16 +115,22 @@ class ProfessionalWebReminderResource {
 		description = "Lifecare's api2/Reminders/CreateReminder. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "201",
-			description = "Created, with Lifecare's answer when it gave one",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "201",
+				description = "Created, with Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> createReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return service.createReminder(body)
+		return service.createReminder(municipalityId, body)
 			.map(answer -> status(CREATED).body(answer))
-			.orElseGet(() -> status(CREATED).build());
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/reminders/{reminderId}", consumes = APPLICATION_JSON_VALUE)
@@ -117,25 +138,35 @@ class ProfessionalWebReminderResource {
 		description = "Lifecare's api2/Reminders/UpdateReminder. The body is sent to Lifecare as it is, and its reminderId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-		responses = @ApiResponse(responseCode = "204", description = "Updated"))
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Updated"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<Void> updateReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "reminderId", description = "The Lifecare reminder id", example = "7") @Positive @PathVariable final Long reminderId,
 		@RequestBody final byte[] body) {
 
-		service.updateReminder(reminderId, body);
+		service.updateReminder(municipalityId, reminderId, body);
 		return noContent().build();
 	}
 
 	@DeleteMapping(path = "/reminders/{reminderId}")
 	@Operation(summary = "Remove a reminder",
 		description = "Lifecare's api2/Reminders/RemoveReminder",
-		responses = @ApiResponse(responseCode = "204", description = "Removed"))
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Removed"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<Void> removeReminder(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "reminderId", description = "The Lifecare reminder id", example = "7") @Positive @PathVariable final Long reminderId) {
 
-		service.removeReminder(reminderId);
+		service.removeReminder(municipalityId, reminderId);
 		return noContent().build();
 	}
 }

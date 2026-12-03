@@ -17,7 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -45,118 +49,120 @@ class ProfessionalWebDocumentResourceTest {
 
 	@Test
 	void getJournalNote() {
-		when(serviceMock.getJournalNote(1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getJournalNote("2281", 1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/journal-notes/1")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getJournalNote(1);
+		verify(serviceMock).getJournalNote("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getJournalNoteForEdit() {
-		when(serviceMock.getJournalNoteForEdit(1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getJournalNoteForEdit("2281", 1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/journal-notes/1/edit")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getJournalNoteForEdit(1);
+		verify(serviceMock).getJournalNoteForEdit("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getDocument() {
-		when(serviceMock.getDocument(1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getDocument("2281", 1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/documents/1")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getDocument(1);
+		verify(serviceMock).getDocument("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getDocumentForEdit() {
-		when(serviceMock.getDocumentForEdit(1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getDocumentForEdit("2281", 1)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/documents/1/edit")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getDocumentForEdit(1);
+		verify(serviceMock).getDocumentForEdit("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getProposals() {
-		when(serviceMock.getJournalNoteProposal(42)).thenReturn("{\"note\":1}".getBytes(UTF_8));
-		when(serviceMock.getDocumentProposal(42)).thenReturn("{\"document\":1}".getBytes(UTF_8));
+		when(serviceMock.getJournalNoteProposal("2281", 42)).thenReturn("{\"note\":1}".getBytes(UTF_8));
+		when(serviceMock.getDocumentProposal("2281", 42)).thenReturn("{\"document\":1}".getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/journal-notes/proposal")).isEqualTo("{\"note\":1}");
 		assertThat(getJson("/2281/professional-web/services/42/documents/proposal")).isEqualTo("{\"document\":1}");
-		verify(serviceMock).getJournalNoteProposal(42);
-		verify(serviceMock).getDocumentProposal(42);
+		verify(serviceMock).getJournalNoteProposal("2281", 42);
+		verify(serviceMock).getDocumentProposal("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createJournalNoteAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createJournalNote(BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"documentId\":1}".getBytes(UTF_8)));
+		when(serviceMock.createJournalNote("2281", BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"documentId\":1}".getBytes(UTF_8)));
 
 		assertThat(post("/2281/professional-web/journal-notes")).isEqualTo("{\"documentId\":1}");
-		verify(serviceMock).createJournalNote(BODY.getBytes(UTF_8));
+		verify(serviceMock).createJournalNote("2281", BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createDocumentAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createDocument(BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"documentId\":2}".getBytes(UTF_8)));
+		when(serviceMock.createDocument("2281", BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"documentId\":2}".getBytes(UTF_8)));
 
 		assertThat(post("/2281/professional-web/documents")).isEqualTo("{\"documentId\":2}");
-		verify(serviceMock).createDocument(BODY.getBytes(UTF_8));
+		verify(serviceMock).createDocument("2281", BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.createJournalNote("{}".getBytes(UTF_8))).thenReturn(Optional.empty());
-		when(serviceMock.createDocument("{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createJournalNote("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createDocument("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.post().uri("/2281/professional-web/journal-notes").contentType(APPLICATION_JSON).bodyValue("{}").exchange().expectStatus().isNoContent();
-		webTestClient.post().uri("/2281/professional-web/documents").contentType(APPLICATION_JSON).bodyValue("{}").exchange().expectStatus().isNoContent();
+		webTestClient.post().uri("/2281/professional-web/journal-notes").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
+		webTestClient.post().uri("/2281/professional-web/documents").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
 
-		verify(serviceMock).createJournalNote("{}".getBytes(UTF_8));
-		verify(serviceMock).createDocument("{}".getBytes(UTF_8));
+		verify(serviceMock).createJournalNote("2281", "{}".getBytes(UTF_8));
+		verify(serviceMock).createDocument("2281", "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateJournalNoteAnswersOkWithLifecaresBody() {
-		when(serviceMock.updateJournalNote(1, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.updateJournalNote("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		assertThat(put("/2281/professional-web/journal-notes/1")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).updateJournalNote(1, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateJournalNote("2281", 1, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateDocumentAnswersOkWithLifecaresBody() {
-		when(serviceMock.updateDocument(1, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.updateDocument("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		assertThat(put("/2281/professional-web/documents/1")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).updateDocument(1, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateDocument("2281", 1, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.updateJournalNote(1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
-		when(serviceMock.updateDocument(1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.updateJournalNote("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.updateDocument("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.put().uri("/2281/professional-web/journal-notes/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).exchange()
+		webTestClient.put().uri("/2281/professional-web/journal-notes/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
-		webTestClient.put().uri("/2281/professional-web/documents/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).exchange()
+		webTestClient.put().uri("/2281/professional-web/documents/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
-		verify(serviceMock).updateJournalNote(1, BODY.getBytes(UTF_8));
-		verify(serviceMock).updateDocument(1, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateJournalNote("2281", 1, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateDocument("2281", 1, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	private String getJson(final String uri) {
 		return webTestClient.get().uri(uri)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
@@ -167,6 +173,8 @@ class ProfessionalWebDocumentResourceTest {
 		return webTestClient.post().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
@@ -177,6 +185,8 @@ class ProfessionalWebDocumentResourceTest {
 		return webTestClient.put().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)

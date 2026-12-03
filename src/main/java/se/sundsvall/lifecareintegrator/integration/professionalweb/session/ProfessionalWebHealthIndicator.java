@@ -6,13 +6,8 @@ import org.springframework.stereotype.Component;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
 
 /**
- * Reports whether the integrator holds a Lifecare ProfessionalWeb session, without calling Lifecare.
- *
- * <p>
- * Deliberately passive: a health probe that signed in would put the integration account's password on the wire every
- * few seconds. No session is reported as UNKNOWN rather than DOWN, because the session is established lazily on the
- * first call and a quiet instance simply has not needed one yet. No cookie value ever appears here.
- * </p>
+ * Reports whether a session is held, without calling Lifecare: a probe that signed in would send the password every few
+ * seconds. No session is UNKNOWN, not DOWN, since sign-in waits for the first call.
  */
 @Component("lifecareProfessionalWeb")
 class ProfessionalWebHealthIndicator implements HealthIndicator {

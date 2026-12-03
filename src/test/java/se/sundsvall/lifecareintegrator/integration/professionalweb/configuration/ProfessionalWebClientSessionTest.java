@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.support.SpringMvcContract;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebClient;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.legacy.ProfessionalWebExchange;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebHttp;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebSession;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebSignIn;
@@ -48,11 +47,11 @@ class ProfessionalWebClientSessionTest {
 
 	private static final String LIST_REMINDERS = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
+	private static final String PRINT = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
 	private static final String SIGN_IN = "/idp/login/post";
 	private static final String LIFECARE_JSON = "{\"id\":42,\"unknownField\":{\"nested\":[1,2]},\"personnummer\":\"191212121212\"}";
 
 	private WireMockServer wireMock;
-	private ProfessionalWebExchange exchange;
 	private ProfessionalWebClient client;
 
 	@BeforeEach
@@ -61,8 +60,7 @@ class ProfessionalWebClientSessionTest {
 		wireMock.start();
 		final var properties = properties(wireMock.baseUrl() + "/");
 		final var http = http();
-		final var session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC());
-		exchange = new ProfessionalWebExchange(properties, session, http);
+		final var session = new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC());
 		client = client(properties, session, wireMock.baseUrl());
 		stubSignIn();
 	}
@@ -155,6 +153,31 @@ class ProfessionalWebClientSessionTest {
 	}
 
 	@Test
+	void printFormSentAgainAfterANewSignInCarriesTheNewToken() {
+		wireMock.stubFor(post(urlPathEqualTo("/IdentityPortalWeb/acs")).inScenario("acs").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/WE.Flow.Html/").withHeader("Set-Cookie", "LEGACY-TOKEN=tok; path=/; secure"))
+			.willSetStateTo("signedIn"));
+		wireMock.stubFor(post(urlPathEqualTo("/IdentityPortalWeb/acs")).inScenario("acs").whenScenarioStateIs("signedIn")
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/WE.Flow.Html/").withHeader("Set-Cookie", "LEGACY-TOKEN=fresh; path=/; secure")));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("still"));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs("still")
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("fresh"));
+		wireMock.stubFor(post(urlPathEqualTo(PRINT)).inScenario("p").whenScenarioStateIs("fresh")
+			.willReturn(ok("%PDF")));
+		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
+
+		final var rendered = client.submitPrintParameters("PrintDecision", Map.of("decisionId", "9"), "X-LEGACY-TOKEN=page-token&51_0_2_1=true".getBytes(UTF_8));
+
+		assertThat(new String(rendered, UTF_8)).isEqualTo("%PDF");
+		wireMock.verify(2, postRequestedFor(urlPathEqualTo(PRINT)).withHeader("X-LEGACY-TOKEN", equalTo("tok"))
+			.withRequestBody(equalTo("X-LEGACY-TOKEN=page-token&51_0_2_1=true")));
+		wireMock.verify(1, postRequestedFor(urlPathEqualTo(PRINT)).withHeader("X-LEGACY-TOKEN", equalTo("fresh"))
+			.withRequestBody(equalTo("X-LEGACY-TOKEN=fresh&51_0_2_1=true")));
+		wireMock.verify(2, postRequestedFor(urlPathEqualTo(SIGN_IN)));
+	}
+
+	@Test
 	void rotatedCookiesAreTakenIntoTheSession() {
 		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("r").whenScenarioStateIs(STARTED)
 			.willReturn(okJson("{}").withHeader("Set-Cookie", "LEGACY-TOKEN=rotated; path=/")).willSetStateTo("rotated"));
@@ -199,7 +222,7 @@ class ProfessionalWebClientSessionTest {
 	void unreachableLifecareIsBadGateway() {
 		final var properties = properties("http://localhost:1", "ASP.NET_SessionId=s; LEGACY-TOKEN=tok");
 		final var http = http();
-		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC()), "http://localhost:1");
+		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), "http://localhost:1");
 
 		assertThatThrownBy(() -> unreachable.listRemindersByServiceId(42))
 			.asInstanceOf(type(ThrowableProblem.class))
@@ -212,7 +235,7 @@ class ProfessionalWebClientSessionTest {
 	void unconfiguredProfessionalWebIsBadGatewayWithoutAnyCall() {
 		final var properties = properties(null);
 		final var http = http();
-		final var unconfigured = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, Clock.systemUTC()), wireMock.baseUrl());
+		final var unconfigured = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), wireMock.baseUrl());
 
 		assertThatThrownBy(() -> unconfigured.listRemindersByServiceId(42))
 			.asInstanceOf(type(ThrowableProblem.class))
@@ -242,20 +265,6 @@ class ProfessionalWebClientSessionTest {
 
 		assertThat(events).extracting(ILoggingEvent::getFormattedMessage)
 			.noneMatch(message -> message.contains("191212121212") || message.contains("unknownField"));
-	}
-
-	@Test
-	void resourceReadThenExchangeShareOneSession() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(okJson(LIFECARE_JSON)));
-		wireMock.stubFor(get(urlPathEqualTo("/WESE.FC.ProfessionalWeb/api2/Thing/Get")).willReturn(okJson("{}")));
-
-		client.listRemindersByServiceId(42);
-		final var response = exchange.exchange("GET", "api2/Thing/Get", Map.of(), null);
-
-		assertThat(response.status()).isEqualTo(200);
-		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo("/WESE.FC.ProfessionalWeb/api2/Thing/Get"))
-			.withHeader("X-LEGACY-TOKEN", equalTo("tok")));
 	}
 
 	private void stubFirstAnswerThenJson(final ResponseDefinitionBuilder first) {
@@ -292,7 +301,7 @@ class ProfessionalWebClientSessionTest {
 
 	private static ProfessionalWebProperties properties(final String url, final String sessionCookie) {
 		return new ProfessionalWebProperties(url, "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie);
+			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie, false, null);
 	}
 
 	private static ProfessionalWebClient client(final ProfessionalWebProperties properties, final ProfessionalWebSession session, final String target) {

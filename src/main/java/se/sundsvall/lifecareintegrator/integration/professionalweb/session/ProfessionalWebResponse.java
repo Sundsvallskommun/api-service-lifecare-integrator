@@ -9,13 +9,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One answer from Lifecare, whatever its status. Carries no logic beyond reading its own headers; deciding what a
- * status means is the transport's job.
+ * One answer from Lifecare, whatever its status.
  *
- * @param status  the HTTP status (or Lifecare's own 360/461)
- * @param headers the response headers
- * @param body    the raw body, never null
- * @param uri     the URI that was requested, so a relative form action or redirect can be resolved
+ * @param status the HTTP status, or Lifecare's own 360/461
+ * @param uri    the URI that was requested, so a relative form action or redirect can be resolved
  */
 public record ProfessionalWebResponse(int status, HttpHeaders headers, byte[] body, URI uri) {
 
@@ -50,10 +47,6 @@ public record ProfessionalWebResponse(int status, HttpHeaders headers, byte[] bo
 			+ ", uri=" + uri + "]";
 	}
 
-	public boolean isSuccess() {
-		return status >= 200 && status < 300;
-	}
-
 	public Optional<String> location() {
 		return headers.firstValue("Location");
 	}
@@ -70,12 +63,7 @@ public record ProfessionalWebResponse(int status, HttpHeaders headers, byte[] bo
 		return new String(body, StandardCharsets.UTF_8);
 	}
 
-	/**
-	 * A one-line description for a log line: status, type and where it was pointing. Carries no body, so it is safe to
-	 * log anywhere.
-	 *
-	 * @return the description
-	 */
+	/** Status, type and redirect target without the body, so it is safe to log. */
 	public String describe() {
 		final var description = new StringBuilder("status ").append(status);
 		final var type = contentType().split(";")[0];

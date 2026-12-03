@@ -21,7 +21,9 @@ public record ProfessionalWebProperties(
 	@DefaultValue("20m") Duration sessionTtl,
 	@DefaultValue("10") int connectTimeout,
 	@DefaultValue("30") int readTimeout,
-	String sessionCookie) {
+	String sessionCookie,
+	boolean twoFactorEnabled,
+	String totpSecret) {
 
 	/**
 	 * Whether this environment talks to ProfessionalWeb at all.
@@ -51,6 +53,15 @@ public record ProfessionalWebProperties(
 	}
 
 	/**
+	 * Whether a secret to compute one-time codes from is configured. It is used only while two-factor sign-in is enabled.
+	 *
+	 * @return true when the TOTP secret is set
+	 */
+	public boolean hasTotpSecret() {
+		return StringUtils.hasText(totpSecret);
+	}
+
+	/**
 	 * The host without a trailing slash, so paths can be appended to it.
 	 *
 	 * @return the base url, or an empty string when unconfigured
@@ -64,5 +75,14 @@ public record ProfessionalWebProperties(
 			trimmed = trimmed.substring(0, trimmed.length() - 1);
 		}
 		return trimmed;
+	}
+
+	/** Leaves the secrets out, so the properties can be logged. */
+	@Override
+	public String toString() {
+		return "ProfessionalWebProperties[url=" + url + ", domain=" + domain + ", actor=" + actor + ", idpMethod=" + idpMethod
+			+ ", federationProfile=" + federationProfile + ", username=" + username + ", password=***, sessionTtl=" + sessionTtl
+			+ ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", sessionCookie=***, twoFactorEnabled="
+			+ twoFactorEnabled + ", totpSecret=***]";
 	}
 }

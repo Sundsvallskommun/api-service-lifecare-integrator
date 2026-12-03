@@ -23,11 +23,12 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toCreated;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
+import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @Validated
@@ -59,24 +60,34 @@ class ProfessionalWebDecisionResource {
 	@GetMapping(path = "/services/{serviceId}/decisions/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get Lifecare's underlag for a new decision on a service, made from a calculation or without one",
 		description = "Lifecare's api2/Decision/GetProposalForService. Without amountType and calculationId Lifecare is asked with an empty amountType and calculationId 0, for a decision made without a calculation",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDecisionProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "amountType", description = "Which of the calculation's amounts the decision takes, empty without a calculation", example = "TotalSum") @RequestParam(defaultValue = "") final String amountType,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id, 0 without a calculation", example = "7") @PositiveOrZero @RequestParam(defaultValue = "0") final Long calculationId) {
 
-		return ok(service.getDecisionProposal(serviceId, amountType, calculationId));
+		return ok(service.getDecisionProposal(municipalityId, serviceId, amountType, calculationId));
 	}
 
 	@GetMapping(path = "/decision-codes/{decisionCode}/reasons", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get Lifecare's reasons for a decision type",
 		description = "Lifecare's api2/Decision/GetMappedDecisionReasons",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "array"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDecisionReasons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionCode", description = "The Lifecare decision type (beslutstyp) code", example = "5") @Positive @PathVariable final Long decisionCode) {
@@ -87,14 +98,19 @@ class ProfessionalWebDecisionResource {
 	@GetMapping(path = "/decisions/{decisionId}", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a decision",
 		description = "Lifecare's api2/Decision/GetDecision",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId) {
 
-		return ok(service.getDecision(decisionId));
+		return ok(service.getDecision(municipalityId, decisionId));
 	}
 
 	@PostMapping(path = "/services/{serviceId}/decisions", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -106,14 +122,19 @@ class ProfessionalWebDecisionResource {
 			@ApiResponse(responseCode = "201",
 				description = "Created, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Created, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> createDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
-		return toCreated(service.createDecision(serviceId, body));
+		return service.createDecision(municipalityId, serviceId, body)
+			.map(answer -> status(CREATED).body(answer))
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -125,13 +146,18 @@ class ProfessionalWebDecisionResource {
 			@ApiResponse(responseCode = "200",
 				description = "Updated, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Updated, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> updateDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.updateDecision(decisionId, body));
+		return service.updateDecision(municipalityId, decisionId, body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 }

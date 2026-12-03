@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.integration.professionalweb.session;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,48 +15,38 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebCookies.SIGNED_IN_COOKIE;
 
 /**
- * Signs the integrator in to Lifecare as its integration account.
- *
- * <p>
- * Walks exactly the flow a caseworker's browser walks, only without a browser: open Lifecare's entry URL, follow the
- * redirects into the identity provider (MobilityGuard), submit the sign-in form, and post the resulting SAML assertion
- * back to Lifecare. Each hop's cookies are carried into the next, and what falls out at the end is a session Lifecare
- * recognises, proven by the LEGACY-TOKEN cookie.
- * </p>
- *
- * <p>
- * What it cannot do is answer a second factor. If the account is enrolled for a one-time code, or the identity
- * provider waits for something outside the page, the flow stops on a page it cannot satisfy and this throws.
- * </p>
+ * Signs in as the integration account by walking a browser's flow through MobilityGuard: credentials, a one-time code
+ * when two-factor sign-in is enabled, and the SAML assertion back to Lifecare. Throws on a page it cannot answer.
  */
 @Component
 public class ProfessionalWebSignIn {
 
 	private static final Logger LOG = LoggerFactory.getLogger(ProfessionalWebSignIn.class);
 
-	/** Post the SAML request onwards, sign in, post the assertion back. Three hops, the rest is slack. */
+	/** Post the SAML request onwards, sign in, send the code, post the assertion back. Four hops, the rest is slack. */
 	private static final int MAX_FORM_HOPS = 6;
 
 	private final ProfessionalWebProperties properties;
 	private final ProfessionalWebHttp http;
+	private final Clock clock;
 
-	public ProfessionalWebSignIn(final ProfessionalWebProperties properties, final ProfessionalWebHttp http) {
+	public ProfessionalWebSignIn(final ProfessionalWebProperties properties, final ProfessionalWebHttp http, final Clock clock) {
 		this.properties = properties;
 		this.http = http;
+		this.clock = clock;
 	}
 
-	/**
-	 * Puts a signed-in session into {@code cookies}, or throws.
-	 *
-	 * @param cookies the cookie store to fill
-	 */
 	public void signIn(final ProfessionalWebCookies cookies) {
 		if (!properties.hasAccount()) {
 			throw Problem.valueOf(BAD_GATEWAY, "No Lifecare account configured (integration.lifecare-professionalweb.username/password)");
 		}
+		if (properties.twoFactorEnabled() && !properties.hasTotpSecret()) {
+			throw Problem.valueOf(BAD_GATEWAY, "Two-factor sign-in is enabled but no TOTP secret is configured (integration.lifecare-professionalweb.totp-secret)");
+		}
 
 		var response = http.followRedirects(buildEntryUrl(), cookies, null);
 		var credentialsSent = false;
+		var codeSent = false;
 		String lastAction = null;
 
 		for (var hop = 0; hop < MAX_FORM_HOPS && !cookies.has(SIGNED_IN_COOKIE); hop++) {
@@ -63,16 +54,20 @@ public class ProfessionalWebSignIn {
 			if (form.isEmpty()) {
 				break;
 			}
-			final var action = form.get().action();
-			requireNotWaiting(action, lastAction);
-			lastAction = action;
-
 			final var fields = new LinkedHashMap<>(form.get().fields());
-			if (form.get().isSignIn()) {
+			if (form.get().isOneTimeCode()) {
+				requireFirstCode(codeSent);
+				fields.put(form.get().codeField(), generateCode());
+				codeSent = true;
+			} else if (form.get().isSignIn()) {
 				requireFirstSignIn(credentialsSent);
 				fillCredentials(form.get(), fields);
 				credentialsSent = true;
 			}
+
+			final var action = form.get().action();
+			requireNotWaiting(action, lastAction);
+			lastAction = action;
 
 			logStep(form.get(), action);
 			response = http.followRedirects(action, cookies, fields);
@@ -103,6 +98,21 @@ public class ProfessionalWebSignIn {
 		}
 	}
 
+	private static void requireFirstCode(final boolean codeSent) {
+		if (codeSent) {
+			throw Problem.valueOf(BAD_GATEWAY,
+				"Lifecare asked the integration account for a one-time code a second time - check the TOTP secret, and that this server's clock is right");
+		}
+	}
+
+	private String generateCode() {
+		if (!properties.twoFactorEnabled()) {
+			throw Problem.valueOf(BAD_GATEWAY,
+				"Lifecare asks the integration account for a one-time code but two-factor sign-in is disabled (integration.lifecare-professionalweb.two-factor-enabled)");
+		}
+		return TotpGenerator.generateCode(properties.totpSecret(), clock.instant());
+	}
+
 	private static void requireSignedIn(final ProfessionalWebCookies cookies, final boolean credentialsSent) {
 		if (cookies.has(SIGNED_IN_COOKIE)) {
 			return;
@@ -130,6 +140,9 @@ public class ProfessionalWebSignIn {
 	}
 
 	private static String describeStep(final SignInForm form) {
+		if (form.isOneTimeCode()) {
+			return "a one-time code";
+		}
 		if (form.isSignIn()) {
 			return "credentials";
 		}

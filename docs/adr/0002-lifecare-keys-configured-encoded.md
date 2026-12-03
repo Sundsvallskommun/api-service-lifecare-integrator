@@ -22,8 +22,10 @@ The properties records reject a key that contains `+`, `/` or `=`, so a decoded 
 
 ## Consequences
 
-- No encoding code. The only thing to test is that the key reaches the wire unchanged, which
-  `FamilyCareKeySelectionTest` does through a real Feign client.
+- No encoding code. On the wire, the only thing to test is that the key arrives unchanged, which
+  `FamilyCareKeySelectionTest` does through a real Feign client for the FamilyCare keys. The ElderlyCare client is
+  configured the same way and has no such test.
+- The rule covers the three keys only. The ProfessionalWeb password and TOTP secret never travel in a query string.
 - The service depends on Feign leaving `%XX` alone. A Feign upgrade that changed that would show up in that test.
 - A decoded key fails at startup instead of failing silently. Lifecare does not always report a wrong key: on the FC
   person-based reads it can answer an empty `200`.

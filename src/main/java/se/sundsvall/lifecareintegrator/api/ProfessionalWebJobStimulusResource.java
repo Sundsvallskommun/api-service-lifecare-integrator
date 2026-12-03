@@ -26,8 +26,8 @@ import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static se.sundsvall.lifecareintegrator.api.ProfessionalWebResponses.toUpdated;
 
 @RestController
 @Validated
@@ -59,22 +59,32 @@ class ProfessionalWebJobStimulusResource {
 	@GetMapping(path = "/services/{serviceId}/job-stimulus", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get the job stimulus periods on a service",
 		description = "Lifecare's api2/Calculation/GetJobStimulusForService",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
-		return ok(service.getJobStimulus(serviceId));
+		return ok(service.getJobStimulus(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/job-stimulus/end-date", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get the end Lifecare gives a job stimulus period starting on a date",
 		description = "Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
-		responses = @ApiResponse(responseCode = "200",
-			description = "Lifecare's answer",
-			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "string"))))
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's answer",
+				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "string"))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getJobStimulusEndDate(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "fromDate", description = "The first day of the period", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate fromDate) {
@@ -91,12 +101,17 @@ class ProfessionalWebJobStimulusResource {
 			@ApiResponse(responseCode = "200",
 				description = "Saved, with Lifecare's answer",
 				content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
-			@ApiResponse(responseCode = "204", description = "Saved, without an answer from Lifecare")
+			@ApiResponse(responseCode = "204", description = "Saved, without an answer from Lifecare"),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<byte[]> saveJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestBody final byte[] body) {
 
-		return toUpdated(service.saveJobStimulus(body));
+		return service.saveJobStimulus(municipalityId, body)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 }

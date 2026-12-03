@@ -28,16 +28,14 @@ public final class CalculationMapper {
 
 	public static PagedCalculationResponse toCalculations(final ApiPaginationCompositePersonBasedCalculationDTO composite, final Map<String, String> partyIdsByPersonNumber) {
 		if (composite == null) {
-			return PagedCalculationResponse.create().withCalculations(emptyList());
+			return new PagedCalculationResponse(emptyList(), null);
 		}
 
 		final var calculations = Optional.ofNullable(composite.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(calculation -> toCalculation(calculation, partyIdsByPersonNumber))
 			.toList();
-		return PagedCalculationResponse.create()
-			.withCalculations(calculations)
-			.withMetaData(toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), calculations.size()));
+		return new PagedCalculationResponse(calculations, toPagingMetaData(composite.getPageNumber(), composite.getPageSize(), composite.getTotalNumberOfPages(), composite.getTotalNumberOfRecords(), calculations.size()));
 	}
 
 	public static Calculation toCalculation(final PersonBasedCalculationDTO calculation, final Map<String, String> partyIdsByPersonNumber) {

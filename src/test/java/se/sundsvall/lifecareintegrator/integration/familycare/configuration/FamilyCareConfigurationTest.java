@@ -1,8 +1,11 @@
 package se.sundsvall.lifecareintegrator.integration.familycare.configuration;
 
 import feign.Client;
+import feign.Feign;
+import feign.Logger;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -11,6 +14,8 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.cloud.openfeign.FeignBuilderCustomizer;
 import se.sundsvall.dept44.configuration.feign.FeignMultiCustomizer;
 import se.sundsvall.dept44.configuration.feign.decoder.ProblemErrorDecoder;
@@ -18,6 +23,8 @@ import se.sundsvall.dept44.security.Truststore;
 import se.sundsvall.lifecareintegrator.integration.LifecareOkHttpClientFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static se.sundsvall.lifecareintegrator.integration.familycare.configuration.FamilyCareConfiguration.CLIENT_ID;
@@ -100,5 +107,20 @@ class FamilyCareConfigurationTest {
 
 			assertThat(configuration.okHttpClient(truststoreMock)).isSameAs(clientMock);
 		}
+	}
+
+	/** dept44 sets Feign to FULL, which would log the personnummer and the key in every request URL. */
+	@Test
+	void testFeignLogsNothingByDefault() {
+		final var properties = new Binder(new MapConfigurationPropertySource(Map.of(
+			"integration.familycare.url", "http://fc",
+			"integration.familycare.domain", "the-domain",
+			"integration.familycare.key", "the-key")))
+			.bind("integration.familycare", FamilyCareProperties.class).get();
+		final var builder = mock(Feign.Builder.class, RETURNS_SELF);
+
+		new FamilyCareConfiguration().feignBuilderCustomizer(properties).customize(builder);
+
+		verify(builder).logLevel(Logger.Level.NONE);
 	}
 }

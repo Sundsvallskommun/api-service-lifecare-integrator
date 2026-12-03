@@ -17,16 +17,14 @@ public final class DocumentMapper {
 
 	public static PagedDocumentResponse toDocuments(final ApiPaginationCompositePersonBasedDocumentDTO documents) {
 		if (documents == null) {
-			return PagedDocumentResponse.create().withDocuments(emptyList());
+			return new PagedDocumentResponse(emptyList(), null);
 		}
 
 		final var documentList = Optional.ofNullable(documents.getResult()).orElse(emptyList()).stream()
 			.filter(Objects::nonNull)
 			.map(DocumentMapper::toDocumentMetadata)
 			.toList();
-		return PagedDocumentResponse.create()
-			.withDocuments(documentList)
-			.withMetaData(toPagingMetaData(documents.getPageNumber(), documents.getPageSize(), documents.getTotalNumberOfPages(), documents.getTotalNumberOfRecords(), documentList.size()));
+		return new PagedDocumentResponse(documentList, toPagingMetaData(documents.getPageNumber(), documents.getPageSize(), documents.getTotalNumberOfPages(), documents.getTotalNumberOfRecords(), documentList.size()));
 	}
 
 	private static DocumentMetadata toDocumentMetadata(final PersonBasedDocumentDTO source) {

@@ -17,7 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -35,37 +39,37 @@ class ProfessionalWebCalculationResourceTest {
 
 	@Test
 	void getCalculationProposal() {
-		when(serviceMock.getCalculationProposal(42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getCalculationProposal("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/calculations/proposal")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getCalculationProposal(42);
+		verify(serviceMock).getCalculationProposal("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getLatestCalculation() {
-		when(serviceMock.getLatestCalculation(42)).thenReturn("[]".getBytes(UTF_8));
+		when(serviceMock.getLatestCalculation("2281", 42)).thenReturn("[]".getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/services/42/calculations/latest")).isEqualTo("[]");
-		verify(serviceMock).getLatestCalculation(42);
+		verify(serviceMock).getLatestCalculation("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getCalculation() {
-		when(serviceMock.getCalculation(7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getCalculation("2281", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/calculations/7")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getCalculation(7);
+		verify(serviceMock).getCalculation("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getCalculationForEdit() {
-		when(serviceMock.getCalculationForEdit(7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getCalculationForEdit("2281", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		assertThat(getJson("/2281/professional-web/calculations/7/edit")).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getCalculationForEdit(7);
+		verify(serviceMock).getCalculationForEdit("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -107,57 +111,61 @@ class ProfessionalWebCalculationResourceTest {
 
 	@Test
 	void createCalculationAnswersCreatedWithLifecaresBody() {
-		when(serviceMock.createCalculation(42, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.createCalculation("2281", 42, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/services/42/calculations")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).createCalculation(42, BODY.getBytes(UTF_8));
+		verify(serviceMock).createCalculation("2281", 42, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createCalculationWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.createCalculation(42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createCalculation("2281", 42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.post().uri("/2281/professional-web/services/42/calculations").contentType(APPLICATION_JSON).bodyValue("{}").exchange()
+		webTestClient.post().uri("/2281/professional-web/services/42/calculations").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
-		verify(serviceMock).createCalculation(42, "{}".getBytes(UTF_8));
+		verify(serviceMock).createCalculation("2281", 42, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateCalculationAnswersOkWithLifecaresBody() {
-		when(serviceMock.updateCalculation(7, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
+		when(serviceMock.updateCalculation("2281", 7, BODY.getBytes(UTF_8))).thenReturn(Optional.of(LIFECARE_JSON.getBytes(UTF_8)));
 
 		final var body = webTestClient.put().uri("/2281/professional-web/calculations/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).updateCalculation(7, BODY.getBytes(UTF_8));
+		verify(serviceMock).updateCalculation("2281", 7, BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateCalculationWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.updateCalculation(7, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.updateCalculation("2281", 7, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.put().uri("/2281/professional-web/calculations/7").contentType(APPLICATION_JSON).bodyValue("{}").exchange()
+		webTestClient.put().uri("/2281/professional-web/calculations/7").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
-		verify(serviceMock).updateCalculation(7, "{}".getBytes(UTF_8));
+		verify(serviceMock).updateCalculation("2281", 7, "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -165,16 +173,20 @@ class ProfessionalWebCalculationResourceTest {
 	void deleteCalculationIsNoContent() {
 		webTestClient.delete().uri("/2281/professional-web/calculations/7")
 			.accept(APPLICATION_JSON)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).deleteCalculation(7);
+		verify(serviceMock).deleteCalculation("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	private String getJson(final String uri) {
 		return webTestClient.get().uri(uri)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
@@ -185,6 +197,8 @@ class ProfessionalWebCalculationResourceTest {
 		return webTestClient.post().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)

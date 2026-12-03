@@ -44,9 +44,34 @@ public final class SignInStubs {
 			""".formatted(action);
 	}
 
+	/**
+	 * MobilityGuard's TOTP login: the credentials form and the code form on one page, the code form's submit disabled until
+	 * the credentials are accepted.
+	 */
+	public static String totpPage(final boolean credentialsAccepted) {
+		var codeSubmitState = "disabled";
+		if (credentialsAccepted) {
+			codeSubmitState = "";
+		}
+		return """
+			<input type="text" name="userid" id="user-id">
+			<input type="password" name="not-password" id="password">
+			<form action="/mg-local/auth/totp/verify" method="post" id="form">
+			  <input type="hidden" name="uid" id="hidden-userid">
+			  <input type="hidden" name="otp" id="hidden-password">
+			  <input type="submit" value="Logga in">
+			</form>
+			<input type="password" name="not-otp" id="token">
+			<form action="/mg-local/auth/totp/verify/otp" method="post" id="otp-form">
+			  <input type="hidden" name="token" id="hidden-otp">
+			  <input type="submit" %s value="Skicka">
+			</form>
+			""".formatted(codeSubmitState);
+	}
+
 	public static ProfessionalWebProperties properties(final WireMockServer wireMock, final String username, final String password, final String sessionCookie) {
 		return new ProfessionalWebProperties(wireMock.baseUrl() + "/", "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			username, password, SESSION_TTL, 1, 5, sessionCookie);
+			username, password, SESSION_TTL, 1, 5, sessionCookie, false, null);
 	}
 
 	public static ProfessionalWebHttp http() {

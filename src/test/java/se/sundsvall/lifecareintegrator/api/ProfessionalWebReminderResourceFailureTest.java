@@ -26,10 +26,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -73,8 +77,8 @@ class ProfessionalWebReminderResourceFailureTest {
 		"abc", "1.5", "99999999999999999999"
 	})
 	void serviceIdThatIsNotANumberIsRefused(final String serviceId) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders").exchange(), "serviceId");
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders/proposal").exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders/proposal").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -96,7 +100,7 @@ class ProfessionalWebReminderResourceFailureTest {
 	})
 	void updateReminderWithReminderIdThatIsNotPositive(final String reminderId) {
 		final var response = readViolations(webTestClient.put().uri("/2281/professional-web/reminders/" + reminderId)
-			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").exchange());
+			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		assertViolation(response, "updateReminder.reminderId", NOT_POSITIVE);
 		verifyNoInteractions(serviceMock);
@@ -107,7 +111,7 @@ class ProfessionalWebReminderResourceFailureTest {
 		"0", "-1"
 	})
 	void removeReminderWithReminderIdThatIsNotPositive(final String reminderId) {
-		final var response = readViolations(webTestClient.delete().uri("/2281/professional-web/reminders/" + reminderId).exchange());
+		final var response = readViolations(webTestClient.delete().uri("/2281/professional-web/reminders/" + reminderId).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		assertViolation(response, "removeReminder.reminderId", NOT_POSITIVE);
 		verifyNoInteractions(serviceMock);
@@ -115,9 +119,9 @@ class ProfessionalWebReminderResourceFailureTest {
 
 	@Test
 	void reminderIdThatIsNotANumberIsRefused() {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/reminders/abc").exchange(), "reminderId");
-		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/abc").contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").exchange(), "reminderId");
-		assertBadRequest(webTestClient.delete().uri("/2281/professional-web/reminders/abc").exchange(), "reminderId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/reminders/abc").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
+		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/abc").contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
+		assertBadRequest(webTestClient.delete().uri("/2281/professional-web/reminders/abc").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -128,10 +132,10 @@ class ProfessionalWebReminderResourceFailureTest {
 		assertViolation(getViolations("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/reminders/proposal"), "getReminderProposal.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(getViolations("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7"), "getReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.post().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders")
-			.contentType(APPLICATION_JSON).bodyValue("{}").exchange()), "createReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "createReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.put().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7")
-			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 7}").exchange()), "updateReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
-		assertViolation(readViolations(webTestClient.delete().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7").exchange()),
+			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 7}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "updateReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
+		assertViolation(readViolations(webTestClient.delete().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
 			"removeReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 
 		verifyNoInteractions(serviceMock);
@@ -139,62 +143,68 @@ class ProfessionalWebReminderResourceFailureTest {
 
 	@Test
 	void emptyBodyIsRefused() {
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/reminders").contentType(APPLICATION_JSON).exchange());
-		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/7").contentType(APPLICATION_JSON).exchange());
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/reminders").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/7").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 
 		verifyNoInteractions(serviceMock);
 	}
 
 	@Test
 	void updateReminderRefusedByTheService() {
-		doThrow(Problem.valueOf(BAD_REQUEST, "The body's reminderId must be 7")).when(serviceMock).updateReminder(7, "{\"reminderId\": 8}".getBytes(UTF_8));
+		doThrow(Problem.valueOf(BAD_REQUEST, "The body's reminderId must be 7")).when(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 8}".getBytes(UTF_8));
 
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{\"reminderId\": 8}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
 			.expectBody()
 			.jsonPath("$.status").isEqualTo(400)
 			.jsonPath("$.detail").isEqualTo("The body's reminderId must be 7");
 
-		verify(serviceMock).updateReminder(7, "{\"reminderId\": 8}".getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 8}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getReminderNotFoundInLifecare() {
-		when(serviceMock.getReminder(7)).thenThrow(Problem.valueOf(NOT_FOUND, "Lifecare found nothing there"));
+		when(serviceMock.getReminder("2281", 7)).thenThrow(Problem.valueOf(NOT_FOUND, "Lifecare found nothing there"));
 
 		webTestClient.get().uri("/2281/professional-web/reminders/7")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNotFound()
 			.expectBody()
 			.jsonPath("$.status").isEqualTo(404)
 			.jsonPath("$.detail").isEqualTo("Lifecare found nothing there");
 
-		verify(serviceMock).getReminder(7);
+		verify(serviceMock).getReminder("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void updateReminderRefusedByLifecare() {
-		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Påminnelsen är klar")).when(serviceMock).updateReminder(eq(7L), any(byte[].class));
+		doThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Påminnelsen är klar")).when(serviceMock).updateReminder(eq("2281"), eq(7L), any(byte[].class));
 
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{\"reminderId\": 7}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(422)
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Påminnelsen är klar");
 
-		verify(serviceMock).updateReminder(7, "{\"reminderId\": 7}".getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, "{\"reminderId\": 7}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	private ConstraintViolationProblem getViolations(final String uri) {
-		return readViolations(webTestClient.get().uri(uri).exchange());
+		return readViolations(webTestClient.get().uri(uri).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
 	}
 
 	private static ConstraintViolationProblem readViolations(final WebTestClient.ResponseSpec response) {

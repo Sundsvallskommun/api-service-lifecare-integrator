@@ -44,7 +44,7 @@ class ProfessionalWebSessionTest {
 
 	@Test
 	void unconfigured() {
-		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, null);
+		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, null, false, null);
 
 		assertThatThrownBy(() -> session(properties, Clock.systemUTC()).prepare()).hasMessageContaining("not configured");
 	}
@@ -124,7 +124,7 @@ class ProfessionalWebSessionTest {
 	@Test
 	void keepAliveFailureIsSwallowed() {
 		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1,
-			"LEGACY-TOKEN=x");
+			"LEGACY-TOKEN=x", false, null);
 		final var seeded = session(properties, Clock.systemUTC());
 		seeded.prepare();
 
@@ -137,7 +137,7 @@ class ProfessionalWebSessionTest {
 
 	private static ProfessionalWebSession session(final ProfessionalWebProperties properties, final Clock clock) {
 		final var http = http();
-		return new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http), http, clock);
+		return new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, clock);
 	}
 
 	private static final class MutableClock extends Clock {

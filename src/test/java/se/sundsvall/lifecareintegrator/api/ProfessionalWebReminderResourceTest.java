@@ -17,7 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -36,93 +40,105 @@ class ProfessionalWebReminderResourceTest {
 
 	@Test
 	void listReminders() {
-		when(serviceMock.listReminders(42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.listReminders("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/reminders")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).listReminders(42);
+		verify(serviceMock).listReminders("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void listRemindersAcceptsServiceIdOne() {
-		when(serviceMock.listReminders(1)).thenReturn("[]".getBytes(UTF_8));
+		when(serviceMock.listReminders("2281", 1)).thenReturn("[]".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/1/reminders")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("[]");
-		verify(serviceMock).listReminders(1);
+		verify(serviceMock).listReminders("2281", 1);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getReminderProposal() {
-		when(serviceMock.getReminderProposal(42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getReminderProposal("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/reminders/proposal")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getReminderProposal(42);
+		verify(serviceMock).getReminderProposal("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void getReminder() {
-		when(serviceMock.getReminder(7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
+		when(serviceMock.getReminder("2281", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/reminders/7")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo(LIFECARE_JSON);
-		verify(serviceMock).getReminder(7);
+		verify(serviceMock).getReminder("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createReminder() {
-		when(serviceMock.createReminder(CREATE_BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"id\":9}".getBytes(UTF_8)));
+		when(serviceMock.createReminder("2281", CREATE_BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"id\":9}".getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/reminders")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(CREATE_BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"id\":9}");
-		verify(serviceMock).createReminder(CREATE_BODY.getBytes(UTF_8));
+		verify(serviceMock).createReminder("2281", CREATE_BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void createReminderWithoutLifecareAnswer() {
-		when(serviceMock.createReminder("{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.createReminder("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.post().uri("/2281/professional-web/reminders")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
-			.expectStatus().isCreated()
+			.expectStatus().isNoContent()
 			.expectHeader().doesNotExist("Content-Type")
 			.expectBody().isEmpty();
 
-		verify(serviceMock).createReminder("{}".getBytes(UTF_8));
+		verify(serviceMock).createReminder("2281", "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -131,22 +147,26 @@ class ProfessionalWebReminderResourceTest {
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(UPDATE_BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).updateReminder(7, UPDATE_BODY.getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, UPDATE_BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void removeReminder() {
 		webTestClient.delete().uri("/2281/professional-web/reminders/7")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).removeReminder(7);
+		verify(serviceMock).removeReminder("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -156,10 +176,12 @@ class ProfessionalWebReminderResourceTest {
 			.contentType(APPLICATION_JSON)
 			.accept(APPLICATION_JSON)
 			.bodyValue(UPDATE_BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent();
 
-		verify(serviceMock).updateReminder(7, UPDATE_BODY.getBytes(UTF_8));
+		verify(serviceMock).updateReminder("2281", 7, UPDATE_BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -167,10 +189,12 @@ class ProfessionalWebReminderResourceTest {
 	void removeReminderAcceptingJson() {
 		webTestClient.delete().uri("/2281/professional-web/reminders/7")
 			.accept(APPLICATION_JSON)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent();
 
-		verify(serviceMock).removeReminder(7);
+		verify(serviceMock).removeReminder("2281", 7);
 		verifyNoMoreInteractions(serviceMock);
 	}
 }

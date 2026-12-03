@@ -30,6 +30,28 @@ class SignInFormTest {
 	}
 
 	@Test
+	void mobilityGuardTotpLoginAsksForCredentialsWhileTheCodeFormIsDisabled() {
+		final var form = SignInForm.extract(SignInStubs.totpPage(false), PAGE).orElseThrow();
+
+		assertThat(form.isSignIn()).isTrue();
+		assertThat(form.isOneTimeCode()).isFalse();
+		assertThat(form.action()).isEqualTo("https://idp.example/mg-local/auth/totp/verify");
+		assertThat(form.usernameField()).isEqualTo("uid");
+		assertThat(form.passwordField()).isEqualTo("otp");
+	}
+
+	@Test
+	void mobilityGuardTotpLoginAsksForTheCodeOnceTheCredentialsAreAccepted() {
+		final var form = SignInForm.extract(SignInStubs.totpPage(true), PAGE).orElseThrow();
+
+		assertThat(form.isOneTimeCode()).isTrue();
+		assertThat(form.isSignIn()).isFalse();
+		assertThat(form.action()).isEqualTo("https://idp.example/mg-local/auth/totp/verify/otp");
+		assertThat(form.codeField()).isEqualTo("token");
+		assertThat(form.fields()).containsOnlyKeys("token");
+	}
+
+	@Test
 	void ordinaryLoginPrefersTheFormWithAPasswordAndANamedUsernameField() {
 		final var html = """
 			<form action="/search"><input type="text" name="q"></form>

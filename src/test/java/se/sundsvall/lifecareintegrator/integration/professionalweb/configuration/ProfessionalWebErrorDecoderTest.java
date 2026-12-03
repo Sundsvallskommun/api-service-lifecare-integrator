@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
+import se.sundsvall.dept44.exception.ClientProblem;
+import se.sundsvall.dept44.exception.ServerProblem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -104,6 +106,22 @@ class ProfessionalWebErrorDecoderTest {
 	})
 	void everyOtherStatusWithoutTextIsBadGatewayWithLifecaresStatus(final int status) {
 		assertProblem(decode(status, null), BAD_GATEWAY, "Lifecare answered with status " + status);
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = {
+		401, 405, 409, 429, 460, 462
+	})
+	void everyOtherClientErrorIsAClientProblem(final int status) {
+		assertThat(decode(status, null)).isInstanceOf(ClientProblem.class);
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = {
+		500, 503
+	})
+	void everyServerErrorIsAServerProblem(final int status) {
+		assertThat(decode(status, null)).isInstanceOf(ServerProblem.class);
 	}
 
 	private ThrowableProblem decode(final int status, final String body) {

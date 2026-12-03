@@ -2,13 +2,24 @@ package se.sundsvall.lifecareintegrator.service;
 
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedAktualiseringDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedCalculationDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedExecutionDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedInvestigationDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedPaymentDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedResourceAllocationDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedServiceDTO;
 import generated.se.sundsvall.familycare.PersonBasedAktualiseringDTO;
+import generated.se.sundsvall.familycare.PersonBasedAktualiseringProposalDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationHouseholdMemberDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationPersonDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationProposalDTO;
 import generated.se.sundsvall.familycare.PersonBasedContactDTO;
+import generated.se.sundsvall.familycare.PersonBasedExecutionDTO;
+import generated.se.sundsvall.familycare.PersonBasedInvestigationDTO;
+import generated.se.sundsvall.familycare.PersonBasedPaymentDTO;
 import generated.se.sundsvall.familycare.PersonBasedPersonDTO;
+import generated.se.sundsvall.familycare.PersonBasedResourceAllocationDTO;
+import generated.se.sundsvall.familycare.PersonBasedServiceDTO;
 import generated.se.sundsvall.familycare.PostAktualiseringsBodyRequest;
 import generated.se.sundsvall.familycare.PostCalculationBodyRequest;
 import java.time.LocalDate;
@@ -22,6 +33,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -30,11 +43,28 @@ import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegrat
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.EXECUTION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.INVESTIGATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PAYMENT;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.RESOURCE_ALLOCATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.ACTUALISATION_PROPOSAL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 
 @ExtendWith(MockitoExtension.class)
 class FamilyCareServiceTest {
@@ -50,6 +80,9 @@ class FamilyCareServiceTest {
 
 	@Mock
 	private FamilyCareIntegration familyCareIntegrationMock;
+
+	@Mock
+	private AccessLogService accessLogServiceMock;
 
 	@InjectMocks
 	private FamilyCareService familyCareService;
@@ -67,13 +100,34 @@ class FamilyCareServiceTest {
 		assertThat(result.getName()).isEqualTo("Test Person");
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null)));
+	}
+
+	@Test
+	void getPersonLifecareDoesNotKnowLogsNothing() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+
+		assertThat(familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isNull();
+
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getPersonThatLifecareRefusesLogsNothing() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenThrow(Problem.valueOf(BAD_GATEWAY, "familycare error"));
+
+		// Act and verify
+		assertThatThrownBy(() -> familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isInstanceOf(ThrowableProblem.class);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
 	void getContacts() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
-		when(familyCareIntegrationMock.getContacts(PERSON_NUMBER)).thenReturn(List.of(new PersonBasedContactDTO().name("Contact")));
+		when(familyCareIntegrationMock.getContacts(PERSON_NUMBER)).thenReturn(List.of(new PersonBasedContactDTO().id("c-1").name("Contact")));
 
 		// Act
 		final var result = familyCareService.getContacts(MUNICIPALITY_ID, PARTY_ID);
@@ -82,6 +136,7 @@ class FamilyCareServiceTest {
 		assertThat(result).hasSize(1);
 		assertThat(result.getFirst().getName()).isEqualTo("Contact");
 		verify(familyCareIntegrationMock).getContacts(PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CONTACT, "c-1", PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -100,14 +155,15 @@ class FamilyCareServiceTest {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
 		when(familyCareIntegrationMock.getActualisations(PERSON_NUMBER, from, to, 20, 1, true))
-			.thenReturn(new ApiPaginationCompositePersonBasedAktualiseringDTO().pageNumber(1).result(List.of(new PersonBasedAktualiseringDTO().id(1))));
+			.thenReturn(new ApiPaginationCompositePersonBasedAktualiseringDTO().pageNumber(1).result(List.of(new PersonBasedAktualiseringDTO().id(1).serviceId(42))));
 
 		// Act
 		final var result = familyCareService.getActualisations(MUNICIPALITY_ID, parameters);
 
 		// Verify: the resolved person number (not partyId) is forwarded
-		assertThat(result.getActualisations()).hasSize(1);
+		assertThat(result.actualisations()).hasSize(1);
 		verify(familyCareIntegrationMock).getActualisations(PERSON_NUMBER, from, to, 20, 1, true);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, ACTUALISATION, "1", PARTY_ID, "42", null)));
 	}
 
 	@Test
@@ -126,6 +182,7 @@ class FamilyCareServiceTest {
 
 		// Verify: everything is asked for, with default paging (page 1, limit 100)
 		verify(familyCareIntegrationMock).getActualisations(PERSON_NUMBER, LocalDate.parse("1900-01-01"), LocalDate.parse("2100-12-31"), 100, 1, null);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of());
 	}
 
 	@Test
@@ -139,11 +196,21 @@ class FamilyCareServiceTest {
 		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(content);
 
 		// Act
-		final var result = familyCareService.getDocumentContent("doc-1");
+		final var result = familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1");
 
 		// Verify: no party resolution for document content
 		assertThat(result).isEqualTo(content);
 		verifyNoInteractions(partyIntegrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, "doc-1", null, null, null)));
+	}
+
+	@Test
+	void getDocumentContentLifecareAnswersEmptyLogsNothing() {
+		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(new byte[0]);
+
+		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1")).isEmpty();
+
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
@@ -161,6 +228,7 @@ class FamilyCareServiceTest {
 		assertThat(result).isEmpty();
 		verify(familyCareIntegrationMock).getUsers(100, 0, modifiedAfter, null);
 		verifyNoInteractions(partyIntegrationMock);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
@@ -169,7 +237,8 @@ class FamilyCareServiceTest {
 		final var request = CreateActualisationRequest.create()
 			.withPartyId(PARTY_ID)
 			.withDate(LocalDate.parse("2026-05-01"))
-			.withTypeId(1);
+			.withTypeId(1)
+			.withServiceId(7);
 
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
@@ -183,6 +252,7 @@ class FamilyCareServiceTest {
 		verify(familyCareIntegrationMock).createActualisation(captor.capture());
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
 		assertThat(result).isEqualTo(42);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "42", PARTY_ID, "7", null));
 	}
 
 	@Test
@@ -200,6 +270,7 @@ class FamilyCareServiceTest {
 		assertThat(result.getHouseholdMembers()).hasSize(1);
 		assertThat(result.getHouseholdMembers().getFirst().getPartyId()).isEqualTo(MEMBER_PARTY_ID);
 		assertThat(result.getHouseholdMembers().getFirst().getName()).isEqualTo("Member");
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, CALCULATION_PROPOSAL)));
 	}
 
 	@Test
@@ -224,6 +295,7 @@ class FamilyCareServiceTest {
 
 		// Act & verify
 		assertThat(familyCareService.getCalculationProposal(MUNICIPALITY_ID, PARTY_ID)).isNull();
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
@@ -235,7 +307,7 @@ class FamilyCareServiceTest {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
 		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
-			.result(List.of(new PersonBasedCalculationDTO().id(1).calculationPersonDTOs(List.of(
+			.result(List.of(new PersonBasedCalculationDTO().id(1).serviceId(42).calculationPersonDTOs(List.of(
 				new PersonBasedCalculationPersonDTO().personId(MEMBER_PERSON_NUMBER).name("Member"))))));
 		when(partyIntegrationMock.getPartyIds(MUNICIPALITY_ID, List.of(MEMBER_PERSON_NUMBER))).thenReturn(Map.of(MEMBER_PERSON_NUMBER, MEMBER_PARTY_ID));
 
@@ -243,10 +315,13 @@ class FamilyCareServiceTest {
 		final var result = familyCareService.getCalculations(MUNICIPALITY_ID, parameters);
 
 		// Verify: persons expose partyId, never the person number
-		assertThat(result.getCalculations()).singleElement()
+		assertThat(result.calculations()).singleElement()
 			.satisfies(calculation -> assertThat(calculation.getPersons()).singleElement()
 				.satisfies(person -> assertThat(person.getPartyId()).isEqualTo(MEMBER_PARTY_ID)));
 		assertThat(result.toString()).doesNotContain(MEMBER_PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(FAMILY_CARE, CALCULATION, "1", PARTY_ID, "42", null),
+			new AccessedObject(FAMILY_CARE, PERSON, MEMBER_PARTY_ID, PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -274,6 +349,7 @@ class FamilyCareServiceTest {
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
 		assertThat(captor.getValue().getCalculationPersons().getFirst().getPersonId()).isEqualTo(MEMBER_PERSON_NUMBER);
 		assertThat(result).isEqualTo(99);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, CALCULATION, "99", PARTY_ID, null, null));
 	}
 
 	@Test
@@ -284,11 +360,12 @@ class FamilyCareServiceTest {
 		});
 
 		// Act
-		familyCareService.addActualisationAttachment(12345, "type", "sender", "title", "senderName", file);
+		familyCareService.addActualisationAttachment(MUNICIPALITY_ID, 12345, "type", "sender", "title", "senderName", file);
 
 		// Verify
 		verify(familyCareIntegrationMock).addActualisationAttachment(12345, "type", "sender", "title", "senderName", file);
 		verifyNoInteractions(partyIntegrationMock);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "12345", null, null, null));
 	}
 
 	@Test
@@ -303,5 +380,93 @@ class FamilyCareServiceTest {
 		// Verify
 		assertThat(result).isNull();
 		verify(familyCareIntegrationMock).getActualisationProposal(PERSON_NUMBER);
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getActualisationProposalLogsAReadOfThePerson() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getActualisationProposal(PERSON_NUMBER)).thenReturn(new PersonBasedAktualiseringProposalDTO());
+
+		// Act
+		familyCareService.getActualisationProposal(MUNICIPALITY_ID, PARTY_ID);
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, ACTUALISATION_PROPOSAL)));
+	}
+
+	@Test
+	void getPaymentsLogsEveryPayment() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getPayments(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedPaymentDTO()
+			.result(List.of(new PersonBasedPaymentDTO().id(5).serviceId(42))));
+
+		// Act
+		familyCareService.getPayments(MUNICIPALITY_ID, createPeriodParameters());
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, PAYMENT, "5", PARTY_ID, "42", null)));
+	}
+
+	@Test
+	void getInvestigationsLogsEveryInvestigation() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getInvestigations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedInvestigationDTO()
+			.result(List.of(new PersonBasedInvestigationDTO().id(6))));
+
+		// Act
+		familyCareService.getInvestigations(MUNICIPALITY_ID, createPeriodParameters());
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, INVESTIGATION, "6", PARTY_ID, null, null)));
+	}
+
+	@Test
+	void getServicesLogsEveryService() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getServices(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedServiceDTO()
+			.result(List.of(new PersonBasedServiceDTO().id(42))));
+
+		// Act
+		familyCareService.getServices(MUNICIPALITY_ID, createPeriodParameters());
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, SERVICE, "42", PARTY_ID, "42", null)));
+	}
+
+	@Test
+	void getExecutionsLogsEveryExecution() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getExecutions(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedExecutionDTO()
+			.result(List.of(new PersonBasedExecutionDTO().id(8))));
+
+		// Act
+		familyCareService.getExecutions(MUNICIPALITY_ID, createPeriodParameters());
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, EXECUTION, "8", PARTY_ID, null, null)));
+	}
+
+	@Test
+	void getResourceAllocationsLogsEveryResourceAllocation() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getResourceAllocations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedResourceAllocationDTO()
+			.result(List.of(new PersonBasedResourceAllocationDTO().id(9).serviceId(42))));
+
+		// Act
+		familyCareService.getResourceAllocations(MUNICIPALITY_ID, createPeriodParameters());
+
+		// Verify
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, RESOURCE_ALLOCATION, "9", PARTY_ID, "42", null)));
+	}
+
+	private static PeriodParameters createPeriodParameters() {
+		return PeriodParameters.create().withPartyId(PARTY_ID);
 	}
 }

@@ -1,6 +1,6 @@
 # Before the next deploy
 
-Configuration every environment needs before the changes of 2026-11-19 can start there.
+What every environment needs before the changes since 2026-11-19 can start there.
 
 - Rename the keys: `integration.lifecare-ec.*` becomes `integration.elderlycare.*` and `integration.lifecare-fc.*`
   becomes `integration.familycare.*`. As environment variables: `INTEGRATION_LIFECAREEC_*` becomes
@@ -10,5 +10,15 @@ Configuration every environment needs before the changes of 2026-11-19 can start
   `spring.cloud.openfeign.client.config.lifecare-*`, and any dashboards or alerts on the circuit breaker names.
 - Clients that match on the problem `detail` see `elderlycare error: …` and `familycare error: …` instead of
   `lifecare-ec error: …` and `lifecare-fc error: …`.
+- Every client sends a JWT from WSO2 in `Authorization` and the user in `X-Sent-By` (`<value>; type=<type>`). Calls
+  without them are refused with 401 and 400 since 2026-12-02, api-service-caremanagement included.
+- Give the service a MariaDB database: `spring.datasource.url`, `username` and `password`. Flyway creates the
+  `access_log` table at startup. Every read that logs answers 503 while the database cannot be written,
+  `GET /decisions` included.
+- `POST /professional-web/exchange` is gone and answers 404. Check that no client still calls it.
+- ProfessionalWeb writes whose body gives `serviceId` in another case, or as something other than a whole number,
+  are refused with 400.
+- Clients may send their own reference in `X-Reference`, at most 255 characters, to find their accesses in the log.
+- A calling system or user longer than 255 characters, or a user type longer than 64, is refused with 400.
 
 Done when every environment runs the new configuration. Then delete this file.

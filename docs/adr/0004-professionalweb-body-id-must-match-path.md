@@ -4,14 +4,15 @@
 
 ## Context
 
-`PUT /reminders/{reminderId}`, `PUT /journal-notes/{id}` and `PUT /documents/{id}` name the object twice: once in our
+`PUT /professional-web/reminders/{reminderId}`, `PUT /professional-web/journal-notes/{id}` and
+`PUT /professional-web/documents/{id}` name the object twice: once in our
 path and once in the body (`reminderId`, `documentId`). The Lifecare calls behind them, `Reminders/UpdateReminder/`,
 `Document/UpdateJournalNote/` and `Document/UpdateDocument/`, take no id in their own URL. Lifecare updates the object
 the body names.
 
 The body goes to Lifecare as the bytes the client sent, as every ProfessionalWeb resource does
 ([architecture.md](../architecture.md)). The id in our path therefore never reaches Lifecare. Without a check, a client
-could call `PUT /reminders/7` with a body naming reminder 8, and Lifecare would change reminder 8.
+could call `PUT /professional-web/reminders/7` with a body naming reminder 8, and Lifecare would change reminder 8.
 
 The two checks had been written separately and differed. The document check refused `1.0`, while the reminder check
 accepted `7.0` as 7.
@@ -47,6 +48,7 @@ on it.
 - The body still passes through as the client sent it.
 - An update of a reminder whose body gives the id as `7.0` is now refused, as one of a document already was.
 - A new update that sends its body to a Lifecare call without an id in the URL uses `requireSameId`.
-- The decision and calculation updates pass the path's id to Lifecare as `businessId`. Whether Lifecare also acts on
-  an id in those bodies is not known, so they have no body check yet.
+- The decision and calculation updates pass the path's id to Lifecare as the query parameter `businessId`. Whether
+  Lifecare also acts on an id in those bodies is not known, so they have no body check. An update whose Lifecare
+  call takes the id in its URL needs no check either, until it is known whether Lifecare acts on an id in the body.
 

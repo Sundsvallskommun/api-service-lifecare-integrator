@@ -1,5 +1,8 @@
 package se.sundsvall.lifecareintegrator.service;
 
+import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1Decision;
+import generated.se.sundsvall.elderlycare.WEECIntegrationContractsDecisionV1LssDecision;
+import generated.se.sundsvall.familycare.PersonBasedDecisionDTO;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -18,6 +21,7 @@ import se.sundsvall.lifecareintegrator.integration.elderlycare.ElderlyCareIntegr
 import se.sundsvall.lifecareintegrator.integration.employee.EmployeeIntegration;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
+import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.ElderlyCareDecisionMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.FamilyCareDecisionMapper;
 
@@ -56,16 +60,19 @@ public class DecisionService {
 	private final ElderlyCareIntegration elderlyCareIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
 	private final EmployeeIntegration employeeIntegration;
+	private final AccessLogService accessLogService;
 
 	public DecisionService(
 		final PartyIntegration partyIntegration,
 		final ElderlyCareIntegration elderlyCareIntegration,
 		final FamilyCareIntegration familyCareIntegration,
-		final EmployeeIntegration employeeIntegration) {
+		final EmployeeIntegration employeeIntegration,
+		final AccessLogService accessLogService) {
 		this.partyIntegration = partyIntegration;
 		this.elderlyCareIntegration = elderlyCareIntegration;
 		this.familyCareIntegration = familyCareIntegration;
 		this.employeeIntegration = employeeIntegration;
+		this.accessLogService = accessLogService;
 	}
 
 	public DecisionsResponse getDecisions(final String municipalityId, final String partyId, final LocalDate from, final LocalDate to) {
@@ -77,14 +84,16 @@ public class DecisionService {
 			fetchSource(SOURCE_ELDERLY_CARE, LAW_LSS, () -> getLssDecisions(municipalityId, personNumber, from, to)),
 			fetchSource(SOURCE_FAMILY_CARE, null, () -> getFamilyCareDecisions(municipalityId, personNumber, window)));
 
-		return DecisionsResponse.create()
+		final var response = DecisionsResponse.create()
 			.withDecisions(results.stream()
 				.flatMap(result -> result.decisions().stream())
 				.sorted(Comparator.comparing(Decision::getDecided, Comparator.nullsLast(Comparator.reverseOrder())))
 				.toList())
 			.withSources(results.stream()
-				.map(SourceResult::toSourceStatus)
+				.map(SourceResult::status)
 				.toList());
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toDecisionObjects(response.getDecisions(), partyId));
+		return response;
 	}
 
 	/**
@@ -130,8 +139,10 @@ public class DecisionService {
 
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 
-		return findDecision(municipalityId, personNumber, decisionId, source, law)
+		final var decision = findDecision(municipalityId, personNumber, decisionId, source, law)
 			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, DECISION_NOT_FOUND.formatted(decisionId, describeSource(source, law), partyId)));
+		accessLogService.logReads(municipalityId, AccessedObjectMapper.toDecisionObjects(List.of(decision), partyId));
+		return decision;
 	}
 
 	private Optional<Decision> findDecision(final String municipalityId, final String personNumber, final String decisionId, final String source, final String law) {
@@ -142,17 +153,21 @@ public class DecisionService {
 		if (LAW_SOL.equals(law)) {
 			return elderlyCareIntegration.getSolDecision(decisionId)
 				.filter(decision -> personNumber.equals(decision.getPersonId()))
-				.map(decision -> {
-					final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedSolCaseworkerIds(List.of(decision)));
-					return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
-				});
+				.map(decision -> resolveSolDecision(municipalityId, decision));
 		}
 		return elderlyCareIntegration.getLssDecision(decisionId)
 			.filter(decision -> personNumber.equals(decision.getPersonId()))
-			.map(decision -> {
-				final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedLssCaseworkerIds(List.of(decision)));
-				return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
-			});
+			.map(decision -> resolveLssDecision(municipalityId, decision));
+	}
+
+	private Decision resolveSolDecision(final String municipalityId, final WEECIntegrationContractsDecisionV1Decision decision) {
+		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedSolCaseworkerIds(List.of(decision)));
+		return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
+	}
+
+	private Decision resolveLssDecision(final String municipalityId, final WEECIntegrationContractsDecisionV1LssDecision decision) {
+		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedLssCaseworkerIds(List.of(decision)));
+		return ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames);
 	}
 
 	/**
@@ -165,10 +180,12 @@ public class DecisionService {
 		return familyCareIntegration.getAllDecisions(personNumber, window.start(), window.end()).stream()
 			.filter(decision -> decisionId.equals(String.valueOf(decision.getId())))
 			.findFirst()
-			.map(decision -> {
-				final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(List.of(decision)));
-				return FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber);
-			});
+			.map(decision -> resolveFamilyCareDecision(municipalityId, decision));
+	}
+
+	private Decision resolveFamilyCareDecision(final String municipalityId, final PersonBasedDecisionDTO decision) {
+		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(List.of(decision)));
+		return FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber);
 	}
 
 	private static void validateLaw(final String source, final String law) {
@@ -195,20 +212,24 @@ public class DecisionService {
 
 	private SourceResult fetchSource(final String source, final String law, final Supplier<List<Decision>> fetcher) {
 		try {
-			return new SourceResult(source, law, fetcher.get(), true);
+			return new SourceResult(fetcher.get(), toSourceStatus(source, law, STATUS_OK));
 		} catch (final Exception e) {
 			// Described rather than logged as a throwable: a Feign failure carries the request URL in its message, and
 			// that URL holds the API key and the personnummer. See LogSanitizer. The stack trace is dropped with it —
 			// it is Feign plumbing, and the cause chain in the description is what identifies the failure.
 			LOG.warn("Decision source {} ({}) is unavailable: {}", source, law, describe(e));
-			return new SourceResult(source, law, List.of(), false);
+			return new SourceResult(List.of(), toSourceStatus(source, law, STATUS_UNAVAILABLE));
 		}
 	}
 
+	private static SourceStatus toSourceStatus(final String source, final String law, final String status) {
+		return SourceStatus.create()
+			.withSource(source)
+			.withLaw(law)
+			.withStatus(status);
+	}
+
 	private static boolean overlapsWindow(final Decision decision, final LocalDate from, final LocalDate to) {
-		if (from == null && to == null) {
-			return true;
-		}
 		final var validFrom = decision.getValidFrom();
 		final var validTo = decision.getValidTo();
 		final var startsBeforeWindowEnd = to == null || validFrom == null || !validFrom.isAfter(to);
@@ -216,20 +237,5 @@ public class DecisionService {
 		return startsBeforeWindowEnd && endsAfterWindowStart;
 	}
 
-	private record SourceResult(String source, String law, List<Decision> decisions, boolean ok) {
-
-		private SourceStatus toSourceStatus() {
-			return SourceStatus.create()
-				.withSource(source)
-				.withLaw(law)
-				.withStatus(status());
-		}
-
-		private String status() {
-			if (ok) {
-				return STATUS_OK;
-			}
-			return STATUS_UNAVAILABLE;
-		}
-	}
+	private record SourceResult(List<Decision> decisions, SourceStatus status) {}
 }

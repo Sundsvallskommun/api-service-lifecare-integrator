@@ -36,6 +36,11 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_LSS;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 
 @ExtendWith(MockitoExtension.class)
 class DecisionServiceTest {
@@ -59,6 +64,9 @@ class DecisionServiceTest {
 
 	@Mock
 	private EmployeeIntegration employeeIntegrationMock;
+
+	@Mock
+	private AccessLogService accessLogServiceMock;
 
 	@InjectMocks
 	private DecisionService decisionService;
@@ -93,6 +101,12 @@ class DecisionServiceTest {
 
 		// No bounds: FC is asked for everything
 		verify(familyCareIntegrationMock).getAllDecisions(PERSON_NUMBER, LocalDate.parse("1900-01-01"), LocalDate.parse("2100-12-31"));
+
+		// Every decision given out is logged under its own source
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(ELDERLY_CARE_LSS, DECISION, "2", PARTY_ID, null, null),
+			new AccessedObject(FAMILY_CARE, DECISION, "3", PARTY_ID, null, null),
+			new AccessedObject(ELDERLY_CARE_SOL, DECISION, "1", PARTY_ID, null, null)));
 	}
 
 	/**
@@ -165,6 +179,46 @@ class DecisionServiceTest {
 	}
 
 	@Test
+	void getDecisionsWithOnlyFromKeepsWhatEndsOnOrAfterIt() {
+		mockSolDecisionsAroundTheYear2026();
+
+		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, LocalDate.parse("2026-01-01"), null);
+
+		assertThat(result.getDecisions())
+			.extracting(Decision::getDecisionId)
+			.containsExactlyInAnyOrder("2", "3", "4");
+	}
+
+	@Test
+	void getDecisionsWithOnlyToKeepsWhatStartsOnOrBeforeIt() {
+		mockSolDecisionsAroundTheYear2026();
+
+		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, null, LocalDate.parse("2026-06-30"));
+
+		assertThat(result.getDecisions())
+			.extracting(Decision::getDecisionId)
+			.containsExactlyInAnyOrder("1", "2", "3");
+	}
+
+	/** 1 ends in 2020, 2 spans New Year 2026, 3 starts in February 2026 without an end, 4 starts in August 2026. */
+	private void mockSolDecisionsAroundTheYear2026() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(elderlyCareIntegrationMock.getSolDecisions(PERSON_NUMBER)).thenReturn(List.of(
+			new WEECIntegrationContractsDecisionV1Decision().id(1)
+				.fromDate(LocalDateTime.parse("2020-01-01T00:00:00"))
+				.toDate(LocalDateTime.parse("2020-12-31T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(2)
+				.fromDate(LocalDateTime.parse("2025-06-01T00:00:00"))
+				.toDate(LocalDateTime.parse("2026-01-15T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(3)
+				.fromDate(LocalDateTime.parse("2026-02-01T00:00:00")),
+			new WEECIntegrationContractsDecisionV1Decision().id(4)
+				.fromDate(LocalDateTime.parse("2026-08-01T00:00:00"))));
+		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of());
+	}
+
+	@Test
 	void getDecisionsWithFailingSourceReturnsPartialResult() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
@@ -186,6 +240,7 @@ class DecisionServiceTest {
 				tuple("ELDERLY_CARE", "SOL", "OK"),
 				tuple("ELDERLY_CARE", "LSS", "OK"),
 				tuple("FAMILY_CARE", null, "UNAVAILABLE"));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(ELDERLY_CARE_SOL, DECISION, "1", PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -354,6 +409,7 @@ class DecisionServiceTest {
 		verify(elderlyCareIntegrationMock).getSolDecision(DECISION_ID);
 		verifyNoMoreInteractions(elderlyCareIntegrationMock);
 		verifyNoInteractions(familyCareIntegrationMock);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(ELDERLY_CARE_SOL, DECISION, DECISION_ID, PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -465,6 +521,9 @@ class DecisionServiceTest {
 			.extracting(RelatedPerson::getPartyId, RelatedPerson::getCoApplicant)
 			.containsExactly(tuple(RELATED_PARTY_ID, true));
 		assertThat(result.toString()).doesNotContain(RELATED_PERSON_NUMBER);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(FAMILY_CARE, DECISION, "1001", PARTY_ID, null, null),
+			new AccessedObject(FAMILY_CARE, PERSON, RELATED_PARTY_ID, PARTY_ID, null, null)));
 	}
 
 	@Test
@@ -511,6 +570,7 @@ class DecisionServiceTest {
 
 		// Verify
 		assertThat(exception.getStatus()).isEqualTo(NOT_FOUND);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test

@@ -14,7 +14,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.multipart.MultipartFile;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedActualisationResponse;
@@ -27,7 +27,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -47,9 +51,7 @@ class ActualisationResourceTest {
 	@Test
 	void getActualisations() {
 		// Mock
-		final var response = PagedActualisationResponse.create()
-			.withActualisations(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedActualisationResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getActualisations(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call
@@ -62,6 +64,8 @@ class ActualisationResourceTest {
 				.queryParam("limit", 20)
 				.queryParam("ascending", true)
 				.build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(PagedActualisationResponse.class)
@@ -82,6 +86,8 @@ class ActualisationResourceTest {
 		// Call
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path(PATH + "/proposal").queryParam("partyId", PARTY_ID).build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(ActualisationProposal.class)
@@ -108,10 +114,12 @@ class ActualisationResourceTest {
 		final var result = webTestClient.post()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", MUNICIPALITY_ID)))
 			.bodyValue(request)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().location("/" + MUNICIPALITY_ID + "/actualisations/12345")
-			.expectBody(CreatedResource.class)
+			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();
 
@@ -136,10 +144,12 @@ class ActualisationResourceTest {
 			.uri(builder2 -> builder2.path(PATH + "/{actualisationId}/attachments").build(Map.of("municipalityId", MUNICIPALITY_ID, "actualisationId", actualisationId)))
 			.contentType(MULTIPART_FORM_DATA)
 			.bodyValue(builder.build())
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent();
 
 		// Verification
-		verify(familyCareServiceMock).addActualisationAttachment(eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
+		verify(familyCareServiceMock).addActualisationAttachment(eq(MUNICIPALITY_ID), eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
 	}
 }

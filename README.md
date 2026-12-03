@@ -9,6 +9,7 @@ _Integration service towards Lifecare (Tieto/TietoEvry care management system) f
 - **Java 25 or higher**
 - **Maven**
 - **Git**
+- **MariaDB** for the access log, and **Docker** for the tests, which start MariaDB with Testcontainers
 - **[Dependent Microservices](#dependencies)**
 
 ### Installation
@@ -19,8 +20,8 @@ _Integration service towards Lifecare (Tieto/TietoEvry care management system) f
    git clone https://github.com/Sundsvallskommun/api-service-lifecare-integrator.git
    cd api-service-lifecare-integrator
    ```
-2. **Configure the application.** See [Configuration](#configuration). The service does not start without the EC,
-   FamilyCare, Party and Employee settings.
+2. **Configure the application.** See [Configuration](#configuration). The service does not start without the
+   database, EC, FamilyCare, Party and Employee settings.
 3. **Build and run the application:**
 
    ```bash
@@ -52,8 +53,14 @@ Architecture and integration notes are in [docs/](docs/README.md).
 ### Example Request
 
 ```bash
-curl -X GET "http://localhost:8080/2281/person?partyId=81471222-5798-11e9-ae24-57fa13b361e1"
+curl -X GET "http://localhost:8080/2281/person?partyId=81471222-5798-11e9-ae24-57fa13b361e1" \
+  -H "Authorization: Bearer <JWT from WSO2>" \
+  -H "X-Sent-By: joe01doe; type=adAccount"
 ```
+
+Every call needs a JWT whose `sub` names the calling system, and the user in `X-Sent-By`. Without them the service
+answers 401 and 400. A client may add its own reference, such as an errand id, in `X-Reference`. It is stored with
+every Lifecare access the call logs.
 
 ## Configuration
 
@@ -63,6 +70,16 @@ Override every secret per environment and never commit one.
 
 The OAuth2 clients for Party and Employee are the usual `spring.security.oauth2.client.registration.party` and
 `.employee` settings (`client-id`, `client-secret`) with a matching `provider` token URL.
+
+### `spring.datasource`
+
+|    Key     | Default |                        Meaning                        |
+|------------|---------|-------------------------------------------------------|
+| `url`      |         | JDBC URL of the service's MariaDB database. Required. |
+| `username` |         | Database user. Required.                              |
+| `password` |         | Database password. Required. Secret.                  |
+
+The database holds the access log. Flyway creates and migrates its schema at startup (`spring.flyway.enabled: true`).
 
 ### `integration.elderlycare`
 
@@ -123,25 +140,40 @@ the decision read.
 
 ### `integration.lifecare-professionalweb`
 
-|                                             Key                                             |                    Default                    |                                                                Meaning                                                                |
-|---------------------------------------------------------------------------------------------|-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| `url`                                                                                       |                                               | Lifecare host without a module path. Unset turns the integration off, and every ProfessionalWeb call, exchange included, answers 502. |
-| `domain`                                                                                    |                                               | Lifecare domain, such as `SundsvallVoO_PLUS`.                                                                                         |
-| `actor`                                                                                     | `Actor_Professional`                          | Lifecare actor.                                                                                                                       |
-| `idp-method`                                                                                | `saml`                                        | Identity provider method.                                                                                                             |
-| `federation-profile`                                                                        |                                               | Federation profile, such as `Sundsvall_Intra`.                                                                                        |
-| `username`, `password`                                                                      |                                               | The integration account. Secrets.                                                                                                     |
-| `session-ttl`                                                                               | `20m`                                         | How long a session is used before the service signs in again.                                                                         |
-| `connect-timeout`                                                                           | `10`                                          | Seconds.                                                                                                                              |
-| `read-timeout`                                                                              | `30`                                          | Seconds.                                                                                                                              |
-| `session-cookie`                                                                            |                                               | Cookie header of a session the integration account signed in to elsewhere. Secret.                                                    |
-| `keep-alive-interval`                                                                       | `5m`                                          | How often a held session is kept alive.                                                                                               |
-| `print.decision-template-id`, `print.calculation-template-id`, `print.document-template-id` | the templates api-service-caremanagement uses | The Lifecare print templates the `pdf` resources render with. Lifecare refuses a document template the document's owner lacks.        |
+|                                             Key                                             |                    Default                    |                                                            Meaning                                                             |
+|---------------------------------------------------------------------------------------------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `url`                                                                                       |                                               | Lifecare host without a module path. Unset turns the integration off, and every ProfessionalWeb call answers 502.              |
+| `domain`                                                                                    |                                               | Lifecare domain, such as `SundsvallVoO_PLUS`.                                                                                  |
+| `actor`                                                                                     | `Actor_Professional`                          | Lifecare actor.                                                                                                                |
+| `idp-method`                                                                                | `saml`                                        | Identity provider method.                                                                                                      |
+| `federation-profile`                                                                        |                                               | Federation profile, such as `Sundsvall_Intra`.                                                                                 |
+| `username`, `password`                                                                      |                                               | The integration account. Secrets.                                                                                              |
+| `two-factor-enabled`                                                                        | `false`                                       | Answer MobilityGuard's one-time code step with a code computed from `totp-secret`.                                             |
+| `totp-secret`                                                                               |                                               | Base32 secret the integration account's authenticator is enrolled with. Secret. Unused while `two-factor-enabled` is off.      |
+| `session-ttl`                                                                               | `20m`                                         | How long a session is used before the service signs in again.                                                                  |
+| `connect-timeout`                                                                           | `10`                                          | Seconds.                                                                                                                       |
+| `read-timeout`                                                                              | `30`                                          | Seconds.                                                                                                                       |
+| `session-cookie`                                                                            |                                               | Cookie header of a session the integration account signed in to elsewhere. Secret.                                             |
+| `keep-alive-interval`                                                                       | `5m`                                          | How often a held session is kept alive.                                                                                        |
+| `print.decision-template-id`, `print.calculation-template-id`, `print.document-template-id` | the templates api-service-caremanagement uses | The Lifecare print templates the `pdf` resources render with. Lifecare refuses a document template the document's owner lacks. |
 
 `domain`, `actor`, `idp-method` and `federation-profile` are what Lifecare's identity portal reads off the entry URL
-on a browser's first visit. The service signs in with `username` and `password` through MobilityGuard. Where
-MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
+on a browser's first visit. The service signs in with `username` and `password` through MobilityGuard. When
+`two-factor-enabled` is on and MobilityGuard asks for a one-time code, the service answers with a code computed from
+`totp-secret`. Where MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
 in. It is a live credential, and it has to be replaced when Lifecare stops accepting it.
+
+### Circuit breakers
+
+`resilience4j.circuitbreaker.instances` has one instance per integration: `elderlycare`, `familycare`, `employee`,
+`party` and `lifecare-professionalweb`. Each sets `ignoreExceptions: se.sundsvall.dept44.exception.ClientProblem`, so a
+4xx from the integration does not count towards opening its breaker.
+
+The access log has two: `accessLogRepository` for writing rows, which ignores
+`org.springframework.dao.DataIntegrityViolationException` so a value too long for a column does not count, and
+`accessLogReadRepository` for the read API. A failing read API never stops the Lifecare reads that are logged.
+
+Thresholds and wait time are dept44's defaults.
 
 ### Logging
 

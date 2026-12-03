@@ -17,8 +17,8 @@ class ActualisationMapperTest {
 
 		// Assert
 		assertThat(result).isNotNull();
-		assertThat(result.getActualisations()).isEmpty();
-		assertThat(result.getMetaData()).isNull();
+		assertThat(result.actualisations()).isEmpty();
+		assertThat(result.metaData()).isNull();
 	}
 
 	@Test
@@ -87,13 +87,13 @@ class ActualisationMapperTest {
 		final var result = ActualisationMapper.toActualisations(composite);
 
 		// Assert
-		assertThat(result.getMetaData().getPage()).isEqualTo(2);
-		assertThat(result.getMetaData().getLimit()).isEqualTo(20);
-		assertThat(result.getMetaData().getCount()).isEqualTo(1);
-		assertThat(result.getMetaData().getTotalPages()).isEqualTo(5);
-		assertThat(result.getMetaData().getTotalRecords()).isEqualTo(100L);
-		assertThat(result.getActualisations()).hasSize(1);
-		assertThat(result.getActualisations().getFirst().getId()).isEqualTo(1);
-		assertThat(result.getActualisations().getFirst().getName()).isEqualTo("Ansökan");
+		assertThat(result.metaData().getPage()).isEqualTo(2);
+		assertThat(result.metaData().getLimit()).isEqualTo(20);
+		assertThat(result.metaData().getCount()).isEqualTo(1);
+		assertThat(result.metaData().getTotalPages()).isEqualTo(5);
+		assertThat(result.metaData().getTotalRecords()).isEqualTo(100L);
+		assertThat(result.actualisations()).hasSize(1);
+		assertThat(result.actualisations().getFirst().getId()).isEqualTo(1);
+		assertThat(result.actualisations().getFirst().getName()).isEqualTo("Ansökan");
 	}
 }

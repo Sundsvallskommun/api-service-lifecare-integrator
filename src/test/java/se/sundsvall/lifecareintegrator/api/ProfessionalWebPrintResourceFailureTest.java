@@ -23,9 +23,13 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -81,19 +85,19 @@ class ProfessionalWebPrintResourceFailureTest {
 
 	@Test
 	void printThatIsNotAPdfIsBadGateway() {
-		when(serviceMock.getDecisionPdf(9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered the print with something that is not a PDF"));
+		when(serviceMock.getDecisionPdf("2281", 9)).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered the print with something that is not a PDF"));
 
 		getPdf("/2281/professional-web/decisions/9/pdf")
 			.expectStatus().isEqualTo(502)
 			.expectBody()
 			.jsonPath("$.detail").isEqualTo("Lifecare answered the print with something that is not a PDF");
 
-		verify(serviceMock).getDecisionPdf(9);
+		verify(serviceMock).getDecisionPdf("2281", 9);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	private WebTestClient.ResponseSpec getPdf(final String uri) {
-		return webTestClient.get().uri(uri).accept(APPLICATION_PDF).exchange();
+		return webTestClient.get().uri(uri).accept(APPLICATION_PDF).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange();
 	}
 
 	private static ConstraintViolationProblem readViolations(final WebTestClient.ResponseSpec response) {

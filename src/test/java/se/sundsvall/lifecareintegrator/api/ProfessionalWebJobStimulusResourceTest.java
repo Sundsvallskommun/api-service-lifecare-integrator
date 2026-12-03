@@ -19,7 +19,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -36,16 +40,18 @@ class ProfessionalWebJobStimulusResourceTest {
 
 	@Test
 	void getJobStimulus() {
-		when(serviceMock.getJobStimulus(42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
+		when(serviceMock.getJobStimulus("2281", 42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/job-stimulus")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"periods\":[]}");
-		verify(serviceMock).getJobStimulus(42);
+		verify(serviceMock).getJobStimulus("2281", 42);
 		verifyNoMoreInteractions(serviceMock);
 	}
 
@@ -54,6 +60,8 @@ class ProfessionalWebJobStimulusResourceTest {
 		when(serviceMock.getJobStimulusEndDate(LocalDate.of(2026, NOVEMBER, 1))).thenReturn("\"2028-10-31\"".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/job-stimulus/end-date?fromDate=2026-11-01")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
@@ -66,33 +74,37 @@ class ProfessionalWebJobStimulusResourceTest {
 
 	@Test
 	void saveJobStimulusAnswersOkWithLifecaresBody() {
-		when(serviceMock.saveJobStimulus(BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"saved\":true}".getBytes(UTF_8)));
+		when(serviceMock.saveJobStimulus("2281", BODY.getBytes(UTF_8))).thenReturn(Optional.of("{\"saved\":true}".getBytes(UTF_8)));
 
 		final var body = webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectHeader().contentTypeCompatibleWith(APPLICATION_JSON)
 			.expectBody(String.class).returnResult().getResponseBody();
 
 		assertThat(body).isEqualTo("{\"saved\":true}");
-		verify(serviceMock).saveJobStimulus(BODY.getBytes(UTF_8));
+		verify(serviceMock).saveJobStimulus("2281", BODY.getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 
 	@Test
 	void saveJobStimulusWithoutLifecareAnswerIsNoContent() {
-		when(serviceMock.saveJobStimulus("{}".getBytes(UTF_8))).thenReturn(Optional.empty());
+		when(serviceMock.saveJobStimulus("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
 		webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
 			.expectBody().isEmpty();
 
-		verify(serviceMock).saveJobStimulus("{}".getBytes(UTF_8));
+		verify(serviceMock).saveJobStimulus("2281", "{}".getBytes(UTF_8));
 		verifyNoMoreInteractions(serviceMock);
 	}
 }

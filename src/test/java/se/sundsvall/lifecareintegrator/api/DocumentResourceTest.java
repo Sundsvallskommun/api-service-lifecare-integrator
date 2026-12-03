@@ -21,7 +21,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -42,9 +46,7 @@ class DocumentResourceTest {
 	@Test
 	void getDocuments() {
 		// Mock
-		final var response = PagedDocumentResponse.create()
-			.withDocuments(List.of())
-			.withMetaData(PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
+		final var response = new PagedDocumentResponse(List.of(), PagingMetaData.create().withPage(1).withLimit(20).withCount(0).withTotalPages(0).withTotalRecords(0));
 		when(familyCareServiceMock.getDocuments(eq(MUNICIPALITY_ID), any(PeriodParameters.class))).thenReturn(response);
 
 		// Call
@@ -57,6 +59,8 @@ class DocumentResourceTest {
 				.queryParam("limit", 20)
 				.queryParam("ascending", true)
 				.build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(PagedDocumentResponse.class)
@@ -72,12 +76,14 @@ class DocumentResourceTest {
 	void getDocumentContent() {
 		// Mock
 		final var content = "%PDF-1.4".getBytes();
-		when(familyCareServiceMock.getDocumentContent(DOCUMENT_ID)).thenReturn(content);
+		when(familyCareServiceMock.getDocumentContent(MUNICIPALITY_ID, DOCUMENT_ID)).thenReturn(content);
 
 		// Call
 		final var result = webTestClient.get()
 			.uri(builder -> builder.path(PATH + "/{documentId}/content").build(Map.of("municipalityId", MUNICIPALITY_ID, "documentId", DOCUMENT_ID)))
 			.accept(APPLICATION_PDF)
+			.header(AUTHORIZATION, BEARER)
+			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
 			.expectBody(byte[].class)
@@ -86,6 +92,6 @@ class DocumentResourceTest {
 
 		// Verification
 		assertThat(result).isEqualTo(content);
-		verify(familyCareServiceMock).getDocumentContent(DOCUMENT_ID);
+		verify(familyCareServiceMock).getDocumentContent(MUNICIPALITY_ID, DOCUMENT_ID);
 	}
 }

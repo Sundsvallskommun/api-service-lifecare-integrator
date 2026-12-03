@@ -2,6 +2,50 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-03
+
+- Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.
+- Refuse a ProfessionalWeb reminder or job stimulus write whose `serviceId` is not one whole number in one spelling (400).
+- Log who read or changed ProfessionalWeb documents, journal notes and calculations.
+- Refuse a ProfessionalWeb journal note or document write, or a calculation update, whose `serviceId` is not one whole number in one spelling (400).
+- Refuse calls whose calling system, user or user type is longer than the access log keeps (400).
+- Stop logging a read when Lifecare answered with nothing.
+- Keep reads of the access log from stopping the Lifecare reads it logs when they fail.
+- Make the access log's circuit breaker cover writing rows, which it did not.
+- Refuse a document id longer than 255 characters in `GET /documents/{documentId}/content` (400).
+- Refuse a ProfessionalWeb `serviceId` larger than a 64-bit whole number (400).
+
+## 2026-12-02
+
+- Refuse calls without a JWT naming the calling system (401) or without the user in `X-Sent-By` (400).
+- Describe `X-Sent-By` and the 401 answer on every operation in the OpenAPI.
+- Add a MariaDB database for the access log, configured with `spring.datasource.url`, `username` and `password`.
+- Log who read a person through `GET /person`, with the client's reference from `X-Reference`, and answer 503 when the access cannot be logged.
+- Add `GET /access-log/objects`, `/references` and `/users` to read the access log.
+- Log who read or changed family care and elderly care objects, and answer 503 when a read cannot be logged.
+- Remove `POST /professional-web/exchange`, which passed any ProfessionalWeb call through.
+- Refuse an `X-Reference` longer than 255 characters (400).
+
+## 2026-11-27
+
+- Rework the source statuses and the date window in `DecisionService`.
+- Rework how a single elderly care decision is read.
+- Rework the paged family care responses as records.
+- Fix a ProfessionalWeb print form sent again after a new sign-in carrying the token of the lost session.
+
+## 2026-11-26
+
+- Add two-factor sign-in to ProfessionalWeb with a TOTP code, switched on by `integration.lifecare-professionalweb.two-factor-enabled`.
+- Rename the OpenAPI schema `CreatedResource`, answered by `POST /calculations` and `POST /actualisations`, to `CreateResponse`.
+- Rework how the ProfessionalWeb write resources build their answers.
+- Answer 204 instead of 201 to `POST /professional-web/reminders` when Lifecare gives no answer, as the other ProfessionalWeb writes do.
+- Stop counting Party client errors against the Party circuit breaker, as the other integrations do.
+- Leave out a FamilyCare decision page whose `Result` is `null` instead of reporting FamilyCare as unavailable in `GET /decisions`.
+- Make the circuit breakers on the integrations take effect by adding `spring-boot-starter-aspectj`.
+- Rework how `DecisionService` maps a single decision.
+- Rework how `FamilyCareService.createCalculation` collects the household members.
+- Stop counting a ProfessionalWeb answer of 401, 409 or another client error answered with 502 against its circuit breaker.
+
 ## 2026-11-25
 
 - Read everything before `to` or after `from`, or everything when both are left out, instead of a ten-year window ending today.

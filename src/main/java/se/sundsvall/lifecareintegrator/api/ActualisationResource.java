@@ -25,7 +25,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
-import se.sundsvall.lifecareintegrator.api.model.common.CreatedResource;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedActualisationResponse;
@@ -61,6 +61,9 @@ class ActualisationResource {
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get the actualisations (case intakes) registered on a person in the given period", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+		@ApiResponse(responseCode = "503",
+			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<PagedActualisationResponse> getActualisations(
@@ -73,6 +76,9 @@ class ActualisationResource {
 	@GetMapping(path = "/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get the proposal (valid code lists) needed to create an actualisation for a person", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+		@ApiResponse(responseCode = "503",
+			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<ActualisationProposal> getActualisationProposal(
@@ -87,13 +93,13 @@ class ActualisationResource {
 		@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
-	ResponseEntity<CreatedResource> createActualisation(
+	ResponseEntity<CreateResponse> createActualisation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Valid @RequestBody final CreateActualisationRequest request) {
 
 		final var id = familyCareService.createActualisation(municipalityId, request);
 		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreatedResource.create().withId(id));
+			.body(CreateResponse.create().withId(id));
 	}
 
 	@PostMapping(path = "/{actualisationId}/attachments", consumes = MULTIPART_FORM_DATA_VALUE)
@@ -110,7 +116,7 @@ class ActualisationResource {
 		@Parameter(name = "senderName", description = "The sender name") @RequestPart(value = "senderName", required = false) final String senderName,
 		@RequestPart("file") final MultipartFile file) {
 
-		familyCareService.addActualisationAttachment(actualisationId, documentType, senderType, title, senderName, file);
+		familyCareService.addActualisationAttachment(municipalityId, actualisationId, documentType, senderType, title, senderName, file);
 		return noContent().build();
 	}
 }

@@ -9,7 +9,7 @@ import se.sundsvall.lifecareintegrator.integration.LifecareOkHttpClientFactory;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
 
 /**
- * The raw HTTP client that sign-in and the exchange pass-through use. The api2 Feign clients have their own
+ * The raw HTTP client that sign-in and the module bootstrap use. The api2 Feign clients have their own
  * configuration.
  */
 @Configuration

@@ -44,6 +44,36 @@ class ProfessionalWebResponseTest {
 		assertThat(description).contains("body.length=20").doesNotContain("a personnummer maybe");
 	}
 
+	@Test
+	void describeNamesStatusTypeAndRedirectButNotTheBody() {
+		final var headers = HttpHeaders.of(Map.of(
+			"Content-Type", List.of("text/html; charset=utf-8"),
+			"Location", List.of("https://idp.example/login"),
+			"Set-Cookie", List.of("a=1", "b=2")), (name, value) -> true);
+		final var response = new ProfessionalWebResponse(302, headers, "secret".getBytes(StandardCharsets.UTF_8), URI_VALUE);
+
+		assertThat(response.describe()).isEqualTo("status 302, type text/html, redirects to https://idp.example/login");
+		assertThat(response.setCookies()).containsExactly("a=1", "b=2");
+		assertThat(response.bodyAsString()).isEqualTo("secret");
+	}
+
+	@Test
+	void describeWithoutTypeOrRedirectNamesOnlyTheStatus() {
+		final var response = new ProfessionalWebResponse(204, HttpHeaders.of(Map.of(), (name, value) -> true), null, URI_VALUE);
+
+		assertThat(response.describe()).isEqualTo("status 204");
+		assertThat(response.body()).isEmpty();
+		assertThat(response.location()).isEmpty();
+	}
+
+	@Test
+	void equalsIsTrueForItselfAndFalseForAnotherType() {
+		final var response = new ProfessionalWebResponse(200, headers(), null, URI_VALUE);
+
+		assertThat(response.equals(response)).isTrue();
+		assertThat(response.equals("not a response")).isFalse();
+	}
+
 	private static HttpHeaders headers() {
 		return HttpHeaders.of(Map.of("Content-Type", List.of("application/json")), (name, value) -> true);
 	}
