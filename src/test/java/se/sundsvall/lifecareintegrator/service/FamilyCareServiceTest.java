@@ -205,6 +205,15 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
+	void getDocumentContentLifecareAnswersEmptyLogsNothing() {
+		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(new byte[0]);
+
+		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1")).isEmpty();
+
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
 	void getUsersDoesNotResolveParty() {
 		// Parameter values
 		final var modifiedAfter = OffsetDateTime.parse("2026-01-01T00:00:00Z");

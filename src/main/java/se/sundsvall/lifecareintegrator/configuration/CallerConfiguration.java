@@ -20,6 +20,8 @@ import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_CLIE
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_USER;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_HEADER;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_MAX_LENGTH;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.USER_MAX_LENGTH;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.USER_TYPE_MAX_LENGTH;
 
 @Configuration
 public class CallerConfiguration implements WebMvcConfigurer {
@@ -43,7 +45,7 @@ public class CallerConfiguration implements WebMvcConfigurer {
 			if (CallerInterceptor.isOwnResource(handler)) {
 				operation.addParametersItem(new HeaderParameter()
 					.name(Identifier.HEADER_NAME)
-					.description("The user in the client system")
+					.description("The user in the client system, at most " + USER_MAX_LENGTH + " characters with a type of at most " + USER_TYPE_MAX_LENGTH)
 					.required(true)
 					.example("joe01doe; type=adAccount")
 					.schema(new StringSchema()));

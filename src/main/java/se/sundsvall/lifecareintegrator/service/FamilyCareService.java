@@ -141,7 +141,9 @@ public class FamilyCareService {
 
 	public byte[] getDocumentContent(final String municipalityId, final String documentId) {
 		final var content = familyCareIntegration.getDocumentContent(documentId);
-		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toDocumentObject(documentId)));
+		if (content != null && content.length > 0) {
+			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toDocumentObject(documentId)));
+		}
 		return content;
 	}
 

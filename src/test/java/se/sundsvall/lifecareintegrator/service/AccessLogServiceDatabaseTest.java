@@ -21,6 +21,7 @@ import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 
@@ -53,9 +54,10 @@ class AccessLogServiceDatabaseTest {
 	}
 
 	@AfterEach
-	void closeBreakersAndResetRequest() {
-		circuitBreakerRegistry.circuitBreaker("accessLogRepository").transitionToClosedState();
-		circuitBreakerRegistry.circuitBreaker("accessLogReadRepository").transitionToClosedState();
+	void resetBreakersTableAndRequest() {
+		circuitBreakerRegistry.circuitBreaker("accessLogRepository").reset();
+		circuitBreakerRegistry.circuitBreaker("accessLogReadRepository").reset();
+		repository.deleteAll();
 		RequestContextHolder.resetRequestAttributes();
 	}
 
@@ -68,6 +70,7 @@ class AccessLogServiceDatabaseTest {
 			.isInstanceOf(ThrowableProblem.class)
 			.hasFieldOrPropertyWithValue("status", SERVICE_UNAVAILABLE);
 		assertThat(repository.count()).isZero();
+		assertThat(circuitBreakerRegistry.circuitBreaker("accessLogRepository").getMetrics().getNumberOfFailedCalls()).isZero();
 	}
 
 	@Test
@@ -78,6 +81,16 @@ class AccessLogServiceDatabaseTest {
 		assertThatThrownBy(() -> accessLogService.logReads(MUNICIPALITY_ID, objects))
 			.isInstanceOf(ThrowableProblem.class)
 			.hasFieldOrPropertyWithValue("status", SERVICE_UNAVAILABLE);
+	}
+
+	@Test
+	void anOpenWriteBreakerLetsTheWriteStandWithoutARow() {
+		circuitBreakerRegistry.circuitBreaker("accessLogRepository").transitionToForcedOpenState();
+
+		accessLogService.logWrite(MUNICIPALITY_ID, UPDATE, PERSON);
+
+		circuitBreakerRegistry.circuitBreaker("accessLogRepository").reset();
+		assertThat(repository.count()).isZero();
 	}
 
 	@Test

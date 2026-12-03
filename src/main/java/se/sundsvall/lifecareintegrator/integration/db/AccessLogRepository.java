@@ -11,7 +11,7 @@ import se.sundsvall.lifecareintegrator.integration.db.model.AccessSource;
 
 /**
  * Writing the log and reading it have a breaker each, so failing reads of the log never stop the Lifecare reads it
- * logs.
+ * logs. A new read method needs {@code accessLogReadRepository}; one without it falls back to the write breaker.
  */
 @CircuitBreaker(name = "accessLogRepository")
 public interface AccessLogRepository extends JpaRepository<AccessLogEntity, String> {

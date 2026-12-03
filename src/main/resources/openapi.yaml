@@ -84,7 +84,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -178,7 +179,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -273,7 +275,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -363,7 +366,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -458,7 +462,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -566,7 +571,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -661,7 +667,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -769,7 +776,8 @@ paths:
         example: 9
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -863,7 +871,8 @@ paths:
         example: 9
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -970,7 +979,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1064,7 +1074,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1170,7 +1181,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1261,7 +1273,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1369,7 +1382,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1477,7 +1491,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1576,7 +1591,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1675,7 +1691,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1774,7 +1791,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1874,7 +1892,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -1973,7 +1992,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2073,7 +2093,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2165,7 +2186,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2257,7 +2279,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2349,7 +2372,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2501,7 +2525,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2572,7 +2597,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2705,7 +2731,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2776,7 +2803,8 @@ paths:
         example: 2281
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2855,7 +2883,8 @@ paths:
         example: 12345
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -2976,7 +3005,8 @@ paths:
           format: date-time
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3098,7 +3128,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3232,7 +3263,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3313,7 +3345,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3407,7 +3440,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3501,7 +3535,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3595,7 +3630,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3689,7 +3725,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3784,7 +3821,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3888,7 +3926,8 @@ paths:
         example: 2026-11-01
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -3982,7 +4021,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4099,7 +4139,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4193,7 +4234,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4287,7 +4329,8 @@ paths:
         example: 42
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4379,7 +4422,8 @@ paths:
         example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4475,7 +4519,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4570,7 +4615,8 @@ paths:
         example: 2026-11-01
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4665,7 +4711,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4761,7 +4808,8 @@ paths:
         example: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4857,7 +4905,8 @@ paths:
         example: 9
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -4952,7 +5001,8 @@ paths:
         example: 5
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5047,7 +5097,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5143,7 +5194,8 @@ paths:
         example: 7
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5234,7 +5286,8 @@ paths:
         example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5367,7 +5420,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5500,7 +5554,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5633,7 +5688,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5767,7 +5823,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5836,11 +5893,12 @@ paths:
         schema:
           type: string
           maxLength: 255
-          minLength: 0
+          minLength: 1
         example: 12345
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -5937,7 +5995,8 @@ paths:
         example: 2026-12-31
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6044,7 +6103,8 @@ paths:
         example: SOL
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6128,7 +6188,8 @@ paths:
         example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6211,7 +6272,8 @@ paths:
         example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6290,7 +6352,8 @@ paths:
         example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6398,7 +6461,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6498,7 +6562,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string
@@ -6618,7 +6683,8 @@ paths:
           minimum: 1
       - name: X-Sent-By
         in: header
-        description: The user in the client system
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
         required: true
         schema:
           type: string

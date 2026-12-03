@@ -68,7 +68,7 @@ class DocumentResource {
 	})
 	ResponseEntity<byte[]> getDocumentContent(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
-		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(max = 255) @PathVariable final String documentId) {
+		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(min = 1, max = 255) @PathVariable final String documentId) {
 
 		return ok(familyCareService.getDocumentContent(municipalityId, documentId));
 	}

@@ -109,7 +109,8 @@ Lifecare data is about.
 - ProfessionalWeb answers are still passed on untouched, but the service now reads ids out of them, from lists and
   composite answers to write one row per object, and from creates to log the new object's id.
 - An object Lifecare gives without an id cannot be logged. The call stands and the gap goes to the application log,
-  for a read as for a write. An answer that gives the same object twice logs it once.
+  for a read as for a write. An answer that gives the same object twice logs it once, and an empty answer logs
+  nothing.
 - A ProfessionalWeb write whose body names the `serviceId` the log records in another case, or as something other
   than a whole number, is refused with 400, since Lifecare might read a different service than the log would name.
 - Where the ids sit in some of Lifecare's answers is only known from hand-written test answers. The assumptions are

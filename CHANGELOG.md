@@ -12,6 +12,8 @@ Every change to the service, newest date first. One short line per change.
 - Stop logging a read when Lifecare answered with nothing.
 - Keep reads of the access log from stopping the Lifecare reads it logs when they fail.
 - Make the access log's circuit breaker cover writing rows, which it did not.
+- Refuse a document id longer than 255 characters in `GET /documents/{documentId}/content` (400).
+- Refuse a ProfessionalWeb `serviceId` larger than a 64-bit whole number (400).
 
 ## 2026-12-02
 
