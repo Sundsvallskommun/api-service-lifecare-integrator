@@ -13,6 +13,11 @@ What every environment needs before the changes since 2026-11-19 can start there
 - Every client sends a JWT from WSO2 in `Authorization` and the user in `X-Sent-By` (`<value>; type=<type>`). Calls
   without them are refused with 401 and 400 since 2026-12-02, api-service-caremanagement included.
 - Give the service a MariaDB database: `spring.datasource.url`, `username` and `password`. Flyway creates the
-  `access_log` table at startup, and `GET /person` answers 503 while the database cannot be written.
+  `access_log` table at startup. Every read that logs answers 503 while the database cannot be written,
+  `GET /decisions` included.
+- `POST /professional-web/exchange` is gone and answers 404. Check that no client still calls it.
+- ProfessionalWeb writes whose body gives `serviceId` in another case, or as something other than a whole number,
+  are refused with 400.
+- Clients may send their own reference in `X-Reference`, at most 255 characters, to find their accesses in the log.
 
 Done when every environment runs the new configuration. Then delete this file.

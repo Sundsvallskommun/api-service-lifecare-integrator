@@ -100,18 +100,25 @@ Lifecare data is about.
 
 - The service gets a database, with a datasource to configure in every environment. The ProfessionalWeb keep-alive
   still runs on plain Spring scheduling, see [ADR 0005](0005-professionalweb-keep-alive-without-shedlock.md).
-- If the database is down, every read that would write rows fails. That includes `GET /decisions`, which otherwise
-  answers with the sources that work when one of them fails.
+- If the database is down, every read that would write rows answers 503. That includes `GET /decisions`, which
+  otherwise answers with the sources that work when one of them fails.
 - An update of a decision or calculation logs the id in the path. Lifecare may act on an id in the body instead,
   which this service does not check.
-- A client that does not send `X-Sent-By` today stops working.
+- A client that does not send `X-Sent-By` today stops working. A reference longer than 255 characters is refused with
+  400, since the log keeps no more.
 - ProfessionalWeb answers are still passed on untouched, but the service now reads ids out of them, from lists and
   composite answers to write one row per object, and from creates to log the new object's id.
+- An object Lifecare gives without an id cannot be logged. The call stands and the gap goes to the application log,
+  for a read as for a write. An answer that gives the same object twice logs it once.
+- A ProfessionalWeb write whose body names the `serviceId` the log records in another case, or as something other
+  than a whole number, is refused with 400, since Lifecare might read a different service than the log would name.
+- Where the ids sit in some of Lifecare's answers is only known from hand-written test answers. The assumptions are
+  listed in [todo/unverified.md](../todo/unverified.md).
 - Many ProfessionalWeb rows have no partyId, since those calls name only a service or an object. The log cannot be
   read per subject. Finding everything about a subject takes reading each of the subject's objects.
 - The log does not tell showing and editing apart.
-- A user is found by the value in `X-Sent-By`. If two calling systems name the same person differently, reading by
-  user finds only the name asked for.
+- A user is found by the value in `X-Sent-By`, regardless of its case and type. If two calling systems name the same
+  person differently, reading by user finds only the name asked for.
 - The log grows without limit, and it holds partyIds and user accounts with no end date. That belongs in the
   register of processing activities.
 - api-service-caremanagement can remove `LifecareAccessRecorder`, which logs its Lifecare accesses. It keeps its own
@@ -119,7 +126,8 @@ Lifecare data is about.
   of one user combines this log, read by user, with its own.
 - api-service-eventlog was considered and rejected. Refusing reads that cannot be logged would make every Lifecare
   read depend on a remote call, and its model of one log per key does not fit lookups by object, reference and user.
-- The requirements drawn from this record set the mapping of each endpoint to its source, type, id and view, the
-  table, the read API, the header name, how `X-Sent-By` is stored and matched, and the status of a read that cannot
-  be logged.
+- The requirements drawn from this record set the details: the reference header is `X-Reference`, a read that cannot
+  be logged answers 503, `X-Sent-By` is stored as value and type, and the log is read through
+  `/access-log/objects`, `/references` and `/users`. Which rows each endpoint writes is described in
+  [architecture.md](../architecture.md) and decided in `AccessedObjectMapper` and `ProfessionalWebObjectMapper`.
 

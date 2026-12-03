@@ -23,16 +23,18 @@ dedicated ProfessionalWeb resources.
   Actuator and the API documentation need neither, see [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
   `X-Reference`, when sent, is the client's own reference for the call, at most 255 characters.
 - **Lifecare accesses are logged.** After Lifecare has answered, `AccessLogService` writes one row per object the
-  answer gives out, with the calling system, the user and the reference, see
-  [adr/0008](adr/0008-access-log-for-lifecare-objects.md). An object given out twice in one answer is logged once. A
-  person embedded in an answer is logged only when the answer names them by partyId. An object Lifecare gives no
-  id is not logged, and the gap goes to the application log. A read whose rows cannot be
-  written answers 503 and gives nothing out. A write whose row cannot be written stands, and the failure goes to the
-  application log. `AccessedObjectMapper` decides what each FamilyCare and ElderlyCare answer logs. `GET /documents`,
-  `GET /professional-web/persons/{partyId}/documents` (summaries), `GET /users`, the job stimulus end date, the
-  decision code reasons and the calculation helpers log nothing. `ProfessionalWebObjectMapper` reads the ids out of Lifecare's JSON for the
-  ProfessionalWeb resources. The log is read through
-  `/access-log`, which is not logged itself.
+  answer gives out or the call changes, with the calling system, the user and the reference, see
+  [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
+  - `AccessedObjectMapper` decides what each FamilyCare and ElderlyCare answer logs. `ProfessionalWebObjectMapper`
+    reads the ids out of Lifecare's JSON for the ProfessionalWeb resources.
+  - An object given out twice in one answer is logged once. A person embedded in an answer is logged only when the
+    answer names them by partyId. An object Lifecare gives no id is not logged, and the gap goes to the application
+    log.
+  - A read whose rows cannot be written answers 503 and gives nothing out. A write whose row cannot be written
+    stands, and the failure goes to the application log.
+  - `GET /documents`, `GET /professional-web/persons/{partyId}/documents` (summaries), `GET /users`, the job
+    stimulus end date, the decision code reasons and the calculation helpers log nothing.
+  - The log is read through `/access-log`, which is not logged itself.
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
   the public API.
