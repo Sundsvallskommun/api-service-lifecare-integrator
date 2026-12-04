@@ -26,14 +26,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -77,8 +77,8 @@ class ProfessionalWebReminderResourceFailureTest {
 		"abc", "1.5", "99999999999999999999"
 	})
 	void serviceIdThatIsNotANumberIsRefused(final String serviceId) {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders/proposal").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/services/" + serviceId + "/reminders/proposal").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange(), "serviceId");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -100,7 +100,7 @@ class ProfessionalWebReminderResourceFailureTest {
 	})
 	void updateReminderWithReminderIdThatIsNotPositive(final String reminderId) {
 		final var response = readViolations(webTestClient.put().uri("/2281/professional-web/reminders/" + reminderId)
-			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange());
 
 		assertViolation(response, "updateReminder.reminderId", NOT_POSITIVE);
 		verifyNoInteractions(serviceMock);
@@ -111,7 +111,7 @@ class ProfessionalWebReminderResourceFailureTest {
 		"0", "-1"
 	})
 	void removeReminderWithReminderIdThatIsNotPositive(final String reminderId) {
-		final var response = readViolations(webTestClient.delete().uri("/2281/professional-web/reminders/" + reminderId).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+		final var response = readViolations(webTestClient.delete().uri("/2281/professional-web/reminders/" + reminderId).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange());
 
 		assertViolation(response, "removeReminder.reminderId", NOT_POSITIVE);
 		verifyNoInteractions(serviceMock);
@@ -119,9 +119,9 @@ class ProfessionalWebReminderResourceFailureTest {
 
 	@Test
 	void reminderIdThatIsNotANumberIsRefused() {
-		assertBadRequest(webTestClient.get().uri("/2281/professional-web/reminders/abc").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
-		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/abc").contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
-		assertBadRequest(webTestClient.delete().uri("/2281/professional-web/reminders/abc").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
+		assertBadRequest(webTestClient.get().uri("/2281/professional-web/reminders/abc").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
+		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/abc").contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 0}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
+		assertBadRequest(webTestClient.delete().uri("/2281/professional-web/reminders/abc").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange(), "reminderId");
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -132,10 +132,10 @@ class ProfessionalWebReminderResourceFailureTest {
 		assertViolation(getViolations("/" + INVALID_MUNICIPALITY_ID + "/professional-web/services/42/reminders/proposal"), "getReminderProposal.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(getViolations("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7"), "getReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.post().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders")
-			.contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "createReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
+			.contentType(APPLICATION_JSON).bodyValue("{}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()), "createReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 		assertViolation(readViolations(webTestClient.put().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7")
-			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 7}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()), "updateReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
-		assertViolation(readViolations(webTestClient.delete().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()),
+			.contentType(APPLICATION_JSON).bodyValue("{\"reminderId\": 7}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()), "updateReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
+		assertViolation(readViolations(webTestClient.delete().uri("/" + INVALID_MUNICIPALITY_ID + "/professional-web/reminders/7").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()),
 			"removeReminder.municipalityId", NOT_A_MUNICIPALITY_ID);
 
 		verifyNoInteractions(serviceMock);
@@ -143,8 +143,8 @@ class ProfessionalWebReminderResourceFailureTest {
 
 	@Test
 	void emptyBodyIsRefused() {
-		assertBadRequest(webTestClient.post().uri("/2281/professional-web/reminders").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
-		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/7").contentType(APPLICATION_JSON).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+		assertBadRequest(webTestClient.post().uri("/2281/professional-web/reminders").contentType(APPLICATION_JSON).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange());
+		assertBadRequest(webTestClient.put().uri("/2281/professional-web/reminders/7").contentType(APPLICATION_JSON).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange());
 
 		verifyNoInteractions(serviceMock);
 	}
@@ -156,7 +156,7 @@ class ProfessionalWebReminderResourceFailureTest {
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{\"reminderId\": 8}")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -173,7 +173,7 @@ class ProfessionalWebReminderResourceFailureTest {
 		when(serviceMock.getReminder("2281", 7)).thenThrow(Problem.valueOf(NOT_FOUND, "Lifecare found nothing there"));
 
 		webTestClient.get().uri("/2281/professional-web/reminders/7")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNotFound()
@@ -192,7 +192,7 @@ class ProfessionalWebReminderResourceFailureTest {
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{\"reminderId\": 7}")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isEqualTo(422)
@@ -204,7 +204,7 @@ class ProfessionalWebReminderResourceFailureTest {
 	}
 
 	private ConstraintViolationProblem getViolations(final String uri) {
-		return readViolations(webTestClient.get().uri(uri).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange());
+		return readViolations(webTestClient.get().uri(uri).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange());
 	}
 
 	private static ConstraintViolationProblem readViolations(final WebTestClient.ResponseSpec response) {

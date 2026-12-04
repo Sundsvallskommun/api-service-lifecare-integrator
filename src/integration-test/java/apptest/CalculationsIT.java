@@ -11,12 +11,12 @@ import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
@@ -26,7 +26,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.
 class CalculationsIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
-	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
 	private static final String X_SENT_BY = "X-Sent-By";
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
@@ -40,7 +40,7 @@ class CalculationsIT extends AbstractAppTest {
 	@Test
 	void test01_getCalculations() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations?partyId=" + PARTY_ID + "&from=2025-01-01&to=2026-12-31")
 			.withHttpMethod(GET)
@@ -52,7 +52,7 @@ class CalculationsIT extends AbstractAppTest {
 	@Test
 	void test02_getCalculationProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations/proposal?partyId=" + PARTY_ID)
 			.withHttpMethod(GET)
@@ -64,7 +64,7 @@ class CalculationsIT extends AbstractAppTest {
 	@Test
 	void test03_createCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/calculations")
 			.withHttpMethod(POST)

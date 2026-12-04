@@ -17,11 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -118,8 +118,8 @@ class ProfessionalWebDocumentResourceTest {
 		when(serviceMock.createJournalNote("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 		when(serviceMock.createDocument("2281", "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.post().uri("/2281/professional-web/journal-notes").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
-		webTestClient.post().uri("/2281/professional-web/documents").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
+		webTestClient.post().uri("/2281/professional-web/journal-notes").contentType(APPLICATION_JSON).bodyValue("{}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
+		webTestClient.post().uri("/2281/professional-web/documents").contentType(APPLICATION_JSON).bodyValue("{}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange().expectStatus().isNoContent();
 
 		verify(serviceMock).createJournalNote("2281", "{}".getBytes(UTF_8));
 		verify(serviceMock).createDocument("2281", "{}".getBytes(UTF_8));
@@ -149,9 +149,9 @@ class ProfessionalWebDocumentResourceTest {
 		when(serviceMock.updateJournalNote("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
 		when(serviceMock.updateDocument("2281", 1, BODY.getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.put().uri("/2281/professional-web/journal-notes/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
+		webTestClient.put().uri("/2281/professional-web/journal-notes/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
-		webTestClient.put().uri("/2281/professional-web/documents/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
+		webTestClient.put().uri("/2281/professional-web/documents/1").contentType(APPLICATION_JSON).bodyValue(BODY.getBytes(UTF_8)).header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
 		verify(serviceMock).updateJournalNote("2281", 1, BODY.getBytes(UTF_8));
@@ -161,7 +161,7 @@ class ProfessionalWebDocumentResourceTest {
 
 	private String getJson(final String uri) {
 		return webTestClient.get().uri(uri)
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -173,7 +173,7 @@ class ProfessionalWebDocumentResourceTest {
 		return webTestClient.post().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
@@ -185,7 +185,7 @@ class ProfessionalWebDocumentResourceTest {
 		return webTestClient.put().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()

@@ -19,11 +19,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -43,7 +43,7 @@ class ProfessionalWebJobStimulusResourceTest {
 		when(serviceMock.getJobStimulus("2281", 42)).thenReturn("{\"periods\":[]}".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/job-stimulus")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -60,7 +60,7 @@ class ProfessionalWebJobStimulusResourceTest {
 		when(serviceMock.getJobStimulusEndDate(LocalDate.of(2026, NOVEMBER, 1))).thenReturn("\"2028-10-31\"".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/job-stimulus/end-date?fromDate=2026-11-01")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -79,7 +79,7 @@ class ProfessionalWebJobStimulusResourceTest {
 		final var body = webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -98,7 +98,7 @@ class ProfessionalWebJobStimulusResourceTest {
 		webTestClient.post().uri("/2281/professional-web/job-stimulus")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()

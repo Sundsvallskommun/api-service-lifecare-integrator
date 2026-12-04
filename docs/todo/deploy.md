@@ -10,8 +10,9 @@ What every environment needs before the changes since 2026-11-19 can start there
   `spring.cloud.openfeign.client.config.lifecare-*`, and any dashboards or alerts on the circuit breaker names.
 - Clients that match on the problem `detail` see `elderlycare error: …` and `familycare error: …` instead of
   `lifecare-ec error: …` and `lifecare-fc error: …`.
-- Every client sends a JWT from WSO2 in `Authorization` and the user in `X-Sent-By` (`<value>; type=<type>`). Calls
-  without them are refused with 401 and 400 since 2026-12-02, api-service-caremanagement included.
+- WSO2 passes a JWT on in `X-JWT-Assertion`, which needs JWT generation turned on for the API in every environment.
+  Every client sends the user in `X-Sent-By` (`<value>; type=<type>`). Calls without them are refused with 401 and 400
+  since 2026-12-02, api-service-caremanagement included.
 - Give the service a MariaDB database: `spring.datasource.url`, `username` and `password`. Flyway creates the
   `access_log` table at startup. Every read that logs answers 503 while the database cannot be written,
   `GET /decisions` included.

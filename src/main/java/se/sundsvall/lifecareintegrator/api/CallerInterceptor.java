@@ -14,28 +14,27 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 /**
- * Refuses a call to the service's own resources unless it names the calling system and the user. The gateway signs the
- * JWT, so the service trusts it without checking the signature.
+ * Refuses a call to the service's own resources unless it names the calling system and the user. WSO2 passes its own
+ * signed JWT on in X-JWT-Assertion, so the service trusts it without checking the signature.
  */
 public class CallerInterceptor implements HandlerInterceptor {
 
+	public static final String JWT_ASSERTION_HEADER = "X-JWT-Assertion";
 	public static final String REFERENCE_HEADER = "X-Reference";
 	public static final int REFERENCE_MAX_LENGTH = 255;
 	public static final int CLIENT_MAX_LENGTH = 255;
 	public static final int USER_MAX_LENGTH = 255;
 	public static final int USER_TYPE_MAX_LENGTH = 64;
-	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the Authorization header";
+	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the X-JWT-Assertion header";
 	public static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
 	public static final String REFERENCE_TOO_LONG = "The X-Reference header must not be longer than " + REFERENCE_MAX_LENGTH + " characters";
 	public static final String CLIENT_TOO_LONG = "The calling system in the JWT's 'sub' must not be longer than " + CLIENT_MAX_LENGTH + " characters";
 	public static final String USER_TOO_LONG = "The user in the X-Sent-By header must not be longer than " + USER_MAX_LENGTH + " characters, and its type not longer than " + USER_TYPE_MAX_LENGTH;
 
-	private static final String BEARER_PREFIX = "Bearer ";
 	private static final String OWN_PACKAGE_PREFIX = Application.class.getPackageName() + ".";
 
 	private final JsonMapper jsonMapper;
@@ -54,7 +53,7 @@ public class CallerInterceptor implements HandlerInterceptor {
 			return true;
 		}
 
-		final var clientId = getClientId(request.getHeader(AUTHORIZATION))
+		final var clientId = getClientId(request.getHeader(JWT_ASSERTION_HEADER))
 			.orElseThrow(() -> Problem.valueOf(UNAUTHORIZED, MISSING_CLIENT));
 		final var user = Optional.ofNullable(Identifier.get())
 			.orElseThrow(() -> Problem.valueOf(BAD_REQUEST, MISSING_USER));
@@ -75,10 +74,9 @@ public class CallerInterceptor implements HandlerInterceptor {
 		}
 	}
 
-	private Optional<String> getClientId(final String authorization) {
-		return Optional.ofNullable(authorization)
-			.filter(value -> value.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length()))
-			.map(value -> value.substring(BEARER_PREFIX.length()).trim().split("\\."))
+	private Optional<String> getClientId(final String jwt) {
+		return Optional.ofNullable(jwt)
+			.map(value -> value.trim().split("\\."))
 			.filter(parts -> parts.length >= 2)
 			.flatMap(parts -> readPayload(parts[1]))
 			.map(payload -> payload.path("sub"))
