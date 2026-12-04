@@ -13,9 +13,9 @@ import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 import static net.javacrumbs.jsonunit.core.Option.IGNORING_ARRAY_ORDER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_LSS;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
@@ -26,7 +26,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.
 class DecisionsIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
-	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
 	private static final String X_SENT_BY = "X-Sent-By";
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
@@ -39,7 +39,7 @@ class DecisionsIT extends AbstractAppTest {
 	@Test
 	void test01_getDecisions() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withJsonAssertOptions(List.of(IGNORING_ARRAY_ORDER))
 			.withServicePath("/2281/decisions?partyId=" + PARTY_ID)
@@ -61,7 +61,7 @@ class DecisionsIT extends AbstractAppTest {
 	@Test
 	void test02_getElderlyCareSolDecision() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/decisions/1001?partyId=" + PARTY_ID + "&source=ELDERLY_CARE&law=SOL")
 			.withHttpMethod(GET)
@@ -73,7 +73,7 @@ class DecisionsIT extends AbstractAppTest {
 	@Test
 	void test03_getFamilyCareDecision() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/decisions/3003?partyId=" + PARTY_ID + "&source=FAMILY_CARE")
 			.withHttpMethod(GET)

@@ -20,8 +20,8 @@ Lifecare data is about.
 
 ### Who is calling
 
-1. Every call to the API needs two things. Health checks and the API documentation do not. WSO2 adds a JWT in
-   `Authorization`, and its `sub` is the calling system's own account. The client sends the user in `X-Sent-By`. The
+1. Every call to the API needs two things. Health checks and the API documentation do not. WSO2 passes its JWT on in
+   `X-JWT-Assertion`, and its `sub` is the calling system's own account. The client sends the user in `X-Sent-By`. The
    service trusts the gateway and does not check the signature. A call is refused with 401 when it has no JWT, or
    when the JWT cannot be decoded or has no `sub`. Otherwise a call without `X-Sent-By` is refused with 400. Both
    checks run before Lifecare is called.

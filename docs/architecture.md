@@ -18,7 +18,7 @@ dedicated ProfessionalWeb resources.
 ## Cross-cutting rules
 
 - **Every call names the calling system and the user.** `CallerInterceptor` refuses a call to the service's own
-  resources with 401 unless `Authorization` holds a JWT with a `sub`, and with 400 unless `X-Sent-By` holds
+  resources with 401 unless `X-JWT-Assertion` holds a JWT with a `sub`, and with 400 unless `X-Sent-By` holds
   `<value>; type=<type>`, before Lifecare is called. The gateway signs the JWT, so its signature is not checked.
   Actuator and the API documentation need neither, see [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
   `X-Reference`, when sent, is the client's own reference for the call. The access log keeps at most 255 characters of

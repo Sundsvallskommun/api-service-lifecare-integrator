@@ -17,11 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -116,7 +116,7 @@ class ProfessionalWebCalculationResourceTest {
 		final var body = webTestClient.post().uri("/2281/professional-web/services/42/calculations")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
@@ -132,7 +132,7 @@ class ProfessionalWebCalculationResourceTest {
 	void createCalculationWithoutLifecareAnswerIsNoContent() {
 		when(serviceMock.createCalculation("2281", 42, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.post().uri("/2281/professional-web/services/42/calculations").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
+		webTestClient.post().uri("/2281/professional-web/services/42/calculations").contentType(APPLICATION_JSON).bodyValue("{}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
 		verify(serviceMock).createCalculation("2281", 42, "{}".getBytes(UTF_8));
@@ -146,7 +146,7 @@ class ProfessionalWebCalculationResourceTest {
 		final var body = webTestClient.put().uri("/2281/professional-web/calculations/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -162,7 +162,7 @@ class ProfessionalWebCalculationResourceTest {
 	void updateCalculationWithoutLifecareAnswerIsNoContent() {
 		when(serviceMock.updateCalculation("2281", 7, "{}".getBytes(UTF_8))).thenReturn(Optional.empty());
 
-		webTestClient.put().uri("/2281/professional-web/calculations/7").contentType(APPLICATION_JSON).bodyValue("{}").header(AUTHORIZATION, BEARER).header(X_SENT_BY, SENT_BY).exchange()
+		webTestClient.put().uri("/2281/professional-web/calculations/7").contentType(APPLICATION_JSON).bodyValue("{}").header(JWT_ASSERTION_HEADER, JWT).header(X_SENT_BY, SENT_BY).exchange()
 			.expectStatus().isNoContent().expectBody().isEmpty();
 
 		verify(serviceMock).updateCalculation("2281", 7, "{}".getBytes(UTF_8));
@@ -173,7 +173,7 @@ class ProfessionalWebCalculationResourceTest {
 	void deleteCalculationIsNoContent() {
 		webTestClient.delete().uri("/2281/professional-web/calculations/7")
 			.accept(APPLICATION_JSON)
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
@@ -185,7 +185,7 @@ class ProfessionalWebCalculationResourceTest {
 
 	private String getJson(final String uri) {
 		return webTestClient.get().uri(uri)
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -197,7 +197,7 @@ class ProfessionalWebCalculationResourceTest {
 		return webTestClient.post().uri(uri)
 			.contentType(APPLICATION_JSON)
 			.bodyValue(BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()

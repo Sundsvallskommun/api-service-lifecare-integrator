@@ -17,11 +17,11 @@ import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -44,7 +44,7 @@ class AccessLogResourceFailureTest {
 				.queryParam("type", "ERRAND")
 				.queryParam("id", "42")
 				.build(Map.of("municipalityId", "2281")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -68,7 +68,7 @@ class AccessLogResourceFailureTest {
 				.queryParam("type", "DECISION")
 				.queryParam("id", " ")
 				.build(Map.of("municipalityId", "2281")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -89,7 +89,7 @@ class AccessLogResourceFailureTest {
 				.queryParam("type", "DECISION")
 				.queryParam("id", "42")
 				.build(Map.of("municipalityId", "bad-municipality-id")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -111,7 +111,7 @@ class AccessLogResourceFailureTest {
 				.queryParam("id", "42")
 				.queryParam("page", 0)
 				.build(Map.of("municipalityId", "2281")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -128,7 +128,7 @@ class AccessLogResourceFailureTest {
 	void getByReferenceWithoutReference() {
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path("/{municipalityId}/access-log/references").build(Map.of("municipalityId", "2281")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -145,7 +145,7 @@ class AccessLogResourceFailureTest {
 	void getByUserWithBlankUser() {
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path("/{municipalityId}/access-log/users").queryParam("user", "").build(Map.of("municipalityId", "2281")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()

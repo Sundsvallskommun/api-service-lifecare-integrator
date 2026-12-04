@@ -14,7 +14,6 @@ import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.ACCEPT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
@@ -24,6 +23,7 @@ import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
@@ -39,7 +39,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DE
 class ProfessionalWebIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
-	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
 	private static final String X_SENT_BY = "X-Sent-By";
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
@@ -53,7 +53,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test01_getCalculationProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations/proposal")
 			.withHttpMethod(GET)
@@ -65,7 +65,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test02_getLatestCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations/latest")
 			.withHttpMethod(GET)
@@ -82,7 +82,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test03_placePersons() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/place-persons")
 			.withHttpMethod(POST)
@@ -95,7 +95,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test04_getCalculationAmount() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/amount")
 			.withHttpMethod(POST)
@@ -108,7 +108,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test05_getCalculationSharedCost() throws ClassNotFoundException {
 		final var sharedCost = setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/shared-cost")
 			.withHttpMethod(POST)
@@ -126,7 +126,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test06_getCalculationJobStimuli() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/job-stimuli")
 			.withHttpMethod(POST)
@@ -139,7 +139,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test07_createCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/calculations")
 			.withHttpMethod(POST)
@@ -152,7 +152,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test08_getCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(GET)
@@ -164,7 +164,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test09_getCalculationForEdit() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7/edit")
 			.withHttpMethod(GET)
@@ -176,7 +176,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test10_updateCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(PUT)
@@ -189,7 +189,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test11_deleteCalculation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7")
 			.withHttpMethod(DELETE)
@@ -201,7 +201,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test12_getDecisionProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/decisions/proposal?amountType=TotalSum&calculationId=7")
 			.withHttpMethod(GET)
@@ -218,7 +218,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test13_getDecisionReasons() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decision-codes/12/reasons")
 			.withHttpMethod(GET)
@@ -230,7 +230,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test14_createDecision() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/decisions")
 			.withHttpMethod(POST)
@@ -243,7 +243,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test15_getDecision() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9")
 			.withHttpMethod(GET)
@@ -255,7 +255,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test16_updateDecision() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9")
 			.withHttpMethod(PUT)
@@ -268,7 +268,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test17_getDocuments() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/persons/" + PARTY_ID + "/documents")
 			.withHttpMethod(GET)
@@ -280,7 +280,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test18_getJournalNoteProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/journal-notes/proposal")
 			.withHttpMethod(GET)
@@ -292,7 +292,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test19_createJournalNote() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes")
 			.withHttpMethod(POST)
@@ -310,7 +310,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test20_getJournalNoteForEdit() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21/edit")
 			.withHttpMethod(GET)
@@ -322,7 +322,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test21_updateJournalNote() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21")
 			.withHttpMethod(PUT)
@@ -335,7 +335,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test22_getJournalNote() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/journal-notes/21")
 			.withHttpMethod(GET)
@@ -347,7 +347,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test23_getDocumentProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/documents/proposal")
 			.withHttpMethod(GET)
@@ -359,7 +359,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test24_createDocument() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents")
 			.withHttpMethod(POST)
@@ -372,7 +372,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test25_getDocumentForEdit() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22/edit")
 			.withHttpMethod(GET)
@@ -384,7 +384,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test26_updateDocument() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22")
 			.withHttpMethod(PUT)
@@ -397,7 +397,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test27_getDocument() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22")
 			.withHttpMethod(GET)
@@ -409,7 +409,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test28_getJobStimulus() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/job-stimulus")
 			.withHttpMethod(GET)
@@ -421,7 +421,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test29_getJobStimulusEndDate() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/job-stimulus/end-date?fromDate=2026-11-01")
 			.withHttpMethod(GET)
@@ -433,7 +433,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test30_saveJobStimulus() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/job-stimulus")
 			.withHttpMethod(POST)
@@ -451,7 +451,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test31_getPaymentProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments/proposal")
 			.withHttpMethod(GET)
@@ -463,7 +463,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test32_getLatestPayments() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments/latest")
 			.withHttpMethod(GET)
@@ -475,7 +475,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test33_hasHousehold() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/household?date=2026-11-01")
 			.withHttpMethod(GET)
@@ -487,7 +487,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test34_createPayee() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/payees")
 			.withHttpMethod(POST)
@@ -500,7 +500,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test35_createPayment() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/payments")
 			.withHttpMethod(POST)
@@ -513,7 +513,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test36_getDecisionPdf() throws IOException {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/decisions/9/pdf")
 			.withHttpMethod(GET)
@@ -527,7 +527,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test37_getCalculationPdf() throws IOException {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/calculations/7/pdf")
 			.withHttpMethod(GET)
@@ -541,7 +541,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test38_getDocumentPdf() throws IOException {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/documents/22/pdf")
 			.withHttpMethod(GET)
@@ -555,7 +555,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test39_listReminders() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/reminders")
 			.withHttpMethod(GET)
@@ -572,7 +572,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test40_getReminderProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/services/42/reminders/proposal")
 			.withHttpMethod(GET)
@@ -584,7 +584,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test41_getReminder() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(GET)
@@ -596,7 +596,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test42_createReminder() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders")
 			.withHttpMethod(POST)
@@ -614,7 +614,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test43_updateReminder() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(PUT)
@@ -627,7 +627,7 @@ class ProfessionalWebIT extends AbstractAppTest {
 	@Test
 	void test44_removeReminder() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/professional-web/reminders/7")
 			.withHttpMethod(DELETE)

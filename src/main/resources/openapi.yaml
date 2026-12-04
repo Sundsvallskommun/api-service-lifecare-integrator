@@ -148,7 +148,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -245,7 +245,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -335,7 +335,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -431,7 +431,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -540,7 +540,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -636,7 +636,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -745,7 +745,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -840,7 +840,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -948,7 +948,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1043,7 +1043,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1151,7 +1151,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1241,7 +1241,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1350,7 +1350,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1459,7 +1459,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1568,7 +1568,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1668,7 +1668,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1768,7 +1768,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1869,7 +1869,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -1969,7 +1969,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2070,7 +2070,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2163,7 +2163,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2256,7 +2256,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2349,7 +2349,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2442,7 +2442,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2576,7 +2576,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2647,7 +2647,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2782,7 +2782,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2853,7 +2853,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -2951,7 +2951,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3045,7 +3045,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3179,7 +3179,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3314,7 +3314,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3409,7 +3409,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3504,7 +3504,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3599,7 +3599,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3694,7 +3694,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3790,7 +3790,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3885,7 +3885,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -3990,7 +3990,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4086,7 +4086,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4203,7 +4203,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4298,7 +4298,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4393,7 +4393,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4487,7 +4487,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4584,7 +4584,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4679,7 +4679,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4776,7 +4776,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4873,7 +4873,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -4970,7 +4970,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5065,7 +5065,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5162,7 +5162,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5258,7 +5258,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5337,7 +5337,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5471,7 +5471,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5605,7 +5605,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5739,7 +5739,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5867,7 +5867,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -5949,7 +5949,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6046,7 +6046,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6160,7 +6160,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6241,7 +6241,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6323,7 +6323,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6403,7 +6403,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6506,7 +6506,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6607,7 +6607,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:
@@ -6728,7 +6728,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "401":
           description: A JWT naming the calling system in 'sub' is required in the
-            Authorization header
+            X-JWT-Assertion header
           content:
             application/problem+json:
               schema:

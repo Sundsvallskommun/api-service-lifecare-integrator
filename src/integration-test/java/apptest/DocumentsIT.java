@@ -7,17 +7,17 @@ import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @WireMockAppTestSuite(files = "classpath:/DocumentsIT/", classes = Application.class)
 class DocumentsIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
-	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
 	private static final String X_SENT_BY = "X-Sent-By";
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
@@ -27,7 +27,7 @@ class DocumentsIT extends AbstractAppTest {
 	@Test
 	void test01_getDocuments() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/documents?partyId=" + PARTY_ID + "&from=2025-01-01&to=2026-12-31")
 			.withHttpMethod(GET)
@@ -39,7 +39,7 @@ class DocumentsIT extends AbstractAppTest {
 	@Test
 	void test02_getDocumentContent() throws IOException {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/documents/12345/content")
 			.withHttpMethod(GET)

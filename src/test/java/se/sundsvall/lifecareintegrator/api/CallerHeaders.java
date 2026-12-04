@@ -13,12 +13,12 @@ public final class CallerHeaders {
 	public static final String CLIENT_ID = "junit-client";
 	public static final String SENT_BY = "joe01doe; type=adAccount";
 	// A JWT whose payload is {"sub":"junit-client"}
-	public static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJqdW5pdC1jbGllbnQifQ.signature";
+	public static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJqdW5pdC1jbGllbnQifQ.signature";
 
 	private CallerHeaders() {}
 
-	public static String toBearer(final String payload) {
+	public static String toJwt(final String payload) {
 		final var encoder = Base64.getUrlEncoder().withoutPadding();
-		return "Bearer " + encoder.encodeToString("{\"alg\":\"RS256\"}".getBytes(UTF_8)) + "." + encoder.encodeToString(payload.getBytes(UTF_8)) + ".signature";
+		return encoder.encodeToString("{\"alg\":\"RS256\"}".getBytes(UTF_8)) + "." + encoder.encodeToString(payload.getBytes(UTF_8)) + ".signature";
 	}
 }

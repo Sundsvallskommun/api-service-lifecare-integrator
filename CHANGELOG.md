@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-04
+
+- Read the calling system from the JWT that WSO2 passes on in `X-JWT-Assertion` instead of `Authorization`.
+
 ## 2026-12-03
 
 - Log who read or changed ProfessionalWeb reminders, decisions, prints, job stimulus and payments.

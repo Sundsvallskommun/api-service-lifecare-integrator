@@ -17,11 +17,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -43,7 +43,7 @@ class ProfessionalWebReminderResourceTest {
 		when(serviceMock.listReminders("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/reminders")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -60,7 +60,7 @@ class ProfessionalWebReminderResourceTest {
 		when(serviceMock.listReminders("2281", 1)).thenReturn("[]".getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/1/reminders")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -76,7 +76,7 @@ class ProfessionalWebReminderResourceTest {
 		when(serviceMock.getReminderProposal("2281", 42)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/services/42/reminders/proposal")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -93,7 +93,7 @@ class ProfessionalWebReminderResourceTest {
 		when(serviceMock.getReminder("2281", 7)).thenReturn(LIFECARE_JSON.getBytes(UTF_8));
 
 		final var body = webTestClient.get().uri("/2281/professional-web/reminders/7")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
@@ -112,7 +112,7 @@ class ProfessionalWebReminderResourceTest {
 		final var body = webTestClient.post().uri("/2281/professional-web/reminders")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(CREATE_BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
@@ -131,7 +131,7 @@ class ProfessionalWebReminderResourceTest {
 		webTestClient.post().uri("/2281/professional-web/reminders")
 			.contentType(APPLICATION_JSON)
 			.bodyValue("{}")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
@@ -147,7 +147,7 @@ class ProfessionalWebReminderResourceTest {
 		webTestClient.put().uri("/2281/professional-web/reminders/7")
 			.contentType(APPLICATION_JSON)
 			.bodyValue(UPDATE_BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
@@ -160,7 +160,7 @@ class ProfessionalWebReminderResourceTest {
 	@Test
 	void removeReminder() {
 		webTestClient.delete().uri("/2281/professional-web/reminders/7")
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent()
@@ -176,7 +176,7 @@ class ProfessionalWebReminderResourceTest {
 			.contentType(APPLICATION_JSON)
 			.accept(APPLICATION_JSON)
 			.bodyValue(UPDATE_BODY.getBytes(UTF_8))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent();
@@ -189,7 +189,7 @@ class ProfessionalWebReminderResourceTest {
 	void removeReminderAcceptingJson() {
 		webTestClient.delete().uri("/2281/professional-web/reminders/7")
 			.accept(APPLICATION_JSON)
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isNoContent();

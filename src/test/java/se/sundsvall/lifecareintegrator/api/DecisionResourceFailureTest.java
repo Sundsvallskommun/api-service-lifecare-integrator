@@ -18,11 +18,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static se.sundsvall.lifecareintegrator.api.CallerHeaders.BEARER;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -48,7 +48,7 @@ class DecisionResourceFailureTest {
 		// Call
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(PATH).queryParam("partyId", PARTY_ID).build(Map.of("municipalityId", INVALID_MUNICIPALITY_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -72,7 +72,7 @@ class DecisionResourceFailureTest {
 		// Call
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(PATH).queryParam("partyId", INVALID_PARTY_ID).build(Map.of("municipalityId", MUNICIPALITY_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -94,7 +94,7 @@ class DecisionResourceFailureTest {
 		// Call
 		final var response = webTestClient.get()
 			.uri(builder -> builder.path(PATH).build(Map.of("municipalityId", MUNICIPALITY_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -117,7 +117,7 @@ class DecisionResourceFailureTest {
 				.queryParam("partyId", PARTY_ID)
 				.queryParam("from", "not-a-date")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -141,7 +141,7 @@ class DecisionResourceFailureTest {
 				.queryParam("source", "ELDERLY_CARE")
 				.queryParam("law", "SOL")
 				.build(Map.of("municipalityId", INVALID_MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -169,7 +169,7 @@ class DecisionResourceFailureTest {
 				.queryParam("source", "ELDERLY_CARE")
 				.queryParam("law", "SOL")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -194,7 +194,7 @@ class DecisionResourceFailureTest {
 				.queryParam("source", "ELDERLY_CARE")
 				.queryParam("law", "SOL")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -216,7 +216,7 @@ class DecisionResourceFailureTest {
 			.uri(builder -> builder.path(BY_ID_PATH)
 				.queryParam("partyId", PARTY_ID)
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -239,7 +239,7 @@ class DecisionResourceFailureTest {
 				.queryParam("partyId", PARTY_ID)
 				.queryParam("source", "UNKNOWN_CARE")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -265,7 +265,7 @@ class DecisionResourceFailureTest {
 				.queryParam("source", "ELDERLY_CARE")
 				.queryParam("law", "HSL")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", DECISION_ID)))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()
@@ -291,7 +291,7 @@ class DecisionResourceFailureTest {
 				.queryParam("source", "ELDERLY_CARE")
 				.queryParam("law", "SOL")
 				.build(Map.of("municipalityId", MUNICIPALITY_ID, "decisionId", "not-a-number")))
-			.header(AUTHORIZATION, BEARER)
+			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isBadRequest()

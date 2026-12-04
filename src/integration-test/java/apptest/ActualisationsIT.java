@@ -12,7 +12,6 @@ import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
 
-import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
@@ -20,12 +19,13 @@ import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @WireMockAppTestSuite(files = "classpath:/ActualisationsIT/", classes = Application.class)
 class ActualisationsIT extends AbstractAppTest {
 
 	// A JWT whose payload is {"sub":"it-client"}
-	private static final String BEARER = "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
+	private static final String JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJpdC1jbGllbnQifQ.signature";
 	private static final String X_SENT_BY = "X-Sent-By";
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
@@ -36,7 +36,7 @@ class ActualisationsIT extends AbstractAppTest {
 	@Test
 	void test01_getActualisations() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/actualisations?partyId=" + PARTY_ID + "&from=2025-01-01&to=2026-12-31")
 			.withHttpMethod(GET)
@@ -48,7 +48,7 @@ class ActualisationsIT extends AbstractAppTest {
 	@Test
 	void test02_getActualisationProposal() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/actualisations/proposal?partyId=" + PARTY_ID)
 			.withHttpMethod(GET)
@@ -60,7 +60,7 @@ class ActualisationsIT extends AbstractAppTest {
 	@Test
 	void test03_createActualisation() {
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/actualisations")
 			.withHttpMethod(POST)
@@ -91,7 +91,7 @@ class ActualisationsIT extends AbstractAppTest {
 		body.add("file", filePart);
 
 		setupCall()
-			.withHeader(AUTHORIZATION, BEARER)
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
 			.withServicePath("/2281/actualisations/98765/attachments")
 			.withHttpMethod(POST)
