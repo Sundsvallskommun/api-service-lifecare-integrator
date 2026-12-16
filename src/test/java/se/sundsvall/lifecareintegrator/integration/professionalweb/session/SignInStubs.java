@@ -69,6 +69,21 @@ public final class SignInStubs {
 			""".formatted(codeSubmitState);
 	}
 
+	/** Lifecare's own TSS login: an ASP.NET page that signs in only when the button's name is posted with the form. */
+	public static String tssPage() {
+		return """
+			<form method="post" action="./AuthenticateTss.aspx?idpmethod=TSS&amp;state=s1" id="aspnetForm">
+			  <input type="hidden" name="__VIEWSTATE" value="v+/=">
+			  <input name="ctl00$MainContentPlaceHolder$UserNameTextBox" type="text">
+			  <input name="ctl00$MainContentPlaceHolder$PasswordTextBox" type="password">
+			  <select name="ctl00$MainContentPlaceHolder$DropDownListLoginType">
+			    <option value="TSS">TSS-användare</option>
+			  </select>
+			  <input type="submit" name="ctl00$MainContentPlaceHolder$btnLogin" value="Logga in">
+			</form>
+			""";
+	}
+
 	public static ProfessionalWebProperties properties(final WireMockServer wireMock, final String username, final String password, final String sessionCookie) {
 		return new ProfessionalWebProperties(wireMock.baseUrl() + "/", "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
 			username, password, SESSION_TTL, 1, 5, sessionCookie, false, null);

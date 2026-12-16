@@ -20,7 +20,7 @@ public class ProfessionalWebCookies {
 
 	/**
 	 * Proves a signed-in session, unlike {@code ASP.NET_SessionId}, which anybody who loads a page gets. It is issued at
-	 * the end of the SAML round trip and echoed in the {@code X-LEGACY-TOKEN} header on a write.
+	 * the end of the sign-in and echoed in the {@code X-LEGACY-TOKEN} header on a write.
 	 */
 	public static final String SIGNED_IN_COOKIE = "LEGACY-TOKEN";
 

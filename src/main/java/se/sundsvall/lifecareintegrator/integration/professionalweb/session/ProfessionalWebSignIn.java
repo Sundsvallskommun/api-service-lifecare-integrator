@@ -15,8 +15,9 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebCookies.SIGNED_IN_COOKIE;
 
 /**
- * Signs in as the integration account by walking a browser's flow through MobilityGuard: credentials, a one-time code
- * when two-factor sign-in is enabled, and the SAML assertion back to Lifecare. Throws on a page it cannot answer.
+ * Signs in as the integration account by walking a browser's flow, through MobilityGuard or Lifecare's own TSS login:
+ * credentials, a one-time code when two-factor sign-in is enabled, and for MobilityGuard the SAML assertion back to
+ * Lifecare. Throws on a page it cannot answer.
  */
 @Component
 public class ProfessionalWebSignIn {

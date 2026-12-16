@@ -145,7 +145,7 @@ the decision read.
 | `url`                                                                                       |                                               | Lifecare host without a module path. Unset turns the integration off, and every ProfessionalWeb call answers 502.              |
 | `domain`                                                                                    |                                               | Lifecare domain, such as `SundsvallVoO_PLUS`.                                                                                  |
 | `actor`                                                                                     | `Actor_Professional`                          | Lifecare actor.                                                                                                                |
-| `idp-method`                                                                                | `saml`                                        | Identity provider method.                                                                                                      |
+| `idp-method`                                                                                | `saml`                                        | Identity provider method, `saml` or `TSS`.                                                                                     |
 | `federation-profile`                                                                        |                                               | Federation profile, such as `Sundsvall_Intra`.                                                                                 |
 | `username`, `password`                                                                      |                                               | The integration account. Secrets.                                                                                              |
 | `two-factor-enabled`                                                                        | `false`                                       | Answer MobilityGuard's one-time code step with a code computed from `totp-secret`.                                             |
@@ -158,7 +158,8 @@ the decision read.
 | `print.decision-template-id`, `print.calculation-template-id`, `print.document-template-id` | the templates api-service-caremanagement uses | The Lifecare print templates the `pdf` resources render with. Lifecare refuses a document template the document's owner lacks. |
 
 `domain`, `actor`, `idp-method` and `federation-profile` are what Lifecare's identity portal reads off the entry URL
-on a browser's first visit. The service signs in with `username` and `password` through MobilityGuard. When
+and cookies on a browser's first visit. The service signs in with `username` and `password`, through MobilityGuard when
+`idp-method` is `saml` and on Lifecare's own login page when it is `TSS`. When
 `two-factor-enabled` is on and MobilityGuard asks for a one-time code, the service answers with a code computed from
 `totp-secret`. Where MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
 in. It is a live credential, and it has to be replaced when Lifecare stops accepting it.
