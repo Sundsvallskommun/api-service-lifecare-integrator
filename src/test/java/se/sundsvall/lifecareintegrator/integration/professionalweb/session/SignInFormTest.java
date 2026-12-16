@@ -82,6 +82,35 @@ class SignInFormTest {
 	}
 
 	@Test
+	void tssLoginCarriesTheLoginTypeAndTheButton() {
+		final var form = SignInForm.extract(SignInStubs.tssPage(), PAGE).orElseThrow();
+
+		assertThat(form.isSignIn()).isTrue();
+		assertThat(form.action()).isEqualTo("https://idp.example/samlv2/idp/AuthenticateTss.aspx?idpmethod=TSS&state=s1");
+		assertThat(form.usernameField()).isEqualTo("ctl00$MainContentPlaceHolder$UserNameTextBox");
+		assertThat(form.passwordField()).isEqualTo("ctl00$MainContentPlaceHolder$PasswordTextBox");
+		assertThat(form.fields())
+			.containsEntry("__VIEWSTATE", "v+/=")
+			.containsEntry("ctl00$MainContentPlaceHolder$DropDownListLoginType", "TSS")
+			.containsEntry("ctl00$MainContentPlaceHolder$btnLogin", "Logga in");
+	}
+
+	@Test
+	void selectCarriesTheChosenOption() {
+		final var html = """
+			<form action="/login">
+			  <select name="type"><option value="A">A</option><option value="B" selected>B</option></select>
+			  <select name="empty"></select>
+			  <input type="text" name="user"><input type="password" name="p">
+			</form>
+			""";
+
+		final var form = SignInForm.extract(html, PAGE).orElseThrow();
+
+		assertThat(form.fields()).containsEntry("type", "B").doesNotContainKey("empty");
+	}
+
+	@Test
 	void samlPostBackCarriesTheTextarea() {
 		final var html = """
 			<form method="post" action="https://lifecare.example/IdentityPortalWeb/acs">

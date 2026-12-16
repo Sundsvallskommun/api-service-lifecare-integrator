@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-16
+
+- Fix ProfessionalWeb sign-in on Lifecare's own TSS login page, used when `integration.lifecare-professionalweb.idp-method` is `TSS`.
+
 ## 2026-12-04
 
 - Read the calling system from the JWT that WSO2 passes on in `X-JWT-Assertion` instead of `Authorization`.

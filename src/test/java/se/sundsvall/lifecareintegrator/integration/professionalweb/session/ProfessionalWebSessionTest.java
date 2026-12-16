@@ -76,7 +76,7 @@ class ProfessionalWebSessionTest {
 	void theConfiguredValuesAreSentOnEveryCall() {
 		final var seeded = seededSession("LEGACY-TOKEN=seeded; metadomain=Pasted", Clock.systemUTC());
 
-		assertThat(seeded.prepare().get("Cookie")).contains("metadomain=Domain").doesNotContain("Pasted");
+		assertThat(seeded.prepare().get("Cookie")).contains("metadomain=Domain", "idpmethod=saml").doesNotContain("Pasted");
 
 		seeded.absorbSetCookies(List.of("metadomain=; Max-Age=0"));
 

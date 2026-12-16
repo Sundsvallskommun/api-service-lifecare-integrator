@@ -10,9 +10,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
@@ -25,6 +27,7 @@ import static se.sundsvall.lifecareintegrator.integration.professionalweb.sessio
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.properties;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.stubSignIn;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.totpPage;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.tssPage;
 
 class ProfessionalWebSignInTest {
 
@@ -86,6 +89,38 @@ class ProfessionalWebSignInTest {
 	}
 
 	@Test
+	void idpMethodTssSignsInOnTheTssPage() {
+		final var cookies = cookies();
+		wireMock.stubFor(get(urlPathEqualTo("/WE.Flow.Html")).atPriority(1).withQueryParam("IDPMethod", equalTo("TSS"))
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/idp/AuthenticateTss.aspx")));
+		wireMock.stubFor(get(urlPathEqualTo("/idp/AuthenticateTss.aspx")).willReturn(ok(tssPage())));
+		wireMock.stubFor(post(urlPathEqualTo("/idp/AuthenticateTss.aspx")).willReturn(ok(tssPage())));
+		wireMock.stubFor(post(urlPathEqualTo("/idp/AuthenticateTss.aspx")).atPriority(1)
+			.withRequestBody(containing("UserNameTextBox=user"))
+			.withRequestBody(containing("PasswordTextBox=pw"))
+			.withRequestBody(containing("DropDownListLoginType=TSS"))
+			.withRequestBody(containing("btnLogin=Logga+in"))
+			.willReturn(aResponse().withStatus(302).withHeader("Location", "/WE.Flow.Html/").withHeader("Set-Cookie", "LEGACY-TOKEN=tok; path=/; secure")));
+
+		signInWith("TSS").signIn(cookies);
+
+		assertThat(cookies.has(ProfessionalWebCookies.SIGNED_IN_COOKIE)).isTrue();
+		wireMock.verify(1, postRequestedFor(urlPathEqualTo("/idp/AuthenticateTss.aspx")));
+		wireMock.verify(0, postRequestedFor(urlPathEqualTo("/idp/login/post")));
+	}
+
+	@Test
+	void idpMethodSamlSignsInThroughMobilityGuard() {
+		final var cookies = cookies();
+
+		signInWith("saml").signIn(cookies);
+
+		assertThat(cookies.has(ProfessionalWebCookies.SIGNED_IN_COOKIE)).isTrue();
+		wireMock.verify(1, getRequestedFor(urlPathEqualTo("/WE.Flow.Html")).withQueryParam("IDPMethod", equalTo("saml")));
+		wireMock.verify(1, postRequestedFor(urlPathEqualTo("/idp/login/post")));
+	}
+
+	@Test
 	void signsInWithAOneTimeCode() {
 		stubTotpSignIn();
 		final var cookies = cookies();
@@ -142,6 +177,13 @@ class ProfessionalWebSignInTest {
 		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), base.idpMethod(), base.federationProfile(),
 			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, twoFactorEnabled, totpSecret);
 		return new ProfessionalWebSignIn(properties, http(), Clock.fixed(Instant.ofEpochSecond(59), ZoneOffset.UTC));
+	}
+
+	private ProfessionalWebSignIn signInWith(final String idpMethod) {
+		final var base = properties(wireMock, "user", "pw", null);
+		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), idpMethod, base.federationProfile(),
+			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, false, null);
+		return new ProfessionalWebSignIn(properties, http(), Clock.systemUTC());
 	}
 
 	private static ProfessionalWebCookies cookies() {

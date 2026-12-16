@@ -84,6 +84,11 @@ public record SignInForm(String action, Map<String, String> fields, String passw
 				firstTextField = firstText(firstTextField, name, type);
 			}
 		}
+		for (final var select : form.select("select[name]")) {
+			Optional.ofNullable(select.selectFirst("option[selected]"))
+				.or(() -> Optional.ofNullable(select.selectFirst("option")))
+				.ifPresent(option -> fields.put(select.attr("name"), option.val()));
+		}
 		// The identity provider hands the SAML response back in textareas, not inputs.
 		for (final var textarea : form.select("textarea[name]")) {
 			fields.put(textarea.attr("name"), textarea.wholeText().trim());
@@ -100,6 +105,9 @@ public record SignInForm(String action, Map<String, String> fields, String passw
 		if (passwordField == null) {
 			return new SignInForm(action, fields, null, null, null);
 		}
+		// An ASP.NET login page signs in only when the button's name comes with the form
+		Optional.ofNullable(form.selectFirst("input[type=submit][name]"))
+			.ifPresent(button -> fields.put(button.attr("name"), button.val()));
 		return new SignInForm(action, fields, passwordField, Optional.ofNullable(hintedUsernameField).orElse(firstTextField), null);
 	}
 
