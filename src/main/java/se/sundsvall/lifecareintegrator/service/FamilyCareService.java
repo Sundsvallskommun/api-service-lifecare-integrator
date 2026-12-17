@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
@@ -35,6 +36,7 @@ import se.sundsvall.lifecareintegrator.service.mapper.RequestMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
 import static java.util.Collections.emptyList;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
@@ -49,6 +51,8 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CA
 @Service
 public class FamilyCareService {
 
+	static final String PERSON_NOT_FOUND = "No person found for partyId '%s'";
+
 	private final PartyIntegration partyIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
 	private final AccessLogService accessLogService;
@@ -61,10 +65,10 @@ public class FamilyCareService {
 
 	public Person getPerson(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
-		final var person = PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
-		if (person != null) {
-			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
-		}
+		final var person = familyCareIntegration.getPerson(personNumber)
+			.map(PersonMapper::toPerson)
+			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, PERSON_NOT_FOUND.formatted(partyId)));
+		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
 		return person;
 	}
 

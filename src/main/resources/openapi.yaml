@@ -5309,7 +5309,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Person"
         "404":
-          description: Not found
+          description: "Lifecare holds no such person, with a detail starting 'No\
+            \ person found for partyId', or Party cannot resolve the partyId, with\
+            \ a detail starting 'No person number found for partyId'"
           content:
             application/problem+json:
               schema:

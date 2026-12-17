@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-17
+
+- Answer 404 with the detail `No person found for partyId '…'` again when Lifecare holds no such person.
+
 ## 2026-12-16
 
 - Fix ProfessionalWeb sign-in on Lifecare's own TSS login page, used when `integration.lifecare-professionalweb.idp-method` is `TSS`.

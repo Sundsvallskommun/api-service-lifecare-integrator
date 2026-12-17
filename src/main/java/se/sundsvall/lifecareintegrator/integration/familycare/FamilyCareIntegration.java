@@ -25,16 +25,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import se.sundsvall.dept44.problem.ThrowableProblem;
 
 import static java.util.Collections.emptyList;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.atUtc;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.endOfDay;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.startOfDay;
 
 /**
- * Wrapper around {@link FamilyCareClient}. Normalizes the FC quirks: the date-window reads take {@link LocalDate}
- * instead of the RFC 3339 date-times FC insists on (see {@link FamilyCareDates}), and the unified decision fetch pages
- * through all result pages.
+ * Wrapper around {@link FamilyCareClient}. Normalizes the FC quirks: a person FC answers 404 on becomes
+ * {@link Optional#empty()}, the date-window reads take {@link LocalDate} instead of the RFC 3339 date-times FC insists
+ * on (see {@link FamilyCareDates}), and the unified decision fetch pages through all result pages.
  */
 @Component
 public class FamilyCareIntegration {
@@ -52,8 +54,15 @@ public class FamilyCareIntegration {
 		this.familyCareClient = familyCareClient;
 	}
 
-	public PersonBasedPersonDTO getPerson(final String personNumber) {
-		return familyCareClient.getPerson(personNumber);
+	public Optional<PersonBasedPersonDTO> getPerson(final String personNumber) {
+		try {
+			return Optional.ofNullable(familyCareClient.getPerson(personNumber));
+		} catch (final ThrowableProblem e) {
+			if (NOT_FOUND.equals(e.getStatus())) {
+				return Optional.empty();
+			}
+			throw e;
+		}
 	}
 
 	public List<PersonBasedContactDTO> getContacts(final String personNumber) {

@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -50,6 +51,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
@@ -91,7 +93,7 @@ class FamilyCareServiceTest {
 	void getPerson() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
-		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(new PersonBasedPersonDTO().name("Test Person"));
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.of(new PersonBasedPersonDTO().name("Test Person")));
 
 		// Act
 		final var result = familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID);
@@ -104,11 +106,17 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
-	void getPersonLifecareDoesNotKnowLogsNothing() {
+	void getPersonLifecareDoesNotKnowIsNotFoundAndLogsNothing() {
+		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.empty());
 
-		assertThat(familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isNull();
-
+		// Act and verify
+		assertThatThrownBy(() -> familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("No person found for partyId '" + PARTY_ID + "'");
+			});
 		verifyNoInteractions(accessLogServiceMock);
 	}
 

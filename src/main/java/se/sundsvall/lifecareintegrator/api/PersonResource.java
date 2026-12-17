@@ -49,7 +49,9 @@ class PersonResource {
 	@GetMapping(path = "/person", produces = APPLICATION_JSON_VALUE)
 	@Operation(description = "Get person master data for a person.", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+		@ApiResponse(responseCode = "404",
+			description = "Lifecare holds no such person, with a detail starting 'No person found for partyId', or Party cannot resolve the partyId, with a detail starting 'No person number found for partyId'",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 		@ApiResponse(responseCode = "503",
 			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))

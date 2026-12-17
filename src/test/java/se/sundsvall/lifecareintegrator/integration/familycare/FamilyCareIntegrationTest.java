@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,21 +51,35 @@ class FamilyCareIntegrationTest {
 		final var result = familyCareIntegration.getPerson(PERSON_NUMBER);
 
 		// Verify
-		assertThat(result).isSameAs(person);
+		assertThat(result).containsSame(person);
 		verify(familyCareClientMock).getPerson(PERSON_NUMBER);
 		verifyNoMoreInteractions(familyCareClientMock);
 	}
 
 	@Test
-	void getPersonNotFoundIsPassedOn() {
+	void getPersonNotFoundIsEmpty() {
 		// Mock
 		when(familyCareClientMock.getPerson(PERSON_NUMBER)).thenThrow(new ClientProblem(NOT_FOUND, "Not Found"));
+
+		// Act and verify
+		assertThat(familyCareIntegration.getPerson(PERSON_NUMBER)).isEmpty();
+	}
+
+	@Test
+	void getPersonWithoutBodyIsEmpty() {
+		assertThat(familyCareIntegration.getPerson(PERSON_NUMBER)).isEmpty();
+	}
+
+	@Test
+	void getPersonOtherFailureIsPassedOn() {
+		// Mock
+		when(familyCareClientMock.getPerson(PERSON_NUMBER)).thenThrow(new ClientProblem(BAD_REQUEST, "Bad Request"));
 
 		// Act
 		final var exception = assertThrows(ClientProblem.class, () -> familyCareIntegration.getPerson(PERSON_NUMBER));
 
 		// Verify
-		assertThat(exception.getStatus()).isEqualTo(NOT_FOUND);
+		assertThat(exception.getStatus()).isEqualTo(BAD_REQUEST);
 	}
 
 	@Test
