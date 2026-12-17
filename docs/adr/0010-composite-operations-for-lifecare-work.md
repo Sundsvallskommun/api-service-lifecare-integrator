@@ -24,8 +24,7 @@ creates it and then reads it back, places the persons, marks job stimulus and sa
 
 pw-drakel creates the actualisation in the same way as caremanagement. Its mapper is a port of caremanagement's, with
 the same five catalogue names in its own configuration. The two differ on details: what happens when a name is
-missing, which time zone gives the intake date, and how a retried create is kept from making a second actualisation.
-FamilyCare cannot delete an actualisation, so a duplicate stays.
+missing, and which time zone gives the intake date.
 
 What this costs:
 
@@ -33,8 +32,6 @@ What this costs:
   `susPersonId`, `isFinalized`, `documentType_Name` and more). A Lifecare release that renames a field fails in
   caremanagement in production, not in this service's tests.
 - The same Lifecare knowledge is written twice, and the copies drift.
-- Each client keeps a retried create from making a second actualisation in its own way, and pw-drakel's way leaves a
-  gap.
 - A recalculation travels client → gateway → this service → Lifecare up to twelve times.
 
 ## Decision
@@ -50,7 +47,6 @@ The service offers operations: one call that gets one thing done in Lifecare. Th
 | Lifecare's quirks: placeholders, fields to blank, save-then-finalize          | Values from its own domain: amounts, dates, persons, texts         |
 | Turning catalogue names into Lifecare ids, and refusing a name Lifecare lacks | Which catalogue names to use                                       |
 | Checks that only Lifecare's answer can make: saldo, household, finalized      | Rules of the client's own process: thresholds, errand state, roles |
-| Recognising a retry of the same operation under the same `X-Reference`        | Sending the same `X-Reference` on a retry                          |
 
 Rules for every operation:
 
@@ -58,22 +54,19 @@ Rules for every operation:
 2. A refusal is 422 with a detail of the service's own that the OpenAPI contract describes, as
    [0009](0009-own-detail-for-a-missing-person.md) does for a missing person. Lifecare's wording never becomes the
    contract.
-3. A create records its intent in the service's database before the first Lifecare write, keyed by municipality,
-   `X-Reference` and operation. A retry with the same key adopts what the first attempt created, or answers 409 when
-   it cannot tell. The access log cannot do this alone, since it writes a row only after Lifecare has answered with
-   an id.
-4. No guard against two writes running at the same time for the same object, such as two payments on one service.
-   That protection belongs in Lifecare. The service does not add a lock or a duplicate check of its own.
-5. The access log records each object as the 1:1 resources do now.
-6. The 1:1 resources stay until no client calls them. Each one a client stops using goes into `docs/todo/` for
+3. No guards against unlikely cases, such as two payments on one service at the same time, or a create Lifecare saved
+   whose answer was lost and which the client then retries. Such protection belongs in Lifecare. The service adds no
+   lock, duplicate check or retry detection, and handles a case like this if it turns up in practice.
+4. The access log records each object as the 1:1 resources do now.
+5. The 1:1 resources stay until no client calls them. Each one a client stops using goes into `docs/todo/` for
    removal.
 
 The first operations, in this order:
 
 1. **Create an actualisation**, `POST /{municipalityId}/actualisations/intake`. Input is the partyId, the date, the
    catalogue names, whether to link an existing case, and whether to resolve the caseworker. The service reads the
-   open services, the users and the proposal, then creates or adopts. Output is the actualisation id, `CREATED` or
-   `ADOPTED`, the linked service id and the caseworker. The PDFs stay on the attachments resource, since an upload can
+   open services, the users and the proposal, then creates. Output is the actualisation id, the linked service id and
+   the caseworker. The PDFs stay on the attachments resource, since an upload can
    take 40 seconds and is never retried. This is first because it removes the copy in pw-drakel.
 2. **Save a normberäkning**, as one create and one change operation under `/professional-web`. The input is the
    client's draft or row changes and a `finalize` flag. The service runs place-persons, amount, shared-cost and
@@ -88,13 +81,12 @@ is fixed in caremanagement by reading once.
 
 - caremanagement and pw-drakel lose most of their Lifecare code. A Lifecare change that breaks an operation fails this
   service's tests.
-- One implementation of the actualisation, and one place that keeps a retry from creating a second one.
-- The service gets state of its own besides the access log: an intent table for creates. It needs a Flyway migration
-  and tests for the retry paths.
-- caremanagement's duplicate check on payments has no counterpart here. Two registrations at once on one service give
-  two payments unless Lifecare refuses the second.
+- One implementation of the actualisation instead of two.
+- The service gets no state of its own besides the access log, and no migration.
+- caremanagement's duplicate check on payments and its adoption of an earlier actualisation attempt have no
+  counterpart here. Both cases are left to Lifecare.
 - An operation makes up to a dozen Lifecare calls in one request, each with the 90-second read timeout. A client's
-  timeout must be longer than the slowest operation, or the client retries an operation that is still running.
+  timeout must be longer than the slowest operation.
 - The operations are shaped by financial assistance today. Keeping the catalogue names and amounts as input, and no
   financial assistance rule inside the service, is what lets elderly care use them later.
 - Until the clients have moved, both the 1:1 resources and the operations exist and need to be kept in step.
