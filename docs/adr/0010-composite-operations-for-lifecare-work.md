@@ -33,10 +33,14 @@ What this costs:
   `susPersonId`, `isFinalized`, `documentType_Name` and more). A Lifecare release that renames a field fails in
   caremanagement in production, not in this service's tests.
 - The same Lifecare knowledge is written twice, and the copies drift.
-- Every client builds its own guard against duplicates, and none of them can be complete from the outside.
+- Each client keeps a retried create from making a second actualisation in its own way, and pw-drakel's way leaves a
+  gap.
 - A recalculation travels client → gateway → this service → Lifecare up to twelve times.
 
 ## Decision
+
+The service is the only way from our services into Lifecare. Several parts of the municipality use Lifecare, and
+several apps will work against different namespaces in it. None of them knows a Lifecare id before the object exists.
 
 The service offers operations: one call that gets one thing done in Lifecare. The split is:
 
@@ -58,8 +62,10 @@ Rules for every operation:
    `X-Reference` and operation. A retry with the same key adopts what the first attempt created, or answers 409 when
    it cannot tell. The access log cannot do this alone, since it writes a row only after Lifecare has answered with
    an id.
-4. The access log records each object as the 1:1 resources do now.
-5. The 1:1 resources stay until no client calls them. Each one a client stops using goes into `docs/todo/` for
+4. No guard against two writes running at the same time for the same object, such as two payments on one service.
+   That protection belongs in Lifecare. The service does not add a lock or a duplicate check of its own.
+5. The access log records each object as the 1:1 resources do now.
+6. The 1:1 resources stay until no client calls them. Each one a client stops using goes into `docs/todo/` for
    removal.
 
 The first operations, in this order:
@@ -72,8 +78,7 @@ The first operations, in this order:
 2. **Save a normberäkning**, as one create and one change operation under `/professional-web`. The input is the
    client's draft or row changes and a `finalize` flag. The service runs place-persons, amount, shared-cost and
    job-stimuli and saves, twice when the calculation is new and final.
-3. **Register a payment**. The service validates against the payment proposal, checks the household and looks for
-   a duplicate among the latest payments under a lock per service, then creates.
+3. **Register a payment**. The service validates against the payment proposal, checks the household, then creates.
 4. **Save a decision**, create or update with the proposal's values filled in.
 
 Not part of this: the prepare run in caremanagement reads the same two FamilyCare resources 17 times in one run. That
@@ -84,17 +89,15 @@ is fixed in caremanagement by reading once.
 - caremanagement and pw-drakel lose most of their Lifecare code. A Lifecare change that breaks an operation fails this
   service's tests.
 - One implementation of the actualisation, and one place that keeps a retry from creating a second one.
-- The service gets state of its own besides the access log: an intent table and a lock for payments. It needs a
-  Flyway migration and tests for the retry paths.
+- The service gets state of its own besides the access log: an intent table for creates. It needs a Flyway migration
+  and tests for the retry paths.
+- caremanagement's duplicate check on payments has no counterpart here. Two registrations at once on one service give
+  two payments unless Lifecare refuses the second.
 - An operation makes up to a dozen Lifecare calls in one request, each with the 90-second read timeout. A client's
   timeout must be longer than the slowest operation, or the client retries an operation that is still running.
 - The operations are shaped by financial assistance today. Keeping the catalogue names and amounts as input, and no
   financial assistance rule inside the service, is what lets elderly care use them later.
 - Until the clients have moved, both the 1:1 resources and the operations exist and need to be kept in step.
-
-Open before this is accepted:
-
-- Whether the catalogue names belong in the request or in this service's configuration per client.
-- Whether the payment lock is a database row lock or ShedLock, and whether it must hold across instances.
-- The order in which caremanagement moves, given that its process steps are moving to pw-drakel at the same time.
+- Which calling account may use which namespace and catalogue is not decided here. Access by WSO2 account is later
+  work.
 
