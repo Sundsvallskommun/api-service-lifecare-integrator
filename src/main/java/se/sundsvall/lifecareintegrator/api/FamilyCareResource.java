@@ -116,7 +116,12 @@ class FamilyCareResource {
 	@PatchMapping(path = "/norm-calculations/{calculationId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Change a normberäkning",
 		description = "Makes at most one change, has Lifecare place the members and count the amounts, shared costs and jobbstimulans again, and saves it. Without a change the calculation is counted and saved again. With finalize it is saved as final, after which Lifecare allows no change. A removed row goes to 0, which Lifecare drops",
-		responses = @ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true))
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the change, the calculation is saved as final, the catalogue has no active type, norm or norm row the change names, the income type is already on the calculation, or an own household size is asked for without a size",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<NormCalculation> changeNormCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The calculation's id in Lifecare", example = "54321") @Positive @PathVariable final Long calculationId,

@@ -82,6 +82,7 @@ final class CalculationRowChanges {
 	private static final String EXPENSE_CODE = "expenseCode";
 	private static final String NOTE = "note";
 	private static final String TEXT = "text";
+	private static final String IS_ACTIVE = "isActive";
 
 	private CalculationRowChanges() {}
 
@@ -129,7 +130,7 @@ final class CalculationRowChanges {
 	/** Adds an income of a type from Lifecare's catalogue, by name. A type already on the calculation is refused. */
 	private static ObjectNode addIncome(final ObjectNode calculation, final JsonNode types, final NormCalculationIncomeChange change) {
 		final var type = elements(types).stream()
-			.filter(candidate -> sameName(text(candidate, TEXT), change.getTypeName()))
+			.filter(candidate -> truthy(candidate, IS_ACTIVE) && sameName(text(candidate, TEXT), change.getTypeName()))
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_INCOME_TYPE.formatted(change.getTypeName())));
 		final var code = type.path("id");
@@ -217,7 +218,7 @@ final class CalculationRowChanges {
 			list = EXPENSES;
 		}
 		final var type = elements(types).stream()
-			.filter(candidate -> change.getTypeId() != null && hasNumber(candidate, "id", change.getTypeId()))
+			.filter(candidate -> truthy(candidate, IS_ACTIVE) && change.getTypeId() != null && hasNumber(candidate, "id", change.getTypeId()))
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_EXPENSE_TYPE.formatted(change.getTypeId())));
 		final var approved = Optional.ofNullable(change.getApprovedAmount()).or(() -> Optional.ofNullable(change.getAppliedAmount())).orElse(BigDecimal.ZERO);

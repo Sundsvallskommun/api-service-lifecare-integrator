@@ -97,7 +97,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   - `CalculationBodyBuilder` builds the Create and Update bodies field for field as the web app does: its Knockout
     subscription fields, `deviationDays` as a string, the fields it leaves out, and the PascalCase fields at the end.
   - The proposal's own rows are reset to 0, and rows of the same type are added together with their notes joined. A
-    note longer than 80 characters makes Lifecare refuse the calculation, so notes are cut to 80.
+    note longer than 80 characters makes Lifecare refuse the calculation, so notes are cut to 80. A change refuses a
+    longer note with 400.
   - Members are matched to the proposal's on the last ten letters and digits of the personnummer.
   - A member's days come from the latest earlier calculation on the service when they fit the new period, unless the
     request gives them.

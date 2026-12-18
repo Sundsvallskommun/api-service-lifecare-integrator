@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -145,6 +146,7 @@ public class NormCalculationService {
 		if (truthy(before, "isFinalized")) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, FINALIZED);
 		}
+		final var partyIds = partyIntegration.getPartyIds(municipalityId, toPersonNumbers(before));
 		final var jobStimulus = read(integration.getJobStimulus(integer(before, "serviceId")));
 		final var types = forEdit.path(INCOME_TYPES);
 
@@ -155,15 +157,19 @@ public class NormCalculationService {
 
 		final var body = CalculationBodyBuilder.update(calculation, householdSizeOfSaved(calculation), Boolean.TRUE.equals(change.getFinalize()));
 		integration.updateCalculation(calculationId, toBytes(body));
-		final var view = readForEdit(municipalityId, calculationId);
-		accessLogService.logWrite(municipalityId, UPDATE, toNormCalculationObject(view));
+		accessLogService.logWrite(municipalityId, UPDATE, toNormCalculationObject(toNormCalculation(before, types, partyIds)));
+		final var view = toEditView(read(integration.getCalculationForEdit(calculationId)), partyIds);
 		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
 		return view;
 	}
 
 	private NormCalculation readForEdit(final String municipalityId, final long calculationId) {
 		final var forEdit = read(integration.getCalculationForEdit(calculationId));
-		return toView(municipalityId, asObject(forEdit.path(CALCULATION_FIELD)), forEdit.path(INCOME_TYPES)).withCatalogue(toCatalogue(forEdit));
+		return toEditView(forEdit, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(forEdit.path(CALCULATION_FIELD))));
+	}
+
+	private static NormCalculation toEditView(final JsonNode forEdit, final Map<String, String> partyIds) {
+		return toNormCalculation(asObject(forEdit.path(CALCULATION_FIELD)), forEdit.path(INCOME_TYPES), partyIds).withCatalogue(toCatalogue(forEdit));
 	}
 
 	private static ObjectNode applyChange(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationChange change) {

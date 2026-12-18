@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.api.model.familycare;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -30,6 +31,7 @@ public class NormCalculationExpenseChange {
 	private BigDecimal approvedAmount;
 
 	@Schema(description = "A note on the row; absent keeps the note the row has", examples = "Hyra")
+	@Size(max = 80)
 	private String note;
 
 	public static NormCalculationExpenseChange create() {

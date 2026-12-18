@@ -54,8 +54,8 @@ class CalculationRowChangesTest {
 	private static ObjectNode forEdit() {
 		return json("""
 			{"norms":[{"normId":1,"name":"Riksnorm 2026"},{"normId":6,"name":"Specnorm"}],
-			 "incomeTypes":[{"id":19,"text":"Aktivitetsstöd","isActive":true},{"id":1,"text":"Lön efter skatt","isActive":true,"isJobStimulus":true,"jobStimulusPercent":25}],
-			 "expenseTypes":[{"id":3,"text":"Boendekostnad","isActive":true},{"id":8,"text":"A-kasseavgift","isActive":true}],
+			 "incomeTypes":[{"id":5,"text":"Bostadsbidrag","isActive":false},{"id":19,"text":"Aktivitetsstöd","isActive":true},{"id":1,"text":"Lön efter skatt","isActive":true,"isJobStimulus":true,"jobStimulusPercent":25}],
+			 "expenseTypes":[{"id":3,"text":"Boendekostnad","isActive":true},{"id":8,"text":"A-kasseavgift","isActive":true},{"id":9,"text":"Fackavgift","isActive":false}],
 			 "specialExpenseTypes":[{"id":3,"text":"Glasögon","isActive":true}]}""");
 	}
 
@@ -92,6 +92,16 @@ class CalculationRowChangesTest {
 		assertThatThrownBy(() -> changeIncome(calculation(), forEdit().path("incomeTypes"), income("add").withTypeName("Okänd")))
 			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
 			.hasMessageContaining("no income type named 'Okänd'");
+	}
+
+	@Test
+	void refusesATypeLifecareNoLongerOffers() {
+		assertThatThrownBy(() -> changeIncome(calculation(), forEdit().path("incomeTypes"), income("add").withTypeName("Bostadsbidrag")))
+			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
+			.hasMessageContaining("no income type named 'Bostadsbidrag'");
+		assertThatThrownBy(() -> changeExpense(calculation(), forEdit(), expense("add").withTypeId(9)))
+			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
+			.hasMessageContaining("no expense type with id 9");
 	}
 
 	@Test

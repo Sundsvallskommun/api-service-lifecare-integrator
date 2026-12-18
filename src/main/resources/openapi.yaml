@@ -3307,6 +3307,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NormCalculation"
+        "422":
+          description: "Lifecare refused the request, or Lifecare's catalogue has\
+            \ no entry with a name the request gives"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3323,13 +3330,6 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Lifecare or Party has no such object
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
           content:
             application/problem+json:
               schema:
@@ -7268,9 +7268,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer
@@ -8343,6 +8343,8 @@ components:
           description: A note on the row; absent keeps the note the row has
           examples:
           - Hyra
+          maxLength: 80
+          minLength: 0
       required:
       - action
     NormCalculationHeaderChange:
@@ -8417,6 +8419,8 @@ components:
           description: A note on the row
           examples:
           - Lön april
+          maxLength: 80
+          minLength: 0
       required:
       - action
     NormCalculationMemberChange:

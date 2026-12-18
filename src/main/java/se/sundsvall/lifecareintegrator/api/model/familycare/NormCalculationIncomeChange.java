@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.api.model.familycare;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -39,6 +40,7 @@ public class NormCalculationIncomeChange {
 	private LocalDate coApplicantDate;
 
 	@Schema(description = "A note on the row", examples = "Lön april")
+	@Size(max = 80)
 	private String note;
 
 	public static NormCalculationIncomeChange create() {

@@ -220,7 +220,7 @@ final class NormCalculationViewMapper {
 	}
 
 	private static List<NormCalculationCatalogueEntry> toEntries(final JsonNode types) {
-		return elements(types).stream().map(type -> toEntry(type, "id", text(type, "text"))).toList();
+		return elements(types).stream().filter(type -> truthy(type, "isActive")).map(type -> toEntry(type, "id", text(type, "text"))).toList();
 	}
 
 	private static NormCalculationCatalogueEntry toEntry(final JsonNode node, final String idField, final String name) {

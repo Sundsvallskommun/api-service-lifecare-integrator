@@ -132,13 +132,13 @@ class NormCalculationViewMapperTest {
 	}
 
 	@Test
-	void listsWhatAChangeMayName() {
+	void listsWhatAChangeMayNameLeavingOutInactiveTypes() {
 		final var catalogue = toCatalogue(json("""
 			{"norms":[{"normId":6,"name":"Riksnorm 2026"}],
 			 "calculation":{"norm":{"rows":[{"rowId":1,"name":"Make/maka/sambo","monthlyAmount":3550},{"rowId":2,"name":"Ensamstående 3940.00","monthlyAmount":3940},{"rowId":3,"name":"Barn"}]}},
-			 "incomeTypes":[{"id":1,"text":"Lön efter skatt"}],
-			 "expenseTypes":[{"id":3,"text":"Boendekostnad"}],
-			 "specialExpenseTypes":[{"id":7,"text":"Tandvård"}]}"""));
+			 "incomeTypes":[{"id":1,"text":"Lön efter skatt","isActive":true},{"id":5,"text":"Bostadsbidrag","isActive":false}],
+			 "expenseTypes":[{"id":3,"text":"Boendekostnad","isActive":true},{"id":9,"text":"Fackavgift"}],
+			 "specialExpenseTypes":[{"id":7,"text":"Tandvård","isActive":true}]}"""));
 
 		assertThat(catalogue.getNorms()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName).containsExactly(tuple(6, "Riksnorm 2026"));
 		assertThat(catalogue.getNormRows()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName)

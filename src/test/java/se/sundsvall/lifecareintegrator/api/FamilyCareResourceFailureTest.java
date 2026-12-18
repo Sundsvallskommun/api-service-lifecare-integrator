@@ -116,8 +116,8 @@ class FamilyCareResourceFailureTest {
 	void changeNormCalculationWithInvalidRows() {
 		final var change = NormCalculationChange.create()
 			.withHeader(NormCalculationHeaderChange.create().withHouseholdSize(0))
-			.withIncome(NormCalculationIncomeChange.create().withAction("delete"))
-			.withExpense(NormCalculationExpenseChange.create())
+			.withIncome(NormCalculationIncomeChange.create().withAction("delete").withNote("x".repeat(81)))
+			.withExpense(NormCalculationExpenseChange.create().withNote("x".repeat(81)))
 			.withMember(NormCalculationMemberChange.create());
 
 		final var response = webTestClient.patch()
@@ -137,7 +137,9 @@ class FamilyCareResourceFailureTest {
 			.containsExactlyInAnyOrder(
 				tuple("header.householdSize", "must be greater than 0"),
 				tuple("income.action", "must be add, change or remove"),
+				tuple("income.note", "size must be between 0 and 80"),
 				tuple("expense.action", "must not be blank"),
+				tuple("expense.note", "size must be between 0 and 80"),
 				tuple("member.rowId", "must not be blank"));
 	}
 

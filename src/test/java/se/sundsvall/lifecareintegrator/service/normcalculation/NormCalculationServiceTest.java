@@ -320,6 +320,17 @@ class NormCalculationServiceTest {
 	}
 
 	@Test
+	void logsAChangeLifecareSavedEvenWhenTheAnswerCannotBeRead() {
+		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()))
+			.thenThrow(Problem.valueOf(BAD_GATEWAY, "unreadable"));
+		final var change = NormCalculationChange.create();
+
+		assertThatThrownBy(() -> change(change)).hasMessageContaining("unreadable");
+		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), any());
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
+	}
+
+	@Test
 	void recountsWithoutAChange() {
 		change(NormCalculationChange.create());
 
