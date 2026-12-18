@@ -39,6 +39,8 @@ import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
 import static java.util.Collections.emptyList;
 import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsFirst;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
@@ -109,7 +111,9 @@ public class FamilyCareService {
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, CalculationMapper.collectPersonNumbers(calculations));
 		final var previous = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber).calculations().stream()
 			.filter(calculation -> findPeriod(calculation).filter(period -> period.isBefore(before)).isPresent())
-			.max(comparing(calculation -> findPeriod(calculation).orElseThrow()));
+			.max(comparing((final Calculation calculation) -> findPeriod(calculation).orElseThrow())
+				.thenComparing(calculation -> Boolean.TRUE.equals(calculation.getFinalCalculation()))
+				.thenComparing(Calculation::getId, nullsFirst(naturalOrder())));
 		previous.ifPresent(calculation -> accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(List.of(calculation), partyId)));
 		return previous;
 	}

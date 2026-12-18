@@ -371,6 +371,24 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
+	void getPreviousCalculationTakesTheFinalThenTheHighestIdOfTheSamePeriod() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(7).fromDate("2026-04-01")._final(true),
+				new PersonBasedCalculationDTO().id(9).fromDate("2026-04-01")._final(false),
+				new PersonBasedCalculationDTO().id(8).fromDate("2026-04-01")._final(true),
+				new PersonBasedCalculationDTO().fromDate("2026-04-01"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(8));
+	}
+
+	@Test
 	void getPreviousCalculationIsEmptyWithoutAnEarlierCalculation() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);

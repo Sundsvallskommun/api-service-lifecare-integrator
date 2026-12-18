@@ -73,7 +73,7 @@ class FamilyCareResource {
 
 	@GetMapping(path = "/persons/{partyId}/calculations/previous", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a person's previous normberäkning",
-		description = "The person's calculation with the latest period before the given month, read from the 13 months before it. A calculation's period is the month of its to-date, or of its from-date when it has none",
+		description = "The person's calculation with the latest period before the given month, read from the 13 months before it. A calculation's period is the month of its to-date, or of its from-date when it has none. Of calculations with the same period, a final one goes before one in progress, then the highest id",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "204", description = "The person has no calculation before the month", content = @Content)
