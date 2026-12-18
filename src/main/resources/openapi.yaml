@@ -2509,8 +2509,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/NormCalculation"
         "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
+          description: "Lifecare refused the calculation, the catalogue has no entry\
+            \ with a name the request gives, Lifecare's household has no member the\
+            \ request names, no member is included, or an own household size is asked\
+            \ for without a size. Nothing is created"
           content:
             application/problem+json:
               schema:
@@ -3202,6 +3204,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NormCalculation"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -3218,13 +3226,6 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Lifecare or Party has no such object
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
           content:
             application/problem+json:
               schema:
@@ -3308,8 +3309,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/NormCalculation"
         "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
+          description: "Lifecare refused the change, the calculation is saved as final,\
+            \ the catalogue has no active type, norm or norm row the change names,\
+            \ the income type is already on the calculation, or an own household size\
+            \ is asked for without a size"
           content:
             application/problem+json:
               schema:
@@ -6070,6 +6073,12 @@ paths:
                 $ref: "#/components/schemas/Calculation"
         "204":
           description: The person has no calculation before the month
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -6086,13 +6095,6 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Lifecare or Party has no such object
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
           content:
             application/problem+json:
               schema:

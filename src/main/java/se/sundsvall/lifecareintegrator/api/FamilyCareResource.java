@@ -52,9 +52,6 @@ import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 @ApiResponse(responseCode = "404",
 	description = "Lifecare or Party has no such object",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-@ApiResponse(responseCode = "422",
-	description = "Lifecare refused the request, or Lifecare's catalogue has no entry with a name the request gives",
-	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -76,7 +73,10 @@ class FamilyCareResource {
 		description = "The person's calculation with the latest period before the given month, read from the 13 months before it. A calculation's period is the month of its to-date, or of its from-date when it has none. Of calculations with the same period, a final one goes before one in progress, then the highest id",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-			@ApiResponse(responseCode = "204", description = "The person has no calculation before the month", content = @Content)
+			@ApiResponse(responseCode = "204", description = "The person has no calculation before the month", content = @Content),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<Calculation> getPreviousCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
@@ -110,7 +110,12 @@ class FamilyCareResource {
 	@GetMapping(path = "/norm-calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a normberäkning with what a change may name",
 		description = "The calculation as Lifecare holds it, with the row ids a change names and the norms, norm rows and types Lifecare offers for it",
-		responses = @ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true))
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<NormCalculation> getNormCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "calculationId", description = "The calculation's id in Lifecare", example = "54321") @Positive @PathVariable final Long calculationId) {
