@@ -1,0 +1,74 @@
+package se.sundsvall.lifecareintegrator.api;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
+import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+import static org.springframework.http.ResponseEntity.created;
+import static org.springframework.web.util.UriComponentsBuilder.fromPath;
+
+@RestController
+@Validated
+@RequestMapping("/{municipalityId}/family-care")
+@Tag(name = "Family care", description = "Lifecare family care operations: the service makes the Lifecare calls an operation takes and answers in its own models")
+@ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(oneOf = {
+	Problem.class, ConstraintViolationProblem.class
+})))
+@ApiResponse(responseCode = "403",
+	description = "Lifecare does not let the integration account do this",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+@ApiResponse(responseCode = "404",
+	description = "Lifecare or Party has no such object",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+@ApiResponse(responseCode = "422",
+	description = "Lifecare refused the request, or Lifecare's catalogue has no entry with a name the request gives",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+@ApiResponse(responseCode = "502",
+	description = "Lifecare could not be reached, would not give a session or answered with an error",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+@ApiResponse(responseCode = "503",
+	description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged",
+	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+class FamilyCareResource {
+
+	private final NormCalculationService normCalculationService;
+
+	FamilyCareResource(final NormCalculationService normCalculationService) {
+		this.normCalculationService = normCalculationService;
+	}
+
+	@PostMapping(path = "/services/{serviceId}/norm-calculations", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Create a normberäkning on a service",
+		description = "Fills Lifecare's proposal from the request, carries the members' days over from the service's previous calculation, has Lifecare place the members and count the amounts, and saves it. With finalize it is saved again as final. A create is never retried: a 502 that says so means the calculation may exist",
+		responses = @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true))
+	ResponseEntity<NormCalculation> createNormCalculation(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
+		@Valid @NotNull @RequestBody final CreateNormCalculationRequest request) {
+
+		final var calculation = normCalculationService.createCalculation(municipalityId, serviceId, request);
+		return created(fromPath("/{municipalityId}/professional-web/calculations/{calculationId}").buildAndExpand(municipalityId, calculation.getCalculationId()).toUri())
+			.body(calculation);
+	}
+}

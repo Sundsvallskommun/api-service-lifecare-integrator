@@ -68,9 +68,10 @@ The first operations, in this order:
    open services, the users and the proposal, then creates. Output is the actualisation id, the linked service id and
    the caseworker. The PDFs stay on the attachments resource, since an upload can
    take 40 seconds and is never retried. This is first because it removes the copy in pw-drakel.
-2. **Save a normberäkning**, as one create and one change operation under `/professional-web`. The input is the
-   client's draft or row changes and a `finalize` flag. The service runs place-persons, amount, shared-cost and
-   job-stimuli and saves, twice when the calculation is new and final.
+2. **Save a normberäkning**, as a create operation under `/family-care`
+   ([0011](0011-resources-by-lifecare-business.md)). The input is the client's draft and a `finalize` flag. The
+   service runs place-persons, amount and job-stimuli and saves, twice when the calculation is final. Changing a saved
+   calculation is left until a client needs it.
 3. **Register a payment**. The service validates against the payment proposal, checks the household, then creates.
 4. **Save a decision**, create or update with the proposal's values filled in.
 

@@ -28,6 +28,9 @@ tags:
     \ untouched"
 - name: Person
   description: Person master data and contacts from Lifecare family care
+- name: Family care
+  description: "Lifecare family care operations: the service makes the Lifecare calls\
+    \ an operation takes and answers in its own models"
 - name: Payments
   description: Payment reads from the Lifecare family care system
 - name: Documents
@@ -2436,6 +2439,112 @@ paths:
         "502":
           description: "Lifecare could not be reached, would not give a session or\
             \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/norm-calculations:
+    post:
+      tags:
+      - Family care
+      summary: Create a normberäkning on a service
+      description: "Fills Lifecare's proposal from the request, carries the members'\
+        \ days over from the service's previous calculation, has Lifecare place the\
+        \ members and count the amounts, and saves it. With finalize it is saved again\
+        \ as final. A create is never retried: a 502 that says so means the calculation\
+        \ may exist"
+      operationId: createNormCalculation
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNormCalculationRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormCalculation"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare or Party has no such object
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the request, or Lifecare's catalogue has\
+            \ no entry with a name the request gives"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged"
           content:
             application/problem+json:
               schema:
@@ -6843,9 +6952,9 @@ components:
         type:
           type: string
           format: uri
-        detail:
-          type: string
         title:
+          type: string
+        detail:
           type: string
         status:
           type: integer
@@ -6877,6 +6986,416 @@ components:
           type: string
         message:
           type: string
+    CreateNormCalculationRequest:
+      type: object
+      description: A normberäkning to create in Lifecare from business values and
+        catalogue names. The service places the members on the norm and counts the
+        amounts.
+      properties:
+        normName:
+          type: string
+          description: "The norm's name in Lifecare's catalogue, compared trimmed\
+            \ and ignoring case. Left out, Lifecare's proposed norm is kept"
+          examples:
+          - Riksnorm
+        fromDate:
+          type: string
+          format: date
+          description: The first day of the period
+          examples:
+          - 2026-05-01
+        toDate:
+          type: string
+          format: date
+          description: The last day of the period
+          examples:
+          - 2026-05-31
+        customHouseholdSize:
+          type: boolean
+          description: Whether the household has a size of its own instead of the
+            members counted
+          examples:
+          - false
+        householdSize:
+          type: integer
+          format: int32
+          description: "The household's own size, used when customHouseholdSize is\
+            \ true"
+          examples:
+          - 3
+          exclusiveMinimum: 0
+        members:
+          type: array
+          description: "The household's members, matched on Lifecare's members by\
+            \ person"
+          items:
+            $ref: "#/components/schemas/NormCalculationMemberRequest"
+          minItems: 1
+        incomes:
+          type: array
+          description: The incomes. Rows of the same type are added together
+          items:
+            $ref: "#/components/schemas/NormCalculationIncomeRequest"
+        expenses:
+          type: array
+          description: The expenses (utgifter). Rows of the same type are added together
+          items:
+            $ref: "#/components/schemas/NormCalculationExpenseRequest"
+        specialExpenses:
+          type: array
+          description: The special expenses (levnadskostnader i övrigt). Rows of the
+            same type are added together
+          items:
+            $ref: "#/components/schemas/NormCalculationExpenseRequest"
+        finalize:
+          type: boolean
+          description: "Whether to save the calculation as final, after which Lifecare\
+            \ allows no change"
+          examples:
+          - false
+      required:
+      - fromDate
+      - members
+      - toDate
+    NormCalculationExpenseRequest:
+      type: object
+      description: An expense or special expense of a normberäkning
+      properties:
+        typeName:
+          type: string
+          description: "The expense type's name in Lifecare's catalogue, compared\
+            \ trimmed and ignoring case"
+          examples:
+          - Hyra
+          minLength: 1
+        appliedAmount:
+          type: number
+          description: "The amount applied for. Left out, the approved amount"
+          examples:
+          - 6500
+        approvedAmount:
+          type: number
+          description: The amount approved
+          examples:
+          - 6500
+        note:
+          type: string
+          description: A note on the row. Lifecare keeps the first 80 characters
+          examples:
+          - Hyresavi maj
+      required:
+      - typeName
+    NormCalculationIncomeRequest:
+      type: object
+      description: An income of a normberäkning
+      properties:
+        typeName:
+          type: string
+          description: "The income type's name in Lifecare's catalogue, compared trimmed\
+            \ and ignoring case"
+          examples:
+          - Lön efter skatt
+          minLength: 1
+        amountApplicant:
+          type: number
+          description: "The applicant's amount, before any jobbstimulans"
+          examples:
+          - 5000
+        amountCoApplicant:
+          type: number
+          description: "The co-applicant's amount, before any jobbstimulans"
+          examples:
+          - 0
+        applicantDate:
+          type: string
+          format: date
+          description: The date the applicant's amount is from
+          examples:
+          - 2026-04-25
+        coApplicantDate:
+          type: string
+          format: date
+          description: The date the co-applicant's amount is from
+          examples:
+          - 2026-04-25
+        note:
+          type: string
+          description: A note on the row. Lifecare keeps the first 80 characters
+          examples:
+          - Lönespecifikation april
+      required:
+      - typeName
+    NormCalculationMemberRequest:
+      type: object
+      description: A household member of a normberäkning to create
+      properties:
+        partyId:
+          type: string
+          description: The member's party id
+          examples:
+          - 81471222-5798-11e9-ae24-57fa13b361e1
+        applicant:
+          type: boolean
+          description: "Whether the member is the applicant, who stands for Lifecare's\
+            \ first member when no person matches it"
+          examples:
+          - true
+        included:
+          type: boolean
+          description: "Whether the member is included in the calculation. Left out,\
+            \ included"
+          examples:
+          - true
+        days:
+          type: integer
+          format: int32
+          description: "The member's days in the household when fewer than the whole\
+            \ period. Left out, the days of the previous calculation are kept when\
+            \ they fit the period"
+          examples:
+          - 15
+          exclusiveMinimum: 0
+      required:
+      - partyId
+    NormCalculation:
+      type: object
+      description: A normberäkning as Lifecare holds and counts it
+      properties:
+        calculationId:
+          type: integer
+          format: int32
+          description: The calculation's id in Lifecare
+          examples:
+          - 54321
+        serviceId:
+          type: integer
+          format: int32
+          description: The service (insats) the calculation is on
+          examples:
+          - 24
+        normName:
+          type: string
+          description: The norm's name
+          examples:
+          - Riksnorm
+        date:
+          type: string
+          format: date
+          description: The calculation date
+          examples:
+          - 2026-05-02
+        startDate:
+          type: string
+          format: date
+          description: The first day of the period
+          examples:
+          - 2026-05-01
+        endDate:
+          type: string
+          format: date
+          description: The last day of the period
+          examples:
+          - 2026-05-31
+        finalized:
+          type: boolean
+          description: Whether the calculation is saved as final
+          examples:
+          - false
+        updated:
+          type: string
+          description: "When Lifecare last saved the calculation, as Lifecare writes\
+            \ it"
+          examples:
+          - 2026-05-02T10:15:00
+        customHouseholdSize:
+          type: boolean
+          description: Whether the household has a size of its own
+          examples:
+          - false
+        householdSize:
+          type: integer
+          format: int32
+          description: The household size the shared costs are counted on
+          examples:
+          - 3
+        summary:
+          $ref: "#/components/schemas/NormCalculationSummary"
+          description: Lifecare's summary of the calculation
+        members:
+          type: array
+          description: The household's members
+          items:
+            $ref: "#/components/schemas/NormCalculationMember"
+        incomes:
+          type: array
+          description: The incomes
+          items:
+            $ref: "#/components/schemas/NormCalculationIncome"
+        expenses:
+          type: array
+          description: The expenses (utgifter)
+          items:
+            $ref: "#/components/schemas/NormCalculationExpense"
+        specialExpenses:
+          type: array
+          description: The special expenses (levnadskostnader i övrigt)
+          items:
+            $ref: "#/components/schemas/NormCalculationExpense"
+    NormCalculationExpense:
+      type: object
+      description: An expense or special expense row of a normberäkning
+      properties:
+        typeName:
+          type: string
+          description: The expense type
+          examples:
+          - Hyra
+        appliedAmount:
+          type: number
+          description: The amount applied for
+          examples:
+          - 6500
+        approvedAmount:
+          type: number
+          description: The amount approved
+          examples:
+          - 6500
+        note:
+          type: string
+          description: The row's note
+          examples:
+          - Hyresavi maj
+    NormCalculationIncome:
+      type: object
+      description: An income row of a normberäkning
+      properties:
+        typeName:
+          type: string
+          description: The income type
+          examples:
+          - Lön efter skatt
+        amountApplicant:
+          type: number
+          description: The applicant's amount as entered
+          examples:
+          - 5000
+        amountCoApplicant:
+          type: number
+          description: The co-applicant's amount as entered
+          examples:
+          - 0
+        countedApplicant:
+          type: number
+          description: The applicant's amount once jobbstimulans is taken off
+          examples:
+          - 3750
+        countedCoApplicant:
+          type: number
+          description: The co-applicant's amount once jobbstimulans is taken off
+          examples:
+          - 0
+        applicantDate:
+          type: string
+          format: date
+          description: The date the applicant's amount is from
+          examples:
+          - 2026-04-25
+        coApplicantDate:
+          type: string
+          format: date
+          description: The date the co-applicant's amount is from
+          examples:
+          - 2026-04-25
+        note:
+          type: string
+          description: The row's note
+          examples:
+          - Lönespecifikation april
+    NormCalculationMember:
+      type: object
+      description: A member of a normberäkning
+      properties:
+        partyId:
+          type: string
+          description: "The member's party id, absent when the person has none"
+          examples:
+          - 81471222-5798-11e9-ae24-57fa13b361e1
+        included:
+          type: boolean
+          description: Whether the member is included
+          examples:
+          - true
+        days:
+          type: integer
+          format: int32
+          description: "The member's days in the household, absent for the whole period"
+          examples:
+          - 15
+        normRowName:
+          type: string
+          description: The norm row the member is on
+          examples:
+          - Ensamstående
+        amount:
+          type: number
+          description: The member's amount on the norm
+          examples:
+          - 3940
+    NormCalculationSummary:
+      type: object
+      description: "Lifecare's summary of a normberäkning, every amount positive except\
+        \ the result"
+      properties:
+        income:
+          type: number
+          description: The incomes
+          examples:
+          - 5000
+        jobStimulus:
+          type: number
+          description: The incomes jobbstimulans applies to
+          examples:
+          - 5000
+        jobStimulusDeduction:
+          type: number
+          description: What jobbstimulans takes off the incomes
+          examples:
+          - 1250
+        norm:
+          type: number
+          description: The norm amount
+          examples:
+          - 3940
+        familyCost:
+          type: number
+          description: The members' own costs
+          examples:
+          - 3940
+        commonHouseholdCost:
+          type: number
+          description: The household's shared costs
+          examples:
+          - 1523
+        expenses:
+          type: number
+          description: The expenses
+          examples:
+          - 6500
+        sum:
+          type: number
+          description: Lifecare's sum
+          examples:
+          - 11963
+        specialExpenses:
+          type: number
+          description: The special expenses
+          examples:
+          - 0
+        result:
+          type: number
+          description: "The result: negative is a deficit"
+          examples:
+          - -8213
     CalculationExpenseRequest:
       type: object
       description: An expense or special expense included in a calculation

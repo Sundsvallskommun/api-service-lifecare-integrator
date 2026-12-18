@@ -1,0 +1,86 @@
+package se.sundsvall.lifecareintegrator.api;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
+import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+
+@SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
+@AutoConfigureWebTestClient
+@ActiveProfiles("junit")
+class FamilyCareResourceTest {
+
+	private static final String MUNICIPALITY_ID = "2281";
+	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
+	private static final long SERVICE_ID = 24;
+	private static final NormCalculation CALCULATION = NormCalculation.create().withCalculationId(54321).withNormName("Riksnorm 2026");
+
+	@MockitoBean
+	private NormCalculationService normCalculationServiceMock;
+
+	@Autowired
+	private WebTestClient webTestClient;
+
+	@AfterEach
+	void verifyNoMoreCalls() {
+		verifyNoMoreInteractions(normCalculationServiceMock);
+	}
+
+	@Test
+	void createNormCalculation() {
+		// Parameter values
+		final var request = CreateNormCalculationRequest.create()
+			.withNormName("Riksnorm 2026")
+			.withFromDate(LocalDate.parse("2026-09-01"))
+			.withToDate(LocalDate.parse("2026-09-30"))
+			.withMembers(List.of(NormCalculationMemberRequest.create().withPartyId(PARTY_ID).withApplicant(true)))
+			.withIncomes(List.of(NormCalculationIncomeRequest.create().withTypeName("Lön efter skatt").withAmountApplicant(BigDecimal.valueOf(5000))))
+			.withExpenses(List.of(NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(5500))))
+			.withFinalize(true);
+
+		// Mock
+		when(normCalculationServiceMock.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(CALCULATION);
+
+		// Call
+		final var result = webTestClient.post()
+			.uri(builder -> builder.path("/{municipalityId}/family-care/services/{serviceId}/norm-calculations").build(Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", SERVICE_ID)))
+			.bodyValue(request)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isCreated()
+			.expectHeader().location("/" + MUNICIPALITY_ID + "/professional-web/calculations/54321")
+			.expectBody(NormCalculation.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(CALCULATION);
+		verify(normCalculationServiceMock).createCalculation(MUNICIPALITY_ID, SERVICE_ID, request);
+	}
+}

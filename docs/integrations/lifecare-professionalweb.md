@@ -1,12 +1,13 @@
 # Lifecare ProfessionalWeb
 
-The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The answers
-are passed on as Lifecare's JSON, not interpreted. The access log reads the ids it needs out of them, see
+The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
+resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
+JSON itself. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`. See
+The api2 resources under `/professional-web/`, and `POST /family-care/services/{serviceId}/norm-calculations`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -90,5 +91,22 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   text comes from `exceptionMessage`, `ExceptionMessage`, `message` or `Message`, in that order. Without one the detail
   is a standard text.
 
+- Creating a normberäkning, in `service/normcalculation/`, sends what Lifecare's web app sends. Lifecare drops what it
+  does not recognise without an error, so the details matter:
+
+  - `CalculationBodyBuilder` builds the Create and Update bodies field for field as the web app does: its Knockout
+    subscription fields, `deviationDays` as a string, the fields it leaves out, and the PascalCase fields at the end.
+  - The proposal's own rows are reset to 0, and rows of the same type are added together with their notes joined. A
+    note longer than 80 characters makes Lifecare refuse the calculation, so notes are cut to 80.
+  - Members are matched to the proposal's on the last ten letters and digits of the personnummer.
+  - A member's days come from the latest earlier calculation on the service when they fit the new period, unless the
+    request gives them.
+  - On an income type with jobbstimulans, the entered amount is the gross and the counted amount is
+    `round(gross × (100 − percent)) / 100`. This applies only when Lifecare marks the applicant as having
+    jobbstimulans in the period.
+  - Lifecare sets final only on a saved calculation, so a final one is created and then saved again with
+    `isFinalized`. The incomes are put back to their gross first, so jobbstimulans is not taken twice.
+  - Calculation/Create is never sent again. When it fails without an answer from Lifecare, the service answers 502 and
+    says to check Lifecare first.
 - Request and response bodies are never logged.
 

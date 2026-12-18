@@ -1,0 +1,83 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Calculation/Create",
+		"queryParameters": {
+			"businessId": {
+				"equalTo": "42"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"bodyPatterns": [
+			{
+				"matchesJsonPath": "$[?(@.startDate == '2026-11-01' && @.endDate == '2026-11-30' && @.normId == 1)]"
+			},
+			{
+				"matchesJsonPath": "$.calculationPersons[?(@.personId == '19880209T050' && @.included == true && @.normRowId == 2 && @.amount == 3940)]"
+			},
+			{
+				"matchesJsonPath": "$.calculationIncomes[?(@.incomeCode == 1 && @.amountApplicant == 3750 && @.grossAmountApplicant == 5000)]"
+			},
+			{
+				"matchesJsonPath": "$.calculationExpenses[?(@.expenseCode == 3 && @.approvedAmount == 5000)]"
+			}
+		]
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"calculationId": 7,
+			"serviceId": 42,
+			"normId": 1,
+			"normText": "Riksnorm 2026",
+			"date": "2026-11-02",
+			"startDate": "2026-11-01",
+			"endDate": "2026-11-30",
+			"calculationSummary": null,
+			"calculationPersons": [
+				{
+					"personId": "19880209T050",
+					"personKey": 1,
+					"name": "Testsson, Test",
+					"normRowId": 2,
+					"normRow": "Ensamstående",
+					"amount": 3940,
+					"included": true,
+					"deviationFromDate": "",
+					"deviationToDate": "",
+					"personIdFormatted": "880209-T050"
+				}
+			],
+			"calculationIncomes": [
+				{
+					"incomeCode": 1,
+					"incomeType": "Lön efter skatt",
+					"amountApplicant": 3750,
+					"grossAmountApplicant": 5000,
+					"amountCoApplicant": 0
+				}
+			],
+			"calculationExpenses": [
+				{
+					"expenseCode": 3,
+					"expenseType": "Boendekostnad",
+					"appliedAmount": 5000,
+					"approvedAmount": 5000,
+					"note": ""
+				}
+			],
+			"calculationSpecialExpenses": [],
+			"hasCustomHouseholdSize": false,
+			"isFinalized": false,
+			"updateTimestamp": "2026-11-02",
+			"hasApplicantJobStimuli": true
+		},
+		"status": 200
+	}
+}

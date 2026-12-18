@@ -1,0 +1,99 @@
+package se.sundsvall.lifecareintegrator.api;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.problem.violations.Violation;
+import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
+import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
+import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+
+@SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
+@AutoConfigureWebTestClient
+@ActiveProfiles("junit")
+class FamilyCareResourceFailureTest {
+
+	private static final String MUNICIPALITY_ID = "2281";
+
+	@MockitoBean
+	private NormCalculationService normCalculationServiceMock;
+
+	@Autowired
+	private WebTestClient webTestClient;
+
+	@AfterEach
+	void verifyNoCalls() {
+		verifyNoInteractions(normCalculationServiceMock);
+	}
+
+	private ConstraintViolationProblem post(final String path, final Map<String, Object> variables, final Object body) {
+		return webTestClient.post()
+			.uri(builder -> builder.path(path).build(variables))
+			.bodyValue(body)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+	}
+
+	@Test
+	void createNormCalculationWithMissingRequiredFields() {
+		final var response = post("/{municipalityId}/family-care/services/{serviceId}/norm-calculations", Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", 24),
+			CreateNormCalculationRequest.create().withHouseholdSize(0));
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactlyInAnyOrder(
+				tuple("fromDate", "must not be null"),
+				tuple("toDate", "must not be null"),
+				tuple("householdSize", "must be greater than 0"),
+				tuple("members", "must not be empty"));
+	}
+
+	@Test
+	void createNormCalculationWithInvalidRows() {
+		final var request = CreateNormCalculationRequest.create()
+			.withFromDate(LocalDate.parse("2026-09-01"))
+			.withToDate(LocalDate.parse("2026-09-30"))
+			.withMembers(List.of(NormCalculationMemberRequest.create().withPartyId("not-a-uuid").withDays(0)))
+			.withIncomes(List.of(NormCalculationIncomeRequest.create().withAmountApplicant(BigDecimal.ONE)))
+			.withSpecialExpenses(List.of(NormCalculationExpenseRequest.create().withTypeName(" ")));
+
+		final var response = post("/{municipalityId}/family-care/services/{serviceId}/norm-calculations", Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", 24), request);
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactlyInAnyOrder(
+				tuple("members[0].partyId", "not a valid UUID"),
+				tuple("members[0].days", "must be greater than 0"),
+				tuple("incomes[0].typeName", "must not be blank"),
+				tuple("specialExpenses[0].typeName", "must not be blank"));
+	}
+}
