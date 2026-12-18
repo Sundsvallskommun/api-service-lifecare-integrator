@@ -112,7 +112,9 @@ class ActualisationResource {
 		description = "Create an actualisation in Lifecare family care from catalogue names. The service looks up the ids in Lifecare's proposal, links an existing case when asked, and sets the caseworker of the person's open service when it finds one",
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
-			@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "404",
+				description = "Party cannot resolve the partyId, with a detail starting 'No person number found for partyId'. Any other 404 is Lifecare's",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "503",
 				description = "An integration is refused at once while its circuit breaker is open",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),

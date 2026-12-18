@@ -27,19 +27,19 @@ public class CreateActualisationIntakeRequest {
 	@NotBlank
 	private String typeName;
 
-	@Schema(description = "The name of the reason, among the type's reasons", examples = "Ekonomiskt bistånd")
+	@Schema(description = "The name of the reason, among the type's reasons, compared trimmed and ignoring case", examples = "Ekonomiskt bistånd")
 	@NotBlank
 	private String reasonName;
 
-	@Schema(description = "The name of the from-who value, among the type's values", examples = "Den enskilde")
+	@Schema(description = "The name of the from-who value, among the type's values, compared trimmed and ignoring case", examples = "Den enskilde")
 	@NotBlank
 	private String fromWhoName;
 
-	@Schema(description = "The name of the organization", examples = "Ekonomiskt bistånd")
+	@Schema(description = "The name of the organization, compared trimmed and ignoring case", examples = "Ekonomiskt bistånd")
 	@NotBlank
 	private String organisationName;
 
-	@Schema(description = "Whether to link the person's first service, or else investigation, of a type the actualisation type accepts", examples = "true")
+	@Schema(description = "Whether to link the person's first service, or else investigation, of a type the actualisation type accepts. Absent means false", examples = "true")
 	private Boolean linkExistingCases;
 
 	public static CreateActualisationIntakeRequest create() {

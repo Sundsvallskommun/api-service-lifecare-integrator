@@ -87,8 +87,8 @@ is fixed in caremanagement by reading once.
 - The service gets no state of its own besides the access log, and no migration.
 - caremanagement's duplicate check on payments and its adoption of an earlier actualisation attempt have no
   counterpart here. Both cases are left to Lifecare.
-- An operation makes up to a dozen Lifecare calls in one request, each with its own read timeout (30 seconds by default). A client's
-  timeout must be longer than the slowest operation.
+- An operation makes up to a dozen Lifecare calls in one request, each with its own read timeout (30 seconds by
+  default). A client's timeout must be longer than the slowest operation.
 - The operations are shaped by financial assistance today. Keeping the catalogue names and amounts as input, and no
   financial assistance rule inside the service, is what lets elderly care use them later.
 - Until the clients have moved, both the 1:1 resources and the operations exist and need to be kept in step.

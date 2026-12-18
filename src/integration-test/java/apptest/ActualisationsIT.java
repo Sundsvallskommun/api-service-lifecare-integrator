@@ -39,10 +39,11 @@ class ActualisationsIT extends AbstractAppTest {
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 
-	@Autowired
-	private AccessLogRepository accessLogRepository;
 	private static final String REQUEST_FILE = "request.json";
 	private static final String RESPONSE_FILE = "response.json";
+
+	@Autowired
+	private AccessLogRepository accessLogRepository;
 
 	@Test
 	void test01_getActualisations() {

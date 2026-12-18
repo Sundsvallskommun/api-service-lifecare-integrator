@@ -3115,7 +3115,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ActualisationIntakeResponse"
         "404":
-          description: Not found
+          description: "Party cannot resolve the partyId, with a detail starting 'No\
+            \ person number found for partyId'. Any other 404 is Lifecare's"
           content:
             application/problem+json:
               schema:
@@ -8188,26 +8189,29 @@ components:
           minLength: 1
         reasonName:
           type: string
-          description: "The name of the reason, among the type's reasons"
+          description: "The name of the reason, among the type's reasons, compared\
+            \ trimmed and ignoring case"
           examples:
           - Ekonomiskt bistånd
           minLength: 1
         fromWhoName:
           type: string
-          description: "The name of the from-who value, among the type's values"
+          description: "The name of the from-who value, among the type's values, compared\
+            \ trimmed and ignoring case"
           examples:
           - Den enskilde
           minLength: 1
         organisationName:
           type: string
-          description: The name of the organization
+          description: "The name of the organization, compared trimmed and ignoring\
+            \ case"
           examples:
           - Ekonomiskt bistånd
           minLength: 1
         linkExistingCases:
           type: boolean
           description: "Whether to link the person's first service, or else investigation,\
-            \ of a type the actualisation type accepts"
+            \ of a type the actualisation type accepts. Absent means false"
           examples:
           - true
       required:
