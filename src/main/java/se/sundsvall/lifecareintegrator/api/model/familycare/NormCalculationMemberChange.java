@@ -2,6 +2,7 @@ package se.sundsvall.lifecareintegrator.api.model.familycare;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.util.Objects;
 
 @Schema(description = "A change to a member's days and norm row")
@@ -12,6 +13,7 @@ public class NormCalculationMemberChange {
 	private String rowId;
 
 	@Schema(description = "The member's days in the household, absent for the whole period", examples = "15")
+	@PositiveOrZero
 	private Integer days;
 
 	@Schema(description = "The norm row to put the member on, from the catalogue", examples = "12")

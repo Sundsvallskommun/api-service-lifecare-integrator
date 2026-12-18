@@ -7270,9 +7270,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer
@@ -8463,6 +8463,7 @@ components:
           description: "The member's days in the household, absent for the whole period"
           examples:
           - 15
+          minimum: 0
         normRowId:
           type: integer
           format: int32

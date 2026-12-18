@@ -66,6 +66,7 @@ final class CalculationRowChanges {
 
 	static final String ACTION_ADD = "add";
 	static final String ACTION_CHANGE = "change";
+	static final String ACTION_REMOVE = "remove";
 	static final String EXPENSE_PREFIX = "E";
 	static final String SPECIAL_EXPENSE_PREFIX = "S";
 	static final String NO_SUCH_ROW = "The calculation has no row '%s'. Read it again";
@@ -76,6 +77,8 @@ final class CalculationRowChanges {
 	static final String NO_NORM_ROW = "The calculation's norm has no norm row with id %s";
 	static final String NO_HOUSEHOLD_SIZE = "Give the household's own size";
 	static final String NO_ROW_ID = "Give the row to change or remove";
+	static final String NO_TYPE = "Give the type to add";
+	static final String UNKNOWN_ACTION = "Unknown action '%s'";
 
 	private static final String APPLIED_AMOUNT = "appliedAmount";
 	private static final String APPROVED_AMOUNT = "approvedAmount";
@@ -123,12 +126,16 @@ final class CalculationRowChanges {
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addIncome(calculation, types, change);
 			case ACTION_CHANGE -> withIncomeFields(calculation, change.getRowId(), change);
-			default -> withIncomeFields(calculation, change.getRowId(), NormCalculationIncomeChange.create());
+			case ACTION_REMOVE -> withIncomeFields(calculation, change.getRowId(), NormCalculationIncomeChange.create());
+			default -> throw Problem.valueOf(BAD_REQUEST, UNKNOWN_ACTION.formatted(change.getAction()));
 		};
 	}
 
 	/** Adds an income of a type from Lifecare's catalogue, by name. A type already on the calculation is refused. */
 	private static ObjectNode addIncome(final ObjectNode calculation, final JsonNode types, final NormCalculationIncomeChange change) {
+		if (!StringUtils.hasText(change.getTypeName())) {
+			throw Problem.valueOf(BAD_REQUEST, NO_TYPE);
+		}
 		final var type = elements(types).stream()
 			.filter(candidate -> truthy(candidate, IS_ACTIVE) && sameName(text(candidate, TEXT), change.getTypeName()))
 			.findFirst()
@@ -201,12 +208,16 @@ final class CalculationRowChanges {
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addExpense(calculation, forEdit, change);
 			case ACTION_CHANGE -> withExpenseFields(calculation, change.getRowId(), change);
-			default -> withExpenseFields(calculation, change.getRowId(), NormCalculationExpenseChange.create().withAppliedAmount(BigDecimal.ZERO).withApprovedAmount(BigDecimal.ZERO));
+			case ACTION_REMOVE -> withExpenseFields(calculation, change.getRowId(), NormCalculationExpenseChange.create().withAppliedAmount(BigDecimal.ZERO).withApprovedAmount(BigDecimal.ZERO));
+			default -> throw Problem.valueOf(BAD_REQUEST, UNKNOWN_ACTION.formatted(change.getAction()));
 		};
 	}
 
 	/** Adds an expense or a special expense of a type from Lifecare's catalogue, by id. */
 	private static ObjectNode addExpense(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationExpenseChange change) {
+		if (change.getTypeId() == null) {
+			throw Problem.valueOf(BAD_REQUEST, NO_TYPE);
+		}
 		final var special = Boolean.TRUE.equals(change.getSpecial());
 		final JsonNode types;
 		final String list;
@@ -218,7 +229,7 @@ final class CalculationRowChanges {
 			list = EXPENSES;
 		}
 		final var type = elements(types).stream()
-			.filter(candidate -> truthy(candidate, IS_ACTIVE) && change.getTypeId() != null && hasNumber(candidate, "id", change.getTypeId()))
+			.filter(candidate -> truthy(candidate, IS_ACTIVE) && hasNumber(candidate, "id", change.getTypeId()))
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_EXPENSE_TYPE.formatted(change.getTypeId())));
 		final var approved = Optional.ofNullable(change.getApprovedAmount()).or(() -> Optional.ofNullable(change.getAppliedAmount())).orElse(BigDecimal.ZERO);

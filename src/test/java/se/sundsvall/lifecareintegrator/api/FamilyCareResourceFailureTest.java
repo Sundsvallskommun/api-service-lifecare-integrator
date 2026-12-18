@@ -118,7 +118,7 @@ class FamilyCareResourceFailureTest {
 			.withHeader(NormCalculationHeaderChange.create().withHouseholdSize(0))
 			.withIncome(NormCalculationIncomeChange.create().withAction("delete").withNote("x".repeat(81)))
 			.withExpense(NormCalculationExpenseChange.create().withNote("x".repeat(81)))
-			.withMember(NormCalculationMemberChange.create());
+			.withMember(NormCalculationMemberChange.create().withDays(-1));
 
 		final var response = webTestClient.patch()
 			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 54321)))
@@ -140,7 +140,8 @@ class FamilyCareResourceFailureTest {
 				tuple("income.note", "size must be between 0 and 80"),
 				tuple("expense.action", "must not be blank"),
 				tuple("expense.note", "size must be between 0 and 80"),
-				tuple("member.rowId", "must not be blank"));
+				tuple("member.rowId", "must not be blank"),
+				tuple("member.days", "must be greater than or equal to 0"));
 	}
 
 	@Test

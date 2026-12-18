@@ -496,6 +496,9 @@ class NormCalculationServiceTest {
 		final var change = NormCalculationChange.create().withIncome(NormCalculationIncomeChange.create().withAction("remove").withRowId("99"));
 
 		assertThatThrownBy(() -> change(change)).hasFieldOrPropertyWithValue("status", NOT_FOUND);
+		// Refused before anything else is asked.
+		verifyNoInteractions(partyIntegrationMock);
+		verify(integrationMock, never()).getJobStimulus(anyLong());
 		verify(integrationMock, never()).updateCalculation(anyLong(), any());
 	}
 

@@ -157,11 +157,11 @@ public class NormCalculationService {
 		if (truthy(before, "isFinalized")) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, FINALIZED);
 		}
+		final var types = forEdit.path(INCOME_TYPES);
+		final var changed = applyChange(withEnteredIncomes(before.deepCopy(), types), forEdit, change);
 		final var partyIds = partyIntegration.getPartyIds(municipalityId, toPersonNumbers(before));
 		final var jobStimulus = read(integration.getJobStimulus(integer(before, "serviceId")));
-		final var types = forEdit.path(INCOME_TYPES);
 
-		final var changed = applyChange(withEnteredIncomes(before.deepCopy(), types), forEdit, change);
 		final var keepPlacements = same(changed.path(NORM_ID), before.path(NORM_ID));
 		final var counted = counting.withCountedAmounts(before, counting.placeAndMark(changed, jobStimulus, keepPlacements));
 		final var calculation = withJobStimulusIncomes(counting.withSharedCost(before, counted), types);

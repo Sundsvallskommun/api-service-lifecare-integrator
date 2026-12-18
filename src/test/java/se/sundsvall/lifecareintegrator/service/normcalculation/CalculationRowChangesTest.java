@@ -165,7 +165,21 @@ class CalculationRowChangesTest {
 			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
 			.hasMessageContaining("no expense type with id 99");
 		assertThatThrownBy(() -> changeExpense(calculation(), forEdit(), expense("add")))
-			.hasMessageContaining("no expense type with id null");
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining(CalculationRowChanges.NO_TYPE);
+	}
+
+	@Test
+	void refusesAnAddWithoutTypeAndAnUnknownAction() {
+		assertThatThrownBy(() -> changeIncome(calculation(), forEdit().path("incomeTypes"), income("add")))
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining(CalculationRowChanges.NO_TYPE);
+		assertThatThrownBy(() -> changeIncome(calculation(), forEdit().path("incomeTypes"), income("move").withRowId("1")))
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining("Unknown action 'move'");
+		assertThatThrownBy(() -> changeExpense(calculation(), forEdit(), expense("move").withRowId("E-3")))
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining("Unknown action 'move'");
 	}
 
 	@Test
