@@ -2459,7 +2459,7 @@ paths:
         \ days over from the service's previous calculation, has Lifecare place the\
         \ members and count the amounts, and saves it. With finalize it is saved again\
         \ as final. A create is never retried: a 502 that says so means the calculation\
-        \ may exist"
+        \ may exist, and a 502 with an id means it was saved under that id"
       operationId: createNormCalculation
       parameters:
       - name: municipalityId
@@ -2508,6 +2508,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NormCalculation"
+        "422":
+          description: "Lifecare refused the request, or Lifecare's catalogue has\
+            \ no entry with a name the request gives"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "400":
           description: Bad request
           content:
@@ -2524,13 +2531,6 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "404":
           description: Lifecare or Party has no such object
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
-          description: "Lifecare refused the request, or Lifecare's catalogue has\
-            \ no entry with a name the request gives"
           content:
             application/problem+json:
               schema:
@@ -7268,9 +7268,9 @@ components:
         type:
           type: string
           format: uri
-        detail:
-          type: string
         title:
+          type: string
+        detail:
           type: string
         status:
           type: integer

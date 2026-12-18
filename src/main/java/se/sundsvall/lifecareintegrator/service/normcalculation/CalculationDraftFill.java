@@ -47,6 +47,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 final class CalculationDraftFill {
 
 	static final String NO_ONE_INCLUDED = "No member of the household is included in the calculation";
+	static final String NOT_IN_HOUSEHOLD = "The household Lifecare proposes has no member with partyId: %s";
 	static final String UNKNOWN_TYPES = "Lifecare offers no norm, income or expense type named: %s";
 
 	private static final String AMOUNT_APPLICANT = "amountApplicant";
@@ -85,9 +86,17 @@ final class CalculationDraftFill {
 
 		final var calculation = base.deepCopy();
 		final var members = objects(calculation, PERSONS);
+		final var matched = new ArrayList<DraftPerson>();
 		for (var index = 0; index < members.size(); index++) {
 			final var member = members.get(index);
-			draftPersonFor(member, index, persons).ifPresent(person -> member.put(INCLUDED, isIncluded(person.member())));
+			draftPersonFor(member, index, persons, members).ifPresent(person -> {
+				matched.add(person);
+				member.put(INCLUDED, isIncluded(person.member()));
+			});
+		}
+		final var strangers = persons.stream().filter(person -> !matched.contains(person)).map(person -> person.member().getPartyId()).distinct().toList();
+		if (!strangers.isEmpty()) {
+			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NOT_IN_HOUSEHOLD.formatted(String.join(", ", strangers)));
 		}
 		if (members.stream().noneMatch(member -> truthy(member, INCLUDED))) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NO_ONE_INCLUDED);
@@ -130,7 +139,7 @@ final class CalculationDraftFill {
 		for (var index = 0; index < members.size(); index++) {
 			final var member = members.get(index);
 			if (truthy(member, INCLUDED)) {
-				draftPersonFor(member, index, persons).map(person -> person.member().getDays())
+				draftPersonFor(member, index, persons, members).map(person -> person.member().getDays())
 					.or(() -> previousDays(member, previousMembers, periodDays))
 					.ifPresent(days -> member.put(DEVIATION_DAYS, days.intValue()));
 			}
@@ -161,16 +170,23 @@ final class CalculationDraftFill {
 		return cleaned.substring(Math.max(0, cleaned.length() - 10)).toUpperCase(Locale.ROOT);
 	}
 
-	/** The request's member a Lifecare member is: by personnummer, else the applicant as Lifecare's first member. */
-	private static Optional<DraftPerson> draftPersonFor(final JsonNode member, final int index, final List<DraftPerson> persons) {
-		final var byNumber = persons.stream()
-			.filter(person -> StringUtils.hasLength(person.personalNumber()))
-			.filter(person -> identityKey(person.personalNumber()).equals(identityKey(text(member, PERSON_ID))))
-			.findFirst();
+	/**
+	 * The request's member a Lifecare member is: by personnummer, else, for Lifecare's first member, the applicant when no
+	 * member has the applicant's personnummer.
+	 */
+	private static Optional<DraftPerson> draftPersonFor(final JsonNode member, final int index, final List<DraftPerson> persons, final List<ObjectNode> members) {
+		final var byNumber = persons.stream().filter(person -> isPerson(member, person)).findFirst();
 		if (byNumber.isPresent() || index != 0) {
 			return byNumber;
 		}
-		return persons.stream().filter(person -> Boolean.TRUE.equals(person.member().getApplicant())).findFirst();
+		return persons.stream()
+			.filter(person -> Boolean.TRUE.equals(person.member().getApplicant()))
+			.filter(applicant -> members.stream().noneMatch(other -> isPerson(other, applicant)))
+			.findFirst();
+	}
+
+	private static boolean isPerson(final JsonNode member, final DraftPerson person) {
+		return StringUtils.hasLength(person.personalNumber()) && identityKey(person.personalNumber()).equals(identityKey(text(member, PERSON_ID)));
 	}
 
 	private static boolean isIncluded(final NormCalculationMemberRequest member) {

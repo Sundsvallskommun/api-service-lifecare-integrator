@@ -118,7 +118,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     the size, and the members' share is `round(amount × members / size)`. A norm with no shared row for the size
     leaves them as they were.
   - A household's own size is saved for its coming calculations too (`saveHouseholdSize`).
-  - Calculation/Create is never sent again. When Lifecare does not confirm it, the service answers 502 with Lifecare's
-    own text when there is one, and says to check Lifecare first.
+  - Calculation/Create is never sent again. When Lifecare does not confirm it, the service answers 502 and says to
+    check Lifecare first. An open circuit breaker sends nothing, so it answers 503 as for any other call.
 - Request and response bodies are never logged.
 

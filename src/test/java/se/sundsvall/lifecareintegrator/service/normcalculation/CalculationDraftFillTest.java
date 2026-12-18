@@ -17,9 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.NOT_IN_HOUSEHOLD;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.identityKey;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.withDays;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.CHILD_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.blank;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogues;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
@@ -68,7 +70,7 @@ class CalculationDraftFillTest {
 		final var base = blank();
 		final var before = base.deepCopy();
 
-		applyDraft(base, request(), personsOf(request(), APPLICANT_NUMBER), catalogues(), TODAY);
+		applyDraft(base, request(), personsOf(request(), APPLICANT_NUMBER, CHILD_NUMBER), catalogues(), TODAY);
 
 		assertThat(base).isEqualTo(before);
 	}
@@ -78,7 +80,7 @@ class CalculationDraftFillTest {
 		final var request = request().withNormName(" nettonorm 2026")
 			.withIncomes(List.of(NormCalculationIncomeRequest.create().withTypeName("lön efter skatt ").withAmountApplicant(BigDecimal.valueOf(5000))));
 
-		final var calculation = fill(request, APPLICANT_NUMBER);
+		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		assertThat(calculation.path("normId").intValue()).isEqualTo(3);
 		assertThat(objects(calculation, "calculationIncomes"))
@@ -88,8 +90,8 @@ class CalculationDraftFillTest {
 
 	@Test
 	void keepsLifecaresNormWhenTheRequestNamesNone() {
-		assertThat(fill(request().withNormName(null), APPLICANT_NUMBER).path("normId").intValue()).isEqualTo(1);
-		assertThat(fill(request().withNormName(" "), APPLICANT_NUMBER).path("normId").intValue()).isEqualTo(1);
+		assertThat(fill(request().withNormName(null), APPLICANT_NUMBER, CHILD_NUMBER).path("normId").intValue()).isEqualTo(1);
+		assertThat(fill(request().withNormName(" "), APPLICANT_NUMBER, CHILD_NUMBER).path("normId").intValue()).isEqualTo(1);
 	}
 
 	@Test
@@ -105,7 +107,7 @@ class CalculationDraftFillTest {
 			NormCalculationIncomeRequest.create().withTypeName("Efterlevandestöd").withAmountApplicant(BigDecimal.TEN).withNote("Tillägg"),
 			NormCalculationIncomeRequest.create().withTypeName("Efterlevandestöd").withApplicantDate(LocalDate.of(2026, 12, 24))));
 
-		final var calculation = fill(request, APPLICANT_NUMBER);
+		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		assertThat(objects(calculation, "calculationIncomes"))
 			.extracting(row -> row.path("incomeCode").intValue(), row -> row.path("amountApplicant").doubleValue(), row -> row.path("amountCoApplicant").doubleValue(),
@@ -119,7 +121,7 @@ class CalculationDraftFillTest {
 	void anIncomeWithoutNoteOrDateLeavesThemEmpty() {
 		final var request = request().withIncomes(List.of(NormCalculationIncomeRequest.create().withTypeName("Efterlevandestöd").withAmountApplicant(BigDecimal.ONE).withNote(" ")));
 
-		final var row = objects(fill(request, APPLICANT_NUMBER), "calculationIncomes").get(1);
+		final var row = objects(fill(request, APPLICANT_NUMBER, CHILD_NUMBER), "calculationIncomes").get(1);
 
 		assertThat(row.path("applicantNote").isNull()).isTrue();
 		assertThat(row.path("applicantSearchDate").stringValue()).isEmpty();
@@ -132,7 +134,7 @@ class CalculationDraftFillTest {
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(10)).withNote("b".repeat(50)),
 			NormCalculationExpenseRequest.create().withTypeName("A-kasseavgift").withApprovedAmount(BigDecimal.ONE).withNote("c".repeat(90))));
 
-		final var calculation = fill(request, APPLICANT_NUMBER);
+		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		assertThat(objects(calculation, "calculationExpenses")).extracting(row -> row.path("note").stringValue(null))
 			.contains(("a".repeat(50) + "; " + "b".repeat(50)).substring(0, 80), "c".repeat(80));
@@ -144,7 +146,7 @@ class CalculationDraftFillTest {
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withAppliedAmount(BigDecimal.valueOf(6500)).withApprovedAmount(BigDecimal.ZERO),
 			NormCalculationExpenseRequest.create().withTypeName("A-kasseavgift")));
 
-		final var expenses = objects(fill(request, APPLICANT_NUMBER), "calculationExpenses");
+		final var expenses = objects(fill(request, APPLICANT_NUMBER, CHILD_NUMBER), "calculationExpenses");
 
 		assertThat(expenses).extracting(row -> row.path("expenseCode").intValue(), row -> row.path("appliedAmount").intValue(), row -> row.path("approvedAmount").intValue())
 			.containsExactly(tuple(8, 0, 0), tuple(3, 6500, 0));
@@ -158,7 +160,7 @@ class CalculationDraftFillTest {
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(10)).withNote("el"),
 			NormCalculationExpenseRequest.create().withTypeName("A-kasseavgift").withApprovedAmount(BigDecimal.ZERO)));
 
-		final var calculation = fill(request, APPLICANT_NUMBER);
+		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		final var housing = objects(calculation, "calculationExpenses").get(1);
 		assertThat(housing.path("appliedAmount").doubleValue()).isEqualTo(170.0);
@@ -169,9 +171,31 @@ class CalculationDraftFillTest {
 
 	@Test
 	void takesTheApplicantAsLifecaresFirstMemberWhenNoPersonnummerMatches() {
-		final var calculation = fill(request());
+		final var request = request();
+		request.getMembers().remove(1);
 
-		assertThat(objects(calculation, "calculationPersons").getFirst().path("included").booleanValue()).isTrue();
+		final var calculation = fill(request, "19790101-T999");
+
+		assertThat(objects(calculation, "calculationPersons")).extracting(member -> member.path("included").booleanValue()).containsExactly(true, false);
+	}
+
+	@Test
+	void takesTheApplicantOnlyForTheMemberWithTheApplicantsPersonnummer() {
+		final var request = request();
+		request.getMembers().remove(1);
+
+		final var calculation = fill(request, CHILD_NUMBER);
+
+		assertThat(objects(calculation, "calculationPersons")).extracting(member -> member.path("included").booleanValue()).containsExactly(false, true);
+	}
+
+	@Test
+	void refusesAMemberLifecaresHouseholdLacks() {
+		final var request = request();
+
+		assertThatThrownBy(() -> fill(request, APPLICANT_NUMBER, "19990101-T999"))
+			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
+			.hasMessageContaining(NOT_IN_HOUSEHOLD.formatted(CHILD_PARTY_ID));
 	}
 
 	@Test
@@ -192,7 +216,7 @@ class CalculationDraftFillTest {
 				NormCalculationIncomeRequest.create().withTypeName("Påhittad inkomst").withAmountApplicant(BigDecimal.ONE),
 				NormCalculationIncomeRequest.create().withTypeName("Påhittad inkomst").withAmountApplicant(BigDecimal.ONE)));
 
-		assertThatThrownBy(() -> fill(request, APPLICANT_NUMBER))
+		assertThatThrownBy(() -> fill(request, APPLICANT_NUMBER, CHILD_NUMBER))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
 				assertThat(problem.getStatus()).isEqualTo(UNPROCESSABLE_CONTENT);
 				assertThat(problem.getDetail()).isEqualTo("Lifecare offers no norm, income or expense type named: Påhittad norm, Påhittad inkomst, Påhittad kostnad");
@@ -215,7 +239,7 @@ class CalculationDraftFillTest {
 	void toleratesARequestWithoutRows() {
 		final var request = request().withIncomes(null).withExpenses(null).withSpecialExpenses(null).withCustomHouseholdSize(null);
 
-		final var calculation = fill(request, APPLICANT_NUMBER);
+		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		assertThat(objects(calculation, "calculationIncomes")).extracting(row -> row.path("amountApplicant").doubleValue()).containsExactly(0.0);
 		assertThat(calculation.path("hasCustomHouseholdSize").booleanValue()).isFalse();

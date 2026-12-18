@@ -90,8 +90,13 @@ class FamilyCareResource {
 
 	@PostMapping(path = "/services/{serviceId}/norm-calculations", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Create a normberäkning on a service",
-		description = "Fills Lifecare's proposal from the request, carries the members' days over from the service's previous calculation, has Lifecare place the members and count the amounts, and saves it. With finalize it is saved again as final. A create is never retried: a 502 that says so means the calculation may exist",
-		responses = @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true))
+		description = "Fills Lifecare's proposal from the request, carries the members' days over from the service's previous calculation, has Lifecare place the members and count the amounts, and saves it. With finalize it is saved again as final. A create is never retried: a 502 that says so means the calculation may exist, and a 502 with an id means it was saved under that id",
+		responses = {
+			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the calculation, the catalogue has no entry with a name the request gives, Lifecare's household has no member the request names, no member is included, or an own household size is asked for without a size. Nothing is created",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<NormCalculation> createNormCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,

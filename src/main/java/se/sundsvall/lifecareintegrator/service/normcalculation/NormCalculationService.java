@@ -1,5 +1,6 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -70,6 +71,7 @@ public class NormCalculationService {
 	static final String CREATE_UNANSWERED = "Lifecare did not confirm the calculation was saved. Check in Lifecare whether it exists before saving again";
 	static final String FINALIZED = "The calculation is saved as final in Lifecare and cannot be changed";
 	static final String MORE_THAN_ONE_CHANGE = "Give at most one of header, income, expense and member";
+	static final String SAVED_BUT_UNFINISHED = "Lifecare saved the calculation with id %s, but it could not be finished. Read it with that id before saving again";
 	static final String CREATED_WITHOUT_ID = "Lifecare saved the calculation but answered without its id. Check in Lifecare before saving again";
 
 	private static final Logger LOG = LoggerFactory.getLogger(NormCalculationService.class);
@@ -111,11 +113,19 @@ public class NormCalculationService {
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(CALCULATION, calculationId, findApplicantPartyId(request), (int) serviceId));
 
-		if (Boolean.TRUE.equals(request.getFinalize())) {
-			// Lifecare sets final only on a saved calculation, so the new one is saved again as final.
+		try {
+			return answerCreated(municipalityId, calculationId, Boolean.TRUE.equals(request.getFinalize()));
+		} catch (final RuntimeException e) {
+			throw Problem.valueOf(BAD_GATEWAY, SAVED_BUT_UNFINISHED.formatted(calculationId));
+		}
+	}
+
+	/** Lifecare sets final only on a saved calculation, so a new one to be final is saved again as final. */
+	private NormCalculation answerCreated(final String municipalityId, final int calculationId, final boolean finalize) {
+		if (finalize) {
 			return changeCalculation(municipalityId, calculationId, NormCalculationChange.create().withFinalize(true)).withCatalogue(null);
 		}
-		final var view = toView(municipalityId, created, proposal.path(INCOME_TYPES));
+		final var view = readForEdit(municipalityId, calculationId).withCatalogue(null);
 		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
 		return view;
 	}
@@ -196,10 +206,10 @@ public class NormCalculationService {
 			if (e instanceof final ThrowableProblem problem && LIFECARE_REFUSALS.contains(problem.getStatus())) {
 				throw e;
 			}
-			LOG.warn("Calculation/Create on service {} failed ({})", serviceId, e.getClass().getSimpleName());
-			if (e instanceof final ThrowableProblem problem && problem.getDetail() != null) {
-				throw Problem.valueOf(BAD_GATEWAY, CREATE_UNANSWERED + ". Lifecare answered: " + problem.getDetail());
+			if (e instanceof CallNotPermittedException) {
+				throw e;
 			}
+			LOG.warn("Calculation/Create on service {} failed ({})", serviceId, e.getClass().getSimpleName());
 			throw Problem.valueOf(BAD_GATEWAY, CREATE_UNANSWERED);
 		}
 	}
@@ -215,10 +225,6 @@ public class NormCalculationService {
 	private List<DraftPerson> toDraftPersons(final String municipalityId, final List<NormCalculationMemberRequest> members) {
 		final var personNumbers = partyIntegration.getPersonNumbers(municipalityId, members.stream().map(NormCalculationMemberRequest::getPartyId).distinct().toList());
 		return members.stream().map(member -> new DraftPerson(member, personNumbers.get(member.getPartyId()))).toList();
-	}
-
-	private NormCalculation toView(final String municipalityId, final JsonNode calculation, final JsonNode incomeTypes) {
-		return toNormCalculation(calculation, incomeTypes, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(calculation)));
 	}
 
 	private static String findApplicantPartyId(final CreateNormCalculationRequest request) {

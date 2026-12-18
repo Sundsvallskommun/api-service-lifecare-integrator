@@ -1,5 +1,7 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -142,6 +144,9 @@ class NormCalculationServiceTest {
 		assertThat(body.path("startDate").stringValue()).isEqualTo("2026-09-01");
 		assertThat(created.getCalculationId()).isEqualTo(30);
 		assertThat(created.getMembers()).singleElement().satisfies(member -> assertThat(member.getPartyId()).isEqualTo(APPLICANT_PARTY_ID));
+		// The answer is read for edit, so its row ids are the ones a change looks up.
+		verify(integrationMock).getCalculationForEdit(CALCULATION_ID);
+		assertThat(created.getCatalogue()).isNull();
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, toFamilyCareObject(CALCULATION, 30, APPLICANT_PARTY_ID, 1));
 		verify(integrationMock, never()).updateCalculation(anyLong(), any());
 	}
@@ -235,6 +240,28 @@ class NormCalculationServiceTest {
 	}
 
 	@Test
+	void passesAnOpenCircuitBreakerOnAsNothingWasSent() {
+		final var open = CallNotPermittedException.createCallNotPermittedException(CircuitBreaker.ofDefaults("professionalweb"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(open);
+		final var request = request();
+
+		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request)).isSameAs(open);
+	}
+
+	@Test
+	void givesTheIdOfACreatedCalculationWhenWhatFollowsFails() {
+		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenThrow(Problem.valueOf(BAD_GATEWAY, "unreadable"));
+		final var request = request();
+
+		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(BAD_GATEWAY);
+				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.SAVED_BUT_UNFINISHED.formatted(CALCULATION_ID));
+			});
+		verify(accessLogServiceMock).logWrite(eq(MUNICIPALITY_ID), eq(CREATE), any());
+	}
+
+	@Test
 	void tellsACreateLifecareNeverAnsweredApart() {
 		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
 		final var request = request();
@@ -242,7 +269,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
 				assertThat(problem.getStatus()).isEqualTo(BAD_GATEWAY);
-				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED + ". Lifecare answered: Lifecare answered with status 500");
+				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED);
 			});
 		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any());
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
