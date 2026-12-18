@@ -33,8 +33,8 @@ Code: `FamilyCareIntegration.toFcPageNr`, `MapperUtil.toPagingMetaData`.
 
 ## `Location` points at resources that do not exist
 
-`POST /calculations` and `POST /actualisations` answer 201 with a `Location` of `/{municipalityId}/calculations/{id}`
-and `/{municipalityId}/actualisations/{id}`. Neither path has a GET.
+`POST /calculations`, `POST /actualisations` and `POST /actualisations/intake` answer 201 with a `Location` of
+`/{municipalityId}/calculations/{id}` and `/{municipalityId}/actualisations/{id}`. Neither path has a GET.
 
 Code: `CalculationResource`, `ActualisationResource`.
 

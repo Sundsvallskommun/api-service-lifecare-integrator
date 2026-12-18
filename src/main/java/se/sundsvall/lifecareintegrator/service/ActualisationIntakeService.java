@@ -24,8 +24,8 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
 
 /**
- * Creates an actualisation from catalogue names: finds the caseworker of the person's open service, looks the names up
- * in Lifecare's proposal and creates it, in one call.
+ * Creates an actualisation from catalogue names: looks the names up in Lifecare's proposal, finds the caseworker of the
+ * person's open service and creates it, in one call.
  */
 @Service
 public class ActualisationIntakeService {

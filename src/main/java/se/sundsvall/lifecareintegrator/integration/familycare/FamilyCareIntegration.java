@@ -36,8 +36,7 @@ import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareD
 /**
  * Wrapper around {@link FamilyCareClient}. Normalizes the FamilyCare quirks: a person FamilyCare answers 404 on becomes
  * {@link Optional#empty()}, the date-window reads take {@link LocalDate} instead of the RFC 3339 date-times FamilyCare
- * insists
- * on (see {@link FamilyCareDates}), and the unified decision fetch pages through all result pages.
+ * insists on (see {@link FamilyCareDates}), and the unified decision fetch pages through all result pages.
  */
 @Component
 public class FamilyCareIntegration {

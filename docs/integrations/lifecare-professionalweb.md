@@ -103,8 +103,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   - A member's days come from the latest earlier calculation on the service when they fit the new period, unless the
     request gives them.
   - On an income type with jobbstimulans, the entered amount is the gross and the counted amount is
-    `round(gross × (100 − percent)) / 100`. This applies only when Lifecare marks the applicant as having
-    jobbstimulans in the period.
+    `round(gross × (100 − percent)) / 100`. This applies only when Lifecare marks the applicant, or on the
+    co-applicant's amount the co-applicant, as having jobbstimulans in the period.
   - Lifecare sets final only on a saved calculation, so a final one is created and then saved again with
     `isFinalized`, the way a change is saved.
   - A change starts from `GetCalculationForEdit`. The incomes are put back to their gross first, so jobbstimulans is
