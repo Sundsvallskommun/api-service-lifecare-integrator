@@ -57,7 +57,19 @@ public class NormCalculation {
 	@Schema(description = "What Lifecare counts as the shared costs of a household of the size", examples = "2030")
 	private BigDecimal amountForHouseholdSize;
 
-	@Schema(description = "Lifecare's summary of the calculation")
+	@Schema(description = "The household's share of the shared costs Lifecare counted, by the members in the household", examples = "1015")
+	private BigDecimal commonHouseholdCost;
+
+	@Schema(description = "The sum of the incomes Lifecare counted", examples = "5600")
+	private BigDecimal incomeSum;
+
+	@Schema(description = "The sum of the expenses Lifecare counted", examples = "5000")
+	private BigDecimal expenseSum;
+
+	@Schema(description = "The sum of the special expenses Lifecare counted", examples = "300")
+	private BigDecimal specialExpenseSum;
+
+	@Schema(description = "Lifecare's summary of the calculation. Absent when Lifecare gives none, as for a calculation read to be changed")
 	private NormCalculationSummary summary;
 
 	@Schema(description = "The household's members")
@@ -261,6 +273,58 @@ public class NormCalculation {
 		return this;
 	}
 
+	public BigDecimal getCommonHouseholdCost() {
+		return commonHouseholdCost;
+	}
+
+	public void setCommonHouseholdCost(final BigDecimal commonHouseholdCost) {
+		this.commonHouseholdCost = commonHouseholdCost;
+	}
+
+	public NormCalculation withCommonHouseholdCost(final BigDecimal commonHouseholdCost) {
+		this.commonHouseholdCost = commonHouseholdCost;
+		return this;
+	}
+
+	public BigDecimal getIncomeSum() {
+		return incomeSum;
+	}
+
+	public void setIncomeSum(final BigDecimal incomeSum) {
+		this.incomeSum = incomeSum;
+	}
+
+	public NormCalculation withIncomeSum(final BigDecimal incomeSum) {
+		this.incomeSum = incomeSum;
+		return this;
+	}
+
+	public BigDecimal getExpenseSum() {
+		return expenseSum;
+	}
+
+	public void setExpenseSum(final BigDecimal expenseSum) {
+		this.expenseSum = expenseSum;
+	}
+
+	public NormCalculation withExpenseSum(final BigDecimal expenseSum) {
+		this.expenseSum = expenseSum;
+		return this;
+	}
+
+	public BigDecimal getSpecialExpenseSum() {
+		return specialExpenseSum;
+	}
+
+	public void setSpecialExpenseSum(final BigDecimal specialExpenseSum) {
+		this.specialExpenseSum = specialExpenseSum;
+	}
+
+	public NormCalculation withSpecialExpenseSum(final BigDecimal specialExpenseSum) {
+		this.specialExpenseSum = specialExpenseSum;
+		return this;
+	}
+
 	public NormCalculationSummary getSummary() {
 		return summary;
 	}
@@ -359,6 +423,10 @@ public class NormCalculation {
 			&& Objects.equals(applicantJobStimulus, that.applicantJobStimulus)
 			&& Objects.equals(coApplicantJobStimulus, that.coApplicantJobStimulus)
 			&& Objects.equals(amountForHouseholdSize, that.amountForHouseholdSize)
+			&& Objects.equals(commonHouseholdCost, that.commonHouseholdCost)
+			&& Objects.equals(incomeSum, that.incomeSum)
+			&& Objects.equals(expenseSum, that.expenseSum)
+			&& Objects.equals(specialExpenseSum, that.specialExpenseSum)
 			&& Objects.equals(summary, that.summary)
 			&& Objects.equals(members, that.members)
 			&& Objects.equals(incomes, that.incomes)
@@ -369,7 +437,8 @@ public class NormCalculation {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(calculationId, serviceId, normId, normName, date, startDate, endDate, finalized, updated, customHouseholdSize, householdSize, applicantJobStimulus, coApplicantJobStimulus, amountForHouseholdSize, summary, members, incomes,
+		return Objects.hash(calculationId, serviceId, normId, normName, date, startDate, endDate, finalized, updated, customHouseholdSize, householdSize, applicantJobStimulus, coApplicantJobStimulus, amountForHouseholdSize, commonHouseholdCost, incomeSum,
+			expenseSum, specialExpenseSum, summary, members, incomes,
 			expenses, specialExpenses, catalogue);
 	}
 
@@ -390,6 +459,10 @@ public class NormCalculation {
 			", applicantJobStimulus=" + applicantJobStimulus +
 			", coApplicantJobStimulus=" + coApplicantJobStimulus +
 			", amountForHouseholdSize=" + amountForHouseholdSize +
+			", commonHouseholdCost=" + commonHouseholdCost +
+			", incomeSum=" + incomeSum +
+			", expenseSum=" + expenseSum +
+			", specialExpenseSum=" + specialExpenseSum +
 			", summary=" + summary +
 			", members=" + members +
 			", incomes=" + incomes +

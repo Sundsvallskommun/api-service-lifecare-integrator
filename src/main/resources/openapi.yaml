@@ -7557,9 +7557,31 @@ components:
             the size
           examples:
           - 2030
+        commonHouseholdCost:
+          type: number
+          description: "The household's share of the shared costs Lifecare counted,\
+            \ by the members in the household"
+          examples:
+          - 1015
+        incomeSum:
+          type: number
+          description: The sum of the incomes Lifecare counted
+          examples:
+          - 5600
+        expenseSum:
+          type: number
+          description: The sum of the expenses Lifecare counted
+          examples:
+          - 5000
+        specialExpenseSum:
+          type: number
+          description: The sum of the special expenses Lifecare counted
+          examples:
+          - 300
         summary:
           $ref: "#/components/schemas/NormCalculationSummary"
-          description: Lifecare's summary of the calculation
+          description: "Lifecare's summary of the calculation. Absent when Lifecare\
+            \ gives none, as for a calculation read to be changed"
         members:
           type: array
           description: The household's members

@@ -11,6 +11,9 @@
 	"customHouseholdSize": false,
 	"applicantJobStimulus": true,
 	"coApplicantJobStimulus": false,
+	"incomeSum": 3750,
+	"expenseSum": 5000,
+	"specialExpenseSum": 0,
 	"members": [
 		{
 			"rowId": "1",

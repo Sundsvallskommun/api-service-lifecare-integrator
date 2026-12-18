@@ -26,7 +26,7 @@ class NormCalculationViewMapperTest {
 	private static final String CALCULATION = """
 		{"calculationId":30,"serviceId":1,"normId":6,"normText":"Riksnorm 2026","date":"2026-09-24T10:12:00","startDate":"2026-09-01","endDate":"",
 		 "isFinalized":true,"updateTimestamp":"2026-09-24 10:12","hasCustomHouseholdSize":true,"householdSize":4,
-		 "hasApplicantJobStimuli":true,"hasCoApplicantJobStimuli":false,"amountForHouseholdSize":2030,
+		 "hasApplicantJobStimuli":true,"hasCoApplicantJobStimuli":false,"amountForHouseholdSize":2030,"commonHouseholdCost":1015,"sumInk":5600,"sumUtg":5000,"sumSpec":300,
 		 "norm":{"rows":[{"rowId":2,"name":"Ensamstående 3940.00"},{"rowId":12}]},
 		 "calculationSummary":{"income":5000,"jobStimulus":1250,"jobStimulusDeduction":-1250,"norm":-3940,"familyCost":3940,"commonHouseholdCost":508,
 		   "expences":-5000,"sum":-552,"specialPurpose":300,"balance":-252},
@@ -65,6 +65,10 @@ class NormCalculationViewMapperTest {
 		assertThat(view.getApplicantJobStimulus()).isTrue();
 		assertThat(view.getCoApplicantJobStimulus()).isFalse();
 		assertThat(view.getAmountForHouseholdSize()).isEqualByComparingTo("2030");
+		assertThat(view.getCommonHouseholdCost()).isEqualByComparingTo("1015");
+		assertThat(view.getIncomeSum()).isEqualByComparingTo("5600");
+		assertThat(view.getExpenseSum()).isEqualByComparingTo("5000");
+		assertThat(view.getSpecialExpenseSum()).isEqualByComparingTo("300");
 		assertThat(view.getCatalogue()).isNull();
 		assertThat(view.getMembers())
 			.extracting(NormCalculationMember::getRowId, NormCalculationMember::getPartyId, NormCalculationMember::getName, NormCalculationMember::getRole,

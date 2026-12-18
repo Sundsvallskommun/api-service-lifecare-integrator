@@ -51,6 +51,10 @@ class NormCalculationTest {
 		final var applicantJobStimulus = true;
 		final var coApplicantJobStimulus = true;
 		final var amountForHouseholdSize = BigDecimal.TEN;
+		final var commonHouseholdCost = BigDecimal.valueOf(1015);
+		final var incomeSum = BigDecimal.valueOf(5600);
+		final var expenseSum = BigDecimal.valueOf(5000);
+		final var specialExpenseSum = BigDecimal.valueOf(300);
 		final var summary = NormCalculationSummary.create();
 		final var members = List.of(NormCalculationMember.create());
 		final var incomes = List.of(NormCalculationIncome.create());
@@ -74,6 +78,10 @@ class NormCalculationTest {
 			.withApplicantJobStimulus(applicantJobStimulus)
 			.withCoApplicantJobStimulus(coApplicantJobStimulus)
 			.withAmountForHouseholdSize(amountForHouseholdSize)
+			.withCommonHouseholdCost(commonHouseholdCost)
+			.withIncomeSum(incomeSum)
+			.withExpenseSum(expenseSum)
+			.withSpecialExpenseSum(specialExpenseSum)
 			.withSummary(summary)
 			.withMembers(members)
 			.withIncomes(incomes)
@@ -97,6 +105,10 @@ class NormCalculationTest {
 		assertThat(result.getApplicantJobStimulus()).isEqualTo(applicantJobStimulus);
 		assertThat(result.getCoApplicantJobStimulus()).isEqualTo(coApplicantJobStimulus);
 		assertThat(result.getAmountForHouseholdSize()).isEqualTo(amountForHouseholdSize);
+		assertThat(result.getCommonHouseholdCost()).isEqualTo(commonHouseholdCost);
+		assertThat(result.getIncomeSum()).isEqualTo(incomeSum);
+		assertThat(result.getExpenseSum()).isEqualTo(expenseSum);
+		assertThat(result.getSpecialExpenseSum()).isEqualTo(specialExpenseSum);
 		assertThat(result.getSummary()).isEqualTo(summary);
 		assertThat(result.getMembers()).isEqualTo(members);
 		assertThat(result.getIncomes()).isEqualTo(incomes);
