@@ -2,8 +2,10 @@ package se.sundsvall.lifecareintegrator.api;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,11 +15,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
+import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,12 +47,57 @@ class FamilyCareResourceTest {
 	@MockitoBean
 	private NormCalculationService normCalculationServiceMock;
 
+	@MockitoBean
+	private FamilyCareService familyCareServiceMock;
+
 	@Autowired
 	private WebTestClient webTestClient;
 
 	@AfterEach
 	void verifyNoMoreCalls() {
-		verifyNoMoreInteractions(normCalculationServiceMock);
+		verifyNoMoreInteractions(normCalculationServiceMock, familyCareServiceMock);
+	}
+
+	@Test
+	void getPreviousCalculation() {
+		// Mock
+		final var previous = Calculation.create().withId(7).withNorm("Riksnorm 2026");
+		when(familyCareServiceMock.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5))).thenReturn(Optional.of(previous));
+
+		// Call
+		final var result = webTestClient.get()
+			.uri(builder -> builder.path("/{municipalityId}/family-care/persons/{partyId}/calculations/previous").queryParam("before", "2026-05")
+				.build(Map.of("municipalityId", MUNICIPALITY_ID, "partyId", PARTY_ID)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(Calculation.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(previous);
+		verify(familyCareServiceMock).getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+	}
+
+	@Test
+	void getPreviousCalculationWhenThereIsNone() {
+		// Mock
+		when(familyCareServiceMock.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5))).thenReturn(Optional.empty());
+
+		// Call
+		webTestClient.get()
+			.uri(builder -> builder.path("/{municipalityId}/family-care/persons/{partyId}/calculations/previous").queryParam("before", "2026-05")
+				.build(Map.of("municipalityId", MUNICIPALITY_ID, "partyId", PARTY_ID)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isNoContent()
+			.expectBody().isEmpty();
+
+		// Verification
+		verify(familyCareServiceMock).getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
 	}
 
 	@Test

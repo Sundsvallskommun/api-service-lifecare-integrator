@@ -1,12 +1,14 @@
 package se.sundsvall.lifecareintegrator.service;
 
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
+import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Caseworker;
@@ -36,6 +38,7 @@ import se.sundsvall.lifecareintegrator.service.mapper.RequestMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
 import static java.util.Collections.emptyList;
+import static java.util.Comparator.comparing;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
@@ -52,6 +55,8 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CA
 public class FamilyCareService {
 
 	static final String PERSON_NOT_FOUND = "No person found for partyId '%s'";
+	static final int PREVIOUS_CALCULATION_LOOKBACK_MONTHS = 13;
+	static final int CALCULATIONS_PAGE_SIZE = 100;
 
 	private final PartyIntegration partyIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
@@ -95,6 +100,25 @@ public class FamilyCareService {
 		final var response = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber);
 		accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(response.calculations(), parameters.getPartyId()));
 		return response;
+	}
+
+	public Optional<Calculation> getPreviousCalculation(final String municipalityId, final String partyId, final YearMonth before) {
+		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
+		final var monthStart = before.atDay(1);
+		final var calculations = familyCareIntegration.getCalculations(personNumber, monthStart.minusMonths(PREVIOUS_CALCULATION_LOOKBACK_MONTHS), monthStart, CALCULATIONS_PAGE_SIZE, 1, null);
+		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, CalculationMapper.collectPersonNumbers(calculations));
+		final var previous = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber).calculations().stream()
+			.filter(calculation -> findPeriod(calculation).filter(period -> period.isBefore(before)).isPresent())
+			.max(comparing(calculation -> findPeriod(calculation).orElseThrow()));
+		previous.ifPresent(calculation -> accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(List.of(calculation), partyId)));
+		return previous;
+	}
+
+	/** A calculation's period is the month of its to-date, or of its from-date when it has none. */
+	private static Optional<YearMonth> findPeriod(final Calculation calculation) {
+		return Optional.ofNullable(calculation.getToDate())
+			.or(() -> Optional.ofNullable(calculation.getFromDate()))
+			.map(YearMonth::from);
 	}
 
 	public PagedPaymentResponse getPayments(final String municipalityId, final PeriodParameters parameters) {

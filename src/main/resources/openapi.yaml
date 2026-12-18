@@ -5802,6 +5802,111 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/persons/{partyId}/calculations/previous:
+    get:
+      tags:
+      - Family care
+      summary: Get a person's previous normberäkning
+      description: "The person's calculation with the latest period before the given\
+        \ month, read from the 13 months before it. A calculation's period is the\
+        \ month of its to-date, or of its from-date when it has none"
+      operationId: getPreviousCalculation
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: partyId
+        in: path
+        description: Party id of the person
+        required: true
+        schema:
+          type: string
+        example: 81471222-5798-11e9-ae24-57fa13b361e1
+      - name: before
+        in: query
+        description: "The month the calculation's period lies before, yyyy-MM"
+        required: true
+        schema:
+          type: string
+        example: 2026-05
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Calculation"
+        "204":
+          description: The person has no calculation before the month
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare or Party has no such object
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the request, or Lifecare's catalogue has\
+            \ no entry with a name the request gives"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/executions:
     get:
       tags:
@@ -8280,6 +8385,200 @@ components:
         _meta:
           $ref: "#/components/schemas/PagingMetaData"
           readOnly: true
+    Calculation:
+      type: object
+      description: "A calculation from Lifecare Family Care, re-modelled to a common\
+        \ shape"
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: The calculation id in the source system
+          examples:
+          - 12345
+        norm:
+          type: string
+          description: The norm the calculation is based on
+          examples:
+          - Riksnorm
+        fromDate:
+          type: string
+          format: date
+          description: The date the calculation is valid from
+          examples:
+          - 2026-05-01
+        toDate:
+          type: string
+          format: date
+          description: The date the calculation is valid to
+          examples:
+          - 2026-05-31
+        incomeSum:
+          type: number
+          description: The sum of all incomes
+          examples:
+          - 15000.0
+        expenseSum:
+          type: number
+          description: The sum of all expenses
+          examples:
+          - 8000.0
+        specialExpenseSum:
+          type: number
+          description: The sum of all special expenses
+          examples:
+          - 1500.0
+        normSum:
+          type: number
+          description: The norm sum
+          examples:
+          - 6320.0
+        commonHouseholdCost:
+          type: number
+          description: The common household cost
+          examples:
+          - 2000.0
+        familyCost:
+          type: number
+          description: The family cost
+          examples:
+          - 4000.0
+        balance:
+          type: number
+          description: The calculation balance
+          examples:
+          - -2820.0
+        totalSum:
+          type: number
+          description: The calculation total sum
+          examples:
+          - 2820.0
+        investigationId:
+          type: integer
+          format: int32
+          description: The id of the investigation connected to the calculation
+          examples:
+          - 456
+        serviceId:
+          type: integer
+          format: int32
+          description: The id of the service connected to the calculation
+          examples:
+          - 789
+        finalCalculation:
+          type: boolean
+          description: Whether the calculation is final
+          examples:
+          - true
+        connectedApplication:
+          type: integer
+          format: int32
+          description: The id of the application connected to the calculation
+          examples:
+          - 1011
+        persons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationPerson"
+            description: The persons included in the calculation
+        incomes:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationIncome"
+            description: The income rows of the calculation
+        expenses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationExpense"
+            description: The expense rows of the calculation
+        specialExpenses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalculationExpense"
+            description: The special expense rows of the calculation
+    CalculationExpense:
+      type: object
+      description: "An expense row in a calculation, used for both regular and special\
+        \ expenses"
+      properties:
+        type:
+          type: string
+          description: The expense type
+          examples:
+          - Hyra
+        appliedAmount:
+          type: number
+          description: The applied amount
+          examples:
+          - 8000.0
+        approvedAmount:
+          type: number
+          description: The approved amount
+          examples:
+          - 7500.0
+    CalculationIncome:
+      type: object
+      description: An income row in a calculation
+      properties:
+        type:
+          type: string
+          description: The income type
+          examples:
+          - Lön
+        amountApplicant:
+          type: number
+          description: The income amount for the applicant
+          examples:
+          - 15000.0
+        applicantSearchDate:
+          type: string
+          format: date
+          description: The date the applicant income was searched
+          examples:
+          - 2026-05-01
+        amountCoApplicant:
+          type: number
+          description: The income amount for the co-applicant
+          examples:
+          - 12000.0
+        coApplicantSearchDate:
+          type: string
+          format: date
+          description: The date the co-applicant income was searched
+          examples:
+          - 2026-05-01
+    CalculationPerson:
+      type: object
+      description: A person included in a calculation
+      properties:
+        partyId:
+          type: string
+          description: "The party id of the person, resolved from the identity Lifecare\
+            \ stores. Null when the person cannot be resolved"
+          examples:
+          - 6a5c3d18-1f2b-4e77-9c0a-2b3d4e5f6a7b
+        name:
+          type: string
+          description: Name of the person
+          examples:
+          - Kalle Karlsson
+        amount:
+          type: number
+          description: The amount for the person
+          examples:
+          - 3160.0
+        deviationFromDate:
+          type: string
+          format: date
+          description: The date any deviation is valid from
+          examples:
+          - 2026-05-01
+        deviationToDate:
+          type: string
+          format: date
+          description: The date any deviation is valid to
+          examples:
+          - 2026-05-31
     Execution:
       type: object
       description: An execution (verkställighet) from the Lifecare family care system
@@ -8774,200 +9073,6 @@ components:
           description: Type of contact
           examples:
           - Handläggare
-    Calculation:
-      type: object
-      description: "A calculation from Lifecare Family Care, re-modelled to a common\
-        \ shape"
-      properties:
-        id:
-          type: integer
-          format: int32
-          description: The calculation id in the source system
-          examples:
-          - 12345
-        norm:
-          type: string
-          description: The norm the calculation is based on
-          examples:
-          - Riksnorm
-        fromDate:
-          type: string
-          format: date
-          description: The date the calculation is valid from
-          examples:
-          - 2026-05-01
-        toDate:
-          type: string
-          format: date
-          description: The date the calculation is valid to
-          examples:
-          - 2026-05-31
-        incomeSum:
-          type: number
-          description: The sum of all incomes
-          examples:
-          - 15000.0
-        expenseSum:
-          type: number
-          description: The sum of all expenses
-          examples:
-          - 8000.0
-        specialExpenseSum:
-          type: number
-          description: The sum of all special expenses
-          examples:
-          - 1500.0
-        normSum:
-          type: number
-          description: The norm sum
-          examples:
-          - 6320.0
-        commonHouseholdCost:
-          type: number
-          description: The common household cost
-          examples:
-          - 2000.0
-        familyCost:
-          type: number
-          description: The family cost
-          examples:
-          - 4000.0
-        balance:
-          type: number
-          description: The calculation balance
-          examples:
-          - -2820.0
-        totalSum:
-          type: number
-          description: The calculation total sum
-          examples:
-          - 2820.0
-        investigationId:
-          type: integer
-          format: int32
-          description: The id of the investigation connected to the calculation
-          examples:
-          - 456
-        serviceId:
-          type: integer
-          format: int32
-          description: The id of the service connected to the calculation
-          examples:
-          - 789
-        finalCalculation:
-          type: boolean
-          description: Whether the calculation is final
-          examples:
-          - true
-        connectedApplication:
-          type: integer
-          format: int32
-          description: The id of the application connected to the calculation
-          examples:
-          - 1011
-        persons:
-          type: array
-          items:
-            $ref: "#/components/schemas/CalculationPerson"
-            description: The persons included in the calculation
-        incomes:
-          type: array
-          items:
-            $ref: "#/components/schemas/CalculationIncome"
-            description: The income rows of the calculation
-        expenses:
-          type: array
-          items:
-            $ref: "#/components/schemas/CalculationExpense"
-            description: The expense rows of the calculation
-        specialExpenses:
-          type: array
-          items:
-            $ref: "#/components/schemas/CalculationExpense"
-            description: The special expense rows of the calculation
-    CalculationExpense:
-      type: object
-      description: "An expense row in a calculation, used for both regular and special\
-        \ expenses"
-      properties:
-        type:
-          type: string
-          description: The expense type
-          examples:
-          - Hyra
-        appliedAmount:
-          type: number
-          description: The applied amount
-          examples:
-          - 8000.0
-        approvedAmount:
-          type: number
-          description: The approved amount
-          examples:
-          - 7500.0
-    CalculationIncome:
-      type: object
-      description: An income row in a calculation
-      properties:
-        type:
-          type: string
-          description: The income type
-          examples:
-          - Lön
-        amountApplicant:
-          type: number
-          description: The income amount for the applicant
-          examples:
-          - 15000.0
-        applicantSearchDate:
-          type: string
-          format: date
-          description: The date the applicant income was searched
-          examples:
-          - 2026-05-01
-        amountCoApplicant:
-          type: number
-          description: The income amount for the co-applicant
-          examples:
-          - 12000.0
-        coApplicantSearchDate:
-          type: string
-          format: date
-          description: The date the co-applicant income was searched
-          examples:
-          - 2026-05-01
-    CalculationPerson:
-      type: object
-      description: A person included in a calculation
-      properties:
-        partyId:
-          type: string
-          description: "The party id of the person, resolved from the identity Lifecare\
-            \ stores. Null when the person cannot be resolved"
-          examples:
-          - 6a5c3d18-1f2b-4e77-9c0a-2b3d4e5f6a7b
-        name:
-          type: string
-          description: Name of the person
-          examples:
-          - Kalle Karlsson
-        amount:
-          type: number
-          description: The amount for the person
-          examples:
-          - 3160.0
-        deviationFromDate:
-          type: string
-          format: date
-          description: The date any deviation is valid from
-          examples:
-          - 2026-05-01
-        deviationToDate:
-          type: string
-          format: date
-          description: The date any deviation is valid to
-          examples:
-          - 2026-05-31
     PagedCalculationResponse:
       type: object
       description: A paged list of calculations from the Lifecare family care system

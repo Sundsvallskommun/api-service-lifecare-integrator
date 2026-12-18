@@ -13,12 +13,16 @@ import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.http.HttpHeaders.LOCATION;
+import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.HttpStatus.OK;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
 
 @WireMockAppTestSuite(files = "classpath:/FamilyCareIT/", classes = Application.class)
 class FamilyCareIT extends AbstractAppTest {
@@ -51,5 +55,22 @@ class FamilyCareIT extends AbstractAppTest {
 		assertThat(accessLogRepository.findAll())
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
 			.containsExactlyInAnyOrder(tuple(CREATE, CALCULATION, "7", PARTY_ID), tuple(UPDATE, CALCULATION, "7", null));
+	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test02_getPreviousCalculation() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/persons/" + PARTY_ID + "/calculations/previous?before=2026-05")
+			.withHttpMethod(GET)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
+			.containsExactlyInAnyOrder(tuple(READ, CALCULATION, "1301", PARTY_ID), tuple(READ, PERSON, "11111111-5798-11e9-ae24-57fa13b361e2", PARTY_ID));
 	}
 }

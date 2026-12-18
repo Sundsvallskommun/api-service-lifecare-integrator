@@ -9,23 +9,31 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.time.YearMonth;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
+import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.ResponseEntity.created;
+import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 
 @RestController
@@ -53,9 +61,28 @@ import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 class FamilyCareResource {
 
 	private final NormCalculationService normCalculationService;
+	private final FamilyCareService familyCareService;
 
-	FamilyCareResource(final NormCalculationService normCalculationService) {
+	FamilyCareResource(final NormCalculationService normCalculationService, final FamilyCareService familyCareService) {
 		this.normCalculationService = normCalculationService;
+		this.familyCareService = familyCareService;
+	}
+
+	@GetMapping(path = "/persons/{partyId}/calculations/previous", produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Get a person's previous normberäkning",
+		description = "The person's calculation with the latest period before the given month, read from the 13 months before it. A calculation's period is the month of its to-date, or of its from-date when it has none",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "204", description = "The person has no calculation before the month", content = @Content)
+		})
+	ResponseEntity<Calculation> getPreviousCalculation(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
+		@Parameter(name = "before", description = "The month the calculation's period lies before, yyyy-MM", example = "2026-05") @NotNull @DateTimeFormat(pattern = "yyyy-MM") @RequestParam final YearMonth before) {
+
+		return familyCareService.getPreviousCalculation(municipalityId, partyId, before)
+			.map(ResponseEntity::ok)
+			.orElseGet(() -> noContent().build());
 	}
 
 	@PostMapping(path = "/services/{serviceId}/norm-calculations", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)

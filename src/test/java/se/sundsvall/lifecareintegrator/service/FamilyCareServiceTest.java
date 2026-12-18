@@ -24,6 +24,7 @@ import generated.se.sundsvall.familycare.PostAktualiseringsBodyRequest;
 import generated.se.sundsvall.familycare.PostCalculationBodyRequest;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -330,6 +331,58 @@ class FamilyCareServiceTest {
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
 			new AccessedObject(FAMILY_CARE, CALCULATION, "1", PARTY_ID, "42", null),
 			new AccessedObject(FAMILY_CARE, PERSON, MEMBER_PARTY_ID, PARTY_ID, null, null)));
+	}
+
+	@Test
+	void getPreviousCalculationTakesTheLatestPeriodBeforeTheMonth() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(1).serviceId(42).fromDate("2026-03-01").toDate("2026-03-31"),
+				new PersonBasedCalculationDTO().id(2).serviceId(42).fromDate("2026-04-01").toDate("2026-04-30"),
+				new PersonBasedCalculationDTO().id(3).serviceId(42).fromDate("2026-05-01").toDate("2026-05-31"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify: the month itself is not before it; the 13 months up to the month are read
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(2));
+		verify(familyCareIntegrationMock).getCalculations(PERSON_NUMBER, LocalDate.of(2025, 4, 1), LocalDate.of(2026, 5, 1), 100, 1, null);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "2", PARTY_ID, "42", null)));
+	}
+
+	@Test
+	void getPreviousCalculationTakesTheFromDateWhenThereIsNoToDate() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(1).fromDate("2026-02-01"),
+				new PersonBasedCalculationDTO().id(2).fromDate("2026-03-01"),
+				new PersonBasedCalculationDTO().id(3).fromDate("2026-06-01"),
+				new PersonBasedCalculationDTO().id(4))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(2));
+	}
+
+	@Test
+	void getPreviousCalculationIsEmptyWithoutAnEarlierCalculation() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(new PersonBasedCalculationDTO().id(1).fromDate("2026-05-01").toDate("2026-05-31"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).isEmpty();
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
