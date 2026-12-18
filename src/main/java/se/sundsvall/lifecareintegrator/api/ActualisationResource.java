@@ -26,10 +26,13 @@ import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
+import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationIntakeResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationIntakeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedActualisationResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
+import se.sundsvall.lifecareintegrator.service.ActualisationIntakeService;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -53,9 +56,11 @@ import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 class ActualisationResource {
 
 	private final FamilyCareService familyCareService;
+	private final ActualisationIntakeService actualisationIntakeService;
 
-	ActualisationResource(final FamilyCareService familyCareService) {
+	ActualisationResource(final FamilyCareService familyCareService, final ActualisationIntakeService actualisationIntakeService) {
 		this.familyCareService = familyCareService;
+		this.actualisationIntakeService = actualisationIntakeService;
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
@@ -100,6 +105,25 @@ class ActualisationResource {
 		final var id = familyCareService.createActualisation(municipalityId, request);
 		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, id).toUri())
 			.body(CreateResponse.create().withId(id));
+	}
+
+	@PostMapping(path = "/intake", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	@Operation(
+		description = "Create an actualisation in Lifecare family care from catalogue names. The service looks up the ids in Lifecare's proposal, links an existing case when asked, and sets the caseworker of the person's open service when it finds one",
+		responses = {
+			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare's catalogue has no entry with one of the names, with a detail starting 'Lifecare offers no actualisation'. Nothing is created",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
+	ResponseEntity<ActualisationIntakeResponse> createActualisationIntake(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Valid @RequestBody final CreateActualisationIntakeRequest request) {
+
+		final var response = actualisationIntakeService.createActualisation(municipalityId, request);
+		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, response.getActualisationId()).toUri())
+			.body(response);
 	}
 
 	@PostMapping(path = "/{actualisationId}/attachments", consumes = MULTIPART_FORM_DATA_VALUE)

@@ -1,0 +1,48 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/familycare/apifc/v1/Actualisations/Proposals",
+		"queryParameters": {
+			"personId": {
+				"equalTo": "199001011234"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"jsonBody": {
+			"ActualisationTypes": [
+				{
+					"Id": 1,
+					"Name": "EK Nyansökan Digital Ekonomiskt bistånd",
+					"SpecifyTypeMandatory": false,
+					"WorkingStatus": false,
+					"Reasons": [
+						{
+							"Id": 10,
+							"Name": "Ekonomiskt bistånd"
+						}
+					],
+					"FromWho": [
+						{
+							"Id": 20,
+							"Name": "Den enskilde"
+						}
+					],
+					"InvestigationTypes": [],
+					"ServiceTypes": []
+				}
+			],
+			"Organizations": [
+				{
+					"Id": 4,
+					"UnitId": "U1",
+					"Name": "Ekonomiskt bistånd"
+				}
+			]
+		},
+		"status": 200
+	}
+}

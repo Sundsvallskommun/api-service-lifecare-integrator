@@ -1,6 +1,6 @@
 # 0010 The service offers Lifecare operations, not only Lifecare calls
 
-**Status:** proposed, 2026-12-17
+**Status:** accepted, 2026-12-18
 
 ## Context
 

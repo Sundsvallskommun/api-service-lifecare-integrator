@@ -12,7 +12,9 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.dept44.problem.violations.Violation;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationIntakeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
+import se.sundsvall.lifecareintegrator.service.ActualisationIntakeService;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +40,9 @@ class ActualisationResourceFailureTest {
 
 	@MockitoBean
 	private FamilyCareService familyCareServiceMock;
+
+	@MockitoBean
+	private ActualisationIntakeService actualisationIntakeServiceMock;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -113,5 +118,64 @@ class ActualisationResourceFailureTest {
 			.contains(tuple("partyId", "not a valid UUID"));
 
 		verifyNoInteractions(familyCareServiceMock);
+	}
+
+	@Test
+	void createActualisationIntakeWithMissingRequiredFields() {
+		final var request = CreateActualisationIntakeRequest.create()
+			.withPartyId(PARTY_ID)
+			.withTypeName(" ");
+
+		final var response = webTestClient.post()
+			.uri(builder -> builder.path(PATH + "/intake").build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.bodyValue(request)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactlyInAnyOrder(
+				tuple("date", "must not be null"),
+				tuple("typeName", "must not be blank"),
+				tuple("reasonName", "must not be blank"),
+				tuple("fromWhoName", "must not be blank"),
+				tuple("organisationName", "must not be blank"));
+
+		verifyNoInteractions(actualisationIntakeServiceMock);
+	}
+
+	@Test
+	void createActualisationIntakeWithInvalidPartyId() {
+		final var request = CreateActualisationIntakeRequest.create()
+			.withPartyId(INVALID_UUID)
+			.withDate(LocalDate.parse("2026-05-01"))
+			.withTypeName("EK Nyansökan Digital Ekonomiskt bistånd")
+			.withReasonName("Ekonomiskt bistånd")
+			.withFromWhoName("Den enskilde")
+			.withOrganisationName("Ekonomiskt bistånd");
+
+		final var response = webTestClient.post()
+			.uri(builder -> builder.path(PATH + "/intake").build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.bodyValue(request)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactly(tuple("partyId", "not a valid UUID"));
+
+		verifyNoInteractions(actualisationIntakeServiceMock);
 	}
 }

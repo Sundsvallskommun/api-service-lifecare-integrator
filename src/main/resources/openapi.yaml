@@ -2956,6 +2956,87 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/actualisations/intake:
+    post:
+      tags:
+      - Actualisations
+      description: "Create an actualisation in Lifecare family care from catalogue\
+        \ names. The service looks up the ids in Lifecare's proposal, links an existing\
+        \ case when asked, and sets the caseworker of the person's open service when\
+        \ it finds one"
+      operationId: createActualisationIntake
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateActualisationIntakeRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActualisationIntakeResponse"
+        "404":
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare's catalogue has no entry with one of the names, with\
+            \ a detail starting 'Lifecare offers no actualisation'. Nothing is created"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "500":
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/users:
     get:
       tags:
@@ -7083,6 +7164,89 @@ components:
       - date
       - partyId
       - typeId
+    CreateActualisationIntakeRequest:
+      type: object
+      description: Request to create an actualisation in Lifecare FC from catalogue
+        names. The service looks up the ids and the caseworker.
+      properties:
+        partyId:
+          type: string
+          description: The party id of the person the actualisation concerns
+          examples:
+          - 81471222-5798-11e9-ae24-57fa13b361e1
+        date:
+          type: string
+          format: date
+          description: The date of the actualisation
+          examples:
+          - 2026-05-01
+        typeName:
+          type: string
+          description: "The name of the actualisation type in Lifecare's catalogue,\
+            \ compared trimmed and ignoring case"
+          examples:
+          - EK Nyansökan Digital Ekonomiskt bistånd
+          minLength: 1
+        reasonName:
+          type: string
+          description: "The name of the reason, among the type's reasons"
+          examples:
+          - Ekonomiskt bistånd
+          minLength: 1
+        fromWhoName:
+          type: string
+          description: "The name of the from-who value, among the type's values"
+          examples:
+          - Den enskilde
+          minLength: 1
+        organisationName:
+          type: string
+          description: The name of the organization
+          examples:
+          - Ekonomiskt bistånd
+          minLength: 1
+        linkExistingCases:
+          type: boolean
+          description: "Whether to link the person's first service, or else investigation,\
+            \ of a type the actualisation type accepts"
+          examples:
+          - true
+      required:
+      - date
+      - fromWhoName
+      - organisationName
+      - partyId
+      - reasonName
+      - typeName
+    ActualisationIntakeResponse:
+      type: object
+      description: "The actualisation created in Lifecare FC, with what the service\
+        \ linked and found"
+      properties:
+        actualisationId:
+          type: integer
+          format: int32
+          description: The id of the created actualisation
+          examples:
+          - 98765
+        serviceId:
+          type: integer
+          format: int32
+          description: "The id of the service the actualisation is linked to, when\
+            \ one was linked"
+          examples:
+          - 12345
+        investigationId:
+          type: integer
+          format: int32
+          description: "The id of the investigation the actualisation is linked to,\
+            \ when one was linked"
+          examples:
+          - 12345
+        caseworker:
+          $ref: "#/components/schemas/Caseworker"
+          description: "The caseworker of the person's open service, set on the actualisation.\
+            \ Absent when none was found"
     Caseworker:
       type: object
       description: A caseworker user account in the Lifecare family care system

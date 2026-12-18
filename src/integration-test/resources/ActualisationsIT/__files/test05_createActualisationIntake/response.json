@@ -1,0 +1,13 @@
+{
+	"actualisationId": 98765,
+	"caseworker": {
+		"description": "Socialsekreterare",
+		"disabled": false,
+		"firstName": "Carl",
+		"fullName": "Carl Caseworker",
+		"hsaId": "SE-HSA-501",
+		"id": "501",
+		"lastName": "Caseworker",
+		"networkUserId": "netuser1"
+	}
+}

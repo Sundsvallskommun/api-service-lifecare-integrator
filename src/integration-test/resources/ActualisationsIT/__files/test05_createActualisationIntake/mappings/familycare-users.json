@@ -1,0 +1,29 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/familycare/apifc/v1/Users/GetUsers",
+		"queryParameters": {
+			"limit": {
+				"equalTo": "1000"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"jsonBody": [
+			{
+				"Id": 501,
+				"HsaId": "SE-HSA-501",
+				"NetworkUserId": "netuser1",
+				"FirstName": "Carl",
+				"LastName": "Caseworker",
+				"FullName": "Carl Caseworker",
+				"Description": "Socialsekreterare",
+				"Disabled": false
+			}
+		],
+		"status": 200
+	}
+}

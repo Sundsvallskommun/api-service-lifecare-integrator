@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-18
+
+- Add `POST /{municipalityId}/actualisations/intake`, which creates an actualisation from catalogue names and finds the caseworker.
+
 ## 2026-12-17
 
 - Answer 404 with the detail `No person found for partyId '…'` again when Lifecare holds no such person.

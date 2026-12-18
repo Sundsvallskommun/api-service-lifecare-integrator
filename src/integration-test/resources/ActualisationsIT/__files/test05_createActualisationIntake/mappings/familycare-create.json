@@ -1,0 +1,27 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/familycare/apifc/v1/Actualisations",
+		"bodyPatterns": [
+			{
+				"equalToJson": {
+					"PersonId": "199001011234",
+					"Type": 1,
+					"Reason": 10,
+					"FromWho": 20,
+					"OrganisationId": 4,
+					"OrganisationUnitId": "U1",
+					"CaseworkerId": "501"
+				},
+				"ignoreExtraElements": true
+			}
+		]
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"body": "98765",
+		"status": 200
+	}
+}
