@@ -64,9 +64,9 @@ Rules for every operation:
 The first operations, in this order:
 
 1. **Create an actualisation**, `POST /{municipalityId}/actualisations/intake`. Input is the partyId, the date, the
-   catalogue names, whether to link an existing case, and whether to resolve the caseworker. The service reads the
-   open services, the users and the proposal, then creates. Output is the actualisation id, the linked service id and
-   the caseworker. The PDFs stay on the attachments resource, since an upload can
+   catalogue names and whether to link an existing case. The service reads the proposal, then the open services and
+   the users for the caseworker, then creates. Output is the actualisation id, the linked service or investigation id,
+   and the caseworker. The PDFs stay on the attachments resource, since an upload can
    take 40 seconds and is never retried. This is first because it removes the copy in pw-drakel.
 2. **Save a normberäkning**, as a create operation under `/family-care`
    ([0011](0011-resources-by-lifecare-business.md)). The input is the client's draft and a `finalize` flag. The

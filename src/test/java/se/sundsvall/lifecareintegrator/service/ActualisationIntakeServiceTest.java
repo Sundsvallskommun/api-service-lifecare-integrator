@@ -28,6 +28,7 @@ import se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -138,13 +139,15 @@ class ActualisationIntakeServiceTest {
 	void createActualisationWithANameLifecareLacksCreatesNothing() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
-		when(familyCareIntegrationMock.getServices(PERSON_NUMBER, DATE.minusMonths(36), DATE, 100, 1, null)).thenReturn(new ApiPaginationCompositePersonBasedServiceDTO());
 		when(familyCareIntegrationMock.getActualisationProposal(PERSON_NUMBER)).thenReturn(proposal());
 		final var intake = intake().withTypeName("Okänd");
 
 		// Act and verify
 		assertThatThrownBy(() -> actualisationIntakeService.createActualisation(MUNICIPALITY_ID, intake))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> assertThat(problem.getStatus()).isEqualTo(UNPROCESSABLE_CONTENT));
+		// The names are checked before the caseworker is looked up.
+		verify(familyCareIntegrationMock, never()).getServices(any(), any(), any(), any(), anyInt(), any());
+		verify(familyCareIntegrationMock, never()).getUsers(any(), any(), any(), any());
 		verify(familyCareIntegrationMock, never()).createActualisation(any());
 		verifyNoInteractions(accessLogServiceMock);
 	}

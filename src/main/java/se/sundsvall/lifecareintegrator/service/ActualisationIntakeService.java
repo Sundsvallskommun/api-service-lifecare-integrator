@@ -48,9 +48,10 @@ public class ActualisationIntakeService {
 
 	public ActualisationIntakeResponse createActualisation(final String municipalityId, final CreateActualisationIntakeRequest intake) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, intake.getPartyId());
-		final var caseworker = findCaseworker(personNumber, intake.getDate());
 		final var proposal = ProposalMapper.toActualisationProposal(familyCareIntegration.getActualisationProposal(personNumber));
-		final var request = ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal, caseworker.map(Caseworker::getId).orElse(null));
+		final var request = ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal);
+		final var caseworker = findCaseworker(personNumber, intake.getDate());
+		request.setCaseworkerId(caseworker.map(Caseworker::getId).orElse(null));
 
 		final var actualisationId = familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
 		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, intake.getPartyId(), request.getServiceId()));

@@ -30,8 +30,7 @@ public final class ActualisationIntakeMapper {
 	 * The actualisation the intake asks for, with each catalogue name turned into the id the proposal offers for it. Reason
 	 * and from-who come from the chosen type's own lists. A name the proposal lacks is refused with 422.
 	 */
-	public static CreateActualisationRequest toCreateActualisationRequest(final CreateActualisationIntakeRequest intake, final ActualisationProposal proposal,
-		final String caseworkerId) {
+	public static CreateActualisationRequest toCreateActualisationRequest(final CreateActualisationIntakeRequest intake, final ActualisationProposal proposal) {
 
 		final var offered = Optional.ofNullable(proposal).orElseGet(ActualisationProposal::create);
 		final var type = findByName(offered.getActualisationTypes(), ActualisationType::getId, ActualisationType::getName, intake.getTypeName(), "type");
@@ -42,7 +41,6 @@ public final class ActualisationIntakeMapper {
 		final var request = CreateActualisationRequest.create()
 			.withPartyId(intake.getPartyId())
 			.withDate(intake.getDate())
-			.withCaseworkerId(caseworkerId)
 			.withTypeId(type.getId())
 			.withReasonId(reason.getId())
 			.withFromWhoId(fromWho.getId())

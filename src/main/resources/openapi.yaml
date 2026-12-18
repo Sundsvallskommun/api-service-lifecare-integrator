@@ -3118,6 +3118,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "503":
+          description: An integration is refused at once while its circuit breaker
+            is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "Lifecare's catalogue has no entry with one of the names, with\
             \ a detail starting 'Lifecare offers no actualisation'. Nothing is created"
@@ -7261,9 +7268,9 @@ components:
         type:
           type: string
           format: uri
-        detail:
-          type: string
         title:
+          type: string
+        detail:
           type: string
         status:
           type: integer
@@ -8134,8 +8141,8 @@ components:
       - typeId
     CreateActualisationIntakeRequest:
       type: object
-      description: Request to create an actualisation in Lifecare FC from catalogue
-        names. The service looks up the ids and the caseworker.
+      description: Request to create an actualisation in Lifecare FamilyCare from
+        catalogue names. The service looks up the ids and the caseworker.
       properties:
         partyId:
           type: string
@@ -8188,8 +8195,8 @@ components:
       - typeName
     ActualisationIntakeResponse:
       type: object
-      description: "The actualisation created in Lifecare FC, with what the service\
-        \ linked and found"
+      description: "The actualisation created in Lifecare FamilyCare, with what the\
+        \ service linked and found"
       properties:
         actualisationId:
           type: integer

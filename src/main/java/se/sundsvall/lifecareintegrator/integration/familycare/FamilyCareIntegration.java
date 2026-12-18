@@ -34,8 +34,9 @@ import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareD
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.startOfDay;
 
 /**
- * Wrapper around {@link FamilyCareClient}. Normalizes the FC quirks: a person FC answers 404 on becomes
- * {@link Optional#empty()}, the date-window reads take {@link LocalDate} instead of the RFC 3339 date-times FC insists
+ * Wrapper around {@link FamilyCareClient}. Normalizes the FamilyCare quirks: a person FamilyCare answers 404 on becomes
+ * {@link Optional#empty()}, the date-window reads take {@link LocalDate} instead of the RFC 3339 date-times FamilyCare
+ * insists
  * on (see {@link FamilyCareDates}), and the unified decision fetch pages through all result pages.
  */
 @Component

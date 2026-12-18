@@ -113,6 +113,9 @@ class ActualisationResource {
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare's catalogue has no entry with one of the names, with a detail starting 'Lifecare offers no actualisation'. Nothing is created",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))

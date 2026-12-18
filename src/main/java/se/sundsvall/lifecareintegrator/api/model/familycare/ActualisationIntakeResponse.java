@@ -3,7 +3,7 @@ package se.sundsvall.lifecareintegrator.api.model.familycare;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Objects;
 
-@Schema(description = "The actualisation created in Lifecare FC, with what the service linked and found")
+@Schema(description = "The actualisation created in Lifecare FamilyCare, with what the service linked and found")
 public class ActualisationIntakeResponse {
 
 	@Schema(description = "The id of the created actualisation", examples = "98765")

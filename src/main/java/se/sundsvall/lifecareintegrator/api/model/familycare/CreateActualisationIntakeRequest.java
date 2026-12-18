@@ -10,7 +10,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 
-@Schema(description = "Request to create an actualisation in Lifecare FC from catalogue names. The service looks up the ids and the caseworker.")
+@Schema(description = "Request to create an actualisation in Lifecare FamilyCare from catalogue names. The service looks up the ids and the caseworker.")
 public class CreateActualisationIntakeRequest {
 
 	@Schema(description = "The party id of the person the actualisation concerns", examples = "81471222-5798-11e9-ae24-57fa13b361e1")

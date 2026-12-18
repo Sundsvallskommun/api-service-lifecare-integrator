@@ -29,11 +29,10 @@ class ActualisationIntakeMapperTest {
 
 	@Test
 	void toCreateActualisationRequest() {
-		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake(), proposal(type()), "cw-1");
+		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake(), proposal(type()));
 
 		assertThat(result.getPartyId()).isEqualTo(PARTY_ID);
 		assertThat(result.getDate()).isEqualTo(DATE);
-		assertThat(result.getCaseworkerId()).isEqualTo("cw-1");
 		assertThat(result.getTypeId()).isEqualTo(2);
 		assertThat(result.getReasonId()).isEqualTo(21);
 		assertThat(result.getFromWhoId()).isEqualTo(31);
@@ -53,7 +52,7 @@ class ActualisationIntakeMapperTest {
 			.withFromWhoName(" den enskilde")
 			.withOrganisationName("ekonomiskt bistånd ");
 
-		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal(type()), null);
+		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal(type()));
 
 		assertThat(result.getTypeId()).isEqualTo(2);
 		assertThat(result.getReasonId()).isEqualTo(21);
@@ -66,7 +65,7 @@ class ActualisationIntakeMapperTest {
 	void toCreateActualisationRequestSetsSpecifyTypeAndNamedWorkingStatusWhenTheTypeAsksForThem() {
 		final var type = type().withSpecifyTypeMandatory(true).withWorkingStatus(true);
 
-		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake(), proposal(type), null);
+		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake(), proposal(type));
 
 		assertThat(result.getSpecifiesId()).isEqualTo(71);
 		assertThat(result.getWorkingStatusId()).isEqualTo(81);
@@ -74,7 +73,7 @@ class ActualisationIntakeMapperTest {
 
 	@Test
 	void toCreateActualisationRequestLinksTheFirstAcceptedService() {
-		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake().withLinkExistingCases(true), proposal(type()), null);
+		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake().withLinkExistingCases(true), proposal(type()));
 
 		assertThat(result.getServiceId()).isEqualTo(102);
 		assertThat(result.getInvestigationId()).isNull();
@@ -84,7 +83,7 @@ class ActualisationIntakeMapperTest {
 	void toCreateActualisationRequestLinksAnAcceptedInvestigationWhenNoServiceIsAccepted() {
 		final var type = type().withServiceTypes(List.of());
 
-		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake().withLinkExistingCases(true), proposal(type), null);
+		final var result = ActualisationIntakeMapper.toCreateActualisationRequest(intake().withLinkExistingCases(true), proposal(type));
 
 		assertThat(result.getServiceId()).isNull();
 		assertThat(result.getInvestigationId()).isEqualTo(201);
@@ -96,7 +95,7 @@ class ActualisationIntakeMapperTest {
 		final var intake = change.apply(intake());
 		final var proposal = proposal(type());
 
-		assertThatThrownBy(() -> ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal, null))
+		assertThatThrownBy(() -> ActualisationIntakeMapper.toCreateActualisationRequest(intake, proposal))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
 				assertThat(problem.getStatus()).isEqualTo(UNPROCESSABLE_CONTENT);
 				assertThat(problem.getDetail()).isEqualTo(detail);
@@ -107,7 +106,7 @@ class ActualisationIntakeMapperTest {
 	void toCreateActualisationRequestWithoutProposalRefusesTheType() {
 		final var intake = intake();
 
-		assertThatThrownBy(() -> ActualisationIntakeMapper.toCreateActualisationRequest(intake, null, null))
+		assertThatThrownBy(() -> ActualisationIntakeMapper.toCreateActualisationRequest(intake, null))
 			.isInstanceOfSatisfying(ThrowableProblem.class,
 				problem -> assertThat(problem.getDetail()).isEqualTo("Lifecare offers no actualisation type named 'EK Nyansökan Digital Ekonomiskt bistånd'"));
 	}
