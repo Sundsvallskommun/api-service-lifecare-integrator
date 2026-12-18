@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.api.model.familycare;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -16,6 +17,9 @@ public class NormCalculation {
 
 	@Schema(description = "The service (insats) the calculation is on", examples = "24")
 	private Integer serviceId;
+
+	@Schema(description = "The norm's id in Lifecare", examples = "6")
+	private Integer normId;
 
 	@Schema(description = "The norm's name", examples = "Riksnorm")
 	private String normName;
@@ -44,6 +48,15 @@ public class NormCalculation {
 	@Schema(description = "The household size the shared costs are counted on", examples = "3")
 	private Integer householdSize;
 
+	@Schema(description = "Whether the applicant has jobbstimulans in the period", examples = "false")
+	private Boolean applicantJobStimulus;
+
+	@Schema(description = "Whether the co-applicant has jobbstimulans in the period", examples = "false")
+	private Boolean coApplicantJobStimulus;
+
+	@Schema(description = "What Lifecare counts as the shared costs of a household of the size", examples = "2030")
+	private BigDecimal amountForHouseholdSize;
+
 	@Schema(description = "Lifecare's summary of the calculation")
 	private NormCalculationSummary summary;
 
@@ -58,6 +71,9 @@ public class NormCalculation {
 
 	@Schema(description = "The special expenses (levnadskostnader i övrigt)")
 	private List<NormCalculationExpense> specialExpenses;
+
+	@Schema(description = "What a change may name: the norms, norm rows and types Lifecare offers. Only in the answer to a read")
+	private NormCalculationCatalogue catalogue;
 
 	public static NormCalculation create() {
 		return new NormCalculation();
@@ -86,6 +102,19 @@ public class NormCalculation {
 
 	public NormCalculation withServiceId(final Integer serviceId) {
 		this.serviceId = serviceId;
+		return this;
+	}
+
+	public Integer getNormId() {
+		return normId;
+	}
+
+	public void setNormId(final Integer normId) {
+		this.normId = normId;
+	}
+
+	public NormCalculation withNormId(final Integer normId) {
+		this.normId = normId;
 		return this;
 	}
 
@@ -193,6 +222,45 @@ public class NormCalculation {
 		return this;
 	}
 
+	public Boolean getApplicantJobStimulus() {
+		return applicantJobStimulus;
+	}
+
+	public void setApplicantJobStimulus(final Boolean applicantJobStimulus) {
+		this.applicantJobStimulus = applicantJobStimulus;
+	}
+
+	public NormCalculation withApplicantJobStimulus(final Boolean applicantJobStimulus) {
+		this.applicantJobStimulus = applicantJobStimulus;
+		return this;
+	}
+
+	public Boolean getCoApplicantJobStimulus() {
+		return coApplicantJobStimulus;
+	}
+
+	public void setCoApplicantJobStimulus(final Boolean coApplicantJobStimulus) {
+		this.coApplicantJobStimulus = coApplicantJobStimulus;
+	}
+
+	public NormCalculation withCoApplicantJobStimulus(final Boolean coApplicantJobStimulus) {
+		this.coApplicantJobStimulus = coApplicantJobStimulus;
+		return this;
+	}
+
+	public BigDecimal getAmountForHouseholdSize() {
+		return amountForHouseholdSize;
+	}
+
+	public void setAmountForHouseholdSize(final BigDecimal amountForHouseholdSize) {
+		this.amountForHouseholdSize = amountForHouseholdSize;
+	}
+
+	public NormCalculation withAmountForHouseholdSize(final BigDecimal amountForHouseholdSize) {
+		this.amountForHouseholdSize = amountForHouseholdSize;
+		return this;
+	}
+
 	public NormCalculationSummary getSummary() {
 		return summary;
 	}
@@ -258,6 +326,19 @@ public class NormCalculation {
 		return this;
 	}
 
+	public NormCalculationCatalogue getCatalogue() {
+		return catalogue;
+	}
+
+	public void setCatalogue(final NormCalculationCatalogue catalogue) {
+		this.catalogue = catalogue;
+	}
+
+	public NormCalculation withCatalogue(final NormCalculationCatalogue catalogue) {
+		this.catalogue = catalogue;
+		return this;
+	}
+
 	@Override
 	public boolean equals(final Object o) {
 		if (o == null || getClass() != o.getClass()) {
@@ -266,6 +347,7 @@ public class NormCalculation {
 		final NormCalculation that = (NormCalculation) o;
 		return Objects.equals(calculationId, that.calculationId)
 			&& Objects.equals(serviceId, that.serviceId)
+			&& Objects.equals(normId, that.normId)
 			&& Objects.equals(normName, that.normName)
 			&& Objects.equals(date, that.date)
 			&& Objects.equals(startDate, that.startDate)
@@ -274,16 +356,21 @@ public class NormCalculation {
 			&& Objects.equals(updated, that.updated)
 			&& Objects.equals(customHouseholdSize, that.customHouseholdSize)
 			&& Objects.equals(householdSize, that.householdSize)
+			&& Objects.equals(applicantJobStimulus, that.applicantJobStimulus)
+			&& Objects.equals(coApplicantJobStimulus, that.coApplicantJobStimulus)
+			&& Objects.equals(amountForHouseholdSize, that.amountForHouseholdSize)
 			&& Objects.equals(summary, that.summary)
 			&& Objects.equals(members, that.members)
 			&& Objects.equals(incomes, that.incomes)
 			&& Objects.equals(expenses, that.expenses)
-			&& Objects.equals(specialExpenses, that.specialExpenses);
+			&& Objects.equals(specialExpenses, that.specialExpenses)
+			&& Objects.equals(catalogue, that.catalogue);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(calculationId, serviceId, normName, date, startDate, endDate, finalized, updated, customHouseholdSize, householdSize, summary, members, incomes, expenses, specialExpenses);
+		return Objects.hash(calculationId, serviceId, normId, normName, date, startDate, endDate, finalized, updated, customHouseholdSize, householdSize, applicantJobStimulus, coApplicantJobStimulus, amountForHouseholdSize, summary, members, incomes,
+			expenses, specialExpenses, catalogue);
 	}
 
 	@Override
@@ -291,6 +378,7 @@ public class NormCalculation {
 		return "NormCalculation{" +
 			"calculationId=" + calculationId +
 			", serviceId=" + serviceId +
+			", normId=" + normId +
 			", normName='" + normName + '\'' +
 			", date=" + date +
 			", startDate=" + startDate +
@@ -299,11 +387,15 @@ public class NormCalculation {
 			", updated='" + updated + '\'' +
 			", customHouseholdSize=" + customHouseholdSize +
 			", householdSize=" + householdSize +
+			", applicantJobStimulus=" + applicantJobStimulus +
+			", coApplicantJobStimulus=" + coApplicantJobStimulus +
+			", amountForHouseholdSize=" + amountForHouseholdSize +
 			", summary=" + summary +
 			", members=" + members +
 			", incomes=" + incomes +
 			", expenses=" + expenses +
 			", specialExpenses=" + specialExpenses +
+			", catalogue=" + catalogue +
 			'}';
 	}
 }

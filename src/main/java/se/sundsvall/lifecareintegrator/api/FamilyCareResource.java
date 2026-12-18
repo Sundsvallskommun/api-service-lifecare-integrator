@@ -14,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,6 +28,7 @@ import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
 
@@ -34,6 +36,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.noContent;
+import static org.springframework.http.ResponseEntity.ok;
 import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 
 @RestController
@@ -95,7 +98,30 @@ class FamilyCareResource {
 		@Valid @NotNull @RequestBody final CreateNormCalculationRequest request) {
 
 		final var calculation = normCalculationService.createCalculation(municipalityId, serviceId, request);
-		return created(fromPath("/{municipalityId}/professional-web/calculations/{calculationId}").buildAndExpand(municipalityId, calculation.getCalculationId()).toUri())
+		return created(fromPath("/{municipalityId}/family-care/norm-calculations/{calculationId}").buildAndExpand(municipalityId, calculation.getCalculationId()).toUri())
 			.body(calculation);
+	}
+
+	@GetMapping(path = "/norm-calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Get a normberäkning with what a change may name",
+		description = "The calculation as Lifecare holds it, with the row ids a change names and the norms, norm rows and types Lifecare offers for it",
+		responses = @ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true))
+	ResponseEntity<NormCalculation> getNormCalculation(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "calculationId", description = "The calculation's id in Lifecare", example = "54321") @Positive @PathVariable final Long calculationId) {
+
+		return ok(normCalculationService.getCalculation(municipalityId, calculationId));
+	}
+
+	@PatchMapping(path = "/norm-calculations/{calculationId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Change a normberäkning",
+		description = "Makes at most one change, has Lifecare place the members and count the amounts, shared costs and jobbstimulans again, and saves it. Without a change the calculation is counted and saved again. With finalize it is saved as final, after which Lifecare allows no change. A removed row goes to 0, which Lifecare drops",
+		responses = @ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true))
+	ResponseEntity<NormCalculation> changeNormCalculation(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "calculationId", description = "The calculation's id in Lifecare", example = "54321") @Positive @PathVariable final Long calculationId,
+		@Valid @NotNull @RequestBody final NormCalculationChange change) {
+
+		return ok(normCalculationService.changeCalculation(municipalityId, calculationId, change));
 	}
 }

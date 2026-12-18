@@ -1,5 +1,6 @@
 package se.sundsvall.lifecareintegrator.api.model.familycare;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Random;
@@ -38,6 +39,7 @@ class NormCalculationTest {
 		// Arrange
 		final var calculationId = 7;
 		final var serviceId = 7;
+		final var normId = 7;
 		final var normName = "value";
 		final var date = LocalDate.of(2026, 5, 1);
 		final var startDate = LocalDate.of(2026, 5, 1);
@@ -46,16 +48,21 @@ class NormCalculationTest {
 		final var updated = "value";
 		final var customHouseholdSize = true;
 		final var householdSize = 7;
+		final var applicantJobStimulus = true;
+		final var coApplicantJobStimulus = true;
+		final var amountForHouseholdSize = BigDecimal.TEN;
 		final var summary = NormCalculationSummary.create();
 		final var members = List.of(NormCalculationMember.create());
 		final var incomes = List.of(NormCalculationIncome.create());
 		final var expenses = List.of(NormCalculationExpense.create());
 		final var specialExpenses = List.of(NormCalculationExpense.create());
+		final var catalogue = NormCalculationCatalogue.create();
 
 		// Act
 		final var result = NormCalculation.create()
 			.withCalculationId(calculationId)
 			.withServiceId(serviceId)
+			.withNormId(normId)
 			.withNormName(normName)
 			.withDate(date)
 			.withStartDate(startDate)
@@ -64,16 +71,21 @@ class NormCalculationTest {
 			.withUpdated(updated)
 			.withCustomHouseholdSize(customHouseholdSize)
 			.withHouseholdSize(householdSize)
+			.withApplicantJobStimulus(applicantJobStimulus)
+			.withCoApplicantJobStimulus(coApplicantJobStimulus)
+			.withAmountForHouseholdSize(amountForHouseholdSize)
 			.withSummary(summary)
 			.withMembers(members)
 			.withIncomes(incomes)
 			.withExpenses(expenses)
-			.withSpecialExpenses(specialExpenses);
+			.withSpecialExpenses(specialExpenses)
+			.withCatalogue(catalogue);
 
 		// Assert
 		assertThat(result).hasNoNullFieldsOrProperties();
 		assertThat(result.getCalculationId()).isEqualTo(calculationId);
 		assertThat(result.getServiceId()).isEqualTo(serviceId);
+		assertThat(result.getNormId()).isEqualTo(normId);
 		assertThat(result.getNormName()).isEqualTo(normName);
 		assertThat(result.getDate()).isEqualTo(date);
 		assertThat(result.getStartDate()).isEqualTo(startDate);
@@ -82,11 +94,15 @@ class NormCalculationTest {
 		assertThat(result.getUpdated()).isEqualTo(updated);
 		assertThat(result.getCustomHouseholdSize()).isEqualTo(customHouseholdSize);
 		assertThat(result.getHouseholdSize()).isEqualTo(householdSize);
+		assertThat(result.getApplicantJobStimulus()).isEqualTo(applicantJobStimulus);
+		assertThat(result.getCoApplicantJobStimulus()).isEqualTo(coApplicantJobStimulus);
+		assertThat(result.getAmountForHouseholdSize()).isEqualTo(amountForHouseholdSize);
 		assertThat(result.getSummary()).isEqualTo(summary);
 		assertThat(result.getMembers()).isEqualTo(members);
 		assertThat(result.getIncomes()).isEqualTo(incomes);
 		assertThat(result.getExpenses()).isEqualTo(expenses);
 		assertThat(result.getSpecialExpenses()).isEqualTo(specialExpenses);
+		assertThat(result.getCatalogue()).isEqualTo(catalogue);
 	}
 
 	@Test

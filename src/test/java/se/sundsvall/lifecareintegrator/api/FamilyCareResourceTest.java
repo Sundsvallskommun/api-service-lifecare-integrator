@@ -18,7 +18,9 @@ import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
@@ -42,6 +44,7 @@ class FamilyCareResourceTest {
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final long SERVICE_ID = 24;
+	private static final String NORM_CALCULATION_PATH = "/{municipalityId}/family-care/norm-calculations/{calculationId}";
 	private static final NormCalculation CALCULATION = NormCalculation.create().withCalculationId(54321).withNormName("Riksnorm 2026");
 
 	@MockitoBean
@@ -123,7 +126,7 @@ class FamilyCareResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/" + MUNICIPALITY_ID + "/professional-web/calculations/54321")
+			.expectHeader().location("/" + MUNICIPALITY_ID + "/family-care/norm-calculations/54321")
 			.expectBody(NormCalculation.class)
 			.returnResult()
 			.getResponseBody();
@@ -131,5 +134,53 @@ class FamilyCareResourceTest {
 		// Verification
 		assertThat(result).isEqualTo(CALCULATION);
 		verify(normCalculationServiceMock).createCalculation(MUNICIPALITY_ID, SERVICE_ID, request);
+	}
+
+	@Test
+	void getNormCalculation() {
+		// Mock
+		when(normCalculationServiceMock.getCalculation(MUNICIPALITY_ID, 54321)).thenReturn(CALCULATION);
+
+		// Call
+		final var result = webTestClient.get()
+			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 54321)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(NormCalculation.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(CALCULATION);
+		verify(normCalculationServiceMock).getCalculation(MUNICIPALITY_ID, 54321);
+	}
+
+	@Test
+	void changeNormCalculation() {
+		// Parameter values
+		final var change = NormCalculationChange.create()
+			.withIncome(NormCalculationIncomeChange.create().withAction("change").withRowId("1").withAmountApplicant(BigDecimal.valueOf(6000)).withApplicantDate(LocalDate.parse("2026-09-02")))
+			.withFinalize(false);
+
+		// Mock
+		when(normCalculationServiceMock.changeCalculation(MUNICIPALITY_ID, 54321, change)).thenReturn(CALCULATION);
+
+		// Call
+		final var result = webTestClient.patch()
+			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 54321)))
+			.bodyValue(change)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(NormCalculation.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(CALCULATION);
+		verify(normCalculationServiceMock).changeCalculation(MUNICIPALITY_ID, 54321, change);
 	}
 }

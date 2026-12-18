@@ -3,8 +3,10 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -13,6 +15,7 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
@@ -38,22 +41,32 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.withDays;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.integer;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.integerOrNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.same;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.truthy;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOfSaved;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withEnteredIncomes;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withJobStimulusIncomes;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeExpense;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeHeader;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeIncome;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeMember;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toCatalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toNormCalculation;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toPersonNumbers;
 
 /**
- * A normberäkning created from business values. The service makes the calls Lifecare's web app makes to save one: it
- * places the members on the norm, has Lifecare count the amounts and jobbstimulans, and sends the body the way the web
- * app does.
+ * A normberäkning created from business values, read, and changed one row at a time. The service makes the calls
+ * Lifecare's web app makes to save one: it places the members on the norm, has Lifecare count the amounts, shared costs
+ * and jobbstimulans, and sends the body the way the web app does.
  */
 @Service
 public class NormCalculationService {
 
 	static final String CREATE_UNANSWERED = "Lifecare did not answer when the calculation was saved. Check in Lifecare whether it exists before saving again";
+	static final String FINALIZED = "The calculation is saved as final in Lifecare and cannot be changed";
+	static final String MORE_THAN_ONE_CHANGE = "Give at most one of header, income, expense and member";
 	static final String CREATED_WITHOUT_ID = "Lifecare saved the calculation but answered without its id. Check in Lifecare before saving again";
 
 	private static final Logger LOG = LoggerFactory.getLogger(NormCalculationService.class);
@@ -83,7 +96,7 @@ public class NormCalculationService {
 		final var base = asObject(proposal.path(CALCULATION_FIELD));
 		final var filled = applyDraft(base, request, persons, proposal, LocalDate.now(SWEDISH_TIME));
 		final var dated = withDays(filled, persons, findPreviousCalculation(serviceId, request.getFromDate()));
-		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus)), proposal.path(INCOME_TYPES));
+		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus, true)), proposal.path(INCOME_TYPES));
 		final var household = householdSizeOf(calculation, request.getCustomHouseholdSize(), request.getHouseholdSize());
 
 		final var created = createInLifecare(serviceId, CalculationBodyBuilder.create(calculation, household));
@@ -93,28 +106,67 @@ public class NormCalculationService {
 
 		if (Boolean.TRUE.equals(request.getFinalize())) {
 			// Lifecare sets final only on a saved calculation, so the new one is saved again as final.
-			return saveAsFinal(municipalityId, calculationId);
+			return changeCalculation(municipalityId, calculationId, NormCalculationChange.create().withFinalize(true));
 		}
-		return toView(municipalityId, created);
+		return toView(municipalityId, created, proposal.path(INCOME_TYPES));
+	}
+
+	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {
+		final var forEdit = read(integration.getCalculationForEdit(calculationId));
+		final var calculation = asObject(forEdit.path(CALCULATION_FIELD));
+		final var view = toView(municipalityId, calculation, forEdit.path(INCOME_TYPES)).withCatalogue(toCatalogue(forEdit));
+		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(CALCULATION, calculationId, toServiceId(calculation))));
+		return view;
 	}
 
 	/**
-	 * Saves the new calculation again as final, the way Lifecare's web app saves one: read for edit, place the members and
-	 * mark jobbstimulans, count jobbstimulans on the incomes from the amounts as entered, then Calculation/Update.
+	 * Makes at most one change to a saved calculation and saves it the way Lifecare's web app saves one: read for edit,
+	 * change, place the members and mark jobbstimulans, count the amounts and shared costs that changed, count
+	 * jobbstimulans
+	 * on the incomes from the amounts as entered, then Calculation/Update. Without a change it is counted and saved again.
+	 *
+	 * @param  municipalityId the municipality
+	 * @param  calculationId  the calculation
+	 * @param  change         the change, and whether to save it as final
+	 * @return                the calculation as Lifecare saved it
 	 */
-	private NormCalculation saveAsFinal(final String municipalityId, final long calculationId) {
+	public NormCalculation changeCalculation(final String municipalityId, final long calculationId, final NormCalculationChange change) {
+		if (Stream.of(change.getHeader(), change.getIncome(), change.getExpense(), change.getMember()).filter(Objects::nonNull).count() > 1) {
+			throw Problem.valueOf(BAD_REQUEST, MORE_THAN_ONE_CHANGE);
+		}
 		final var forEdit = read(integration.getCalculationForEdit(calculationId));
-		final var saved = asObject(forEdit.path(CALCULATION_FIELD));
-		final var jobStimulus = read(integration.getJobStimulus(integer(saved, "serviceId")));
+		final var before = asObject(forEdit.path(CALCULATION_FIELD));
+		if (truthy(before, "isFinalized")) {
+			throw Problem.valueOf(UNPROCESSABLE_CONTENT, FINALIZED);
+		}
+		final var jobStimulus = read(integration.getJobStimulus(integer(before, "serviceId")));
 		final var types = forEdit.path(INCOME_TYPES);
 
-		final var placed = counting.placeAndMark(withEnteredIncomes(saved, types), jobStimulus);
-		final var calculation = withJobStimulusIncomes(placed, types);
+		final var changed = applyChange(withEnteredIncomes(before.deepCopy(), types), forEdit, change);
+		final var keepPlacements = same(changed.path(NORM_ID), before.path(NORM_ID));
+		final var counted = counting.withCountedAmounts(before, counting.placeAndMark(changed, jobStimulus, keepPlacements));
+		final var calculation = withJobStimulusIncomes(counting.withSharedCost(before, counted), types);
 
-		final var body = CalculationBodyBuilder.update(calculation, householdSizeOfSaved(calculation), true);
+		final var body = CalculationBodyBuilder.update(calculation, householdSizeOfSaved(calculation), Boolean.TRUE.equals(change.getFinalize()));
 		final var answer = read(integration.updateCalculation(calculationId, toBytes(body)));
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(CALCULATION, calculationId, toServiceId(saved)));
-		return toView(municipalityId, answer);
+		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(CALCULATION, calculationId, toServiceId(before)));
+		return toView(municipalityId, answer, types);
+	}
+
+	private static ObjectNode applyChange(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationChange change) {
+		if (change.getHeader() != null) {
+			return changeHeader(calculation, forEdit, change.getHeader());
+		}
+		if (change.getIncome() != null) {
+			return changeIncome(calculation, forEdit.path(INCOME_TYPES), change.getIncome());
+		}
+		if (change.getExpense() != null) {
+			return changeExpense(calculation, forEdit, change.getExpense());
+		}
+		if (change.getMember() != null) {
+			return changeMember(calculation, change.getMember());
+		}
+		return calculation;
 	}
 
 	/** A create is never retried: a call Lifecare never answered may still have saved the calculation. */
@@ -143,8 +195,8 @@ public class NormCalculationService {
 		return members.stream().map(member -> new DraftPerson(member, personNumbers.get(member.getPartyId()))).toList();
 	}
 
-	private NormCalculation toView(final String municipalityId, final JsonNode calculation) {
-		return toNormCalculation(calculation, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(calculation)));
+	private NormCalculation toView(final String municipalityId, final JsonNode calculation, final JsonNode incomeTypes) {
+		return toNormCalculation(calculation, incomeTypes, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(calculation)));
 	}
 
 	private static String findApplicantPartyId(final CreateNormCalculationRequest request) {

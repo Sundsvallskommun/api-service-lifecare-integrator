@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-18
 
+- Add `GET` and `PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}`, which read a normberäkning with its catalogues and change it one row at a time with Lifecare's counting.
 - Add `GET /{municipalityId}/family-care/persons/{partyId}/calculations/previous`, which answers a person's latest normberäkning before a month.
 - Add `POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which creates a normberäkning from business values and does Lifecare's counting.
 - Add `POST /{municipalityId}/actualisations/intake`, which creates an actualisation from catalogue names and finds the caseworker.

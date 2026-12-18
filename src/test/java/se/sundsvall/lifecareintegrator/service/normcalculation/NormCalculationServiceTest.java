@@ -1,5 +1,6 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,13 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseChange;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationHeaderChange;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeChange;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberChange;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
@@ -31,6 +39,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
@@ -213,6 +223,202 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.hasMessageContaining(NormCalculationService.CREATED_WITHOUT_ID);
 		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	private void readsForEdit(final ObjectNode forEdit) {
+		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit.toString()));
+	}
+
+	/** PlacePersons answers without a norm, so the saved one with its shared costs stays. */
+	private void placesWhereTheMembersAre() {
+		when(integrationMock.placePersons(any())).thenReturn(bytes("{\"calculationPersons\":" + savedCalculation().path("calculationPersons") + "}"));
+	}
+
+	private NormCalculation change(final NormCalculationChange change) {
+		return service.changeCalculation(MUNICIPALITY_ID, CALCULATION_ID, change);
+	}
+
+	private static NormCalculationChange header(final NormCalculationHeaderChange header) {
+		return NormCalculationChange.create().withHeader(header);
+	}
+
+	@Test
+	void readsTheCalculationWithWhatAChangeMayName() {
+		final var calculation = service.getCalculation(MUNICIPALITY_ID, CALCULATION_ID);
+
+		assertThat(calculation.getCalculationId()).isEqualTo(30);
+		assertThat(calculation.getIncomes()).singleElement().satisfies(income -> {
+			assertThat(income.getAmountApplicant()).isEqualByComparingTo("5000");
+			assertThat(income.getApplicantJobStimulus()).isTrue();
+		});
+		assertThat(calculation.getCatalogue().getNorms()).extracting(NormCalculationCatalogueEntry::getName).containsExactly("Riksnorm 2026");
+		assertThat(calculation.getCatalogue().getIncomeTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(1);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(toFamilyCareObject(CALCULATION, CALCULATION_ID, "1")));
+	}
+
+	@Test
+	void changesARowCountingJobbstimulansFromTheGrossOnlyOnce() {
+		final var changed = change(NormCalculationChange.create().withExpense(NormCalculationExpenseChange.create().withAction("change").withRowId("E-3")
+			.withAppliedAmount(BigDecimal.valueOf(5000)).withApprovedAmount(BigDecimal.valueOf(4500))));
+
+		final var body = sentUpdate();
+		assertThat(objects(body, "calculationExpenses").getFirst().path("approvedAmount").intValue()).isEqualTo(4500);
+		// The untouched income stays 3 750 counted from 5 000 gross, not 25 % off 3 750 again.
+		assertThat(objects(body, "calculationIncomes").getFirst().path("amountApplicant").intValue()).isEqualTo(3750);
+		assertThat(objects(body, "calculationIncomes").getFirst().path("grossAmountApplicant").intValue()).isEqualTo(5000);
+		assertThat(body.path("isFinalized").booleanValue()).isFalse();
+		assertThat(changed.getCalculationId()).isEqualTo(30);
+		assertThat(changed.getCatalogue()).isNull();
+		verify(integrationMock, never()).getCalculationAmount(any());
+		verify(integrationMock, never()).getCalculationSharedCost(any());
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, toFamilyCareObject(CALCULATION, CALCULATION_ID, "1"));
+	}
+
+	@Test
+	void recountsWithoutAChange() {
+		change(NormCalculationChange.create());
+
+		assertThat(objects(sentUpdate(), "calculationPersons").getFirst().path("amount").intValue()).isEqualTo(3940);
+	}
+
+	@Test
+	void hasLifecareCountAMembersAmountAgainWhenTheDaysOrTheNormRowChange() {
+		final var saved = savedCalculation();
+		saved.set("norm", JSON.readTree("{\"rows\":[{\"rowId\":2,\"name\":\"Ensamstående 3940.00\",\"monthlyAmount\":3940,\"dailyAmount\":130}]}"));
+		readsForEdit(forEdit(saved));
+		when(integrationMock.getCalculationAmount(any())).thenReturn(bytes("{\"amount\":1300}"));
+
+		change(NormCalculationChange.create().withMember(NormCalculationMemberChange.create().withRowId("1").withDays(10).withNormRowId(2)));
+
+		verify(integrationMock).getCalculationAmount(bodyCaptor.capture());
+		final var amountBody = JSON.readTree(bodyCaptor.getValue());
+		assertThat(amountBody.path("person").path("deviationDays").intValue()).isEqualTo(10);
+		assertThat(amountBody.path("normRow").path("rowId").intValue()).isEqualTo(2);
+		final var sent = objects(sentUpdate(), "calculationPersons").getFirst();
+		assertThat(sent.path("normRowId").intValue()).isEqualTo(2);
+		assertThat(sent.path("amount").intValue()).isEqualTo(1300);
+	}
+
+	@Test
+	void keepsANormRowAMemberAlreadyHas() {
+		when(integrationMock.placePersons(any())).thenReturn(bytes("""
+			{"calculationPersons":[{"personId":"19880209T050","normRowId":1,"normRow":"Make/maka/sambo","amount":3550}]}"""));
+
+		change(NormCalculationChange.create());
+
+		final var sent = objects(sentUpdate(), "calculationPersons").getFirst();
+		assertThat(sent.path("normRowId").intValue()).isEqualTo(2);
+		assertThat(sent.path("amount").intValue()).isEqualTo(3940);
+	}
+
+	@Test
+	void setsAnOwnHouseholdSizeAndCountsTheSharedCosts() {
+		final var saved = savedCalculation();
+		saved.set("norm", JSON.readTree("{\"shared\":[{\"normId\":1,\"noOfMembers\":1,\"monthlyAmount\":1280},{\"normId\":1,\"noOfMembers\":4,\"monthlyAmount\":2030}]}"));
+		readsForEdit(forEdit(saved));
+		placesWhereTheMembersAre();
+		when(integrationMock.getCalculationSharedCost(any())).thenReturn(bytes("2030"));
+
+		change(header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4)));
+
+		verify(integrationMock).getCalculationSharedCost(bodyCaptor.capture());
+		assertThat(JSON.readTree(bodyCaptor.getValue())).isEqualTo(JSON.readTree("""
+			{"startDate":"2026-09-01","endDate":"2026-09-30","normShared":{"normId":1,"noOfMembers":4,"monthlyAmount":2030}}"""));
+		final var body = sentUpdate();
+		assertThat(body.path("householdSize").intValue()).isEqualTo(4);
+		assertThat(body.path("saveHouseholdSize").booleanValue()).isTrue();
+		assertThat(body.path("amountForHouseholdSize").intValue()).isEqualTo(2030);
+		// One member's share of a household of four: 2 030 x 1/4.
+		assertThat(body.path("commonHouseholdCost").intValue()).isEqualTo(508);
+	}
+
+	@Test
+	void leavesTheSharedCostsWhenTheNormHasNoRowForTheSize() {
+		change(header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4)));
+
+		verify(integrationMock, never()).getCalculationSharedCost(any());
+		assertThat(sentUpdate().has("amountForHouseholdSize")).isFalse();
+	}
+
+	@Test
+	void failsWhenLifecareDoesNotCountTheSharedCosts() {
+		final var saved = savedCalculation();
+		saved.set("norm", JSON.readTree("{\"shared\":[{\"normId\":1,\"noOfMembers\":4}]}"));
+		readsForEdit(forEdit(saved));
+		placesWhereTheMembersAre();
+		when(integrationMock.getCalculationSharedCost(any())).thenReturn(bytes("{}"));
+		final var change = header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4));
+
+		assertThatThrownBy(() -> change(change))
+			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY)
+			.hasMessageContaining(CalculationCounting.NO_SHARED_COST);
+		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+	}
+
+	@Test
+	void putsTheCalculationOnAnotherNormEveryMemberWhereLifecarePlacesThem() {
+		final var forEdit = forEdit(savedCalculation());
+		forEdit.set("norms", JSON.readTree("[{\"normId\":1,\"name\":\"Riksnorm 2026\"},{\"normId\":6,\"name\":\"Specnorm\"}]"));
+		readsForEdit(forEdit);
+		when(integrationMock.placePersons(any())).thenReturn(bytes("{\"calculationPersons\":[{\"personId\":\"19880209T050\",\"normRowId\":1,\"normRow\":\"Make\",\"amount\":2000}]}"));
+
+		change(header(NormCalculationHeaderChange.create().withNormId(6)));
+
+		// Sent on their old rows, as the web app does; Lifecare decides what fits the new norm.
+		verify(integrationMock).placePersons(bodyCaptor.capture());
+		final var placeBody = JSON.readTree(bodyCaptor.getValue());
+		assertThat(placeBody.path("normId").intValue()).isEqualTo(6);
+		assertThat(placeBody.path("calculationPersons").get(0).path("normRowId").intValue()).isEqualTo(2);
+		final var body = sentUpdate();
+		assertThat(body.path("normText").stringValue()).isEqualTo("Specnorm");
+		assertThat(objects(body, "calculationPersons").getFirst().path("normRowId").intValue()).isEqualTo(1);
+		assertThat(objects(body, "calculationPersons").getFirst().path("amount").intValue()).isEqualTo(2000);
+		verify(integrationMock, never()).getCalculationAmount(any());
+	}
+
+	@Test
+	void savesAsFinal() {
+		final var changed = change(NormCalculationChange.create().withFinalize(true));
+
+		assertThat(sentUpdate().path("isFinalized").booleanValue()).isTrue();
+		assertThat(changed.getFinalized()).isTrue();
+	}
+
+	@Test
+	void refusesAnyChangeToACalculationLifecareHoldsAsFinal() {
+		readsForEdit(forEdit(savedCalculation().put("isFinalized", true)));
+		final var change = NormCalculationChange.create();
+
+		assertThatThrownBy(() -> change(change))
+			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
+			.hasMessageContaining(NormCalculationService.FINALIZED);
+		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void refusesMoreThanOneChange() {
+		final var change = header(NormCalculationHeaderChange.create().withNormId(1)).withMember(NormCalculationMemberChange.create().withRowId("1"));
+
+		assertThatThrownBy(() -> change(change))
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining(NormCalculationService.MORE_THAN_ONE_CHANGE);
+		verify(integrationMock, never()).getCalculationForEdit(anyLong());
+	}
+
+	@Test
+	void refusesAChangeNamingARowTheCalculationLacks() {
+		final var change = NormCalculationChange.create().withIncome(NormCalculationIncomeChange.create().withAction("remove").withRowId("99"));
+
+		assertThatThrownBy(() -> change(change)).hasFieldOrPropertyWithValue("status", NOT_FOUND);
+		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+	}
+
+	@Test
+	void removesAnIncome() {
+		change(NormCalculationChange.create().withIncome(NormCalculationIncomeChange.create().withAction("remove").withRowId("1")));
+
+		assertThat(objects(sentUpdate(), "calculationIncomes").getFirst().path("amountApplicant").intValue()).isZero();
 	}
 
 	@Test

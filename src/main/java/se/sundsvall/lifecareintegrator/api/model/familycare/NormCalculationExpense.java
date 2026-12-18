@@ -7,6 +7,12 @@ import java.util.Objects;
 @Schema(description = "An expense or special expense row of a normberäkning")
 public class NormCalculationExpense {
 
+	@Schema(description = "The row id a change names: E for an expense or S for a special expense, the type id and, when the type repeats, its occurrence", examples = "E-3")
+	private String rowId;
+
+	@Schema(description = "The expense type's id in Lifecare", examples = "3")
+	private Integer typeId;
+
 	@Schema(description = "The expense type", examples = "Hyra")
 	private String typeName;
 
@@ -21,6 +27,32 @@ public class NormCalculationExpense {
 
 	public static NormCalculationExpense create() {
 		return new NormCalculationExpense();
+	}
+
+	public String getRowId() {
+		return rowId;
+	}
+
+	public void setRowId(final String rowId) {
+		this.rowId = rowId;
+	}
+
+	public NormCalculationExpense withRowId(final String rowId) {
+		this.rowId = rowId;
+		return this;
+	}
+
+	public Integer getTypeId() {
+		return typeId;
+	}
+
+	public void setTypeId(final Integer typeId) {
+		this.typeId = typeId;
+	}
+
+	public NormCalculationExpense withTypeId(final Integer typeId) {
+		this.typeId = typeId;
+		return this;
 	}
 
 	public String getTypeName() {
@@ -81,7 +113,9 @@ public class NormCalculationExpense {
 			return false;
 		}
 		final NormCalculationExpense that = (NormCalculationExpense) o;
-		return Objects.equals(typeName, that.typeName)
+		return Objects.equals(rowId, that.rowId)
+			&& Objects.equals(typeId, that.typeId)
+			&& Objects.equals(typeName, that.typeName)
 			&& Objects.equals(appliedAmount, that.appliedAmount)
 			&& Objects.equals(approvedAmount, that.approvedAmount)
 			&& Objects.equals(note, that.note);
@@ -89,13 +123,15 @@ public class NormCalculationExpense {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(typeName, appliedAmount, approvedAmount, note);
+		return Objects.hash(rowId, typeId, typeName, appliedAmount, approvedAmount, note);
 	}
 
 	@Override
 	public String toString() {
 		return "NormCalculationExpense{" +
-			"typeName='" + typeName + '\'' +
+			"rowId='" + rowId + '\'' +
+			", typeId=" + typeId +
+			", typeName='" + typeName + '\'' +
 			", appliedAmount=" + appliedAmount +
 			", approvedAmount=" + approvedAmount +
 			", note='" + note + '\'' +

@@ -90,15 +90,16 @@ final class CalculationPlacement {
 
 	/**
 	 * The members on the norm: one already on a normintervall keeps it and its amount (it may have been picked by hand),
-	 * and one not yet placed takes the row and amount Lifecare placed it on. Members left out are taken off the norm.
+	 * and one not yet placed takes the row and amount Lifecare placed it on. On a new norm every member takes what
+	 * Lifecare placed it on. Members left out are taken off the norm.
 	 */
-	static ObjectNode withPlacedPersons(final ObjectNode calculation, final List<ObjectNode> placed) {
+	static ObjectNode withPlacedPersons(final ObjectNode calculation, final List<ObjectNode> placed, final boolean keepPlacements) {
 		objects(calculation, PERSONS).forEach(member -> {
 			if (!truthy(member, INCLUDED)) {
 				unplace(member);
 				return;
 			}
-			if (integer(member, NORM_ROW_ID) > 0) {
+			if (keepPlacements && integer(member, NORM_ROW_ID) > 0) {
 				return;
 			}
 			placed.stream()

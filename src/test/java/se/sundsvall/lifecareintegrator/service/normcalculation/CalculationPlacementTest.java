@@ -81,7 +81,7 @@ class CalculationPlacementTest {
 		final var placed = List.of(json("{\"personId\":\"a\",\"normRowId\":1,\"normRow\":\"Make\",\"amount\":3550}"),
 			json("{\"personId\":\"b\",\"normRowId\":8,\"normRow\":\"Barn 7-10\",\"amount\":2342}"));
 
-		final var persons = objects(withPlacedPersons(calculation, placed), "calculationPersons");
+		final var persons = objects(withPlacedPersons(calculation, placed, true), "calculationPersons");
 
 		assertThat(persons.get(0).path("normRowId").intValue()).isEqualTo(2);
 		assertThat(persons.get(0).path("amount").intValue()).isEqualTo(3940);
@@ -92,11 +92,22 @@ class CalculationPlacementTest {
 	}
 
 	@Test
+	void placesEveryMemberAfreshOnANewNorm() {
+		final var calculation = json("""
+			{"calculationPersons":[{"personId":"a","included":true,"normRowId":2,"normRow":"Ensamstående","amount":3940}]}""");
+
+		final var persons = objects(withPlacedPersons(calculation, List.of(json("{\"personId\":\"a\",\"normRowId\":21,\"normRow\":\"Ensamstående\",\"amount\":4100}")), false), "calculationPersons");
+
+		assertThat(persons.getFirst().path("normRowId").intValue()).isEqualTo(21);
+		assertThat(persons.getFirst().path("amount").intValue()).isEqualTo(4100);
+	}
+
+	@Test
 	void takesWhatLifecarePlacedAnUnplacedMemberOn() {
 		final var calculation = json("""
 			{"calculationPersons":[{"personId":"a","included":true,"normRowId":0,"normRow":null,"amount":0}]}""");
 
-		final var persons = objects(withPlacedPersons(calculation, List.of(json("{\"personId\":\"a\",\"normRowId\":8,\"amount\":2342}"))), "calculationPersons");
+		final var persons = objects(withPlacedPersons(calculation, List.of(json("{\"personId\":\"a\",\"normRowId\":8,\"amount\":2342}")), true), "calculationPersons");
 
 		assertThat(persons.getFirst().path("normRowId").intValue()).isEqualTo(8);
 		assertThat(persons.getFirst().path("amount").intValue()).isEqualTo(2342);

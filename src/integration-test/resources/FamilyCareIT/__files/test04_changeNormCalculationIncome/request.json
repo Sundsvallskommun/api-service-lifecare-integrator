@@ -1,0 +1,10 @@
+{
+	"income": {
+		"action": "change",
+		"rowId": "1",
+		"amountApplicant": 6000,
+		"amountCoApplicant": 0,
+		"applicantDate": "2026-11-25",
+		"note": "Lön november"
+	}
+}

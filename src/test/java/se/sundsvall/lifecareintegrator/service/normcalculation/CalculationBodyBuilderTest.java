@@ -25,7 +25,7 @@ class CalculationBodyBuilderTest {
 	private static ObjectNode placed() {
 		final var filled = applyDraft(blank(), request(), personsOf(request(), "880209-T050"), catalogues(), LocalDate.of(2026, 9, 24));
 		return withPlacedPersons(filled, List.of(json("""
-			{"personId":"19880209T050","included":true,"normRowId":2,"normRow":null,"amount":3940}""")));
+			{"personId":"19880209T050","included":true,"normRowId":2,"normRow":null,"amount":3940}""")), true);
 	}
 
 	private static List<String> keys(final ObjectNode node) {

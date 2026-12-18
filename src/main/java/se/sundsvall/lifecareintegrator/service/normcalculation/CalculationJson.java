@@ -133,6 +133,27 @@ final class CalculationJson {
 		return first.equals(second);
 	}
 
+	/** Whether the field holds the number, whatever its JSON spelling. */
+	static boolean hasNumber(final JsonNode node, final String field, final double number) {
+		final var value = node.path(field);
+		return value.isNumber() && value.doubleValue() == number;
+	}
+
+	/** An id as text: an integral number without decimals, a string as it is, anything else empty. */
+	static String idOf(final JsonNode value) {
+		if (value.isNumber()) {
+			final var number = value.doubleValue();
+			if (number == Math.rint(number)) {
+				return String.valueOf((long) number);
+			}
+			return String.valueOf(number);
+		}
+		if (value.isString()) {
+			return value.stringValue();
+		}
+		return "";
+	}
+
 	/** A number the way JavaScript writes it: without decimals when it is integral. */
 	static JsonNode numberNode(final double value) {
 		if (value == Math.rint(value) && Math.abs(value) < Integer.MAX_VALUE) {

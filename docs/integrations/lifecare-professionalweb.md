@@ -7,7 +7,7 @@ JSON itself. The access log reads the ids it needs out of them, see
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and `POST /family-care/services/{serviceId}/norm-calculations`. See
+The api2 resources under `/professional-web/`, and the normberäkning operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -91,7 +91,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   text comes from `exceptionMessage`, `ExceptionMessage`, `message` or `Message`, in that order. Without one the detail
   is a standard text.
 
-- Creating a normberäkning, in `service/normcalculation/`, sends what Lifecare's web app sends. Lifecare drops what it
+- Creating and changing a normberäkning, in `service/normcalculation/`, sends what Lifecare's web app sends. Lifecare drops what it
   does not recognise without an error, so the details matter:
 
   - `CalculationBodyBuilder` builds the Create and Update bodies field for field as the web app does: its Knockout
@@ -105,7 +105,18 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     `round(gross × (100 − percent)) / 100`. This applies only when Lifecare marks the applicant as having
     jobbstimulans in the period.
   - Lifecare sets final only on a saved calculation, so a final one is created and then saved again with
-    `isFinalized`. The incomes are put back to their gross first, so jobbstimulans is not taken twice.
+    `isFinalized`, the way a change is saved.
+  - A change starts from `GetCalculationForEdit`. The incomes are put back to their gross first, so jobbstimulans is
+    counted again from what was entered and not taken twice.
+  - Lifecare has no row ids. An income is named by its type id, an expense by `E` or `S`, its type id and its
+    occurrence when the type repeats (`E-3-2`), and a member by its `personKey`, or `new-` and its place when it
+    has none. A removed row is set to 0, which Lifecare drops on save.
+  - A member keeps a norm row it already has. On a new norm every member takes the row `PlacePersons` gives it.
+  - `GetAmount` counts a member's amount again only when its days or norm row changed on the same norm.
+  - When the norm, the household size or the members counted change, `GetSharedCost` counts the shared costs for
+    the size, and the members' share is `round(amount × members / size)`. A norm with no shared row for the size
+    leaves them as they were.
+  - A household's own size is saved for its coming calculations too (`saveHouseholdSize`).
   - Calculation/Create is never sent again. When it fails without an answer from Lifecare, the service answers 502 and
     says to check Lifecare first.
 - Request and response bodies are never logged.

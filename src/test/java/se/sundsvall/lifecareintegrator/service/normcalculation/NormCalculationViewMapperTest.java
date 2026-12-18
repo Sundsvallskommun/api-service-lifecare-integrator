@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpense;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncome;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMember;
@@ -12,21 +13,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.APPLICANT_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toCatalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toNormCalculation;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toPersonNumbers;
 
 class NormCalculationViewMapperTest {
 
+	private static final String INCOME_TYPES = """
+		[{"id":1,"text":"Lön efter skatt","isJobStimulus":true},{"id":27,"text":"Efterlevandestöd"}]""";
+
 	private static final String CALCULATION = """
-		{"calculationId":30,"serviceId":1,"normText":"Riksnorm 2026","date":"2026-09-24T10:12:00","startDate":"2026-09-01","endDate":"",
+		{"calculationId":30,"serviceId":1,"normId":6,"normText":"Riksnorm 2026","date":"2026-09-24T10:12:00","startDate":"2026-09-01","endDate":"",
 		 "isFinalized":true,"updateTimestamp":"2026-09-24 10:12","hasCustomHouseholdSize":true,"householdSize":4,
+		 "hasApplicantJobStimuli":true,"hasCoApplicantJobStimuli":false,"amountForHouseholdSize":2030,
 		 "norm":{"rows":[{"rowId":2,"name":"Ensamstående 3940.00"},{"rowId":12}]},
 		 "calculationSummary":{"income":5000,"jobStimulus":1250,"jobStimulusDeduction":-1250,"norm":-3940,"familyCost":3940,"commonHouseholdCost":508,
 		   "expences":-5000,"sum":-552,"specialPurpose":300,"balance":-252},
 		 "calculationPersons":[
-		   {"personId":"19880209T050","included":true,"deviationDays":10,"normRow":"Ensamstående","amount":1300},
-		   {"personId":"20141201T010","included":false,"deviationDays":null,"normRow":null,"amount":0},
-		   {"name":"Utan personnummer"}],
+		   {"personKey":1201,"personId":"19880209T050","name":"Anna Andersson","included":true,"deviationDays":10,"normRowId":2,"normRow":"Ensamstående","amount":1300,
+		    "deviationFromDate":"2026-09-10T00:00:00","deviationToDate":"2026-09-19"},
+		   {"personKey":1202,"personId":"20141201T010","birthDate":"2014-12-01","included":false,"deviationDays":null,"normRowId":0,"normRow":null,"amount":0},
+		   {"name":"Utan personnummer","relationType":1},
+		   {"personKey":1204,"isBonusChild":true},
+		   {"personKey":1205,"birthDate":"2008-09-01"},
+		   {"personKey":1206,"birthDate":"2008-09-02"}],
 		 "calculationIncomes":[
 		   {"incomeCode":1,"incomeType":"Lön efter skatt","amountApplicant":3750,"grossAmountApplicant":5000,"amountCoApplicant":200,"grossAmountCoApplicant":0,
 		    "applicantSearchDate":"2026-09-02","coApplicantSearchDate":"","applicantNote":"SSBTEK"},
@@ -38,7 +49,7 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void showsTheCalculation() {
-		final var view = toNormCalculation(json(CALCULATION), Map.of("19880209T050", APPLICANT_PARTY_ID));
+		final var view = toNormCalculation(json(CALCULATION), tree(INCOME_TYPES), Map.of("19880209T050", APPLICANT_PARTY_ID));
 
 		assertThat(view.getCalculationId()).isEqualTo(30);
 		assertThat(view.getServiceId()).isEqualTo(1);
@@ -50,23 +61,38 @@ class NormCalculationViewMapperTest {
 		assertThat(view.getUpdated()).isEqualTo("2026-09-24 10:12");
 		assertThat(view.getCustomHouseholdSize()).isTrue();
 		assertThat(view.getHouseholdSize()).isEqualTo(4);
+		assertThat(view.getNormId()).isEqualTo(6);
+		assertThat(view.getApplicantJobStimulus()).isTrue();
+		assertThat(view.getCoApplicantJobStimulus()).isFalse();
+		assertThat(view.getAmountForHouseholdSize()).isEqualByComparingTo("2030");
+		assertThat(view.getCatalogue()).isNull();
 		assertThat(view.getMembers())
-			.extracting(NormCalculationMember::getPartyId, NormCalculationMember::getIncluded, NormCalculationMember::getDays, NormCalculationMember::getNormRowName)
-			.containsExactly(tuple(APPLICANT_PARTY_ID, true, 10, "Ensamstående"), tuple(null, false, null, null), tuple(null, false, null, null));
+			.extracting(NormCalculationMember::getRowId, NormCalculationMember::getPartyId, NormCalculationMember::getName, NormCalculationMember::getRole,
+				NormCalculationMember::getIncluded, NormCalculationMember::getDays, NormCalculationMember::getNormRowId, NormCalculationMember::getNormRowName)
+			.containsExactly(
+				tuple("1201", APPLICANT_PARTY_ID, "Anna Andersson", "applicant", true, 10, 2, "Ensamstående"),
+				tuple("1202", null, null, "child", false, null, null, null),
+				tuple("new-3", null, "Utan personnummer", "coApplicant", false, null, null, null),
+				tuple("1204", null, null, "visitationChild", false, null, null, null),
+				tuple("1205", null, null, null, false, null, null, null),
+				tuple("1206", null, null, "child", false, null, null, null));
+		assertThat(view.getMembers().getFirst().getDeviationFromDate()).isEqualTo(LocalDate.of(2026, 9, 10));
+		assertThat(view.getMembers().getFirst().getDeviationToDate()).isEqualTo(LocalDate.of(2026, 9, 19));
 		assertThat(view.getIncomes())
-			.extracting(income -> income.getAmountApplicant().intValue(), income -> income.getCountedApplicant().intValue(),
-				income -> income.getAmountCoApplicant().intValue(), NormCalculationIncome::getApplicantDate, NormCalculationIncome::getCoApplicantDate, NormCalculationIncome::getNote)
-			.containsExactly(tuple(5000, 3750, 200, LocalDate.of(2026, 9, 2), null, "SSBTEK"));
-		// The zeroed row is left out.
+			.extracting(NormCalculationIncome::getRowId, NormCalculationIncome::getTypeId, income -> income.getAmountApplicant().intValue(), income -> income.getCountedApplicant().intValue(),
+				income -> income.getAmountCoApplicant().intValue(), NormCalculationIncome::getApplicantJobStimulus, NormCalculationIncome::getCoApplicantJobStimulus,
+				NormCalculationIncome::getApplicantDate, NormCalculationIncome::getCoApplicantDate, NormCalculationIncome::getNote)
+			.containsExactly(tuple("1", 1, 5000, 3750, 200, true, false, LocalDate.of(2026, 9, 2), null, "SSBTEK"));
+		// The zeroed row is left out, and the kept one keeps the id counted over the whole list.
 		assertThat(view.getExpenses())
-			.extracting(NormCalculationExpense::getTypeName, expense -> expense.getApprovedAmount().intValue(), NormCalculationExpense::getNote)
-			.containsExactly(tuple("Boendekostnad", 5500, "hyra"));
-		assertThat(view.getSpecialExpenses()).extracting(NormCalculationExpense::getTypeName).containsExactly("Tandvård");
+			.extracting(NormCalculationExpense::getRowId, NormCalculationExpense::getTypeId, NormCalculationExpense::getTypeName, expense -> expense.getApprovedAmount().intValue(), NormCalculationExpense::getNote)
+			.containsExactly(tuple("E-3-2", 3, "Boendekostnad", 5500, "hyra"));
+		assertThat(view.getSpecialExpenses()).extracting(NormCalculationExpense::getRowId, NormCalculationExpense::getTypeName).containsExactly(tuple("S-7", "Tandvård"));
 	}
 
 	@Test
 	void showsWhatReducesTheResultAsAmounts() {
-		final var summary = toNormCalculation(json(CALCULATION), Map.of()).getSummary();
+		final var summary = toNormCalculation(json(CALCULATION), tree(INCOME_TYPES), Map.of()).getSummary();
 
 		assertThat(summary.getIncome()).isEqualByComparingTo("5000");
 		assertThat(summary.getJobStimulus()).isEqualByComparingTo("1250");
@@ -82,18 +108,51 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void showsNothingLifecareLeftOut() {
-		final var view = toNormCalculation(json("{\"calculationSummary\":null}"), Map.of());
+		final var view = toNormCalculation(json("{\"calculationSummary\":null}"), MissingNode.getInstance(), Map.of());
 
 		assertThat(view.getSummary()).isNull();
 		assertThat(view.getCalculationId()).isNull();
 		assertThat(view.getDate()).isNull();
 		assertThat(view.getMembers()).isEmpty();
 		assertThat(view.getFinalized()).isFalse();
-		assertThat(toNormCalculation(MissingNode.getInstance(), Map.of()).getIncomes()).isEmpty();
+		assertThat(toNormCalculation(MissingNode.getInstance(), MissingNode.getInstance(), Map.of()).getIncomes()).isEmpty();
+	}
+
+	@Test
+	void showsTheAmountAsCountedOnAnIncomeWithoutJobbstimulans() {
+		final var income = toNormCalculation(json(CALCULATION), MissingNode.getInstance(), Map.of()).getIncomes().getFirst();
+
+		assertThat(income.getAmountApplicant()).isEqualByComparingTo("3750");
+		assertThat(income.getApplicantJobStimulus()).isFalse();
 	}
 
 	@Test
 	void collectsTheMembersPersonnummer() {
 		assertThat(toPersonNumbers(json(CALCULATION))).containsExactly("19880209T050", "20141201T010");
+	}
+
+	@Test
+	void listsWhatAChangeMayName() {
+		final var catalogue = toCatalogue(json("""
+			{"norms":[{"normId":6,"name":"Riksnorm 2026"}],
+			 "calculation":{"norm":{"rows":[{"rowId":1,"name":"Make/maka/sambo","monthlyAmount":3550},{"rowId":2,"name":"Ensamstående 3940.00","monthlyAmount":3940},{"rowId":3,"name":"Barn"}]}},
+			 "incomeTypes":[{"id":1,"text":"Lön efter skatt"}],
+			 "expenseTypes":[{"id":3,"text":"Boendekostnad"}],
+			 "specialExpenseTypes":[{"id":7,"text":"Tandvård"}]}"""));
+
+		assertThat(catalogue.getNorms()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName).containsExactly(tuple(6, "Riksnorm 2026"));
+		assertThat(catalogue.getNormRows()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName)
+			.containsExactly(tuple(1, "Make/maka/sambo 3550.00"), tuple(2, "Ensamstående 3940.00"), tuple(3, "Barn"));
+		assertThat(catalogue.getIncomeTypes()).extracting(NormCalculationCatalogueEntry::getName).containsExactly("Lön efter skatt");
+		assertThat(catalogue.getExpenseTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(3);
+		assertThat(catalogue.getSpecialExpenseTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(7);
+	}
+
+	@Test
+	void listsNothingLifecareLeftOut() {
+		final var catalogue = toCatalogue(MissingNode.getInstance());
+
+		assertThat(catalogue.getNorms()).isEmpty();
+		assertThat(catalogue.getNormRows()).isEmpty();
 	}
 }

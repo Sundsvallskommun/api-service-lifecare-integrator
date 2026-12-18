@@ -70,8 +70,9 @@ The first operations, in this order:
    take 40 seconds and is never retried. This is first because it removes the copy in pw-drakel.
 2. **Save a normberäkning**, as a create operation under `/family-care`
    ([0011](0011-resources-by-lifecare-business.md)). The input is the client's draft and a `finalize` flag. The
-   service runs place-persons, amount and job-stimuli and saves, twice when the calculation is final. Changing a saved
-   calculation is left until a client needs it.
+   service runs place-persons, amount and job-stimuli and saves, twice when the calculation is final. A saved
+   calculation is read with what a change may name and changed one row at a time, since the Drakel web app's
+   normberäkning tab works that way.
 3. **Register a payment**. The service validates against the payment proposal, checks the household, then creates.
 4. **Save a decision**, create or update with the proposal's values filled in.
 

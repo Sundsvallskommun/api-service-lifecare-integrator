@@ -11,6 +11,12 @@ import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 @Schema(description = "An income row of a normberäkning")
 public class NormCalculationIncome {
 
+	@Schema(description = "The row id a change names: the income type id", examples = "11")
+	private String rowId;
+
+	@Schema(description = "The income type's id in Lifecare", examples = "11")
+	private Integer typeId;
+
 	@Schema(description = "The income type", examples = "Lön efter skatt")
 	private String typeName;
 
@@ -26,6 +32,12 @@ public class NormCalculationIncome {
 	@Schema(description = "The co-applicant's amount once jobbstimulans is taken off", examples = "0")
 	private BigDecimal countedCoApplicant;
 
+	@Schema(description = "Whether jobbstimulans is counted on the applicant's amount", examples = "false")
+	private Boolean applicantJobStimulus;
+
+	@Schema(description = "Whether jobbstimulans is counted on the co-applicant's amount", examples = "false")
+	private Boolean coApplicantJobStimulus;
+
 	@Schema(description = "The date the applicant's amount is from", examples = "2026-04-25")
 	@DateTimeFormat(iso = DATE)
 	private LocalDate applicantDate;
@@ -39,6 +51,32 @@ public class NormCalculationIncome {
 
 	public static NormCalculationIncome create() {
 		return new NormCalculationIncome();
+	}
+
+	public String getRowId() {
+		return rowId;
+	}
+
+	public void setRowId(final String rowId) {
+		this.rowId = rowId;
+	}
+
+	public NormCalculationIncome withRowId(final String rowId) {
+		this.rowId = rowId;
+		return this;
+	}
+
+	public Integer getTypeId() {
+		return typeId;
+	}
+
+	public void setTypeId(final Integer typeId) {
+		this.typeId = typeId;
+	}
+
+	public NormCalculationIncome withTypeId(final Integer typeId) {
+		this.typeId = typeId;
+		return this;
 	}
 
 	public String getTypeName() {
@@ -106,6 +144,32 @@ public class NormCalculationIncome {
 		return this;
 	}
 
+	public Boolean getApplicantJobStimulus() {
+		return applicantJobStimulus;
+	}
+
+	public void setApplicantJobStimulus(final Boolean applicantJobStimulus) {
+		this.applicantJobStimulus = applicantJobStimulus;
+	}
+
+	public NormCalculationIncome withApplicantJobStimulus(final Boolean applicantJobStimulus) {
+		this.applicantJobStimulus = applicantJobStimulus;
+		return this;
+	}
+
+	public Boolean getCoApplicantJobStimulus() {
+		return coApplicantJobStimulus;
+	}
+
+	public void setCoApplicantJobStimulus(final Boolean coApplicantJobStimulus) {
+		this.coApplicantJobStimulus = coApplicantJobStimulus;
+	}
+
+	public NormCalculationIncome withCoApplicantJobStimulus(final Boolean coApplicantJobStimulus) {
+		this.coApplicantJobStimulus = coApplicantJobStimulus;
+		return this;
+	}
+
 	public LocalDate getApplicantDate() {
 		return applicantDate;
 	}
@@ -151,11 +215,15 @@ public class NormCalculationIncome {
 			return false;
 		}
 		final NormCalculationIncome that = (NormCalculationIncome) o;
-		return Objects.equals(typeName, that.typeName)
+		return Objects.equals(rowId, that.rowId)
+			&& Objects.equals(typeId, that.typeId)
+			&& Objects.equals(typeName, that.typeName)
 			&& Objects.equals(amountApplicant, that.amountApplicant)
 			&& Objects.equals(amountCoApplicant, that.amountCoApplicant)
 			&& Objects.equals(countedApplicant, that.countedApplicant)
 			&& Objects.equals(countedCoApplicant, that.countedCoApplicant)
+			&& Objects.equals(applicantJobStimulus, that.applicantJobStimulus)
+			&& Objects.equals(coApplicantJobStimulus, that.coApplicantJobStimulus)
 			&& Objects.equals(applicantDate, that.applicantDate)
 			&& Objects.equals(coApplicantDate, that.coApplicantDate)
 			&& Objects.equals(note, that.note);
@@ -163,17 +231,21 @@ public class NormCalculationIncome {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(typeName, amountApplicant, amountCoApplicant, countedApplicant, countedCoApplicant, applicantDate, coApplicantDate, note);
+		return Objects.hash(rowId, typeId, typeName, amountApplicant, amountCoApplicant, countedApplicant, countedCoApplicant, applicantJobStimulus, coApplicantJobStimulus, applicantDate, coApplicantDate, note);
 	}
 
 	@Override
 	public String toString() {
 		return "NormCalculationIncome{" +
-			"typeName='" + typeName + '\'' +
+			"rowId='" + rowId + '\'' +
+			", typeId=" + typeId +
+			", typeName='" + typeName + '\'' +
 			", amountApplicant=" + amountApplicant +
 			", amountCoApplicant=" + amountCoApplicant +
 			", countedApplicant=" + countedApplicant +
 			", countedCoApplicant=" + countedCoApplicant +
+			", applicantJobStimulus=" + applicantJobStimulus +
+			", coApplicantJobStimulus=" + coApplicantJobStimulus +
 			", applicantDate=" + applicantDate +
 			", coApplicantDate=" + coApplicantDate +
 			", note='" + note + '\'' +

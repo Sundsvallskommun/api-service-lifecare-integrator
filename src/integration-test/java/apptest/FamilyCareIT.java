@@ -14,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
@@ -48,7 +49,7 @@ class FamilyCareIT extends AbstractAppTest {
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(CREATED)
-			.withExpectedResponseHeader(LOCATION, List.of("^/2281/professional-web/calculations/7$"))
+			.withExpectedResponseHeader(LOCATION, List.of("^/2281/family-care/norm-calculations/7$"))
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
 
@@ -72,5 +73,40 @@ class FamilyCareIT extends AbstractAppTest {
 		assertThat(accessLogRepository.findAll())
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
 			.containsExactlyInAnyOrder(tuple(READ, CALCULATION, "1301", PARTY_ID), tuple(READ, PERSON, "11111111-5798-11e9-ae24-57fa13b361e2", PARTY_ID));
+	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test03_getNormCalculation() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/norm-calculations/7")
+			.withHttpMethod(GET)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
+			.containsExactly(tuple(READ, CALCULATION, "7"));
+	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test04_changeNormCalculationIncome() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/norm-calculations/7")
+			.withHttpMethod(PATCH)
+			.withRequest(REQUEST_FILE)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
+			.containsExactly(tuple(UPDATE, CALCULATION, "7"));
 	}
 }
