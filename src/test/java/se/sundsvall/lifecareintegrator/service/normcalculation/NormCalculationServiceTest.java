@@ -210,6 +210,31 @@ class NormCalculationServiceTest {
 	}
 
 	@Test
+	void placesEveryMemberAfreshWhenTheRequestNamesAnotherNorm() {
+		final var proposal = catalogues();
+		proposal.set("calculation", blank());
+		((ObjectNode) proposal.path("calculation").path("calculationPersons").get(0)).put("normRowId", 7).put("amount", 100);
+		when(integrationMock.getCalculationProposal(SERVICE_ID)).thenReturn(bytes(proposal.toString()));
+
+		service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request().withNormName("Nettonorm 2026"));
+
+		final var body = sentCreate();
+		assertThat(body.path("normId").intValue()).isEqualTo(3);
+		assertThat(objects(body, "calculationPersons").getFirst().path("normRowId").intValue()).isEqualTo(2);
+		assertThat(objects(body, "calculationPersons").getFirst().path("amount").intValue()).isEqualTo(3940);
+	}
+
+	@Test
+	void refusesAnOwnHouseholdSizeWithoutASize() {
+		final var request = request().withCustomHouseholdSize(true);
+
+		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
+			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
+			.hasMessageContaining(CalculationRowChanges.NO_HOUSEHOLD_SIZE);
+		verifyNoInteractions(integrationMock);
+	}
+
+	@Test
 	void tellsACreateLifecareNeverAnsweredApart() {
 		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
 		final var request = request();
@@ -217,7 +242,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
 				assertThat(problem.getStatus()).isEqualTo(BAD_GATEWAY);
-				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED);
+				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED + ". Lifecare answered: Lifecare answered with status 500");
 			});
 		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any());
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))

@@ -263,9 +263,10 @@ final class CalculationDraftFill {
 		});
 		for (final var expense : Optional.ofNullable(requested).orElse(List.of())) {
 			final var approved = amount(expense.getApprovedAmount());
-			if (approved != 0) {
+			final var applied = Optional.ofNullable(expense.getAppliedAmount()).map(BigDecimal::doubleValue).orElse(approved);
+			// An expense applied for and refused is kept; Lifecare drops a row only when both amounts are 0.
+			if (applied != 0 || approved != 0) {
 				elements(types).stream().filter(candidate -> sameName(text(candidate, TEXT), expense.getTypeName())).findFirst().ifPresentOrElse(type -> {
-					final var applied = Optional.ofNullable(expense.getAppliedAmount()).map(BigDecimal::doubleValue).orElse(approved);
 					final var code = type.path("id");
 					rows.stream().filter(row -> same(row.path("expenseCode"), code)).findFirst().ifPresentOrElse(existing -> {
 						existing.set(APPLIED_AMOUNT, numberNode(number(existing, APPLIED_AMOUNT) + applied));

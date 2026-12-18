@@ -15,7 +15,7 @@ public class NormCalculationExpenseRequest {
 	@Schema(description = "The amount applied for. Left out, the approved amount", examples = "6500")
 	private BigDecimal appliedAmount;
 
-	@Schema(description = "The amount approved", examples = "6500")
+	@Schema(description = "The amount approved. With both amounts 0 or left out the expense is left out", examples = "6500")
 	private BigDecimal approvedAmount;
 
 	@Schema(description = "A note on the row. Lifecare keeps the first 80 characters", examples = "Hyresavi maj")

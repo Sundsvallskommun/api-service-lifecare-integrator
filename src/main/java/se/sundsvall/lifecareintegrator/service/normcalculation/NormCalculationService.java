@@ -66,7 +66,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalcul
 @Service
 public class NormCalculationService {
 
-	static final String CREATE_UNANSWERED = "Lifecare did not answer when the calculation was saved. Check in Lifecare whether it exists before saving again";
+	static final String CREATE_UNANSWERED = "Lifecare did not confirm the calculation was saved. Check in Lifecare whether it exists before saving again";
 	static final String FINALIZED = "The calculation is saved as final in Lifecare and cannot be changed";
 	static final String MORE_THAN_ONE_CHANGE = "Give at most one of header, income, expense and member";
 	static final String CREATED_WITHOUT_ID = "Lifecare saved the calculation but answered without its id. Check in Lifecare before saving again";
@@ -91,6 +91,9 @@ public class NormCalculationService {
 	}
 
 	public NormCalculation createCalculation(final String municipalityId, final long serviceId, final CreateNormCalculationRequest request) {
+		if (Boolean.TRUE.equals(request.getCustomHouseholdSize()) && request.getHouseholdSize() == null) {
+			throw Problem.valueOf(UNPROCESSABLE_CONTENT, CalculationRowChanges.NO_HOUSEHOLD_SIZE);
+		}
 		final var persons = toDraftPersons(municipalityId, request.getMembers());
 		final var proposal = read(integration.getCalculationProposal(serviceId));
 		final var jobStimulus = read(integration.getJobStimulus(serviceId));
@@ -98,7 +101,8 @@ public class NormCalculationService {
 		final var base = asObject(proposal.path(CALCULATION_FIELD));
 		final var filled = applyDraft(base, request, persons, proposal, LocalDate.now(SWEDISH_TIME));
 		final var dated = withDays(filled, persons, findPreviousCalculation(serviceId, request.getFromDate()));
-		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus, true)), proposal.path(INCOME_TYPES));
+		final var keepPlacements = same(filled.path(NORM_ID), base.path(NORM_ID));
+		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus, keepPlacements)), proposal.path(INCOME_TYPES));
 		final var household = householdSizeOf(calculation, request.getCustomHouseholdSize(), request.getHouseholdSize());
 
 		final var created = createInLifecare(serviceId, CalculationBodyBuilder.create(calculation, household));
@@ -186,7 +190,10 @@ public class NormCalculationService {
 			if (e instanceof final ThrowableProblem problem && LIFECARE_REFUSALS.contains(problem.getStatus())) {
 				throw e;
 			}
-			LOG.warn("Calculation/Create on service {} got no answer ({})", serviceId, e.getClass().getSimpleName());
+			LOG.warn("Calculation/Create on service {} failed ({})", serviceId, e.getClass().getSimpleName());
+			if (e instanceof final ThrowableProblem problem && problem.getDetail() != null) {
+				throw Problem.valueOf(BAD_GATEWAY, CREATE_UNANSWERED + ". Lifecare answered: " + problem.getDetail());
+			}
 			throw Problem.valueOf(BAD_GATEWAY, CREATE_UNANSWERED);
 		}
 	}

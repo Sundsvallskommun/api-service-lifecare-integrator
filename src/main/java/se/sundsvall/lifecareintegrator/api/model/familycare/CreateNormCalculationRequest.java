@@ -31,7 +31,7 @@ public class CreateNormCalculationRequest {
 	@Schema(description = "Whether the household has a size of its own instead of the members counted", examples = "false")
 	private Boolean customHouseholdSize;
 
-	@Schema(description = "The household's own size, used when customHouseholdSize is true", examples = "3")
+	@Schema(description = "The household's own size, required when customHouseholdSize is true", examples = "3")
 	@Positive
 	private Integer householdSize;
 

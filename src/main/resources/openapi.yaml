@@ -7326,8 +7326,8 @@ components:
         householdSize:
           type: integer
           format: int32
-          description: "The household's own size, used when customHouseholdSize is\
-            \ true"
+          description: "The household's own size, required when customHouseholdSize\
+            \ is true"
           examples:
           - 3
           exclusiveMinimum: 0
@@ -7382,7 +7382,8 @@ components:
           - 6500
         approvedAmount:
           type: number
-          description: The amount approved
+          description: The amount approved. With both amounts 0 or left out the expense
+            is left out
           examples:
           - 6500
         note:

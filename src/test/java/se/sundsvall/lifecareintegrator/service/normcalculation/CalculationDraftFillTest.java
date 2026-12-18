@@ -139,6 +139,18 @@ class CalculationDraftFillTest {
 	}
 
 	@Test
+	void keepsAnExpenseAppliedForAndRefused() {
+		final var request = request().withSpecialExpenses(List.of()).withExpenses(List.of(
+			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withAppliedAmount(BigDecimal.valueOf(6500)).withApprovedAmount(BigDecimal.ZERO),
+			NormCalculationExpenseRequest.create().withTypeName("A-kasseavgift")));
+
+		final var expenses = objects(fill(request, APPLICANT_NUMBER), "calculationExpenses");
+
+		assertThat(expenses).extracting(row -> row.path("expenseCode").intValue(), row -> row.path("appliedAmount").intValue(), row -> row.path("approvedAmount").intValue())
+			.containsExactly(tuple(8, 0, 0), tuple(3, 6500, 0));
+	}
+
+	@Test
 	void addsUpExpensesOfTheSameTypeJoiningTheirNotes() {
 		final var request = request().withSpecialExpenses(List.of()).withExpenses(List.of(
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(100)).withNote("hyra"),
