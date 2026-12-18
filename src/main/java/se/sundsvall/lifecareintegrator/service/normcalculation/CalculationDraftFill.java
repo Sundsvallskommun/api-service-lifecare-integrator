@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
@@ -22,6 +21,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMembe
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import static java.math.BigDecimal.ZERO;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
@@ -29,8 +29,8 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.SPECIAL_EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.NODES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.array;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.decimal;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.elements;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.number;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.numberNode;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.same;
@@ -106,7 +106,10 @@ final class CalculationDraftFill {
 		Optional.ofNullable(request.getNormName()).filter(StringUtils::hasText).ifPresent(normName -> elements(catalogues.path("norms")).stream()
 			.filter(norm -> sameName(text(norm, "name"), normName))
 			.findFirst()
-			.ifPresentOrElse(norm -> calculation.set("normId", norm.path("normId").deepCopy()), () -> unknown.add(normName)));
+			.ifPresentOrElse(norm -> {
+				calculation.set("normId", norm.path("normId").deepCopy());
+				calculation.set("normText", CalculationJson.orNull(norm.path("name")).deepCopy());
+			}, () -> unknown.add(normName)));
 		calculation.put("date", today.toString());
 		calculation.put("startDate", request.getFromDate().toString());
 		calculation.put("endDate", request.getToDate().toString());
@@ -207,16 +210,16 @@ final class CalculationDraftFill {
 		for (final var income : Optional.ofNullable(incomes).orElse(List.of())) {
 			final var applicant = amount(income.getAmountApplicant());
 			final var coApplicant = amount(income.getAmountCoApplicant());
-			if (applicant != 0 || coApplicant != 0) {
-				elements(types).stream().filter(candidate -> sameName(text(candidate, TEXT), income.getTypeName())).findFirst().ifPresentOrElse(type -> {
+			if (applicant.signum() != 0 || coApplicant.signum() != 0) {
+				findActiveType(types, income.getTypeName()).ifPresentOrElse(type -> {
 					final var code = type.path("id");
 					final var row = rows.stream().filter(candidate -> same(candidate.path("incomeCode"), code)).findFirst().orElseGet(() -> {
 						final var created = newIncomeRow(calculationId, type);
 						rows.add(created);
 						return created;
 					});
-					row.set(AMOUNT_APPLICANT, numberNode(number(row, AMOUNT_APPLICANT) + applicant));
-					row.set(AMOUNT_CO_APPLICANT, numberNode(number(row, AMOUNT_CO_APPLICANT) + coApplicant));
+					row.set(AMOUNT_APPLICANT, numberNode(decimal(row, AMOUNT_APPLICANT).orElse(ZERO).add(applicant)));
+					row.set(AMOUNT_CO_APPLICANT, numberNode(decimal(row, AMOUNT_CO_APPLICANT).orElse(ZERO).add(coApplicant)));
 					provenance.computeIfAbsent(row, _ -> new ArrayList<>()).add(income);
 				}, () -> unknown.add(income.getTypeName()));
 			}
@@ -227,12 +230,7 @@ final class CalculationDraftFill {
 
 	/** Several request rows of one type share a Lifecare row: their notes are joined and the latest date wins. */
 	private static void applyProvenance(final ObjectNode row, final List<NormCalculationIncomeRequest> incomes) {
-		final var notes = incomes.stream().map(NormCalculationIncomeRequest::getNote).filter(StringUtils::hasText).distinct().toList();
-		if (notes.isEmpty()) {
-			row.putNull(APPLICANT_NOTE);
-		} else {
-			row.put(APPLICANT_NOTE, toLifecareNote(String.join("; ", notes)));
-		}
+		row.put(APPLICANT_NOTE, toJoinedNote(incomes.stream().map(NormCalculationIncomeRequest::getNote).toList()));
 		row.put(APPLICANT_SEARCH_DATE, latestDay(incomes, NormCalculationIncomeRequest::getAmountApplicant, NormCalculationIncomeRequest::getApplicantDate));
 		row.put(CO_APPLICANT_SEARCH_DATE, latestDay(incomes, NormCalculationIncomeRequest::getAmountCoApplicant, NormCalculationIncomeRequest::getCoApplicantDate));
 	}
@@ -241,7 +239,7 @@ final class CalculationDraftFill {
 	private static String latestDay(final List<NormCalculationIncomeRequest> incomes, final Function<NormCalculationIncomeRequest, BigDecimal> amountOf,
 		final Function<NormCalculationIncomeRequest, LocalDate> dateOf) {
 		return incomes.stream()
-			.filter(income -> amount(amountOf.apply(income)) != 0)
+			.filter(income -> amount(amountOf.apply(income)).signum() != 0)
 			.map(dateOf)
 			.filter(Objects::nonNull)
 			.max(Comparator.naturalOrder())
@@ -270,6 +268,7 @@ final class CalculationDraftFill {
 	private static List<ObjectNode> fillExpenses(final List<ObjectNode> base, final List<NormCalculationExpenseRequest> requested, final JsonNode types,
 		final List<String> unknown) {
 		final var rows = new ArrayList<ObjectNode>();
+		final var notes = new IdentityHashMap<ObjectNode, List<String>>();
 		base.forEach(row -> {
 			final var copy = row.deepCopy();
 			copy.put(APPLIED_AMOUNT, 0);
@@ -279,24 +278,23 @@ final class CalculationDraftFill {
 		});
 		for (final var expense : Optional.ofNullable(requested).orElse(List.of())) {
 			final var approved = amount(expense.getApprovedAmount());
-			final var applied = Optional.ofNullable(expense.getAppliedAmount()).map(BigDecimal::doubleValue).orElse(approved);
+			final var applied = Optional.ofNullable(expense.getAppliedAmount()).orElse(approved);
 			// An expense applied for and refused is kept; Lifecare drops a row only when both amounts are 0.
-			if (applied != 0 || approved != 0) {
-				elements(types).stream().filter(candidate -> sameName(text(candidate, TEXT), expense.getTypeName())).findFirst().ifPresentOrElse(type -> {
+			if (applied.signum() != 0 || approved.signum() != 0) {
+				findActiveType(types, expense.getTypeName()).ifPresentOrElse(type -> {
 					final var code = type.path("id");
-					rows.stream().filter(row -> same(row.path("expenseCode"), code)).findFirst().ifPresentOrElse(existing -> {
-						existing.set(APPLIED_AMOUNT, numberNode(number(existing, APPLIED_AMOUNT) + applied));
-						existing.set(APPROVED_AMOUNT, numberNode(number(existing, APPROVED_AMOUNT) + approved));
-						final var notes = Stream.of(text(existing, NOTE), expense.getNote()).filter(StringUtils::hasLength).toList();
-						if (notes.isEmpty()) {
-							existing.putNull(NOTE);
-						} else {
-							existing.put(NOTE, toLifecareNote(String.join("; ", notes)));
-						}
-					}, () -> rows.add(newExpenseRow(type, applied, approved, expense.getNote())));
+					final var row = rows.stream().filter(candidate -> same(candidate.path("expenseCode"), code)).findFirst().orElseGet(() -> {
+						final var created = newExpenseRow(type);
+						rows.add(created);
+						return created;
+					});
+					row.set(APPLIED_AMOUNT, numberNode(decimal(row, APPLIED_AMOUNT).orElse(ZERO).add(applied)));
+					row.set(APPROVED_AMOUNT, numberNode(decimal(row, APPROVED_AMOUNT).orElse(ZERO).add(approved)));
+					notes.computeIfAbsent(row, _ -> new ArrayList<>()).add(expense.getNote());
 				}, () -> unknown.add(expense.getTypeName()));
 			}
 		}
+		notes.forEach((row, rowNotes) -> row.put(NOTE, toJoinedNote(rowNotes)));
 		return rows;
 	}
 
@@ -308,21 +306,35 @@ final class CalculationDraftFill {
 		return note.substring(0, LIFECARE_NOTE_MAX_LENGTH);
 	}
 
-	private static ObjectNode newExpenseRow(final ObjectNode type, final double applied, final double approved, final String note) {
+	private static ObjectNode newExpenseRow(final ObjectNode type) {
 		final var row = NODES.objectNode();
 		row.set("expenseCode", type.path("id").deepCopy());
 		row.set("expenseType", type.path(TEXT).deepCopy());
-		row.set(APPLIED_AMOUNT, numberNode(applied));
-		row.set(APPROVED_AMOUNT, numberNode(approved));
-		row.put(NOTE, toLifecareNote(note));
+		row.put(APPLIED_AMOUNT, 0);
+		row.put(APPROVED_AMOUNT, 0);
+		row.putNull(NOTE);
 		row.put("changeable", true);
 		row.put("markForCopy", false);
 		row.put("showMarkForCopy", false);
 		return row;
 	}
 
-	private static double amount(final BigDecimal value) {
-		return Optional.ofNullable(value).map(BigDecimal::doubleValue).orElse(0.0);
+	private static BigDecimal amount(final BigDecimal value) {
+		return Optional.ofNullable(value).orElse(ZERO);
+	}
+
+	/** A type of the catalogue by name; a type Lifecare no longer offers is not one. */
+	private static Optional<ObjectNode> findActiveType(final JsonNode types, final String name) {
+		return elements(types).stream().filter(candidate -> truthy(candidate, "isActive") && sameName(text(candidate, TEXT), name)).findFirst();
+	}
+
+	/** The notes of the request rows that share a Lifecare row, each once; null when there are none. */
+	private static String toJoinedNote(final List<String> notes) {
+		final var texts = notes.stream().filter(StringUtils::hasText).distinct().toList();
+		if (texts.isEmpty()) {
+			return null;
+		}
+		return toLifecareNote(String.join("; ", texts));
 	}
 
 	static boolean sameName(final String first, final String second) {

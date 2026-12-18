@@ -83,6 +83,7 @@ class CalculationDraftFillTest {
 		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		assertThat(calculation.path("normId").intValue()).isEqualTo(3);
+		assertThat(calculation.path("normText").stringValue()).isEqualTo("Nettonorm 2026");
 		assertThat(objects(calculation, "calculationIncomes"))
 			.extracting(row -> row.path("incomeCode").intValue(), row -> row.path("amountApplicant").doubleValue())
 			.containsExactly(tuple(1, 5000.0));
@@ -158,13 +159,15 @@ class CalculationDraftFillTest {
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(100)).withNote("hyra"),
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(50)).withAppliedAmount(BigDecimal.valueOf(60)),
 			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(BigDecimal.valueOf(10)).withNote("el"),
+			NormCalculationExpenseRequest.create().withTypeName("Boendekostnad").withApprovedAmount(new BigDecimal("0.1")).withNote("hyra"),
 			NormCalculationExpenseRequest.create().withTypeName("A-kasseavgift").withApprovedAmount(BigDecimal.ZERO)));
 
 		final var calculation = fill(request, APPLICANT_NUMBER, CHILD_NUMBER);
 
 		final var housing = objects(calculation, "calculationExpenses").get(1);
-		assertThat(housing.path("appliedAmount").doubleValue()).isEqualTo(170.0);
-		assertThat(housing.path("approvedAmount").doubleValue()).isEqualTo(160.0);
+		// Added up exactly: 160 + 0.1 is not 160.10000000000002.
+		assertThat(housing.path("appliedAmount").decimalValue()).isEqualByComparingTo("170.1");
+		assertThat(housing.path("approvedAmount").decimalValue()).isEqualByComparingTo("160.1");
 		assertThat(housing.path("note").stringValue()).isEqualTo("hyra; el");
 		assertThat(objects(calculation, "calculationExpenses").getFirst().path("approvedAmount").doubleValue()).isZero();
 	}
@@ -209,17 +212,20 @@ class CalculationDraftFillTest {
 	}
 
 	@Test
-	void refusesNamesLifecareDoesNotKnow() {
+	void refusesNamesLifecareDoesNotKnowOrNoLongerOffers() {
 		final var request = request().withNormName("Påhittad norm")
-			.withExpenses(List.of(NormCalculationExpenseRequest.create().withTypeName("Påhittad kostnad").withApprovedAmount(BigDecimal.TEN)))
+			.withExpenses(List.of(
+				NormCalculationExpenseRequest.create().withTypeName("Påhittad kostnad").withApprovedAmount(BigDecimal.TEN),
+				NormCalculationExpenseRequest.create().withTypeName("Fackavgift").withApprovedAmount(BigDecimal.TEN)))
 			.withIncomes(List.of(
 				NormCalculationIncomeRequest.create().withTypeName("Påhittad inkomst").withAmountApplicant(BigDecimal.ONE),
+				NormCalculationIncomeRequest.create().withTypeName("Bostadsbidrag").withAmountApplicant(BigDecimal.ONE),
 				NormCalculationIncomeRequest.create().withTypeName("Påhittad inkomst").withAmountApplicant(BigDecimal.ONE)));
 
 		assertThatThrownBy(() -> fill(request, APPLICANT_NUMBER, CHILD_NUMBER))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
 				assertThat(problem.getStatus()).isEqualTo(UNPROCESSABLE_CONTENT);
-				assertThat(problem.getDetail()).isEqualTo("Lifecare offers no norm, income or expense type named: Påhittad norm, Påhittad inkomst, Påhittad kostnad");
+				assertThat(problem.getDetail()).isEqualTo("Lifecare offers no norm, income or expense type named: Påhittad norm, Påhittad inkomst, Bostadsbidrag, Påhittad kostnad, Fackavgift");
 			});
 	}
 

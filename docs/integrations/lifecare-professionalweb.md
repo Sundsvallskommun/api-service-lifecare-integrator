@@ -96,7 +96,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 
   - `CalculationBodyBuilder` builds the Create and Update bodies field for field as the web app does: its Knockout
     subscription fields, `deviationDays` as a string, the fields it leaves out, and the PascalCase fields at the end.
-  - The proposal's own rows are reset to 0, and rows of the same type are added together with their notes joined. A
+  - The proposal's own rows are reset to 0, and rows of the same type are added together with their notes joined, each once. A
+    type Lifecare no longer offers (`isActive` false) counts as one it lacks. A
     note longer than 80 characters makes Lifecare refuse the calculation, so notes are cut to 80. A change refuses a
     longer note with 400.
   - Members are matched to the proposal's on the last ten letters and digits of the personnummer.
@@ -117,7 +118,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   - When the norm, the household size or the members counted change, `GetSharedCost` counts the shared costs for
     the size, and the members' share is `round(amount × members / size)`. A norm with no shared row for the size
     leaves them as they were.
-  - A household's own size is saved for its coming calculations too (`saveHouseholdSize`).
+  - A change to a household's own size is saved for its coming calculations too (`saveHouseholdSize`).
   - `GetCalculationForEdit` answers `calculationSummary` as null. Its sums stand on the calculation itself (`sumInk`,
     `sumUtg`, `sumSpec`, `commonHouseholdCost`), and the view of a calculation to change carries those.
   - Calculation/Create is never sent again. When Lifecare does not confirm it, the service answers 502 and says to

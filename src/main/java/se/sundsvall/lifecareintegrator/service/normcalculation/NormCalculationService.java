@@ -116,6 +116,7 @@ public class NormCalculationService {
 		try {
 			return answerCreated(municipalityId, calculationId, Boolean.TRUE.equals(request.getFinalize()));
 		} catch (final RuntimeException e) {
+			LOG.warn("Calculation {} was created on service {} but could not be finished ({})", calculationId, serviceId, e.getClass().getSimpleName());
 			throw Problem.valueOf(BAD_GATEWAY, SAVED_BUT_UNFINISHED.formatted(calculationId));
 		}
 	}

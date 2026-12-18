@@ -62,8 +62,8 @@ final class CalculationFixtures {
 	static ObjectNode catalogues() {
 		return json("""
 			{"norms":[{"normId":1,"name":"Riksnorm 2026"},{"normId":3,"name":"Nettonorm 2026"}],
-			 "incomeTypes":[{"id":1,"text":"Lön efter skatt","isActive":true},{"id":27,"text":"Efterlevandestöd","isActive":true}],
-			 "expenseTypes":[{"id":8,"text":"A-kasseavgift","isActive":true},{"id":3,"text":"Boendekostnad","isActive":true}],
+			 "incomeTypes":[{"id":5,"text":"Bostadsbidrag","isActive":false},{"id":1,"text":"Lön efter skatt","isActive":true},{"id":27,"text":"Efterlevandestöd","isActive":true}],
+			 "expenseTypes":[{"id":8,"text":"A-kasseavgift","isActive":true},{"id":3,"text":"Boendekostnad","isActive":true},{"id":9,"text":"Fackavgift","isActive":false}],
 			 "specialExpenseTypes":[{"id":7,"text":"Tandvård","isActive":true}]}""");
 	}
 
