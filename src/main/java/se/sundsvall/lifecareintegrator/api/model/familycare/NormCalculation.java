@@ -72,7 +72,7 @@ public class NormCalculation {
 	@Schema(description = "The special expenses (levnadskostnader i övrigt)")
 	private List<NormCalculationExpense> specialExpenses;
 
-	@Schema(description = "What a change may name: the norms, norm rows and types Lifecare offers. Only in the answer to a read")
+	@Schema(description = "What a change may name: the norms, norm rows and types Lifecare offers. Absent in the answer to a create")
 	private NormCalculationCatalogue catalogue;
 
 	public static NormCalculation create() {

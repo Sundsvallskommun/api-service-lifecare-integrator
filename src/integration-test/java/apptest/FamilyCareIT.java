@@ -55,7 +55,7 @@ class FamilyCareIT extends AbstractAppTest {
 
 		assertThat(accessLogRepository.findAll())
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
-			.containsExactlyInAnyOrder(tuple(CREATE, CALCULATION, "7", PARTY_ID), tuple(UPDATE, CALCULATION, "7", null));
+			.containsExactlyInAnyOrder(tuple(CREATE, CALCULATION, "7", PARTY_ID), tuple(UPDATE, CALCULATION, "7", PARTY_ID), tuple(READ, PERSON, PARTY_ID, PARTY_ID));
 	}
 
 	@Test
@@ -88,8 +88,8 @@ class FamilyCareIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
-			.containsExactly(tuple(READ, CALCULATION, "7"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
+			.containsExactlyInAnyOrder(tuple(READ, CALCULATION, "7", PARTY_ID), tuple(READ, PERSON, PARTY_ID, PARTY_ID));
 	}
 
 	@Test
@@ -106,7 +106,7 @@ class FamilyCareIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
-			.containsExactly(tuple(UPDATE, CALCULATION, "7"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
+			.containsExactlyInAnyOrder(tuple(UPDATE, CALCULATION, "7", PARTY_ID), tuple(READ, PERSON, PARTY_ID, PARTY_ID));
 	}
 }

@@ -13,6 +13,8 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.Contact;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Execution;
 import se.sundsvall.lifecareintegrator.api.model.familycare.FamilyCareDecisionDetails;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Investigation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMember;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Payment;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RelatedPerson;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ResourceAllocation;
@@ -76,6 +78,27 @@ class AccessedObjectMapperTest {
 		assertThat(result).containsExactly(
 			new AccessedObject(FAMILY_CARE, ACTUALISATION, "1", PARTY_ID, "42", null),
 			new AccessedObject(FAMILY_CARE, ACTUALISATION, "2", PARTY_ID, null, null));
+	}
+
+	@Test
+	void toNormCalculationObjectsLogOnTheApplicantAndAddTheMembersWithAPartyId() {
+		final var calculation = NormCalculation.create().withCalculationId(30).withServiceId(42).withMembers(List.of(
+			NormCalculationMember.create().withRole("applicant").withPartyId(PARTY_ID),
+			NormCalculationMember.create().withRole("child").withPartyId(RELATED_PARTY_ID),
+			NormCalculationMember.create().withName("Without party id")));
+
+		assertThat(AccessedObjectMapper.toNormCalculationObject(calculation)).isEqualTo(new AccessedObject(FAMILY_CARE, CALCULATION, "30", PARTY_ID, "42", null));
+		assertThat(AccessedObjectMapper.toNormCalculationMemberObjects(calculation)).containsExactly(
+			new AccessedObject(FAMILY_CARE, PERSON, PARTY_ID, PARTY_ID, null, null),
+			new AccessedObject(FAMILY_CARE, PERSON, RELATED_PARTY_ID, PARTY_ID, null, null));
+	}
+
+	@Test
+	void toNormCalculationObjectsWithoutMembers() {
+		final var calculation = NormCalculation.create().withCalculationId(30);
+
+		assertThat(AccessedObjectMapper.toNormCalculationObject(calculation)).isEqualTo(new AccessedObject(FAMILY_CARE, CALCULATION, "30", null, null, null));
+		assertThat(AccessedObjectMapper.toNormCalculationMemberObjects(calculation)).isEmpty();
 	}
 
 	@Test

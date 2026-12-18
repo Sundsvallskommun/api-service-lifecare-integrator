@@ -47,5 +47,36 @@
 			"approvedAmount": 5000
 		}
 	],
-	"specialExpenses": []
+	"specialExpenses": [],
+	"catalogue": {
+		"norms": [
+			{
+				"id": 1,
+				"name": "Riksnorm 2026"
+			}
+		],
+		"normRows": [],
+		"incomeTypes": [
+			{
+				"id": 1,
+				"name": "Lön efter skatt"
+			},
+			{
+				"id": 27,
+				"name": "Efterlevandestöd"
+			}
+		],
+		"expenseTypes": [
+			{
+				"id": 3,
+				"name": "Boendekostnad"
+			}
+		],
+		"specialExpenseTypes": [
+			{
+				"id": 7,
+				"name": "Tandvård"
+			}
+		]
+	}
 }

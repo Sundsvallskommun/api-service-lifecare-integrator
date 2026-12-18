@@ -34,6 +34,8 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationMemberObjects;
+import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.asObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.read;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.toBytes;
@@ -106,29 +108,29 @@ public class NormCalculationService {
 
 		if (Boolean.TRUE.equals(request.getFinalize())) {
 			// Lifecare sets final only on a saved calculation, so the new one is saved again as final.
-			return changeCalculation(municipalityId, calculationId, NormCalculationChange.create().withFinalize(true));
+			return changeCalculation(municipalityId, calculationId, NormCalculationChange.create().withFinalize(true)).withCatalogue(null);
 		}
-		return toView(municipalityId, created, proposal.path(INCOME_TYPES));
+		final var view = toView(municipalityId, created, proposal.path(INCOME_TYPES));
+		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
+		return view;
 	}
 
 	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {
-		final var forEdit = read(integration.getCalculationForEdit(calculationId));
-		final var calculation = asObject(forEdit.path(CALCULATION_FIELD));
-		final var view = toView(municipalityId, calculation, forEdit.path(INCOME_TYPES)).withCatalogue(toCatalogue(forEdit));
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(CALCULATION, calculationId, toServiceId(calculation))));
+		final var view = readForEdit(municipalityId, calculationId);
+		accessLogService.logReads(municipalityId, Stream.concat(Stream.of(toNormCalculationObject(view)), toNormCalculationMemberObjects(view).stream()).toList());
 		return view;
 	}
 
 	/**
 	 * Makes at most one change to a saved calculation and saves it the way Lifecare's web app saves one: read for edit,
 	 * change, place the members and mark jobbstimulans, count the amounts and shared costs that changed, count
-	 * jobbstimulans
-	 * on the incomes from the amounts as entered, then Calculation/Update. Without a change it is counted and saved again.
+	 * jobbstimulans on the incomes from the amounts as entered, then Calculation/Update. Without a change it is counted and
+	 * saved again. The answer is read for edit again, so its row ids are the ones the next change looks up.
 	 *
 	 * @param  municipalityId the municipality
 	 * @param  calculationId  the calculation
 	 * @param  change         the change, and whether to save it as final
-	 * @return                the calculation as Lifecare saved it
+	 * @return                the calculation as Lifecare saved it, with what a change may name
 	 */
 	public NormCalculation changeCalculation(final String municipalityId, final long calculationId, final NormCalculationChange change) {
 		if (Stream.of(change.getHeader(), change.getIncome(), change.getExpense(), change.getMember()).filter(Objects::nonNull).count() > 1) {
@@ -148,9 +150,16 @@ public class NormCalculationService {
 		final var calculation = withJobStimulusIncomes(counting.withSharedCost(before, counted), types);
 
 		final var body = CalculationBodyBuilder.update(calculation, householdSizeOfSaved(calculation), Boolean.TRUE.equals(change.getFinalize()));
-		final var answer = read(integration.updateCalculation(calculationId, toBytes(body)));
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(CALCULATION, calculationId, toServiceId(before)));
-		return toView(municipalityId, answer, types);
+		integration.updateCalculation(calculationId, toBytes(body));
+		final var view = readForEdit(municipalityId, calculationId);
+		accessLogService.logWrite(municipalityId, UPDATE, toNormCalculationObject(view));
+		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
+		return view;
+	}
+
+	private NormCalculation readForEdit(final String municipalityId, final long calculationId) {
+		final var forEdit = read(integration.getCalculationForEdit(calculationId));
+		return toView(municipalityId, asObject(forEdit.path(CALCULATION_FIELD)), forEdit.path(INCOME_TYPES)).withCatalogue(toCatalogue(forEdit));
 	}
 
 	private static ObjectNode applyChange(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationChange change) {
@@ -207,7 +216,4 @@ public class NormCalculationService {
 			.orElse(null);
 	}
 
-	private static String toServiceId(final JsonNode calculation) {
-		return Optional.ofNullable(integerOrNull(calculation, "serviceId")).map(String::valueOf).orElse(null);
-	}
 }

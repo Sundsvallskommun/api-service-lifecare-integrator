@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationHeaderChange;
@@ -14,6 +15,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMembe
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
@@ -73,6 +75,7 @@ final class CalculationRowChanges {
 	static final String NO_NORM = "Lifecare offers no norm with id %s";
 	static final String NO_NORM_ROW = "The calculation's norm has no norm row with id %s";
 	static final String NO_HOUSEHOLD_SIZE = "Give the household's own size";
+	static final String NO_ROW_ID = "Give the row to change or remove";
 
 	private static final String APPLIED_AMOUNT = "appliedAmount";
 	private static final String APPROVED_AMOUNT = "approvedAmount";
@@ -115,6 +118,7 @@ final class CalculationRowChanges {
 	// ---- incomes ---------------------------------------------------------------------------------------------------
 
 	static ObjectNode changeIncome(final ObjectNode calculation, final JsonNode types, final NormCalculationIncomeChange change) {
+		requireRowIdUnlessAdding(change.getAction(), change.getRowId());
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addIncome(calculation, types, change);
 			case ACTION_CHANGE -> withIncomeFields(calculation, change.getRowId(), change);
@@ -192,6 +196,7 @@ final class CalculationRowChanges {
 	}
 
 	static ObjectNode changeExpense(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationExpenseChange change) {
+		requireRowIdUnlessAdding(change.getAction(), change.getRowId());
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addExpense(calculation, forEdit, change);
 			case ACTION_CHANGE -> withExpenseFields(calculation, change.getRowId(), change);
@@ -231,7 +236,7 @@ final class CalculationRowChanges {
 		return calculation;
 	}
 
-	/** Sets the amounts given on the expense row, and its note. */
+	/** Sets the amounts and the note given on the expense row; what is not given stays as it is. */
 	private static ObjectNode withExpenseFields(final ObjectNode calculation, final String rowId, final NormCalculationExpenseChange change) {
 		final var row = findExpenseRow(calculation, rowId).orElseThrow(() -> Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(rowId)));
 		if (change.getAppliedAmount() != null) {
@@ -240,7 +245,9 @@ final class CalculationRowChanges {
 		if (change.getApprovedAmount() != null) {
 			row.set(APPROVED_AMOUNT, numberNode(change.getApprovedAmount()));
 		}
-		row.put(NOTE, change.getNote());
+		if (change.getNote() != null) {
+			row.put(NOTE, change.getNote());
+		}
 		return calculation;
 	}
 
@@ -317,8 +324,9 @@ final class CalculationRowChanges {
 	// ---- header ----------------------------------------------------------------------------------------------------
 
 	/**
-	 * Changes the norm, and the household's own size or takes it off so the members count. An own size is saved for the
-	 * household's coming calculations too, as Lifecare's web app does when its question about that is answered yes.
+	 * Changes the norm, and the household's own size or takes it off so the members count. A size given without the flag
+	 * is an own size. An own size is saved for the household's coming calculations too, as Lifecare's web app does when its
+	 * question about that is answered yes.
 	 */
 	static ObjectNode changeHeader(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationHeaderChange change) {
 		if (change.getNormId() != null && !hasNumber(calculation, NORM_ID, change.getNormId())) {
@@ -332,7 +340,7 @@ final class CalculationRowChanges {
 		if (change.getCustomHouseholdSize() == null && change.getHouseholdSize() == null) {
 			return calculation;
 		}
-		final var custom = Optional.ofNullable(change.getCustomHouseholdSize()).orElseGet(() -> truthy(calculation, HAS_CUSTOM_HOUSEHOLD_SIZE));
+		final var custom = Optional.ofNullable(change.getCustomHouseholdSize()).orElseGet(() -> change.getHouseholdSize() != null);
 		if (custom && change.getHouseholdSize() == null) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NO_HOUSEHOLD_SIZE);
 		}
@@ -373,6 +381,12 @@ final class CalculationRowChanges {
 			return own;
 		}
 		return members(calculation);
+	}
+
+	private static void requireRowIdUnlessAdding(final String action, final String rowId) {
+		if (!ACTION_ADD.equals(action) && !StringUtils.hasText(rowId)) {
+			throw Problem.valueOf(BAD_REQUEST, NO_ROW_ID);
+		}
 	}
 
 	private static JsonNode amountNode(final BigDecimal amount) {

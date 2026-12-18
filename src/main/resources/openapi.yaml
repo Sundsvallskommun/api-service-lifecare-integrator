@@ -7259,9 +7259,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer
@@ -7573,7 +7573,7 @@ components:
         catalogue:
           $ref: "#/components/schemas/NormCalculationCatalogue"
           description: "What a change may name: the norms, norm rows and types Lifecare\
-            \ offers. Only in the answer to a read"
+            \ offers. Absent in the answer to a create"
     NormCalculationCatalogue:
       type: object
       description: "The norms, norm rows and types Lifecare offers for a normberä\
@@ -8330,7 +8330,7 @@ components:
           - 5500
         note:
           type: string
-          description: A note on the row
+          description: A note on the row; absent keeps the note the row has
           examples:
           - Hyra
       required:
@@ -8348,7 +8348,7 @@ components:
         customHouseholdSize:
           type: boolean
           description: Whether the household has a size of its own; false counts the
-            members
+            members. Absent with a size given means true
           examples:
           - true
         householdSize:

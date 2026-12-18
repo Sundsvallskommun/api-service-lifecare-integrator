@@ -29,7 +29,7 @@ public class NormCalculationExpenseChange {
 	@Schema(description = "The approved amount", examples = "5500")
 	private BigDecimal approvedAmount;
 
-	@Schema(description = "A note on the row", examples = "Hyra")
+	@Schema(description = "A note on the row; absent keeps the note the row has", examples = "Hyra")
 	private String note;
 
 	public static NormCalculationExpenseChange create() {

@@ -101,5 +101,7 @@
 			]
 		},
 		"status": 200
-	}
+	},
+	"scenarioName": "calculation-7",
+	"requiredScenarioState": "Started"
 }

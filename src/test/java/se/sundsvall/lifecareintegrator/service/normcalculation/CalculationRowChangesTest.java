@@ -11,6 +11,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
@@ -173,7 +174,10 @@ class CalculationRowChangesTest {
 		assertThatThrownBy(() -> changeExpense(saved, forEdit(), expense("change").withRowId("S-3"))).hasFieldOrPropertyWithValue("status", NOT_FOUND);
 		assertThatThrownBy(() -> changeExpense(saved, forEdit(), expense("change").withRowId("X-3"))).hasFieldOrPropertyWithValue("status", NOT_FOUND);
 		assertThatThrownBy(() -> changeExpense(saved, forEdit(), expense("change").withRowId("E-3-3"))).hasFieldOrPropertyWithValue("status", NOT_FOUND);
-		assertThatThrownBy(() -> changeExpense(saved, forEdit(), expense("change"))).hasFieldOrPropertyWithValue("status", NOT_FOUND);
+		assertThatThrownBy(() -> changeExpense(saved, forEdit(), expense("change"))).hasFieldOrPropertyWithValue("status", BAD_REQUEST);
+		assertThatThrownBy(() -> changeIncome(saved, forEdit().path("incomeTypes"), income("remove").withRowId(" ")))
+			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
+			.hasMessageContaining("Give the row to change or remove");
 	}
 
 	@Test
@@ -195,6 +199,16 @@ class CalculationRowChangesTest {
 		assertThat(row.path("approvedAmount").intValue()).isEqualTo(5000);
 		assertThat(row.path("appliedAmount").intValue()).isEqualTo(5000);
 		assertThat(row.path("note").stringValue()).isEqualTo("bara en kommentar");
+	}
+
+	@Test
+	void changingOnlyAnAmountOnAnExpenseKeepsItsNote() {
+		final var saved = calculation(INCOME, EXPENSE.formatted(5000, 5000).replace("\"note\":\"\"", "\"note\":\"hyra\""));
+
+		final var row = objects(changeExpense(saved, forEdit(), expense("change").withRowId("E-3").withApprovedAmount(BigDecimal.valueOf(4500))), "calculationExpenses").getFirst();
+
+		assertThat(row.path("approvedAmount").intValue()).isEqualTo(4500);
+		assertThat(row.path("note").stringValue()).isEqualTo("hyra");
 	}
 
 	@Test
@@ -257,7 +271,8 @@ class CalculationRowChangesTest {
 		assertThat(changed.path("hasCustomHouseholdSize").booleanValue()).isFalse();
 		assertThat(changed.path("householdSize").intValue()).isEqualTo(2);
 		assertThat(changed.path("saveHouseholdSize").booleanValue()).isFalse();
-		// A size alone keeps the flag the calculation has.
+		// A size alone is an own size.
+		assertThat(changeHeader(calculation(), forEdit(), NormCalculationHeaderChange.create().withHouseholdSize(4)).path("hasCustomHouseholdSize").booleanValue()).isTrue();
 		assertThat(changeHeader(calculation().put("hasCustomHouseholdSize", true), forEdit(), NormCalculationHeaderChange.create().withHouseholdSize(3)).path("householdSize").intValue())
 			.isEqualTo(3);
 	}

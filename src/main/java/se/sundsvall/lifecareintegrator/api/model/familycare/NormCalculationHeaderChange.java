@@ -10,7 +10,7 @@ public class NormCalculationHeaderChange {
 	@Schema(description = "The norm to change to, from the catalogue", examples = "6")
 	private Integer normId;
 
-	@Schema(description = "Whether the household has a size of its own; false counts the members", examples = "true")
+	@Schema(description = "Whether the household has a size of its own; false counts the members. Absent with a size given means true", examples = "true")
 	private Boolean customHouseholdSize;
 
 	@Schema(description = "The household's own size", examples = "3")

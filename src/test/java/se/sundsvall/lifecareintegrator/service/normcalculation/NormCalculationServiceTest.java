@@ -17,6 +17,7 @@ import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpense;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationHeaderChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeChange;
@@ -24,6 +25,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMembe
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
+import se.sundsvall.lifecareintegrator.service.AccessedObject;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -35,6 +37,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -46,6 +49,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toPersonObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.APPLICANT_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.CHILD_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.JSON;
@@ -63,6 +67,8 @@ class NormCalculationServiceTest {
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final long SERVICE_ID = 1;
 	private static final long CALCULATION_ID = 30;
+	private static final AccessedObject CALCULATION_OBJECT = toFamilyCareObject(CALCULATION, 30, APPLICANT_PARTY_ID, 1);
+	private static final AccessedObject APPLICANT_OBJECT = toPersonObject(APPLICANT_PARTY_ID, APPLICANT_PARTY_ID, null);
 	private static final String PREVIOUS = """
 		{"calculationId":26,"calculationPersons":[
 		  {"personId":"19880209T050","included":true,"deviationDays":null},
@@ -167,6 +173,8 @@ class NormCalculationServiceTest {
 
 	@Test
 	void createsAsFinalBySavingTheNewCalculationAgainCountingJobbstimulansOnce() {
+		readsForEditThenAsFinal();
+
 		final var created = service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request().withFinalize(true));
 
 		final var body = sentUpdate();
@@ -175,8 +183,10 @@ class NormCalculationServiceTest {
 		assertThat(objects(body, "calculationIncomes").getFirst().path("amountApplicant").intValue()).isEqualTo(3750);
 		assertThat(objects(body, "calculationIncomes").getFirst().path("grossAmountApplicant").intValue()).isEqualTo(5000);
 		assertThat(created.getFinalized()).isTrue();
+		assertThat(created.getCatalogue()).isNull();
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, toFamilyCareObject(CALCULATION, 30, APPLICANT_PARTY_ID, 1));
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, toFamilyCareObject(CALCULATION, CALCULATION_ID, "1"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(APPLICANT_OBJECT));
 	}
 
 	@Test
@@ -225,6 +235,12 @@ class NormCalculationServiceTest {
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
+	/** Lifecare reads the calculation for edit, then, once saved, as final. */
+	private void readsForEditThenAsFinal() {
+		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()),
+			bytes(forEdit(savedCalculation().put("isFinalized", true)).toString()));
+	}
+
 	private void readsForEdit(final ObjectNode forEdit) {
 		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit.toString()));
 	}
@@ -253,7 +269,7 @@ class NormCalculationServiceTest {
 		});
 		assertThat(calculation.getCatalogue().getNorms()).extracting(NormCalculationCatalogueEntry::getName).containsExactly("Riksnorm 2026");
 		assertThat(calculation.getCatalogue().getIncomeTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(1);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(toFamilyCareObject(CALCULATION, CALCULATION_ID, "1")));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(CALCULATION_OBJECT, APPLICANT_OBJECT));
 	}
 
 	@Test
@@ -267,11 +283,15 @@ class NormCalculationServiceTest {
 		assertThat(objects(body, "calculationIncomes").getFirst().path("amountApplicant").intValue()).isEqualTo(3750);
 		assertThat(objects(body, "calculationIncomes").getFirst().path("grossAmountApplicant").intValue()).isEqualTo(5000);
 		assertThat(body.path("isFinalized").booleanValue()).isFalse();
+		// The answer is read for edit again, so its row ids are the ones the next change looks up.
+		verify(integrationMock, times(2)).getCalculationForEdit(CALCULATION_ID);
 		assertThat(changed.getCalculationId()).isEqualTo(30);
-		assertThat(changed.getCatalogue()).isNull();
+		assertThat(changed.getExpenses()).extracting(NormCalculationExpense::getRowId).containsExactly("E-3");
+		assertThat(changed.getCatalogue().getNorms()).isNotEmpty();
 		verify(integrationMock, never()).getCalculationAmount(any());
 		verify(integrationMock, never()).getCalculationSharedCost(any());
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, toFamilyCareObject(CALCULATION, CALCULATION_ID, "1"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(APPLICANT_OBJECT));
 	}
 
 	@Test
@@ -378,6 +398,8 @@ class NormCalculationServiceTest {
 
 	@Test
 	void savesAsFinal() {
+		readsForEditThenAsFinal();
+
 		final var changed = change(NormCalculationChange.create().withFinalize(true));
 
 		assertThat(sentUpdate().path("isFinalized").booleanValue()).isTrue();
