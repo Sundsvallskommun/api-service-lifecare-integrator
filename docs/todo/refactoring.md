@@ -28,15 +28,22 @@ Done when the normberäkning reads and writes Lifecare's calculation JSON throug
 Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`,
 `src/main/java/se/sundsvall/lifecareintegrator/service/LifecareJson.java`.
 
-## Deprecated ProfessionalWeb payment and decision calls
+## Deprecated endpoints
 
-Nine pass-throughs in `ProfessionalWebPaymentResource` and `ProfessionalWebDecisionResource` are deprecated: the
-payment proposal, latest payments, household, payment create, decision proposal, decision reasons, decision get, create
-and update. The `/family-care/` payment and decision operations replace them. caremanagement is their only caller.
+Endpoints marked deprecated in OpenAPI wait to be removed:
 
-Done when caremanagement calls the `/family-care/` operations in production and the nine endpoints are removed, with
-their `ProfessionalWebService` methods and the `byte[]` client and integration methods nothing else uses.
+- Nine ProfessionalWeb payment and decision pass-throughs: the payment proposal, latest payments, household, payment
+  create, decision proposal, decision reasons, decision get, create and update. The `/family-care/` payment and
+  decision operations replace them. caremanagement calls them.
+- Nine ProfessionalWeb calculation pass-throughs: the calculation proposal, get, edit, place-persons, amount,
+  shared-cost, job-stimuli, create and update. The `/family-care/` norm-calculation operations replace them.
+  caremanagement's own normberäkning calls them.
+- `POST /actualisations`, replaced by `POST /actualisations/intake`. caremanagement's older actualisation create calls
+  it, reached only from an older api-service-operaton worker.
+- No client: `GET /executions`, `GET /investigations`, `GET /resource-allocations`, `GET /contacts`,
+  `GET /decisions/{decisionId}` and `POST /professional-web/payees`.
 
-Code: `src/main/java/se/sundsvall/lifecareintegrator/api/ProfessionalWebPaymentResource.java`,
-`src/main/java/se/sundsvall/lifecareintegrator/api/ProfessionalWebDecisionResource.java`,
-`src/main/java/se/sundsvall/lifecareintegrator/service/ProfessionalWebService.java`.
+Done when every client calls the replacements in production and the deprecated endpoints are removed, with the
+service, integration and client methods nothing else uses.
+
+Code: the operations with `deprecated = true` in `src/main/java/se/sundsvall/lifecareintegrator/api/`.

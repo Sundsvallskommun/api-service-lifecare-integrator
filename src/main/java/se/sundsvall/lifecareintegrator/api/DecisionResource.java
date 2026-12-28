@@ -78,7 +78,8 @@ class DecisionResource {
 	}
 
 	@GetMapping(path = "/{decisionId}", produces = APPLICATION_JSON_VALUE)
-	@Operation(description = """
+	@Operation(deprecated = true, description = """
+		Deprecated: no client uses it, and it goes in a coming release. \
 		Get a single decision for a person. A decisionId is only unique within its source system, so the source \
 		(and, for ELDERLY_CARE, the law) must be given along with it — pass back the source, law and decisionId of an \
 		item from the decision list. SFB decisions are served by the LSS source, so law LSS and SFB address the same \

@@ -965,7 +965,9 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Get a calculation to show
-      description: Lifecare's api2/Calculation/GetCalculation
+      description: "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId}\
+        \ or GET /{municipalityId}/family-care/persons/{partyId}/calculations/previous\
+        \ instead. Lifecare's api2/Calculation/GetCalculation"
       operationId: getCalculation
       parameters:
       - name: municipalityId
@@ -1055,12 +1057,14 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
     put:
       tags:
       - ProfessionalWeb calculations
       summary: Update a calculation
-      description: Lifecare's api2/Calculation/Update. The body is sent to Lifecare
-        as it is
+      description: "Deprecated: use PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}\
+        \ instead. Lifecare's api2/Calculation/Update. The body is sent to Lifecare\
+        \ as it is"
       operationId: updateCalculation
       parameters:
       - name: municipalityId
@@ -1163,6 +1167,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
     delete:
       tags:
       - ProfessionalWeb calculations
@@ -1672,8 +1677,9 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Create a calculation on a service
-      description: Lifecare's api2/Calculation/Create. The body is sent to Lifecare
-        as it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ instead. Lifecare's api2/Calculation/Create. The body is sent to Lifecare\
+        \ as it is"
       operationId: createCalculation
       parameters:
       - name: municipalityId
@@ -1776,6 +1782,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/reminders:
     post:
       tags:
@@ -1881,8 +1888,8 @@ paths:
       tags:
       - ProfessionalWeb payments
       summary: Create a payee
-      description: Lifecare's api2/Payee/Create. The body is sent to Lifecare as it
-        is
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Lifecare's api2/Payee/Create. The body is sent to Lifecare as it is"
       operationId: createPayee
       parameters:
       - name: municipalityId
@@ -1976,6 +1983,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/journal-notes:
     post:
       tags:
@@ -2283,8 +2291,10 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Let Lifecare count a household's shared costs for a period
-      description: Lifecare's api2/Calculation/GetSharedCost. Changes nothing in Lifecare.
-        The body is sent to Lifecare as it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId},\
+        \ which count, instead. Lifecare's api2/Calculation/GetSharedCost. Changes\
+        \ nothing in Lifecare. The body is sent to Lifecare as it is"
       operationId: getCalculationSharedCost
       parameters:
       - name: municipalityId
@@ -2371,13 +2381,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/place-persons:
     post:
       tags:
       - ProfessionalWeb calculations
       summary: Let Lifecare place the household's members on a norm's rows
-      description: Lifecare's api2/Calculation/PlacePersons. Changes nothing in Lifecare.
-        The body is sent to Lifecare as it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId},\
+        \ which count, instead. Lifecare's api2/Calculation/PlacePersons. Changes\
+        \ nothing in Lifecare. The body is sent to Lifecare as it is"
       operationId: placePersons
       parameters:
       - name: municipalityId
@@ -2464,13 +2477,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/job-stimuli:
     post:
       tags:
       - ProfessionalWeb calculations
       summary: Let Lifecare mark which members of a calculation have job stimulus
-      description: Lifecare's api2/Calculation/GetJobStimuliForCalculation. Changes
-        nothing in Lifecare. The body is sent to Lifecare as it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId},\
+        \ which count, instead. Lifecare's api2/Calculation/GetJobStimuliForCalculation.\
+        \ Changes nothing in Lifecare. The body is sent to Lifecare as it is"
       operationId: getCalculationJobStimuli
       parameters:
       - name: municipalityId
@@ -2557,13 +2573,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/amount:
     post:
       tags:
       - ProfessionalWeb calculations
       summary: Let Lifecare count a member's amount for a period
-      description: Lifecare's api2/Calculation/GetAmount. Changes nothing in Lifecare.
-        The body is sent to Lifecare as it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId},\
+        \ which count, instead. Lifecare's api2/Calculation/GetAmount. Changes nothing\
+        \ in Lifecare. The body is sent to Lifecare as it is"
       operationId: getCalculationAmount
       parameters:
       - name: municipalityId
@@ -2650,6 +2669,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/family-care/services/{serviceId}/payments:
     get:
       tags:
@@ -3435,8 +3455,9 @@ paths:
     post:
       tags:
       - Actualisations
-      description: Create an actualisation (case intake) in Lifecare family care.
-        Ids in the request come from the proposal endpoint
+      description: "Deprecated: use POST /{municipalityId}/actualisations/intake instead.\
+        \ Create an actualisation (case intake) in Lifecare family care. Ids in the\
+        \ request come from the proposal endpoint"
       operationId: createActualisation
       parameters:
       - name: municipalityId
@@ -3503,6 +3524,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/actualisations/{actualisationId}/attachments:
     post:
       tags:
@@ -4125,8 +4147,8 @@ paths:
     get:
       tags:
       - Resource allocations
-      description: Get the resource allocations registered on a person in the given
-        period
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get the resource allocations registered on a person in the given period"
       operationId: getResourceAllocations
       parameters:
       - name: municipalityId
@@ -4256,6 +4278,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/reminders:
     get:
       tags:
@@ -5161,7 +5184,8 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Get Lifecare's underlag for a new calculation on a service
-      description: Lifecare's api2/Calculation/GetProposalService
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ instead. Lifecare's api2/Calculation/GetProposalService"
       operationId: getCalculationProposal
       parameters:
       - name: municipalityId
@@ -5251,6 +5275,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/calculations/latest:
     get:
       tags:
@@ -6122,8 +6147,10 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Get a calculation to edit
-      description: "Lifecare's api2/Calculation/GetCalculationForEdit, the object\
-        \ an update takes back"
+      description: "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId}\
+        \ and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}\
+        \ instead. Lifecare's api2/Calculation/GetCalculationForEdit, the object an\
+        \ update takes back"
       operationId: getCalculationForEdit
       parameters:
       - name: municipalityId
@@ -6213,6 +6240,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/person:
     get:
       tags:
@@ -6432,7 +6460,8 @@ paths:
     get:
       tags:
       - Investigations
-      description: Get the investigations registered on a person in the given period
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get the investigations registered on a person in the given period"
       operationId: getInvestigations
       parameters:
       - name: municipalityId
@@ -6562,6 +6591,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/family-care/services/{serviceId}/payments/options:
     get:
       tags:
@@ -6958,7 +6988,8 @@ paths:
     get:
       tags:
       - Executions
-      description: Get the executions registered on a person in the given period
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get the executions registered on a person in the given period"
       operationId: getExecutions
       parameters:
       - name: municipalityId
@@ -7088,6 +7119,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/documents:
     get:
       tags:
@@ -7399,13 +7431,14 @@ paths:
     get:
       tags:
       - Decisions
-      description: "Get a single decision for a person. A decisionId is only unique\
-        \ within its source system, so the source (and, for ELDERLY_CARE, the law)\
-        \ must be given along with it — pass back the source, law and decisionId of\
-        \ an item from the decision list. SFB decisions are served by the LSS source,\
-        \ so law LSS and SFB address the same ids. A decision that does not belong\
-        \ to the person is reported as not found. Unlike the list, a source that cannot\
-        \ be reached fails the request."
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get a single decision for a person. A decisionId is only unique within its\
+        \ source system, so the source (and, for ELDERLY_CARE, the law) must be given\
+        \ along with it — pass back the source, law and decisionId of an item from\
+        \ the decision list. SFB decisions are served by the LSS source, so law LSS\
+        \ and SFB address the same ids. A decision that does not belong to the person\
+        \ is reported as not found. Unlike the list, a source that cannot be reached\
+        \ fails the request."
       operationId: getDecision_1
       parameters:
       - name: municipalityId
@@ -7509,11 +7542,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/contacts:
     get:
       tags:
       - Person
-      description: Get the contacts attached to a person.
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get the contacts attached to a person."
       operationId: getContacts
       parameters:
       - name: municipalityId
@@ -7590,6 +7625,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/calculations/proposal:
     get:
       tags:

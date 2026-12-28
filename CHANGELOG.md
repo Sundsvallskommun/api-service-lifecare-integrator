@@ -5,6 +5,9 @@ Every change to the service, newest date first. One short line per change.
 ## 2026-12-28
 
 - Deprecate the ProfessionalWeb payment and decision pass-throughs that the `/family-care/` payment and decision operations replace.
+- Deprecate the ProfessionalWeb calculation pass-throughs that the `/family-care/` norm-calculation operations replace, all but the latest calculation and delete.
+- Deprecate `POST /{municipalityId}/actualisations`, which `POST …/actualisations/intake` replaces.
+- Deprecate `GET /{municipalityId}/executions`, `/investigations`, `/resource-allocations`, `/contacts`, `/decisions/{decisionId}` and `POST …/professional-web/payees`, which no client uses.
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/decision-types`, `GET …/decision-types/{code}/reasons`, `POST …/services/{serviceId}/decisions`, and `GET` and `PUT …/decisions/{decisionId}`, which read what a decision can be saved with and a saved decision, and save a decision from the caseworker's choices.
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/payments/options`, `GET …/payments` and `POST …/payments`, which read what a payment can be registered with and the service's payments, and register a payment from Lifecare's ids.
 - Rework the Lifecare JSON helpers so that every family care operation shares them.

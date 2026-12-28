@@ -142,8 +142,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@PostMapping(path = "/payees", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a payee",
-		description = "Lifecare's api2/Payee/Create. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a payee",
+		description = "Deprecated: no client uses it, and it goes in a coming release. Lifecare's api2/Payee/Create. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {

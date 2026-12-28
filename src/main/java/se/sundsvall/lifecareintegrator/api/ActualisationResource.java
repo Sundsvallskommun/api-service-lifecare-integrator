@@ -94,7 +94,7 @@ class ActualisationResource {
 	}
 
 	@PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(description = "Create an actualisation (case intake) in Lifecare family care. Ids in the request come from the proposal endpoint", responses = {
+	@Operation(deprecated = true, description = "Deprecated: use POST /{municipalityId}/actualisations/intake instead. Create an actualisation (case intake) in Lifecare family care. Ids in the request come from the proposal endpoint", responses = {
 		@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})

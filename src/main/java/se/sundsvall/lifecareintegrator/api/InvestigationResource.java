@@ -44,7 +44,7 @@ class InvestigationResource {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	@Operation(description = "Get the investigations registered on a person in the given period", responses = {
+	@Operation(deprecated = true, description = "Deprecated: no client uses it, and it goes in a coming release. Get the investigations registered on a person in the given period", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "503",
 			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",

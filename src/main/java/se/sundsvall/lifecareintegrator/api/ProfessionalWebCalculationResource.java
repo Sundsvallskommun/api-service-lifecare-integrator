@@ -57,8 +57,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/calculations/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's underlag for a new calculation on a service",
-		description = "Lifecare's api2/Calculation/GetProposalService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's underlag for a new calculation on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations instead. Lifecare's api2/Calculation/GetProposalService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -93,8 +94,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a calculation to show",
-		description = "Lifecare's api2/Calculation/GetCalculation",
+	@Operation(deprecated = true,
+		summary = "Get a calculation to show",
+		description = "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId} or GET /{municipalityId}/family-care/persons/{partyId}/calculations/previous instead. Lifecare's api2/Calculation/GetCalculation",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -111,8 +113,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}/edit", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a calculation to edit",
-		description = "Lifecare's api2/Calculation/GetCalculationForEdit, the object an update takes back",
+	@Operation(deprecated = true,
+		summary = "Get a calculation to edit",
+		description = "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId} and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId} instead. Lifecare's api2/Calculation/GetCalculationForEdit, the object an update takes back",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -129,8 +132,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PostMapping(path = "/calculations/place-persons", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Let Lifecare place the household's members on a norm's rows",
-		description = "Lifecare's api2/Calculation/PlacePersons. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Let Lifecare place the household's members on a norm's rows",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}, which count, instead. Lifecare's api2/Calculation/PlacePersons. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -149,8 +153,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PostMapping(path = "/calculations/amount", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Let Lifecare count a member's amount for a period",
-		description = "Lifecare's api2/Calculation/GetAmount. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Let Lifecare count a member's amount for a period",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}, which count, instead. Lifecare's api2/Calculation/GetAmount. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -169,8 +174,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PostMapping(path = "/calculations/shared-cost", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Let Lifecare count a household's shared costs for a period",
-		description = "Lifecare's api2/Calculation/GetSharedCost. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Let Lifecare count a household's shared costs for a period",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}, which count, instead. Lifecare's api2/Calculation/GetSharedCost. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -189,8 +195,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PostMapping(path = "/calculations/job-stimuli", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Let Lifecare mark which members of a calculation have job stimulus",
-		description = "Lifecare's api2/Calculation/GetJobStimuliForCalculation. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Let Lifecare mark which members of a calculation have job stimulus",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations and PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}, which count, instead. Lifecare's api2/Calculation/GetJobStimuliForCalculation. Changes nothing in Lifecare. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -209,8 +216,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PostMapping(path = "/services/{serviceId}/calculations", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a calculation on a service",
-		description = "Lifecare's api2/Calculation/Create. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a calculation on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations instead. Lifecare's api2/Calculation/Create. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -233,8 +241,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@PutMapping(path = "/calculations/{calculationId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a calculation",
-		description = "Lifecare's api2/Calculation/Update. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Update a calculation",
+		description = "Deprecated: use PATCH /{municipalityId}/family-care/norm-calculations/{calculationId} instead. Lifecare's api2/Calculation/Update. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
