@@ -1,0 +1,212 @@
+package se.sundsvall.lifecareintegrator.integration.professionalweb.configuration;
+
+import feign.Request;
+import feign.RequestTemplate;
+import feign.Response;
+import feign.codec.Decoder;
+import feign.codec.Encoder;
+import feign.optionals.OptionalDecoder;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.core.ResolvableType;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import static feign.Request.HttpMethod.GET;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.assertj.core.api.InstanceOfAssertFactories.list;
+import static org.assertj.core.api.InstanceOfAssertFactories.optional;
+import static tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS;
+
+class ProfessionalWebCodecTest {
+
+	private static final JsonMapper TREES = JsonMapper.builder().enable(USE_BIG_DECIMAL_FOR_FLOATS).build();
+	private static final JsonMapper JSON = ProfessionalWebApi2Configuration.createJsonMapper();
+	private static final Encoder ENCODER = new ProfessionalWebEncoder(JSON);
+	private static final Decoder DECODER = new OptionalDecoder(new ProfessionalWebDecoder(JSON));
+	private static final Type OPTIONAL_PAYEE = ResolvableType.forClassWithGenerics(Optional.class, LifecarePayee.class).getType();
+	private static final Type LATEST_PAYMENTS = ResolvableType.forClassWithGenerics(List.class, LifecareLatestPayment.class).getType();
+	private static final Type OPTIONAL_BOOLEAN = ResolvableType.forClassWithGenerics(Optional.class, Boolean.class).getType();
+
+	private static byte[] readFixture(final String name) throws IOException {
+		try (InputStream stream = ProfessionalWebCodecTest.class.getResourceAsStream("/professionalweb/" + name)) {
+			return stream.readAllBytes();
+		}
+	}
+
+	private static Object decode(final int status, final byte[] body, final Type type) throws IOException {
+		final var request = Request.create(GET, "/", Map.of(), null, UTF_8, null);
+		return DECODER.decode(Response.builder().status(status).request(request).headers(Map.of()).body(body).build(), type);
+	}
+
+	private static <T> T read(final byte[] json, final Class<T> type) throws IOException {
+		return type.cast(decode(200, json, type));
+	}
+
+	private static byte[] write(final Object value) {
+		final var template = new RequestTemplate();
+		ENCODER.encode(value, value.getClass(), template);
+		return template.body();
+	}
+
+	@Test
+	void capturedCreateBodyIsWrittenBackUnchanged() throws IOException {
+		final var captured = readFixture("payment-create.json");
+
+		final var written = write(read(captured, LifecarePayment.class));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+		assertThat(new String(written, UTF_8))
+			.contains("\"amount\":1,", "\"maxAmountForPayment\":1000.0", "\"approvedAmount\":4.0", "\"economicUnit\":{\"economicalUnitId\":1,");
+	}
+
+	@Test
+	void proposedPaymentIsWrittenBackWithTheTypedFieldsItLacksAsNull() throws IOException {
+		final var proposal = (ObjectNode) TREES.readTree(readFixture("payment-for-create.json"));
+		final var payment = read(readFixture("payment-for-create.json"), LifecarePaymentForCreate.class).getPayment();
+
+		final var written = TREES.readTree(write(payment));
+
+		final var expected = (ObjectNode) proposal.get("payment");
+		expected.putNull("creditAccount");
+		expected.putNull("simpleAccount");
+		((ObjectNode) expected.get("paymentPersons").get(0)).putNull("personIdAndName");
+		assertThat(written).isEqualTo(expected);
+	}
+
+	@Test
+	void writesAnIntegralAmountWithoutExponentAndKeepsOtherDecimals() {
+		final var integral = new LifecarePosting();
+		integral.setAmount(new BigDecimal("100.00").stripTrailingZeros());
+		final var decimal = new LifecarePosting();
+		decimal.setAmount(new BigDecimal("12.5"));
+
+		assertThat(new String(write(integral), UTF_8)).contains("\"amount\":100,");
+		assertThat(new String(write(decimal), UTF_8)).contains("\"amount\":12.5,");
+	}
+
+	@Test
+	void removedFieldIsNotWrittenBack() throws IOException {
+		final var payment = read("{\"aktualiseringId\":null,\"chainId\":2}".getBytes(UTF_8), LifecarePayment.class);
+
+		payment.removeOtherField("aktualiseringId");
+
+		final JsonNode written = TREES.readTree(write(payment));
+		assertThat(written.has("aktualiseringId")).isFalse();
+		assertThat(written.get("chainId").asInt()).isEqualTo(2);
+	}
+
+	@Test
+	void readsAReadOnlyModelIgnoringFieldsItDoesNotType() throws IOException {
+		final var payee = read("{\"payeeId\":2,\"isActive\":true,\"unknown\":{\"a\":1}}".getBytes(UTF_8), LifecarePayee.class);
+
+		assertThat(payee.getPayeeId()).isEqualTo(2);
+		assertThat(payee.getIsActive()).isTrue();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"decision-create.json", "decision-update.json"
+	})
+	void capturedDecisionBodyIsWrittenBackUnchanged(final String fixture) throws IOException {
+		final var captured = readFixture(fixture);
+
+		final var written = write(read(captured, LifecareDecision.class));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@Test
+	void savedDecisionIsWrittenBackWithTheTypedFieldsItLacksAsNull() throws IOException {
+		final var saved = (ObjectNode) TREES.readTree(readFixture("decision-update-saved.json"));
+
+		final var written = TREES.readTree(write(read(readFixture("decision-update-saved.json"), LifecareDecision.class)));
+
+		final var person = (ObjectNode) saved.get("decisionPersons").get(0);
+		person.putNull("personIdAndName");
+		person.putNull("receivedDateIsInvalid");
+		person.putNull("isValid");
+		assertThat(written).isEqualTo(saved);
+	}
+
+	@Test
+	void writesADecisionWithoutAReasonCodeAsAnEmptyStringAndReadsOneBack() throws IOException {
+		final var decision = read("{\"reasonCode\":\"\",\"reasonCodeCoApplicant\":0}".getBytes(UTF_8), LifecareDecision.class);
+
+		assertThat(decision.getReasonCode()).isNull();
+		assertThat(decision.getReasonCodeCoApplicant()).isZero();
+		decision.setReasonCodeCoApplicant(null);
+		final var written = TREES.readTree(write(decision));
+		assertThat(written.get("reasonCode").stringValue()).isEmpty();
+		assertThat(written.get("reasonCodeCoApplicant").stringValue()).isEmpty();
+	}
+
+	@Test
+	void noBodyIsNothingAnEmptyListOrFalse() throws IOException {
+		assertThat(decode(200, new byte[0], OPTIONAL_PAYEE)).isEqualTo(Optional.empty());
+		assertThat(decode(200, null, OPTIONAL_PAYEE)).isEqualTo(Optional.empty());
+		assertThat(decode(204, null, OPTIONAL_PAYEE)).isEqualTo(Optional.empty());
+		assertThat(decode(200, new byte[0], LATEST_PAYMENTS)).isEqualTo(List.of());
+		assertThat(decode(200, null, LATEST_PAYMENTS)).isEqualTo(List.of());
+		assertThat(decode(200, new byte[0], OPTIONAL_BOOLEAN)).isEqualTo(Optional.of(false));
+	}
+
+	@Test
+	void jsonNullIsNothingOrAnEmptyList() throws IOException {
+		assertThat(decode(200, "null".getBytes(UTF_8), OPTIONAL_PAYEE)).isEqualTo(Optional.empty());
+		assertThat(decode(200, "null".getBytes(UTF_8), LATEST_PAYMENTS)).isEqualTo(List.of());
+	}
+
+	@Test
+	void readsAModelAsAnOptionalAndABoolean() throws IOException {
+		assertThat(decode(200, "{\"payeeId\":2}".getBytes(UTF_8), OPTIONAL_PAYEE))
+			.asInstanceOf(optional(LifecarePayee.class))
+			.map(LifecarePayee::getPayeeId)
+			.hasValue(2);
+		assertThat(decode(200, "true".getBytes(UTF_8), OPTIONAL_BOOLEAN)).isEqualTo(Optional.of(true));
+	}
+
+	@Test
+	void readsAList() throws IOException {
+		final var payments = decode(200, "[{\"paymentId\":4,\"amount\":1.0},{\"paymentId\":5}]".getBytes(UTF_8), LATEST_PAYMENTS);
+
+		assertThat(payments).asInstanceOf(list(LifecareLatestPayment.class))
+			.extracting(LifecareLatestPayment::getPaymentId, LifecareLatestPayment::getAmount)
+			.containsExactly(tuple(4, new BigDecimal("1.0")), tuple(5, null));
+	}
+
+	@Test
+	void answersBytesAsTheyCame() throws IOException {
+		final var html = "<html>åäö</html>".getBytes(UTF_8);
+
+		assertThat(decode(200, html, byte[].class)).isEqualTo(html);
+		assertThat(decode(200, null, byte[].class)).isEqualTo(new byte[0]);
+	}
+
+	@Test
+	void sendsBytesAsTheyAre() {
+		final var body = "{ \"amount\": 1.50 }".getBytes(UTF_8);
+		final var template = new RequestTemplate();
+
+		ENCODER.encode(body, byte[].class, template);
+
+		assertThat(template.body()).isEqualTo(body);
+	}
+}

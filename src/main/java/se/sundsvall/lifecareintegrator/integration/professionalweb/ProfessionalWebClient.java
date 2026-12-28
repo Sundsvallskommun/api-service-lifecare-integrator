@@ -1,7 +1,9 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +12,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 
 import static org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -97,12 +107,29 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "calculationId") final long calculationId,
 		@RequestParam(value = "proposalId") final int proposalId);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/GetProposalForService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareDecisionProposal> readDecisionProposalForService(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestParam(value = "amountType") final String amountType,
+		@RequestParam(value = "calculationId") final long calculationId,
+		@RequestParam(value = "proposalId") final int proposalId);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/GetMappedDecisionReasons", produces = APPLICATION_JSON_VALUE)
 	byte[] getMappedDecisionReasons(
 		@RequestParam(value = "id") final long decisionCode);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/GetMappedDecisionReasons", produces = APPLICATION_JSON_VALUE)
+	List<LifecareDecisionReason> readMappedDecisionReasons(
+		@RequestParam(value = "id") final long decisionCode);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/GetDecision", produces = APPLICATION_JSON_VALUE)
 	byte[] getDecision(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/GetDecision", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareDecision> readDecision(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
@@ -112,11 +139,23 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestBody final byte[] body);
 
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCreatedDecision> submitDecision(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestBody final LifecareDecision decision);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/Update", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] updateDecision(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Decision/Update", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	void submitDecisionUpdate(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestBody final LifecareDecision decision);
 
 	// Document paths as Lifecare's web app sends them: the proposals have no trailing slash, every other Document path
 	// needs one
@@ -165,8 +204,18 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/GetPaymentForCreate", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecarePaymentForCreate> readPaymentForCreate(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/GetLatestPayments", produces = APPLICATION_JSON_VALUE)
 	byte[] getLatestPayments(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/GetLatestPayments", produces = APPLICATION_JSON_VALUE)
+	List<LifecareLatestPayment> readLatestPayments(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
@@ -176,11 +225,22 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "personId") final String personId,
 		@RequestParam(value = "date") final String date);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Household/HasHouseholdThisDate/", produces = APPLICATION_JSON_VALUE)
+	Optional<Boolean> readHasHouseholdThisDate(
+		@RequestParam(value = "personId") final String personId,
+		@RequestParam(value = "date") final String date);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] createPayment(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCreatedPayment> submitPayment(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestBody final LifecarePayment payment);
 
 	// The missing trailing slash is needed, as Lifecare's web app sends it
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payee/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)

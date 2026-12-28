@@ -34,10 +34,10 @@ under Configuration in `README.md`.
 ## Code and configuration
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
-  - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration`, the print's parameter form, and
-    `ProfessionalWebJson`, which reads Lifecare's JSON into the typed models and writes them back;
+  - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
   - `model/`: the typed models of Lifecare's JSON the payment and decision operations use;
-  - `configuration/`: the client's Feign configuration (interceptors, retryer, error decoder) and the properties;
+  - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
+    the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
     indicator, and the HTTP client sign-in uses, OkHttp pinned to HTTP/1.1 like the Feign client;
 - Configuration: `integration.lifecare-professionalweb` in `application.yml`. Leaving `url` unset makes every api2 client
@@ -76,8 +76,11 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   the form is sent again after a session renewal. A form sent again after a new sign-in carries the new
   `X-LEGACY-TOKEN` in its field as well as in the header, since the one read off the page belonged to the lost session.
   Asked again, or answered with something that is not a PDF, the print answers 502.
-- The Feign client sends every body as the bytes it is given, with Feign's plain encoder set in
-  `ProfessionalWebApi2Configuration`. dept44's encoder would post a print's form as an empty body.
+- The Feign client sends a body of bytes as it is given and answers bytes as they came, with `ProfessionalWebEncoder`
+  and `ProfessionalWebDecoder` set in `ProfessionalWebApi2Configuration`. dept44's encoder would post a print's form
+  as an empty body. A client method that takes or returns a typed model has it written or read as JSON by the same
+  encoder and decoder, with a mapper that ignores fields no model types and keeps a decimal as Lifecare spells it,
+  without exponent. An answer without a body, or with JSON `null`, reads as nothing, an empty list or `false`.
 - The Feign client turns a refusal into a problem, in `ProfessionalWebErrorDecoder`. Its circuit breaker `lifecare-professionalweb` counts Lifecare's 5xx, a Lifecare
   that cannot be reached and a session it will not give, but no 4xx, also not the ones answered with 502:
 

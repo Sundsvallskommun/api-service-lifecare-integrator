@@ -3,7 +3,7 @@ package se.sundsvall.lifecareintegrator.integration.professionalweb.configuratio
 import feign.Client;
 import feign.Logger;
 import feign.Request;
-import feign.codec.Encoder;
+import feign.optionals.OptionalDecoder;
 import org.springframework.cloud.openfeign.FeignBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -12,8 +12,12 @@ import se.sundsvall.dept44.configuration.feign.FeignMultiCustomizer;
 import se.sundsvall.dept44.security.Truststore;
 import se.sundsvall.lifecareintegrator.integration.LifecareOkHttpClientFactory;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.session.ProfessionalWebSession;
+import tools.jackson.databind.json.JsonMapper;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
+import static tools.jackson.core.StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
+import static tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS;
 
 @Import(FeignConfiguration.class)
 public class ProfessionalWebApi2Configuration {
@@ -27,6 +31,7 @@ public class ProfessionalWebApi2Configuration {
 
 	@Bean
 	FeignBuilderCustomizer feignBuilderCustomizer(final ProfessionalWebProperties properties, final ProfessionalWebSession session) {
+		final var json = createJsonMapper();
 		return FeignMultiCustomizer.create()
 			.withErrorDecoder(new ProfessionalWebErrorDecoder())
 			.withRequestInterceptor(new ProfessionalWebSessionInterceptor(properties, session))
@@ -34,10 +39,22 @@ public class ProfessionalWebApi2Configuration {
 			.withRequestOptions(new Request.Options(properties.connectTimeout(), SECONDS, properties.readTimeout(), SECONDS, false))
 			.withCustomizer(builder -> builder
 				.logLevel(Logger.Level.NONE)
-				// Every body is bytes sent as they are. dept44's form encoder would post a byte[] form as an empty one
-				.encoder(new Encoder.Default())
+				.encoder(new ProfessionalWebEncoder(json))
+				.decoder(new OptionalDecoder(new ProfessionalWebDecoder(json)))
 				.responseInterceptor(new ProfessionalWebSessionResponseInterceptor(session))
 				.retryer(new ProfessionalWebSessionRetryer(session)))
 			.composeCustomizersToOne();
+	}
+
+	/**
+	 * Lifecare's JSON for the typed models. A decimal keeps Lifecare's spelling, also in a field no model types, and is
+	 * written without exponent, as Lifecare's web app writes it.
+	 */
+	static JsonMapper createJsonMapper() {
+		return JsonMapper.builder()
+			.disable(FAIL_ON_UNKNOWN_PROPERTIES)
+			.enable(USE_BIG_DECIMAL_FOR_FLOATS)
+			.enable(WRITE_BIGDECIMAL_AS_PLAIN)
+			.build();
 	}
 }

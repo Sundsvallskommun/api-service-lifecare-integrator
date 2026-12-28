@@ -135,23 +135,23 @@ public class ProfessionalWebIntegration {
 	}
 
 	public Optional<LifecareDecisionProposal> getProposalForService(final long serviceId, final String amountType, final long calculationId) {
-		return ProfessionalWebJson.read(client.getDecisionProposalForService(SERVICE, serviceId, amountType, calculationId, NEW_PROPOSAL), LifecareDecisionProposal.class);
+		return client.readDecisionProposalForService(SERVICE, serviceId, amountType, calculationId, NEW_PROPOSAL);
 	}
 
 	public List<LifecareDecisionReason> getDecisionReasonList(final long decisionCode) {
-		return ProfessionalWebJson.readList(client.getMappedDecisionReasons(decisionCode), LifecareDecisionReason.class);
+		return client.readMappedDecisionReasons(decisionCode);
 	}
 
 	public Optional<LifecareDecision> getSavedDecision(final long decisionId) {
-		return ProfessionalWebJson.read(client.getDecision(DECISION, decisionId), LifecareDecision.class);
+		return client.readDecision(DECISION, decisionId);
 	}
 
 	public Optional<LifecareCreatedDecision> createDecision(final long serviceId, final LifecareDecision decision) {
-		return ProfessionalWebJson.read(client.createDecision(SERVICE, serviceId, ProfessionalWebJson.toBytes(decision)), LifecareCreatedDecision.class);
+		return client.submitDecision(SERVICE, serviceId, decision);
 	}
 
 	public void updateDecision(final long decisionId, final LifecareDecision decision) {
-		client.updateDecision(DECISION, decisionId, ProfessionalWebJson.toBytes(decision));
+		client.submitDecisionUpdate(DECISION, decisionId, decision);
 	}
 
 	public byte[] getDocuments(final String personNumber) {
@@ -217,19 +217,19 @@ public class ProfessionalWebIntegration {
 	}
 
 	public Optional<LifecarePaymentForCreate> getPaymentForCreate(final long serviceId) {
-		return ProfessionalWebJson.read(client.getPaymentForCreate(SERVICE, serviceId), LifecarePaymentForCreate.class);
+		return client.readPaymentForCreate(SERVICE, serviceId);
 	}
 
 	public List<LifecareLatestPayment> getLatestPaymentList(final long serviceId) {
-		return ProfessionalWebJson.readList(client.getLatestPayments(SERVICE, serviceId), LifecareLatestPayment.class);
+		return client.readLatestPayments(SERVICE, serviceId);
 	}
 
 	public boolean hasHouseholdThisDate(final String personId, final String date) {
-		return ProfessionalWebJson.read(client.hasHouseholdThisDate(personId, date), Boolean.class).orElse(false);
+		return client.readHasHouseholdThisDate(personId, date).orElse(false);
 	}
 
 	public Optional<LifecareCreatedPayment> createPayment(final long serviceId, final LifecarePayment payment) {
-		return ProfessionalWebJson.read(client.createPayment(SERVICE, serviceId, ProfessionalWebJson.toBytes(payment)), LifecareCreatedPayment.class);
+		return client.submitPayment(SERVICE, serviceId, payment);
 	}
 
 	public byte[] createPayee(final byte[] body) {

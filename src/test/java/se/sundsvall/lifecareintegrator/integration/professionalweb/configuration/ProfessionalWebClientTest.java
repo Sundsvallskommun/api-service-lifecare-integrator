@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.configuration;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -8,6 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebClient;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.absent;
@@ -17,6 +21,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.binaryEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
@@ -471,6 +476,58 @@ class ProfessionalWebClientTest {
 			.containsExactly(502, "Lifecare answered a write with an HTML page");
 
 		wireMock.verify(1, anyRequestedFor(anyUrl()));
+	}
+
+	@Test
+	void typedReadsAreReadAsTheModels() {
+		wireMock.stubFor(get(urlEqualTo(API2 + "Payment/GetPaymentForCreate?businessType=8&businessId=42")).willReturn(okJson(PAYMENT_JSON)));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Payment/GetLatestPayments?businessType=8&businessId=42")).willReturn(okJson("[{\"paymentId\":4}]")));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Household/HasHouseholdThisDate/?personId=191212121212&date=2026-11-01")).willReturn(okJson("true")));
+
+		assertThat(client.readPaymentForCreate(8, 42)).map(proposal -> proposal.getPayment().getAmount()).hasValue(new BigDecimal("1250.50"));
+		assertThat(client.readLatestPayments(8, 42)).singleElement().extracting("paymentId").isEqualTo(4);
+		assertThat(client.readHasHouseholdThisDate("191212121212", "2026-11-01")).hasValue(true);
+	}
+
+	@Test
+	void typedReadsWithoutAnAnswerAreNothingAnEmptyListOrFalse() {
+		wireMock.stubFor(get(urlEqualTo(DECISION + "GetDecision?businessType=4&businessId=9")).willReturn(aResponse().withStatus(204)));
+		wireMock.stubFor(get(urlEqualTo(DECISION + "GetMappedDecisionReasons?id=5")).willReturn(ok()));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Household/HasHouseholdThisDate/?personId=191212121212&date=2026-11-01")).willReturn(ok()));
+
+		assertThat(client.readDecision(4, 9)).isEmpty();
+		assertThat(client.readMappedDecisionReasons(5)).isEmpty();
+		assertThat(client.readHasHouseholdThisDate("191212121212", "2026-11-01")).hasValue(false);
+	}
+
+	@Test
+	void submitPaymentPostsThePaymentAsJsonAndSendsItAgainOnceTheSessionIsBack() {
+		wireMock.stubFor(post(urlEqualTo(CREATE_PAYMENT)).inScenario("s").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("bootstrapped"));
+		wireMock.stubFor(post(urlEqualTo(CREATE_PAYMENT)).inScenario("s").whenScenarioStateIs("bootstrapped")
+			.willReturn(okJson("{\"paymentId\":5}")));
+		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
+		final var payment = new LifecarePayment();
+		payment.setAmount(new BigDecimal("100.00").stripTrailingZeros());
+
+		assertThat(client.submitPayment(8, 42, payment)).map(LifecareCreatedPayment::getPaymentId).hasValue(5);
+
+		wireMock.verify(2, postRequestedFor(urlEqualTo(CREATE_PAYMENT))
+			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))
+			.withRequestBody(equalToJson("{\"amount\":100}", true, true)));
+	}
+
+	@Test
+	void submitDecisionUpdatePostsTheDecisionAsJson() {
+		wireMock.stubFor(post(urlEqualTo(DECISION + "Update?businessType=4&businessId=9")).willReturn(aResponse().withStatus(204)));
+		final var decision = new LifecareDecision();
+		decision.setDecisionId(9);
+
+		client.submitDecisionUpdate(4, 9, decision);
+
+		wireMock.verify(1, postRequestedFor(urlEqualTo(DECISION + "Update?businessType=4&businessId=9"))
+			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))
+			.withRequestBody(equalToJson("{\"decisionId\":9}", true, true)));
 	}
 
 	@Test

@@ -1,13 +1,13 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -19,19 +19,17 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionMaker;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.time.Month.JANUARY;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -79,9 +77,6 @@ class ProfessionalWebIntegrationTest {
 
 	@Captor
 	private ArgumentCaptor<Map<String, String>> queryCaptor;
-
-	@Captor
-	private ArgumentCaptor<byte[]> bodyCaptor;
 
 	private ProfessionalWebIntegration integration;
 
@@ -430,140 +425,108 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getPaymentForCreateReadsTheProposalForTheServiceAsAnInsats() {
-		when(clientMock.getPaymentForCreate(8, 42)).thenReturn("{\"payment\":{\"susPersonId\":\"191212121212\",\"amount\":0.0},\"payees\":[{\"payeeId\":3}]}".getBytes(UTF_8));
+		final var proposal = new LifecarePaymentForCreate();
+		when(clientMock.readPaymentForCreate(8, 42)).thenReturn(Optional.of(proposal));
 
-		final var proposal = integration.getPaymentForCreate(42).orElseThrow();
+		assertThat(integration.getPaymentForCreate(42)).containsSame(proposal);
 
-		assertThat(proposal.getPayment().getSusPersonId()).isEqualTo("191212121212");
-		assertThat(proposal.getPayees()).extracting(LifecarePayee::getPayeeId).containsExactly(3);
-		verify(clientMock).getPaymentForCreate(8, 42);
+		verify(clientMock).readPaymentForCreate(8, 42);
 		verifyNoMoreInteractions(clientMock);
-	}
-
-	@Test
-	void getPaymentForCreateWithoutAnAnswerIsNothing() {
-		when(clientMock.getPaymentForCreate(8, 42)).thenReturn(new byte[0]);
-
-		assertThat(integration.getPaymentForCreate(42)).isEmpty();
 	}
 
 	@Test
 	void getLatestPaymentListReadsThePaymentsOfTheServiceAsAnInsats() {
-		when(clientMock.getLatestPayments(8, 42)).thenReturn("[{\"paymentId\":4,\"amount\":12.50}]".getBytes(UTF_8));
+		final var payment = new LifecareLatestPayment();
+		when(clientMock.readLatestPayments(8, 42)).thenReturn(List.of(payment));
 
-		final var payments = integration.getLatestPaymentList(42);
+		assertThat(integration.getLatestPaymentList(42)).containsExactly(payment);
 
-		assertThat(payments).extracting(LifecareLatestPayment::getPaymentId, LifecareLatestPayment::getAmount).containsExactly(tuple(4, new BigDecimal("12.50")));
-		verify(clientMock).getLatestPayments(8, 42);
+		verify(clientMock).readLatestPayments(8, 42);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
-	void getLatestPaymentListWithoutAnAnswerIsEmpty() {
-		when(clientMock.getLatestPayments(8, 42)).thenReturn(null);
+	void hasHouseholdThisDateAsksForThePersonOnTheDate() {
+		when(clientMock.readHasHouseholdThisDate("191212121212", "2026-01-05")).thenReturn(Optional.of(true));
 
-		assertThat(integration.getLatestPaymentList(42)).isEmpty();
-	}
+		assertThat(integration.hasHouseholdThisDate("191212121212", "2026-01-05")).isTrue();
 
-	@ParameterizedTest
-	@CsvSource(value = {
-		"true,true", "false,false", "'',false"
-	})
-	void hasHouseholdThisDateAsksForThePersonOnTheDate(final String answer, final boolean expected) {
-		when(clientMock.hasHouseholdThisDate("191212121212", "2026-01-05")).thenReturn(answer.getBytes(UTF_8));
-
-		assertThat(integration.hasHouseholdThisDate("191212121212", "2026-01-05")).isEqualTo(expected);
-
-		verify(clientMock).hasHouseholdThisDate("191212121212", "2026-01-05");
+		verify(clientMock).readHasHouseholdThisDate("191212121212", "2026-01-05");
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
-	void createPaymentSendsTheTypedBodyAndReadsTheId() {
+	void hasHouseholdThisDateWithoutAnAnswerIsFalse() {
+		when(clientMock.readHasHouseholdThisDate("191212121212", "2026-01-05")).thenReturn(Optional.empty());
+
+		assertThat(integration.hasHouseholdThisDate("191212121212", "2026-01-05")).isFalse();
+	}
+
+	@Test
+	void createPaymentSendsThePaymentForTheServiceAndReadsTheId() {
 		final var payment = new LifecarePayment();
-		payment.setAmount(new BigDecimal("100.00").stripTrailingZeros());
-		payment.putOtherField("chainId", 2);
-		when(clientMock.createPayment(eq(8), eq(42L), any())).thenReturn("{\"paymentId\":6}".getBytes(UTF_8));
+		final var created = new LifecareCreatedPayment();
+		when(clientMock.submitPayment(8, 42, payment)).thenReturn(Optional.of(created));
 
-		final var created = integration.createPayment(42, payment);
+		assertThat(integration.createPayment(42, payment)).containsSame(created);
 
-		assertThat(created).map(LifecareCreatedPayment::getPaymentId).hasValue(6);
-		verify(clientMock).createPayment(eq(8), eq(42L), bodyCaptor.capture());
-		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"amount\":100,", "\"chainId\":2");
+		verify(clientMock).submitPayment(8, 42, payment);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
 	void getProposalForServiceReadsTheDecisionProposalForTheServiceAsAnInsats() {
-		when(clientMock.getDecisionProposalForService(8, 42, "TotalSum", 7, 0))
-			.thenReturn("{\"decision\":{\"serviceId\":42},\"decisionMakers\":[{\"id\":\"TEST\"}],\"decisionTypes\":[{\"code\":153,\"type\":0}]}".getBytes(UTF_8));
+		final var proposal = new LifecareDecisionProposal();
+		when(clientMock.readDecisionProposalForService(8, 42, "TotalSum", 7, 0)).thenReturn(Optional.of(proposal));
 
-		final var proposal = integration.getProposalForService(42, "TotalSum", 7).orElseThrow();
+		assertThat(integration.getProposalForService(42, "TotalSum", 7)).containsSame(proposal);
 
-		assertThat(proposal.getDecision().getServiceId()).isEqualTo(42);
-		assertThat(proposal.getDecisionMakers()).extracting(LifecareDecisionMaker::getId).containsExactly("TEST");
-		assertThat(proposal.getDecisionTypes()).extracting(LifecareDecisionType::getCode, LifecareDecisionType::getType).containsExactly(tuple(153, 0));
-		verify(clientMock).getDecisionProposalForService(8, 42, "TotalSum", 7, 0);
+		verify(clientMock).readDecisionProposalForService(8, 42, "TotalSum", 7, 0);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
 	void getDecisionReasonListReadsTheTreeOfTheDecisionType() {
-		when(clientMock.getMappedDecisionReasons(5)).thenReturn("[{\"header\":\"Bifall\",\"options\":[{\"name\":\"Försörjningsstöd\",\"reasonCode\":1}]}]".getBytes(UTF_8));
+		final var reason = new LifecareDecisionReason();
+		when(clientMock.readMappedDecisionReasons(5)).thenReturn(List.of(reason));
 
-		final var reasons = integration.getDecisionReasonList(5);
+		assertThat(integration.getDecisionReasonList(5)).containsExactly(reason);
 
-		assertThat(reasons).extracting(LifecareDecisionReason::getHeader).containsExactly("Bifall");
-		assertThat(reasons.getFirst().getOptions()).extracting(LifecareDecisionReason::getReasonCode).containsExactly(1);
-		verify(clientMock).getMappedDecisionReasons(5);
+		verify(clientMock).readMappedDecisionReasons(5);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
 	void getSavedDecisionReadsTheDecisionAsADecision() {
-		when(clientMock.getDecision(4, 9)).thenReturn("{\"decisionId\":9,\"decisionType\":10,\"type\":{\"code\":152}}".getBytes(UTF_8));
+		final var decision = new LifecareDecision();
+		when(clientMock.readDecision(4, 9)).thenReturn(Optional.of(decision));
 
-		final var decision = integration.getSavedDecision(9).orElseThrow();
+		assertThat(integration.getSavedDecision(9)).containsSame(decision);
 
-		assertThat(decision.getDecisionId()).isEqualTo(9);
-		assertThat(decision.getDecisionType()).isEqualTo(10);
-		assertThat(decision.getType().getCode()).isEqualTo(152);
-		verify(clientMock).getDecision(4, 9);
+		verify(clientMock).readDecision(4, 9);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
-	void createDecisionSendsTheTypedBodyForTheServiceAndReadsTheId() {
+	void createDecisionSendsTheDecisionForTheServiceAndReadsTheId() {
 		final var decision = new LifecareDecision();
-		decision.setAmount(new BigDecimal("5.00").stripTrailingZeros());
-		decision.putOtherField("bidrTfnr", 0);
-		when(clientMock.createDecision(eq(8), eq(42L), any())).thenReturn("{\"decisionId\":99}".getBytes(UTF_8));
+		final var created = new LifecareCreatedDecision();
+		when(clientMock.submitDecision(8, 42, decision)).thenReturn(Optional.of(created));
 
-		final var created = integration.createDecision(42, decision);
+		assertThat(integration.createDecision(42, decision)).containsSame(created);
 
-		assertThat(created).map(LifecareCreatedDecision::getDecisionId).hasValue(99);
-		verify(clientMock).createDecision(eq(8), eq(42L), bodyCaptor.capture());
-		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"amount\":5,", "\"reasonCode\":\"\"", "\"bidrTfnr\":0");
+		verify(clientMock).submitDecision(8, 42, decision);
 		verifyNoMoreInteractions(clientMock);
 	}
 
 	@Test
-	void updateDecisionSendsTheTypedBodyForTheDecision() {
+	void updateDecisionSendsTheDecisionForTheDecision() {
 		final var decision = new LifecareDecision();
-		decision.setDecisionId(9);
 
 		integration.updateDecision(9, decision);
 
-		verify(clientMock).updateDecision(eq(4), eq(9L), bodyCaptor.capture());
-		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"decisionId\":9,");
+		verify(clientMock).submitDecisionUpdate(4, 9, decision);
 		verifyNoMoreInteractions(clientMock);
-	}
-
-	@Test
-	void createPaymentWithoutAnAnswerIsNothing() {
-		when(clientMock.createPayment(eq(8), eq(42L), any())).thenReturn(new byte[0]);
-
-		assertThat(integration.createPayment(42, new LifecarePayment())).isEmpty();
 	}
 
 	@Test
