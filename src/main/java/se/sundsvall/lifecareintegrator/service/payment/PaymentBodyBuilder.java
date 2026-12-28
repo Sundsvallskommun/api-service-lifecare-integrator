@@ -2,7 +2,9 @@ package se.sundsvall.lifecareintegrator.service.payment;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -17,6 +19,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentPerson;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
 
 import static java.math.BigDecimal.ZERO;
@@ -52,49 +55,45 @@ final class PaymentBodyBuilder {
 	static LifecarePayment build(final LifecarePaymentForCreate proposal, final RegisterPaymentRequest request) {
 		final var amount = request.getAmount().stripTrailingZeros();
 		final var paymentMethodCode = request.getPaymentMethodCode();
-		if (listOf(proposal.getPaymentMethods()).stream().noneMatch(method -> isTrue(method.getInUse()) && paymentMethodCode.equals(method.getPaymentCode()))) {
+		if (listOf(proposal.paymentMethods()).stream().noneMatch(method -> isTrue(method.inUse()) && paymentMethodCode.equals(method.paymentCode()))) {
 			throw refuse(METHOD_NOT_IN_USE.formatted(paymentMethodCode));
 		}
 		final var concernedMonth = request.getApplicationMonth().replace("-", "");
-		if (listOf(proposal.getPaymentConcernMonths()).stream().noneMatch(month -> concernedMonth.equals(month.getConcernMonth()))) {
+		if (listOf(proposal.paymentConcernMonths()).stream().noneMatch(month -> concernedMonth.equals(month.concernMonth()))) {
 			throw refuse(MONTH_NOT_OPEN.formatted(request.getApplicationMonth()));
 		}
 
-		final var postings = Optional.ofNullable(proposal.getPayment()).map(LifecarePayment::getPostings).map(PaymentBodyBuilder::listOf).orElse(List.of());
+		final var postings = Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).map(PaymentBodyBuilder::listOf).orElse(List.of());
 		final var purpose = choosePurpose(postings, request.getPurpose());
-		final var balance = pickBalance(listOf(proposal.getBalances()));
-		final var balanceAmount = Optional.ofNullable(balance.getBalanceAmount()).orElse(ZERO);
+		final var balance = pickBalance(listOf(proposal.balances()));
+		final var balanceAmount = Optional.ofNullable(balance.balanceAmount()).orElse(ZERO);
 		if (balanceAmount.compareTo(amount) < 0) {
 			throw refuse(BALANCE_TOO_LOW.formatted(toPlain(balanceAmount), toPlain(amount)));
 		}
-		final var payment = proposal.getPayment();
-		final var maxAmount = payment.getMaxAmountForPayment();
-		if (maxAmount != null && amount.compareTo(maxAmount) > 0 && !isTrue(payment.getNotificationOnlyOfMaxAmountForPaymentActivated())) {
+		final var payment = proposal.payment();
+		final var maxAmount = payment.maxAmountForPayment();
+		if (maxAmount != null && amount.compareTo(maxAmount) > 0 && !isTrue(payment.notificationOnlyOfMaxAmountForPaymentActivated())) {
 			throw refuse(OVER_MAX_AMOUNT.formatted(toPlain(maxAmount)));
 		}
-		final var payee = findPayee(listOf(proposal.getPayees()), request);
-
-		fillChoices(payment, request, amount, concernedMonth);
-		fillPayee(payment, payee, request.getRecipient());
-		fillBooking(payment, balance, postings, purpose, amount);
-		return payment;
+		final var payee = findPayee(listOf(proposal.payees()), request);
+		return toBody(payment, request, amount, concernedMonth, payee, toBookedBalance(balance), toBookedPostings(postings, purpose, amount));
 	}
 
 	/** The standing payment Lifecare already has that the body would register again. */
 	static Optional<LifecareLatestPayment> findSamePayment(final List<LifecareLatestPayment> registered, final LifecarePayment body) {
-		final var account = toDigits(body.getAccountNumber());
+		final var account = toDigits(body.accountNumber());
 		return registered.stream()
 			.filter(payment -> !isCancelled(payment))
-			.filter(payment -> payment.getAmount() != null && payment.getAmount().compareTo(body.getAmount()) == 0)
-			.filter(payment -> Objects.equals(payment.getConcernedMonth(), body.getConcernedMonth()))
-			.filter(payment -> Objects.equals(payment.getPayDate(), body.getPayDate()))
-			.filter(payment -> toDigits(payment.getAccountNumber()).equals(account))
+			.filter(payment -> payment.amount() != null && payment.amount().compareTo(body.amount()) == 0)
+			.filter(payment -> Objects.equals(payment.concernedMonth(), body.concernedMonth()))
+			.filter(payment -> Objects.equals(payment.payDate(), body.payDate()))
+			.filter(payment -> toDigits(payment.accountNumber()).equals(account))
 			.findFirst();
 	}
 
 	/** Lifecare leaves cancellationDate empty until a payment is cancelled. */
 	static boolean isCancelled(final LifecareLatestPayment payment) {
-		return StringUtils.hasLength(payment.getCancellationDate());
+		return StringUtils.hasLength(payment.cancellationDate());
 	}
 
 	/** An account number's digits: Lifecare writes the same account with and without dashes. */
@@ -110,54 +109,61 @@ final class PaymentBodyBuilder {
 		return Boolean.TRUE.equals(value);
 	}
 
-	private static void fillChoices(final LifecarePayment payment, final RegisterPaymentRequest request, final BigDecimal amount, final String concernedMonth) {
-		payment.setAmount(amount);
-		payment.setPaymentMethod(request.getPaymentMethodCode());
-		Optional.ofNullable(request.getPaymentDate()).map(LocalDate::toString).ifPresent(payment::setPayDate);
-		payment.setConcernedMonth(concernedMonth);
-		payment.setBillingNumber(request.getInvoiceNumber());
-		payment.setLocalNumber(toEmptyWhenNull(request.getLocalPaymentNumber()));
-		payment.setOcrCheck(false);
+	private static LifecarePayment toBody(final LifecarePayment payment, final RegisterPaymentRequest request, final BigDecimal amount, final String concernedMonth,
+		final LifecarePayee payee, final LifecareBalance balance, final List<LifecarePosting> postings) {
+		final var recipient = request.getRecipient();
 		final var lines = listOf(request.getMessageLines());
-		payment.setMessageRow1(toMessageRow(lines, 0));
-		payment.setMessageRow2(toMessageRow(lines, 1));
-		payment.setMessageRow3(toMessageRow(lines, 2));
-		payment.setMessageRow4(toMessageRow(lines, 3));
-		payment.setMessageRow5(toMessageRow(lines, 4));
-		payment.setMessageRow6(toMessageRow(lines, 5));
-		payment.setMessageRow7(toMessageRow(lines, 6));
-		payment.removeOtherField("aktualiseringId");
-		payment.setCreditAccount("");
-		payment.setSimpleAccount("");
+		final var payDate = Optional.ofNullable(request.getPaymentDate()).map(LocalDate::toString).orElse(payment.payDate());
+		final var paymentPersons = Optional.ofNullable(payment.paymentPersons())
+			.map(persons -> persons.stream().map(PaymentBodyBuilder::toNamedPerson).toList())
+			.orElse(null);
+		return new LifecarePayment(amount, request.getPaymentMethodCode(), payDate, concernedMonth,
+			toEmptyWhenNull(payee.clearing()),
+			toEmptyWhenNull(payee.accountNumber()),
+			toRecipientField(recipient, PaymentRecipient::getName, payee.name()),
+			toRecipientField(recipient, PaymentRecipient::getAddress, payee.streetAddress()),
+			toRecipientField(recipient, PaymentRecipient::getCareOf, payee.careOfAddress()),
+			toRecipientField(recipient, PaymentRecipient::getZipCode, payee.postalCode()),
+			toRecipientField(recipient, PaymentRecipient::getCity, payee.postalAddress()),
+			request.getInvoiceNumber(),
+			toEmptyWhenNull(request.getLocalPaymentNumber()),
+			false,
+			payment.susPersonId(),
+			payment.maxAmountForPayment(),
+			payment.notificationOnlyOfMaxAmountForPaymentActivated(),
+			toMessageRow(lines, 0), toMessageRow(lines, 1), toMessageRow(lines, 2), toMessageRow(lines, 3), toMessageRow(lines, 4), toMessageRow(lines, 5), toMessageRow(lines, 6),
+			balance, paymentPersons, postings, balance.id(), "", "",
+			toOtherWithout(payment.other(), "aktualiseringId"));
 	}
 
-	private static void fillPayee(final LifecarePayment payment, final LifecarePayee payee, final PaymentRecipient recipient) {
-		payment.setClearing(toEmptyWhenNull(payee.getClearing()));
-		payment.setAccountNumber(toEmptyWhenNull(payee.getAccountNumber()));
-		payment.setName(toRecipientField(recipient, PaymentRecipient::getName, payee.getName()));
-		payment.setStreetAddress(toRecipientField(recipient, PaymentRecipient::getAddress, payee.getStreetAddress()));
-		payment.setCareOfAddress(toRecipientField(recipient, PaymentRecipient::getCareOf, payee.getCareOfAddress()));
-		payment.setPostalCode(toRecipientField(recipient, PaymentRecipient::getZipCode, payee.getPostalCode()));
-		payment.setPostalAddress(toRecipientField(recipient, PaymentRecipient::getCity, payee.getPostalAddress()));
+	/** The balance goes back with its ownerId as its id, which is also the payment's balanceId. */
+	private static LifecareBalance toBookedBalance(final LifecareBalance balance) {
+		return new LifecareBalance(balance.ownerId(), balance.ownerId(), balance.name(), balance.approvedAmount(), balance.bookedAmount(), balance.balanceAmount(), balance.other());
 	}
 
-	/**
-	 * The balance goes back with its ownerId as its id, and every posting row with the amount on the chosen purpose only.
-	 */
-	private static void fillBooking(final LifecarePayment payment, final LifecareBalance balance, final List<LifecarePosting> postings, final Integer purpose,
-		final BigDecimal amount) {
-		balance.setId(balance.getOwnerId());
-		payment.setBalance(balance);
-		payment.setBalanceId(balance.getOwnerId());
-		listOf(payment.getPaymentPersons())
-			.forEach(person -> person.setPersonIdAndName(toEmptyWhenNull(person.getPersonIdFormatted()) + " " + toEmptyWhenNull(person.getName())));
-		postings.forEach(posting -> {
-			if (Objects.equals(purpose, posting.getPurpose())) {
-				posting.setAmount(amount);
-			} else {
-				posting.setAmount(ZERO);
-			}
-		});
+	/** Every posting row goes back, with the amount on the chosen purpose only. */
+	private static List<LifecarePosting> toBookedPostings(final List<LifecarePosting> postings, final Integer purpose, final BigDecimal amount) {
+		return postings.stream()
+			.map(posting -> new LifecarePosting(posting.purpose(), posting.purposeText(), toPostingAmount(posting, purpose, amount), posting.other()))
+			.toList();
+	}
+
+	private static BigDecimal toPostingAmount(final LifecarePosting posting, final Integer purpose, final BigDecimal amount) {
+		if (Objects.equals(purpose, posting.purpose())) {
+			return amount;
+		}
+		return ZERO;
+	}
+
+	private static LifecarePaymentPerson toNamedPerson(final LifecarePaymentPerson person) {
+		final var personIdAndName = toEmptyWhenNull(person.personIdFormatted()) + " " + toEmptyWhenNull(person.name());
+		return new LifecarePaymentPerson(person.name(), person.personIdFormatted(), personIdAndName, person.other());
+	}
+
+	private static Map<String, Object> toOtherWithout(final Map<String, Object> other, final String name) {
+		final var copy = new LinkedHashMap<>(other);
+		copy.remove(name);
+		return copy;
 	}
 
 	private static Integer choosePurpose(final List<LifecarePosting> postings, final Integer purpose) {
@@ -166,12 +172,12 @@ final class PaymentBodyBuilder {
 		}
 		if (purpose == null) {
 			if (postings.size() == 1) {
-				return postings.getFirst().getPurpose();
+				return postings.getFirst().purpose();
 			}
 			throw refuse(PURPOSE_REQUIRED);
 		}
 		return postings.stream()
-			.map(LifecarePosting::getPurpose)
+			.map(LifecarePosting::purpose)
 			.filter(purpose::equals)
 			.findFirst()
 			.orElseThrow(() -> refuse(UNKNOWN_PURPOSE.formatted(purpose)));
@@ -195,7 +201,7 @@ final class PaymentBodyBuilder {
 		final var payeeId = request.getPayeeId();
 		if (payeeId == ADDRESS_PAYEE_ID) {
 			final var addressPayee = payees.stream()
-				.filter(payee -> payeeId.equals(payee.getPayeeId()))
+				.filter(payee -> payeeId.equals(payee.payeeId()))
 				.findFirst()
 				.orElseThrow(() -> refuse(UNKNOWN_PAYEE.formatted(payeeId)));
 			if (lacksRecipientName(request.getRecipient())) {
@@ -204,10 +210,10 @@ final class PaymentBodyBuilder {
 			return addressPayee;
 		}
 		final var payee = payees.stream()
-			.filter(candidate -> payeeId.equals(candidate.getPayeeId()) && isTrue(candidate.getIsActive()))
+			.filter(candidate -> payeeId.equals(candidate.payeeId()) && isTrue(candidate.isActive()))
 			.findFirst()
 			.orElseThrow(() -> refuse(UNKNOWN_PAYEE.formatted(payeeId)));
-		if (!request.getPaymentMethodCode().equals(payee.getPaymentMethod())) {
+		if (!request.getPaymentMethodCode().equals(payee.paymentMethod())) {
 			throw refuse(PAYEE_WITH_OTHER_METHOD.formatted(payeeId, request.getPaymentMethodCode()));
 		}
 		return payee;

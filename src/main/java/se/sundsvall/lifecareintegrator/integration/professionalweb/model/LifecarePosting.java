@@ -1,37 +1,19 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.model;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import java.math.BigDecimal;
+import java.util.Map;
 
-/** A posting row of a payment, with the purpose the amount is booked on. */
-public class LifecarePosting extends LifecareObject {
-
-	private Integer purpose;
-
-	private String purposeText;
-
-	private BigDecimal amount;
-
-	public Integer getPurpose() {
-		return purpose;
-	}
-
-	public void setPurpose(final Integer purpose) {
-		this.purpose = purpose;
-	}
-
-	public String getPurposeText() {
-		return purposeText;
-	}
-
-	public void setPurposeText(final String purposeText) {
-		this.purposeText = purposeText;
-	}
-
-	public BigDecimal getAmount() {
-		return amount;
-	}
-
-	public void setAmount(final BigDecimal amount) {
-		this.amount = amount;
-	}
+/**
+ * A posting row of a payment, with the purpose the amount is booked on.
+ *
+ * @param other Lifecare's fields this model does not type, sent back unchanged because Lifecare's Create and Update
+ *              overwrite the whole object
+ */
+public record LifecarePosting(
+	Integer purpose,
+	String purposeText,
+	BigDecimal amount,
+	@JsonAnySetter @JsonAnyGetter Map<String, Object> other) {
 }

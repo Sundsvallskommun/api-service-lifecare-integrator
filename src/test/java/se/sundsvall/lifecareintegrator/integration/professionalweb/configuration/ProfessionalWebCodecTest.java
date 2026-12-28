@@ -23,7 +23,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -80,7 +79,7 @@ class ProfessionalWebCodecTest {
 	@Test
 	void proposedPaymentIsWrittenBackWithTheTypedFieldsItLacksAsNull() throws IOException {
 		final var proposal = (ObjectNode) TREES.readTree(readFixture("payment-for-create.json"));
-		final var payment = read(readFixture("payment-for-create.json"), LifecarePaymentForCreate.class).getPayment();
+		final var payment = read(readFixture("payment-for-create.json"), LifecarePaymentForCreate.class).payment();
 
 		final var written = TREES.readTree(write(payment));
 
@@ -93,32 +92,27 @@ class ProfessionalWebCodecTest {
 
 	@Test
 	void writesAnIntegralAmountWithoutExponentAndKeepsOtherDecimals() {
-		final var integral = new LifecarePosting();
-		integral.setAmount(new BigDecimal("100.00").stripTrailingZeros());
-		final var decimal = new LifecarePosting();
-		decimal.setAmount(new BigDecimal("12.5"));
+		final var integral = new LifecarePosting(null, null, new BigDecimal("100.00").stripTrailingZeros(), Map.of());
+		final var decimal = new LifecarePosting(null, null, new BigDecimal("12.5"), Map.of());
 
 		assertThat(new String(write(integral), UTF_8)).contains("\"amount\":100,");
 		assertThat(new String(write(decimal), UTF_8)).contains("\"amount\":12.5,");
 	}
 
 	@Test
-	void removedFieldIsNotWrittenBack() throws IOException {
-		final var payment = read("{\"aktualiseringId\":null,\"chainId\":2}".getBytes(UTF_8), LifecarePayment.class);
+	void writesBackOnlyTheTypedFieldsOfAnObjectWithoutOthers() throws IOException {
+		final var posting = read("{\"purpose\":1}".getBytes(UTF_8), LifecarePosting.class);
 
-		payment.removeOtherField("aktualiseringId");
-
-		final JsonNode written = TREES.readTree(write(payment));
-		assertThat(written.has("aktualiseringId")).isFalse();
-		assertThat(written.get("chainId").asInt()).isEqualTo(2);
+		assertThat(posting.other()).isEmpty();
+		assertThat(TREES.readTree(write(posting))).isEqualTo(TREES.readTree("{\"purpose\":1,\"purposeText\":null,\"amount\":null}"));
 	}
 
 	@Test
 	void readsAReadOnlyModelIgnoringFieldsItDoesNotType() throws IOException {
 		final var payee = read("{\"payeeId\":2,\"isActive\":true,\"unknown\":{\"a\":1}}".getBytes(UTF_8), LifecarePayee.class);
 
-		assertThat(payee.getPayeeId()).isEqualTo(2);
-		assertThat(payee.getIsActive()).isTrue();
+		assertThat(payee.payeeId()).isEqualTo(2);
+		assertThat(payee.isActive()).isTrue();
 	}
 
 	@ParameterizedTest
@@ -150,10 +144,9 @@ class ProfessionalWebCodecTest {
 	void writesADecisionWithoutAReasonCodeAsAnEmptyStringAndReadsOneBack() throws IOException {
 		final var decision = read("{\"reasonCode\":\"\",\"reasonCodeCoApplicant\":0}".getBytes(UTF_8), LifecareDecision.class);
 
-		assertThat(decision.getReasonCode()).isNull();
-		assertThat(decision.getReasonCodeCoApplicant()).isZero();
-		decision.setReasonCodeCoApplicant(null);
-		final var written = TREES.readTree(write(decision));
+		assertThat(decision.reasonCode()).isNull();
+		assertThat(decision.reasonCodeCoApplicant()).isZero();
+		final var written = TREES.readTree(write(read("{}".getBytes(UTF_8), LifecareDecision.class)));
 		assertThat(written.get("reasonCode").stringValue()).isEmpty();
 		assertThat(written.get("reasonCodeCoApplicant").stringValue()).isEmpty();
 	}
@@ -178,7 +171,7 @@ class ProfessionalWebCodecTest {
 	void readsAModelAsAnOptionalAndABoolean() throws IOException {
 		assertThat(decode(200, "{\"payeeId\":2}".getBytes(UTF_8), OPTIONAL_PAYEE))
 			.asInstanceOf(optional(LifecarePayee.class))
-			.map(LifecarePayee::getPayeeId)
+			.map(LifecarePayee::payeeId)
 			.hasValue(2);
 		assertThat(decode(200, "true".getBytes(UTF_8), OPTIONAL_BOOLEAN)).isEqualTo(Optional.of(true));
 	}
@@ -188,7 +181,7 @@ class ProfessionalWebCodecTest {
 		final var payments = decode(200, "[{\"paymentId\":4,\"amount\":1.0},{\"paymentId\":5}]".getBytes(UTF_8), LATEST_PAYMENTS);
 
 		assertThat(payments).asInstanceOf(list(LifecareLatestPayment.class))
-			.extracting(LifecareLatestPayment::getPaymentId, LifecareLatestPayment::getAmount)
+			.extracting(LifecareLatestPayment::paymentId, LifecareLatestPayment::amount)
 			.containsExactly(tuple(4, new BigDecimal("1.0")), tuple(5, null));
 	}
 

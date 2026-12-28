@@ -106,9 +106,7 @@ class FamilyCareDecisionServiceTest {
 	}
 
 	private static LifecareCreatedDecision created(final Integer decisionId) {
-		final var created = new LifecareCreatedDecision();
-		created.setDecisionId(decisionId);
-		return created;
+		return new LifecareCreatedDecision(decisionId);
 	}
 
 	private static void assertProblem(final Throwable thrown, final HttpStatus status, final String detail) {
@@ -141,10 +139,7 @@ class FamilyCareDecisionServiceTest {
 
 	@Test
 	void getDecisionReasonsFlattensTheTreeAndLogsNothing() {
-		final var reason = new LifecareDecisionReason();
-		reason.setReasonCode(1);
-		reason.setName("Försörjningsstöd");
-		reason.setHeader("Bifall");
+		final var reason = new LifecareDecisionReason("Bifall", "Försörjningsstöd", 1, null);
 		when(integrationMock.getDecisionReasonList(12)).thenReturn(List.of(reason));
 
 		assertThat(service.getDecisionReasons(12)).containsExactly(DecisionReason.create().withCode(1).withName("Försörjningsstöd").withHeader("Bifall"));
@@ -205,7 +200,7 @@ class FamilyCareDecisionServiceTest {
 
 		service.createDecision(MUNICIPALITY_ID, SERVICE_ID, null, grant());
 
-		assertThat(bodyCaptor.getValue().getDecisionMaker()).isEqualTo("TEST");
+		assertThat(bodyCaptor.getValue().decisionMaker()).isEqualTo("TEST");
 		verify(integrationMock).getProposalForService(SERVICE_ID, "", 0);
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, DECISION, "99", null, "2", null));
 	}
@@ -296,8 +291,7 @@ class FamilyCareDecisionServiceTest {
 
 	@Test
 	void updateDecisionRefusesWhatCannotBeChangedBeforeSendingAnything() {
-		final var locked = savedDecision();
-		locked.setLockedMessage(true);
+		final var locked = savedDecision(json -> json.put("lockedMessage", true));
 		when(integrationMock.getSavedDecision(DECISION_ID)).thenReturn(Optional.of(locked));
 		when(integrationMock.getProposalForService(SAVED_SERVICE_ID, "", 0)).thenReturn(Optional.of(updateProposal()));
 

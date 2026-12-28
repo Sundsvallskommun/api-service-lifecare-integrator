@@ -484,7 +484,7 @@ class ProfessionalWebClientTest {
 		wireMock.stubFor(get(urlEqualTo(API2 + "Payment/GetLatestPayments?businessType=8&businessId=42")).willReturn(okJson("[{\"paymentId\":4}]")));
 		wireMock.stubFor(get(urlEqualTo(API2 + "Household/HasHouseholdThisDate/?personId=191212121212&date=2026-11-01")).willReturn(okJson("true")));
 
-		assertThat(client.readPaymentForCreate(8, 42)).map(proposal -> proposal.getPayment().getAmount()).hasValue(new BigDecimal("1250.50"));
+		assertThat(client.readPaymentForCreate(8, 42)).map(proposal -> proposal.payment().amount()).hasValue(new BigDecimal("1250.50"));
 		assertThat(client.readLatestPayments(8, 42)).singleElement().extracting("paymentId").isEqualTo(4);
 		assertThat(client.readHasHouseholdThisDate("191212121212", "2026-11-01")).hasValue(true);
 	}
@@ -507,10 +507,9 @@ class ProfessionalWebClientTest {
 		wireMock.stubFor(post(urlEqualTo(CREATE_PAYMENT)).inScenario("s").whenScenarioStateIs("bootstrapped")
 			.willReturn(okJson("{\"paymentId\":5}")));
 		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
-		final var payment = new LifecarePayment();
-		payment.setAmount(new BigDecimal("100.00").stripTrailingZeros());
+		final var payment = ProfessionalWebApi2Configuration.createJsonMapper().readValue("{\"amount\":1E+2}", LifecarePayment.class);
 
-		assertThat(client.submitPayment(8, 42, payment)).map(LifecareCreatedPayment::getPaymentId).hasValue(5);
+		assertThat(client.submitPayment(8, 42, payment)).map(LifecareCreatedPayment::paymentId).hasValue(5);
 
 		wireMock.verify(2, postRequestedFor(urlEqualTo(CREATE_PAYMENT))
 			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))
@@ -520,8 +519,7 @@ class ProfessionalWebClientTest {
 	@Test
 	void submitDecisionUpdatePostsTheDecisionAsJson() {
 		wireMock.stubFor(post(urlEqualTo(DECISION + "Update?businessType=4&businessId=9")).willReturn(aResponse().withStatus(204)));
-		final var decision = new LifecareDecision();
-		decision.setDecisionId(9);
+		final var decision = ProfessionalWebApi2Configuration.createJsonMapper().readValue("{\"decisionId\":9}", LifecareDecision.class);
 
 		client.submitDecisionUpdate(4, 9, decision);
 

@@ -1,18 +1,15 @@
 package se.sundsvall.lifecareintegrator.service.payment;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentRecipient;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareBalance;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentMethod;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,14 +40,12 @@ class PaymentBodyBuilderTest {
 	private static final int ADDRESS_PAYEE_ID = 2147483646;
 
 	private static LifecarePaymentForCreate withTwoPostings() {
-		final var proposal = proposal();
-		proposal.getPayment().setPostings(read("""
+		return proposal(json -> json.withObjectProperty("payment").set("postings", PaymentFixtures.JSON.readTree("""
 			[
 			  { "paymentId": 0, "account": "TEST UTB", "amount": 0, "purpose": 1, "purposeText": "Försörjningsstöd exklusive tillfälligt boende" },
 			  { "paymentId": 0, "account": "TEST UTB  TVÅ", "amount": 0, "purpose": 3, "purposeText": "Hälso och sjukvård" }
 			]
-			""", new TypeReference<List<LifecarePosting>>() {}));
-		return proposal;
+			""")));
 	}
 
 	private static void assertRefused(final LifecarePaymentForCreate proposal, final RegisterPaymentRequest request, final String detail) {
@@ -87,34 +82,33 @@ class PaymentBodyBuilderTest {
 
 		final var body = build(proposal(), request);
 
-		assertThat(body.getPayDate()).isEqualTo("2026-09-21");
-		assertThat(body.getName()).isEqualTo("Kontoinnehavare A");
-		assertThat(body.getStreetAddress()).isEqualTo("Storgatan 1");
-		assertThat(body.getCareOfAddress()).isEqualTo("c/o B");
-		assertThat(body.getPostalCode()).isEqualTo("85230");
-		assertThat(body.getPostalAddress()).isEqualTo("Sundsvall");
-		assertThat(body.getLocalNumber()).isEqualTo("L1");
-		assertThat(body.getBillingNumber()).isNull();
+		assertThat(body.payDate()).isEqualTo("2026-09-21");
+		assertThat(body.name()).isEqualTo("Kontoinnehavare A");
+		assertThat(body.streetAddress()).isEqualTo("Storgatan 1");
+		assertThat(body.careOfAddress()).isEqualTo("c/o B");
+		assertThat(body.postalCode()).isEqualTo("85230");
+		assertThat(body.postalAddress()).isEqualTo("Sundsvall");
+		assertThat(body.localNumber()).isEqualTo("L1");
+		assertThat(body.billingNumber()).isNull();
 		assertThat(toTree(body).get("billingNumber").isNull()).isTrue();
-		assertThat(body.getOcrCheck()).isFalse();
-		assertThat(body.getMessageRow1()).isEqualTo("Rad 1");
-		assertThat(body.getMessageRow2()).isEqualTo("Rad 2");
-		assertThat(List.of(body.getMessageRow3(), body.getMessageRow4(), body.getMessageRow5(), body.getMessageRow6(), body.getMessageRow7())).containsOnly("");
+		assertThat(body.ocrCheck()).isFalse();
+		assertThat(body.messageRow1()).isEqualTo("Rad 1");
+		assertThat(body.messageRow2()).isEqualTo("Rad 2");
+		assertThat(List.of(body.messageRow3(), body.messageRow4(), body.messageRow5(), body.messageRow6(), body.messageRow7())).containsOnly("");
 	}
 
 	@Test
 	void paysTheAddressPayeeToTheRecipientWhetherActiveOrNot() {
-		final var proposal = proposal();
-		proposal.getPayees().getFirst().setIsActive(false);
+		final var proposal = proposal(json -> ((ObjectNode) json.get("payees").get(0)).put("isActive", false));
 		final var request = request().withPayeeId(ADDRESS_PAYEE_ID).withRecipient(PaymentRecipient.create().withName("Mottagare B").withCity("Härnösand"));
 
 		final var body = build(proposal, request);
 
-		assertThat(body.getAccountNumber()).isEmpty();
-		assertThat(body.getClearing()).isEmpty();
-		assertThat(body.getName()).isEqualTo("Mottagare B");
-		assertThat(body.getPostalAddress()).isEqualTo("Härnösand");
-		assertThat(body.getStreetAddress()).isEmpty();
+		assertThat(body.accountNumber()).isEmpty();
+		assertThat(body.clearing()).isEmpty();
+		assertThat(body.name()).isEqualTo("Mottagare B");
+		assertThat(body.postalAddress()).isEqualTo("Härnösand");
+		assertThat(body.streetAddress()).isEmpty();
 	}
 
 	@Test
@@ -125,8 +119,7 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesTheAddressPayeeLifecareDoesNotOffer() {
-		final var proposal = proposal();
-		proposal.getPayees().removeFirst();
+		final var proposal = proposal(json -> json.withArrayProperty("payees").remove(0));
 
 		assertRefused(proposal, request().withPayeeId(ADDRESS_PAYEE_ID).withRecipient(PaymentRecipient.create().withName("Mottagare B")), UNKNOWN_PAYEE.formatted(ADDRESS_PAYEE_ID));
 	}
@@ -139,8 +132,7 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesAPayeeWithAnotherPaymentMethod() {
-		final var proposal = proposal();
-		proposal.getPaymentMethods().getLast().setInUse(true);
+		final var proposal = proposal(json -> ((ObjectNode) json.get("paymentMethods").get(1)).put("inUse", true));
 
 		assertRefused(proposal, request().withPaymentMethodCode(21), PAYEE_WITH_OTHER_METHOD.formatted(2, 21));
 	}
@@ -159,21 +151,19 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesAnAmountOverABlockingMaximumButLetsANotifyingOneThrough() {
-		final var blocking = proposal();
-		blocking.getPayment().setMaxAmountForPayment(new BigDecimal("0.5"));
-		blocking.getPayment().setNotificationOnlyOfMaxAmountForPaymentActivated(false);
-		final var notifying = proposal();
-		notifying.getPayment().setMaxAmountForPayment(new BigDecimal("0.5"));
+		final var blocking = proposal(json -> json.withObjectProperty("payment").put("maxAmountForPayment", new BigDecimal("0.5"))
+			.put("notificationOnlyOfMaxAmountForPaymentActivated", false));
+		final var notifying = proposal(json -> json.withObjectProperty("payment").put("maxAmountForPayment", new BigDecimal("0.5")));
 
 		assertRefused(blocking, request(), OVER_MAX_AMOUNT.formatted("0.5"));
-		assertThat(build(notifying, request()).getAmount()).isEqualTo(BigDecimal.ONE);
+		assertThat(build(notifying, request()).amount()).isEqualTo(BigDecimal.ONE);
 	}
 
 	@Test
 	void booksTheAmountOnTheChosenPurposeAndSendsEveryPostingTheOthersAtZero() {
 		final var body = build(withTwoPostings(), request().withPurpose(1));
 
-		assertThat(toTree(body.getPostings())).isEqualTo(PaymentFixtures.JSON.readTree("""
+		assertThat(toTree(body.postings())).isEqualTo(PaymentFixtures.JSON.readTree("""
 			[
 			  { "paymentId": 0, "account": "TEST UTB", "amount": 1, "purpose": 1, "purposeText": "Försörjningsstöd exklusive tillfälligt boende" },
 			  { "paymentId": 0, "account": "TEST UTB  TVÅ", "amount": 0, "purpose": 3, "purposeText": "Hälso och sjukvård" }
@@ -190,14 +180,10 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesAServiceWithoutPostingsOrWithOtherThanOneBalance() {
-		final var noPostings = proposal();
-		noPostings.getPayment().setPostings(List.of());
-		final var noPayment = proposal();
-		noPayment.setPayment(null);
-		final var noBalance = proposal();
-		noBalance.setBalances(null);
-		final var twoBalances = proposal();
-		twoBalances.setBalances(new ArrayList<>(List.of(new LifecareBalance(), new LifecareBalance())));
+		final var noPostings = proposal(json -> json.withObjectProperty("payment").putArray("postings"));
+		final var noPayment = proposal(json -> json.putNull("payment"));
+		final var noBalance = proposal(json -> json.putNull("balances"));
+		final var twoBalances = proposal(json -> json.set("balances", PaymentFixtures.JSON.readTree("[{}, {}]")));
 
 		assertRefused(noPostings, request(), NO_POSTING);
 		assertRefused(noPayment, request(), NO_POSTING);
@@ -207,11 +193,9 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesWhenLifecareOffersNothing() {
-		final var empty = new LifecarePaymentForCreate();
-		final var noMonths = proposal();
-		noMonths.setPaymentConcernMonths(null);
-		final var noPayees = proposal();
-		noPayees.setPayees(null);
+		final var empty = new LifecarePaymentForCreate(null, null, null, null, null);
+		final var noMonths = proposal(json -> json.putNull("paymentConcernMonths"));
+		final var noPayees = proposal(json -> json.putNull("payees"));
 
 		assertRefused(empty, request(), METHOD_NOT_IN_USE.formatted(14));
 		assertRefused(noMonths, request(), MONTH_NOT_OPEN.formatted("2026-09"));
@@ -220,10 +204,7 @@ class PaymentBodyBuilderTest {
 
 	@Test
 	void refusesAMethodThatIsNotInUse() {
-		final var proposal = proposal();
-		final var method = new LifecarePaymentMethod();
-		method.setPaymentCode(14);
-		proposal.setPaymentMethods(List.of(method));
+		final var proposal = proposal(json -> json.putArray("paymentMethods").addObject().put("paymentCode", 14));
 
 		assertRefused(proposal, request(), METHOD_NOT_IN_USE.formatted(14));
 	}
@@ -243,7 +224,7 @@ class PaymentBodyBuilderTest {
 			]
 			""", new TypeReference<List<LifecareLatestPayment>>() {});
 
-		assertThat(findSamePayment(registered, body)).map(LifecareLatestPayment::getPaymentId).hasValue(4);
+		assertThat(findSamePayment(registered, body)).map(LifecareLatestPayment::paymentId).hasValue(4);
 		assertThat(findSamePayment(List.of(), body)).isEmpty();
 	}
 }

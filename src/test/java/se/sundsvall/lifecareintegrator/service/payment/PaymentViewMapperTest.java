@@ -13,6 +13,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentFixtures.proposal;
@@ -74,7 +75,7 @@ class PaymentViewMapperTest {
 		assertThat(options.getProposal()).isEqualTo(PaymentProposal.create());
 		assertThat(options.getPostings()).isEmpty();
 		assertThat(options.getConcernMonths()).isEmpty();
-		assertThat(toPaymentOptions(new LifecarePaymentForCreate(), List.of()).getProposal()).isEqualTo(PaymentProposal.create());
+		assertThat(toPaymentOptions(new LifecarePaymentForCreate(null, null, null, null, null), List.of()).getProposal()).isEqualTo(PaymentProposal.create());
 	}
 
 	@Test
@@ -125,8 +126,7 @@ class PaymentViewMapperTest {
 
 	@Test
 	void labelsAPostingWithoutTextByItsPurpose() {
-		final var proposal = proposal();
-		proposal.getPayment().getPostings().getFirst().setPurposeText(null);
+		final var proposal = proposal(json -> ((ObjectNode) json.get("payment").get("postings").get(0)).putNull("purposeText"));
 
 		assertThat(toPaymentOptions(proposal, List.of()).getPostings()).containsExactly(PaymentPosting.create().withPurpose(1).withText("1"));
 	}

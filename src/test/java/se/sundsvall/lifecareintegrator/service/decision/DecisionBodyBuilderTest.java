@@ -2,7 +2,6 @@ package se.sundsvall.lifecareintegrator.service.decision;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionPerson;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionType;
+import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -31,11 +30,11 @@ import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuild
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.buildCreate;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.buildUpdate;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.DECISION_MAKER;
+import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.JSON;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.capturedCreateBody;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.capturedUpdateBody;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.createProposal;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.grant;
-import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.read;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.refusal;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.savedDecision;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.toTree;
@@ -56,22 +55,13 @@ class DecisionBodyBuilderTest {
 
 	/** The proposal with a co-applicant added to the household, a copy of the applicant with another personId. */
 	private static LifecareDecisionProposal withCoApplicant(final String personId) {
-		final var proposal = createProposal();
-		final var coApplicant = read("""
+		return createProposal(json -> json.withObjectProperty("decision").withArrayProperty("decisionPersons").add(JSON.readTree("""
 			{"decisionId": 0, "personId": %s, "name": "Jeppson, Test", "coApplicant": true, "included": false, "personIdFormatted": "900112-T239"}
-			""".formatted(personId), LifecareDecisionPerson.class);
-		final var persons = new ArrayList<>(proposal.getDecision().getDecisionPersons());
-		persons.add(coApplicant);
-		proposal.getDecision().setDecisionPersons(persons);
-		return proposal;
+			""".formatted(personId))));
 	}
 
 	private static LifecareDecisionProposal withType(final String json) {
-		final var proposal = createProposal();
-		final var types = new ArrayList<>(proposal.getDecisionTypes());
-		types.add(read(json, LifecareDecisionType.class));
-		proposal.setDecisionTypes(types);
-		return proposal;
+		return createProposal(proposal -> proposal.withArrayProperty("decisionTypes").add(JSON.readTree(json)));
 	}
 
 	// Decision/Create
@@ -87,10 +77,10 @@ class DecisionBodyBuilderTest {
 	void createNamesTheCaseworkerWhateverTheCaseOfTheirSignature() {
 		final var body = buildCreate(createProposal(), grant(), "test");
 
-		assertThat(body.getDecisionMaker()).isEqualTo("TEST");
-		assertThat(body.getOtherFields()).containsEntry("decisionMakerTitle", "Testhandläggare");
+		assertThat(body.decisionMaker()).isEqualTo("TEST");
+		assertThat(body.other()).containsEntry("decisionMakerTitle", "Testhandläggare");
 		// A blank decision leaves the name to Lifecare.
-		assertThat(body.getOtherFields()).containsEntry("decisionMakerName", null);
+		assertThat(body.other()).containsEntry("decisionMakerName", null);
 	}
 
 	@Test
@@ -107,7 +97,7 @@ class DecisionBodyBuilderTest {
 
 		final var body = buildCreate(proposal, grant().withDecisionTypeCode(161), DECISION_MAKER);
 
-		assertThat(body.getDecisionCode()).isEqualTo(161);
+		assertThat(body.decisionCode()).isEqualTo(161);
 	}
 
 	@Test
@@ -124,10 +114,10 @@ class DecisionBodyBuilderTest {
 	void createNamesTheCoApplicantAndTheirReasonAsTheWebAppDoes() {
 		final var body = buildCreate(withCoApplicant("\"19850101T222\""), grant().withCoApplicantReasonCode(1), DECISION_MAKER);
 
-		assertThat(body.getCoApplicant()).isEqualTo("19850101T222");
-		assertThat(body.getReasonCode()).isEqualTo(16);
-		assertThat(body.getReasonCodeCoApplicant()).isEqualTo(1);
-		assertThat(body.getDecisionPersons()).extracting(LifecareDecisionPerson::getCoApplicant, LifecareDecisionPerson::getIncluded)
+		assertThat(body.coApplicant()).isEqualTo("19850101T222");
+		assertThat(body.reasonCode()).isEqualTo(16);
+		assertThat(body.reasonCodeCoApplicant()).isEqualTo(1);
+		assertThat(body.decisionPersons()).extracting(LifecareDecisionPerson::coApplicant, LifecareDecisionPerson::included)
 			.containsExactly(tuple(false, true), tuple(true, true));
 	}
 
@@ -140,7 +130,7 @@ class DecisionBodyBuilderTest {
 	void createTakesACoApplicantWithoutAReasonWhenTheDecisionHasNone() {
 		final var body = buildCreate(withCoApplicant("\"19850101T222\""), refusal(), DECISION_MAKER);
 
-		assertThat(body.getCoApplicant()).isEqualTo("19850101T222");
+		assertThat(body.coApplicant()).isEqualTo("19850101T222");
 		assertThat(toTree(body).get("reasonCodeCoApplicant").stringValue()).isEmpty();
 	}
 
@@ -182,10 +172,10 @@ class DecisionBodyBuilderTest {
 
 		final var body = buildCreate(createProposal(), request, DECISION_MAKER);
 
-		assertThat(body.getDate()).isEqualTo("2026-09-24");
-		assertThat(body.getAmount()).isEqualTo(new BigDecimal("7900.5"));
-		assertThat(body.getLockedMessage()).isTrue();
-		assertThat(body.getOtherFields()).doesNotContainKey("sharedCustody");
+		assertThat(body.date()).isEqualTo("2026-09-24");
+		assertThat(body.amount()).isEqualTo(new BigDecimal("7900.5"));
+		assertThat(body.lockedMessage()).isTrue();
+		assertThat(body.other()).doesNotContainKey("sharedCustody");
 	}
 
 	@Test
@@ -195,18 +185,16 @@ class DecisionBodyBuilderTest {
 
 	@Test
 	void createRefusesAProposalWithoutADecision() {
-		final var proposal = createProposal();
-		proposal.setDecision(null);
+		final var proposal = createProposal(json -> json.putNull("decision"));
 
 		assertProblem(catchThrowable(() -> buildCreate(proposal, grant(), DECISION_MAKER)), BAD_GATEWAY, NO_DECISION);
 	}
 
 	@Test
 	void createLeavesOutATitleLifecareDoesNotGive() {
-		final var proposal = createProposal();
-		proposal.getDecisionMakers().get(1).setTitle(null);
+		final var proposal = createProposal(json -> ((ObjectNode) json.get("decisionMakers").get(1)).putNull("title"));
 
-		assertThat(buildCreate(proposal, grant(), DECISION_MAKER).getOtherFields()).doesNotContainKey("decisionMakerTitle");
+		assertThat(buildCreate(proposal, grant(), DECISION_MAKER).other()).doesNotContainKey("decisionMakerTitle");
 	}
 
 	// Decision/Update
@@ -222,16 +210,15 @@ class DecisionBodyBuilderTest {
 	void updateCarriesTheChangedMessageAndNamesTheCaseworkerWhoSavedIt() {
 		final var body = buildUpdate(savedDecision(), updateProposal(), refusal().withMessage("<p>Nytt</p>"), "test");
 
-		assertThat(body.getMessage()).isEqualTo("<p>Nytt</p>");
-		assertThat(body.getDecisionMaker()).isEqualTo("TEST");
-		assertThat(body.getOtherFields()).containsEntry("decisionMakerName", "Test Handläggare");
-		assertThat(body.getType().getOtherFields()).containsEntry("reasons", List.of());
+		assertThat(body.message()).isEqualTo("<p>Nytt</p>");
+		assertThat(body.decisionMaker()).isEqualTo("TEST");
+		assertThat(body.other()).containsEntry("decisionMakerName", "Test Handläggare");
+		assertThat(body.type().other()).containsEntry("reasons", List.of());
 	}
 
 	@Test
 	void updateRefusesADecisionWhoseMessageLifecareHasLocked() {
-		final var saved = savedDecision();
-		saved.setLockedMessage(true);
+		final var saved = savedDecision(json -> json.put("lockedMessage", true));
 
 		assertRefused(() -> buildUpdate(saved, updateProposal(), refusal(), DECISION_MAKER), LOCKED);
 	}
@@ -245,8 +232,7 @@ class DecisionBodyBuilderTest {
 
 	@Test
 	void updateSendsNoTypeWhenTheDecisionHasNone() {
-		final var saved = savedDecision();
-		saved.setType(null);
+		final var saved = savedDecision(json -> json.putNull("type"));
 
 		assertThat(toTree(buildUpdate(saved, updateProposal(), refusal(), DECISION_MAKER)).get("type").isNull()).isTrue();
 	}
@@ -264,12 +250,12 @@ class DecisionBodyBuilderTest {
 
 	@Test
 	void writeProtectLocksAMessageWithText() {
-		assertThat(buildCreate(createProposal(), grant().withMessage("<p>Beslut</p>").withWriteProtect(true), DECISION_MAKER).getLockedMessage()).isTrue();
+		assertThat(buildCreate(createProposal(), grant().withMessage("<p>Beslut</p>").withWriteProtect(true), DECISION_MAKER).lockedMessage()).isTrue();
 	}
 
 	@Test
 	void anUnprotectedDecisionNeedsNoMessageAndKeepsLifecaresFlag() {
-		assertThat(buildCreate(createProposal(), grant().withMessage(null), DECISION_MAKER).getLockedMessage()).isFalse();
-		assertThat(buildCreate(createProposal(), grant().withMessage(null).withWriteProtect(null), DECISION_MAKER).getLockedMessage()).isFalse();
+		assertThat(buildCreate(createProposal(), grant().withMessage(null), DECISION_MAKER).lockedMessage()).isFalse();
+		assertThat(buildCreate(createProposal(), grant().withMessage(null).withWriteProtect(null), DECISION_MAKER).lockedMessage()).isFalse();
 	}
 }

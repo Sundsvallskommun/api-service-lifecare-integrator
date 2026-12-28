@@ -24,6 +24,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.time.Month.JANUARY;
@@ -425,7 +426,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getPaymentForCreateReadsTheProposalForTheServiceAsAnInsats() {
-		final var proposal = new LifecarePaymentForCreate();
+		final var proposal = new LifecarePaymentForCreate(null, null, null, null, null);
 		when(clientMock.readPaymentForCreate(8, 42)).thenReturn(Optional.of(proposal));
 
 		assertThat(integration.getPaymentForCreate(42)).containsSame(proposal);
@@ -436,7 +437,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getLatestPaymentListReadsThePaymentsOfTheServiceAsAnInsats() {
-		final var payment = new LifecareLatestPayment();
+		final var payment = new LifecareLatestPayment(4, null, null, null, null, null, null, null, null);
 		when(clientMock.readLatestPayments(8, 42)).thenReturn(List.of(payment));
 
 		assertThat(integration.getLatestPaymentList(42)).containsExactly(payment);
@@ -464,8 +465,8 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void createPaymentSendsThePaymentForTheServiceAndReadsTheId() {
-		final var payment = new LifecarePayment();
-		final var created = new LifecareCreatedPayment();
+		final var payment = JsonMapper.shared().readValue("{\"amount\":1}", LifecarePayment.class);
+		final var created = new LifecareCreatedPayment(5);
 		when(clientMock.submitPayment(8, 42, payment)).thenReturn(Optional.of(created));
 
 		assertThat(integration.createPayment(42, payment)).containsSame(created);
@@ -476,7 +477,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getProposalForServiceReadsTheDecisionProposalForTheServiceAsAnInsats() {
-		final var proposal = new LifecareDecisionProposal();
+		final var proposal = new LifecareDecisionProposal(null, null, null);
 		when(clientMock.readDecisionProposalForService(8, 42, "TotalSum", 7, 0)).thenReturn(Optional.of(proposal));
 
 		assertThat(integration.getProposalForService(42, "TotalSum", 7)).containsSame(proposal);
@@ -487,7 +488,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getDecisionReasonListReadsTheTreeOfTheDecisionType() {
-		final var reason = new LifecareDecisionReason();
+		final var reason = new LifecareDecisionReason(null, "Bifall", 1, null);
 		when(clientMock.readMappedDecisionReasons(5)).thenReturn(List.of(reason));
 
 		assertThat(integration.getDecisionReasonList(5)).containsExactly(reason);
@@ -498,7 +499,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getSavedDecisionReadsTheDecisionAsADecision() {
-		final var decision = new LifecareDecision();
+		final var decision = JsonMapper.shared().readValue("{\"decisionId\":9}", LifecareDecision.class);
 		when(clientMock.readDecision(4, 9)).thenReturn(Optional.of(decision));
 
 		assertThat(integration.getSavedDecision(9)).containsSame(decision);
@@ -509,8 +510,8 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void createDecisionSendsTheDecisionForTheServiceAndReadsTheId() {
-		final var decision = new LifecareDecision();
-		final var created = new LifecareCreatedDecision();
+		final var decision = JsonMapper.shared().readValue("{\"decisionId\":9}", LifecareDecision.class);
+		final var created = new LifecareCreatedDecision(9);
 		when(clientMock.submitDecision(8, 42, decision)).thenReturn(Optional.of(created));
 
 		assertThat(integration.createDecision(42, decision)).containsSame(created);
@@ -521,7 +522,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void updateDecisionSendsTheDecisionForTheDecision() {
-		final var decision = new LifecareDecision();
+		final var decision = JsonMapper.shared().readValue("{\"decisionId\":9}", LifecareDecision.class);
 
 		integration.updateDecision(9, decision);
 

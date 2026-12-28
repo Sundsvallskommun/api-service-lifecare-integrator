@@ -32,20 +32,20 @@ final class PaymentViewMapper {
 
 	private static final Pattern LIFECARE_MONTH = Pattern.compile("^\\d{6}$");
 	private static final Comparator<LifecareLatestPayment> NEWEST_PAY_DATE_FIRST = Comparator
-		.comparing((final LifecareLatestPayment payment) -> Objects.toString(payment.getPayDate(), ""))
+		.comparing((final LifecareLatestPayment payment) -> Objects.toString(payment.payDate(), ""))
 		.reversed();
 
 	private PaymentViewMapper() {}
 
 	static PaymentOptions toPaymentOptions(final LifecarePaymentForCreate proposal, final List<LifecareLatestPayment> registered) {
-		final var methods = listOf(proposal.getPaymentMethods());
+		final var methods = listOf(proposal.paymentMethods());
 		return PaymentOptions.create()
-			.withPaymentMethods(methods.stream().filter(method -> isTrue(method.getInUse())).map(PaymentViewMapper::toPaymentMethod).toList())
-			.withPayees(listOf(proposal.getPayees()).stream().filter(payee -> isTrue(payee.getIsActive())).map(payee -> toPayee(payee, methods)).toList())
-			.withPostings(listOf(Optional.ofNullable(proposal.getPayment()).map(LifecarePayment::getPostings).orElse(null)).stream().map(PaymentViewMapper::toPosting).toList())
-			.withBalances(listOf(proposal.getBalances()).stream().map(PaymentViewMapper::toBalance).toList())
-			.withConcernMonths(listOf(proposal.getPaymentConcernMonths()).stream()
-				.map(month -> PaymentConcernMonth.create().withMonth(toMonth(month.getConcernMonth())).withLabel(month.getDisplayMonth()))
+			.withPaymentMethods(methods.stream().filter(method -> isTrue(method.inUse())).map(PaymentViewMapper::toPaymentMethod).toList())
+			.withPayees(listOf(proposal.payees()).stream().filter(payee -> isTrue(payee.isActive())).map(payee -> toPayee(payee, methods)).toList())
+			.withPostings(listOf(Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).orElse(null)).stream().map(PaymentViewMapper::toPosting).toList())
+			.withBalances(listOf(proposal.balances()).stream().map(PaymentViewMapper::toBalance).toList())
+			.withConcernMonths(listOf(proposal.paymentConcernMonths()).stream()
+				.map(month -> PaymentConcernMonth.create().withMonth(toMonth(month.concernMonth())).withLabel(month.displayMonth()))
 				.toList())
 			.withProposal(toProposal(proposal, registered));
 	}
@@ -54,14 +54,14 @@ final class PaymentViewMapper {
 		return registered.stream()
 			.sorted(NEWEST_PAY_DATE_FIRST)
 			.map(payment -> RegisteredPayment.create()
-				.withId(payment.getPaymentId())
-				.withPayDate(payment.getPayDate())
-				.withConcernedMonth(toMonth(payment.getConcernedMonth()))
-				.withAmount(payment.getAmount())
-				.withRecipient(toEmptyWhenNull(payment.getName()))
-				.withPaymentMethod(toEmptyWhenNull(payment.getPaymentMethodText()))
+				.withId(payment.paymentId())
+				.withPayDate(payment.payDate())
+				.withConcernedMonth(toMonth(payment.concernedMonth()))
+				.withAmount(payment.amount())
+				.withRecipient(toEmptyWhenNull(payment.name()))
+				.withPaymentMethod(toEmptyWhenNull(payment.paymentMethodText()))
 				.withCancelled(isCancelled(payment))
-				.withStatus(toEmptyWhenNull(payment.getStatusText())))
+				.withStatus(toEmptyWhenNull(payment.statusText())))
 			.toList();
 	}
 
@@ -75,70 +75,70 @@ final class PaymentViewMapper {
 
 	/** Lifecare's payment date, what is left on the balances, and the active payee the latest standing payment went to. */
 	private static PaymentProposal toProposal(final LifecarePaymentForCreate proposal, final List<LifecareLatestPayment> registered) {
-		final var remaining = listOf(proposal.getBalances()).stream()
-			.map(LifecareBalance::getBalanceAmount)
+		final var remaining = listOf(proposal.balances()).stream()
+			.map(LifecareBalance::balanceAmount)
 			.filter(Objects::nonNull)
 			.reduce(BigDecimal.ZERO, BigDecimal::add);
 		final var latestAccount = registered.stream()
 			.filter(payment -> !isCancelled(payment))
 			.sorted(NEWEST_PAY_DATE_FIRST)
 			.findFirst()
-			.map(payment -> toDigits(payment.getAccountNumber()))
+			.map(payment -> toDigits(payment.accountNumber()))
 			.filter(account -> !account.isEmpty());
-		final var payeeId = latestAccount.flatMap(account -> listOf(proposal.getPayees()).stream()
-			.filter(payee -> isTrue(payee.getIsActive()) && toDigits(payee.getAccountNumber()).equals(account))
-			.map(LifecarePayee::getPayeeId)
+		final var payeeId = latestAccount.flatMap(account -> listOf(proposal.payees()).stream()
+			.filter(payee -> isTrue(payee.isActive()) && toDigits(payee.accountNumber()).equals(account))
+			.map(LifecarePayee::payeeId)
 			.findFirst());
 		return PaymentProposal.create()
-			.withPaymentDate(Optional.ofNullable(proposal.getPayment()).map(LifecarePayment::getPayDate).orElse(null))
+			.withPaymentDate(Optional.ofNullable(proposal.payment()).map(LifecarePayment::payDate).orElse(null))
 			.withAmount(Optional.of(remaining).filter(amount -> amount.signum() > 0).orElse(null))
 			.withPayeeId(payeeId.orElse(null));
 	}
 
 	/** Lifecare's address payee has no payment method text of its own, so the payment method's name stands in. */
 	private static Payee toPayee(final LifecarePayee payee, final List<LifecarePaymentMethod> methods) {
-		final var paymentMethod = Optional.ofNullable(payee.getPaymentMethodText())
+		final var paymentMethod = Optional.ofNullable(payee.paymentMethodText())
 			.or(() -> methods.stream()
-				.filter(method -> Objects.equals(method.getPaymentCode(), payee.getPaymentMethod()))
-				.map(LifecarePaymentMethod::getPayment)
+				.filter(method -> Objects.equals(method.paymentCode(), payee.paymentMethod()))
+				.map(LifecarePaymentMethod::payment)
 				.filter(Objects::nonNull)
 				.findFirst())
 			.orElse("");
 		return Payee.create()
-			.withId(payee.getPayeeId())
-			.withLabel(Optional.ofNullable(payee.getPayeeName()).or(() -> Optional.ofNullable(payee.getName())).orElse(""))
-			.withName(toEmptyWhenNull(payee.getName()))
-			.withPaymentMethodCode(payee.getPaymentMethod())
+			.withId(payee.payeeId())
+			.withLabel(Optional.ofNullable(payee.payeeName()).or(() -> Optional.ofNullable(payee.name())).orElse(""))
+			.withName(toEmptyWhenNull(payee.name()))
+			.withPaymentMethodCode(payee.paymentMethod())
 			.withPaymentMethod(paymentMethod)
-			.withClearing(toEmptyWhenNull(payee.getClearing()))
-			.withAccountNumber(toEmptyWhenNull(payee.getAccountNumber()))
-			.withStreetAddress(toEmptyWhenNull(payee.getStreetAddress()))
-			.withCareOfAddress(toEmptyWhenNull(payee.getCareOfAddress()))
-			.withPostalCode(toEmptyWhenNull(payee.getPostalCode()))
-			.withPostalAddress(toEmptyWhenNull(payee.getPostalAddress()));
+			.withClearing(toEmptyWhenNull(payee.clearing()))
+			.withAccountNumber(toEmptyWhenNull(payee.accountNumber()))
+			.withStreetAddress(toEmptyWhenNull(payee.streetAddress()))
+			.withCareOfAddress(toEmptyWhenNull(payee.careOfAddress()))
+			.withPostalCode(toEmptyWhenNull(payee.postalCode()))
+			.withPostalAddress(toEmptyWhenNull(payee.postalAddress()));
 	}
 
 	private static PaymentMethod toPaymentMethod(final LifecarePaymentMethod method) {
 		return PaymentMethod.create()
-			.withCode(method.getPaymentCode())
-			.withName(method.getPayment())
-			.withLocalNumberEnabled(isTrue(method.getLocalNumberEnabled()))
-			.withLocalNumberMandatory(isTrue(method.getLocalNumberMandatory()));
+			.withCode(method.paymentCode())
+			.withName(method.payment())
+			.withLocalNumberEnabled(isTrue(method.localNumberEnabled()))
+			.withLocalNumberMandatory(isTrue(method.localNumberMandatory()));
 	}
 
 	/** A posting row without a purpose text is named by its purpose code. */
 	private static PaymentPosting toPosting(final LifecarePosting posting) {
 		return PaymentPosting.create()
-			.withPurpose(posting.getPurpose())
-			.withText(Optional.ofNullable(posting.getPurposeText()).orElseGet(() -> Objects.toString(posting.getPurpose(), "")));
+			.withPurpose(posting.purpose())
+			.withText(Optional.ofNullable(posting.purposeText()).orElseGet(() -> Objects.toString(posting.purpose(), "")));
 	}
 
 	private static PaymentBalance toBalance(final LifecareBalance balance) {
 		return PaymentBalance.create()
-			.withName(toEmptyWhenNull(balance.getName()).trim())
-			.withApprovedAmount(balance.getApprovedAmount())
-			.withBookedAmount(balance.getBookedAmount())
-			.withBalanceAmount(balance.getBalanceAmount());
+			.withName(toEmptyWhenNull(balance.name()).trim())
+			.withApprovedAmount(balance.approvedAmount())
+			.withBookedAmount(balance.bookedAmount())
+			.withBalanceAmount(balance.balanceAmount());
 	}
 
 	private static String toEmptyWhenNull(final String value) {

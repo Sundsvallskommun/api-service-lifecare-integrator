@@ -5,15 +5,18 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.function.Consumer;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import static tools.jackson.core.StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN;
 import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 import static tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS;
+import static tools.jackson.databind.MapperFeature.SORT_CREATOR_PROPERTIES_FIRST;
 
 /** Lifecare captures (made-up persons) read the way the integration reads them. */
 final class DecisionFixtures {
@@ -26,6 +29,7 @@ final class DecisionFixtures {
 		.disable(FAIL_ON_UNKNOWN_PROPERTIES)
 		.enable(USE_BIG_DECIMAL_FOR_FLOATS)
 		.enable(WRITE_BIGDECIMAL_AS_PLAIN)
+		.disable(SORT_CREATOR_PROPERTIES_FIRST)
 		.build();
 
 	private DecisionFixtures() {}
@@ -33,6 +37,11 @@ final class DecisionFixtures {
 	/** Lifecare's GetProposalForService answer for a new decision, 2026-09-23. */
 	static LifecareDecisionProposal createProposal() {
 		return JSON.readValue(readFixture("decision-create-proposal.json"), LifecareDecisionProposal.class);
+	}
+
+	/** {@link #createProposal()} with its JSON changed first. */
+	static LifecareDecisionProposal createProposal(final Consumer<ObjectNode> change) {
+		return readChanged("decision-create-proposal.json", change, LifecareDecisionProposal.class);
 	}
 
 	/** The Decision/Create body Lifecare's web app sent for {@link #grant()}, 2026-09-23. */
@@ -48,6 +57,11 @@ final class DecisionFixtures {
 	/** Lifecare's GetDecision answer for decision 98, 2026-09-23. */
 	static LifecareDecision savedDecision() {
 		return JSON.readValue(readFixture("decision-update-saved.json"), LifecareDecision.class);
+	}
+
+	/** {@link #savedDecision()} with its JSON changed first. */
+	static LifecareDecision savedDecision(final Consumer<ObjectNode> change) {
+		return readChanged("decision-update-saved.json", change, LifecareDecision.class);
 	}
 
 	/** The Decision/Update body Lifecare's web app sent for {@link #refusal()} on {@link #savedDecision()}, 2026-09-23. */
@@ -82,6 +96,12 @@ final class DecisionFixtures {
 
 	static JsonNode toTree(final Object value) {
 		return JSON.readTree(JSON.writeValueAsString(value));
+	}
+
+	private static <T> T readChanged(final String fixture, final Consumer<ObjectNode> change, final Class<T> type) {
+		final var json = (ObjectNode) JSON.readTree(readFixture(fixture));
+		change.accept(json);
+		return JSON.treeToValue(json, type);
 	}
 
 	private static byte[] readFixture(final String name) {

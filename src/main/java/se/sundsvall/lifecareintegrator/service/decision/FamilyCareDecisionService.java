@@ -101,7 +101,7 @@ public class FamilyCareDecisionService {
 			.orElseGet(() -> readProposal(serviceId, NO_AMOUNT_TYPE, NO_CALCULATION));
 		final var body = DecisionBodyBuilder.buildCreate(proposal, request, getDecisionMaker());
 		final int decisionId = createInLifecare(serviceId, body)
-			.map(LifecareCreatedDecision::getDecisionId)
+			.map(LifecareCreatedDecision::decisionId)
 			.filter(id -> id > 0)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DECISION, decisionId, String.valueOf(serviceId)));
@@ -111,7 +111,7 @@ public class FamilyCareDecisionService {
 	/** Changes the saved decision. The proposal for its service names the decision types and decision makers. */
 	public void updateDecision(final String municipalityId, final long decisionId, final DecisionRequest request) {
 		final var saved = readDecision(decisionId);
-		final var proposal = readProposal(saved.getServiceId(), NO_AMOUNT_TYPE, NO_CALCULATION);
+		final var proposal = readProposal(saved.serviceId(), NO_AMOUNT_TYPE, NO_CALCULATION);
 		updateInLifecare(decisionId, DecisionBodyBuilder.buildUpdate(saved, proposal, request, getDecisionMaker()));
 		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DECISION, decisionId, null));
 	}

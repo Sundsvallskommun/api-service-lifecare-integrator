@@ -35,7 +35,7 @@ under Configuration in `README.md`.
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
-  - `model/`: the typed models of Lifecare's JSON the payment and decision operations use;
+  - `model/`: the typed models of Lifecare's JSON the payment and decision operations use, as records;
   - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
     the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
@@ -79,8 +79,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 - The Feign client sends a body of bytes as it is given and answers bytes as they came, with `ProfessionalWebEncoder`
   and `ProfessionalWebDecoder` set in `ProfessionalWebApi2Configuration`. dept44's encoder would post a print's form
   as an empty body. A client method that takes or returns a typed model has it written or read as JSON by the same
-  encoder and decoder, with a mapper that ignores fields no model types and keeps a decimal as Lifecare spells it,
-  without exponent. An answer without a body, or with JSON `null`, reads as nothing, an empty list or `false`.
+  encoder and decoder, with a mapper that ignores fields no model types, keeps a decimal as Lifecare spells it,
+  without exponent, and writes a model's typed fields in alphabetical order. An answer without a body, or with JSON `null`, reads as nothing, an empty list or `false`.
 - The Feign client turns a refusal into a problem, in `ProfessionalWebErrorDecoder`. Its circuit breaker `lifecare-professionalweb` counts Lifecare's 5xx, a Lifecare
   that cannot be reached and a session it will not give, but no 4xx, also not the ones answered with 502:
 
@@ -155,8 +155,10 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     empty strings. `ocrCheck` is false, `aktualiseringId` is taken out, and `creditAccount` and `simpleAccount`
     are added as empty strings.
   - An amount is written plain: `100`, not `1E+2` or `100.00`.
-  - The models type only the fields the service reads or sets. The objects sent back keep every other field as
-    Lifecare sent it, since `Payment/Create` takes the whole object.
+  - The models type only the fields the service reads or sets. The objects sent back keep every other field in
+    `other`, with the value Lifecare sent, since `Payment/Create` takes the whole object. The body builders make new
+    records rather than change the ones read. Jackson reads the untyped fields of a record last first, so they are
+    written back after the typed fields in reverse order.
 - Saving a decision, in `service/decision/`, makes the calls Lifecare's web app makes:
   1. `Decision/GetProposalForService` for the service. A new decision made from a normberäkning asks with
      `amountType=TotalSum` and its `calculationId`, as Lifecare's calculation view does, and otherwise with

@@ -1,38 +1,36 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.model;
 
+import java.util.List;
 import java.util.Map;
-import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
 
-import static com.google.code.beanmatchers.BeanMatchers.hasValidBeanConstructor;
-import static com.google.code.beanmatchers.BeanMatchers.hasValidGettersAndSettersExcluding;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.allOf;
 
 class LifecareModelsTest {
 
-	@ParameterizedTest
-	@ValueSource(classes = {
-		LifecareBalance.class, LifecareCreatedDecision.class, LifecareCreatedPayment.class, LifecareDecision.class, LifecareDecisionMaker.class, LifecareDecisionPerson.class,
-		LifecareDecisionProposal.class, LifecareDecisionReason.class, LifecareDecisionType.class, LifecareLatestPayment.class, LifecarePayee.class, LifecarePayment.class,
-		LifecarePaymentConcernMonth.class, LifecarePaymentForCreate.class, LifecarePaymentMethod.class, LifecarePaymentPerson.class, LifecarePosting.class
-	})
-	void testBean(final Class<?> model) {
-		MatcherAssert.assertThat(model, allOf(
-			hasValidBeanConstructor(),
-			hasValidGettersAndSettersExcluding("otherFields")));
+	private static final JsonMapper JSON = JsonMapper.shared();
+
+	@Test
+	void keepsTheFieldsItDoesNotType() {
+		final var posting = JSON.readValue("{\"paymentId\":0,\"purpose\":1,\"account\":\"TEST UTB\",\"chain\":{\"id\":2}}", LifecarePosting.class);
+
+		assertThat(posting.purpose()).isEqualTo(1);
+		assertThat(posting.other()).containsExactlyInAnyOrderEntriesOf(Map.of("paymentId", 0, "account", "TEST UTB", "chain", Map.of("id", 2)));
 	}
 
 	@Test
-	void keepsTheFieldsItDoesNotTypeInOrderUntilRemoved() {
-		final var posting = new LifecarePosting();
+	void withTypeAndWithOtherCopyTheDecisionWithOnlyThatChanged() {
+		final var decision = JSON.readValue("{\"decisionId\":9,\"type\":{\"code\":153},\"aktualiseringId\":null}", LifecareDecision.class);
+		final var type = new LifecareDecisionType(152, "avslag", 10, true, false, false, Map.of("reasons", List.of()));
 
-		posting.putOtherField("paymentId", 0);
-		posting.putOtherField("account", "TEST UTB");
-		posting.removeOtherField("paymentId");
+		final var withType = decision.withType(type);
+		final var withOther = decision.withOther(Map.of());
 
-		assertThat(posting.getOtherFields()).containsExactly(Map.entry("account", "TEST UTB"));
+		assertThat(withType).isEqualTo(new LifecareDecision(9, null, null, null, null, null, null, null, null, null, null, null, null, null, null, type, null, null,
+			decision.other()));
+		assertThat(withOther).isEqualTo(new LifecareDecision(9, null, null, null, null, null, null, null, null, null, null, null, null, null, null, decision.type(), null,
+			null, Map.of()));
+		assertThat(decision.other()).containsOnlyKeys("aktualiseringId");
 	}
 }

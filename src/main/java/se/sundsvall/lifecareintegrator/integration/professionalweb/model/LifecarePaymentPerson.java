@@ -1,35 +1,18 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.model;
 
-/** A person a payment concerns. */
-public class LifecarePaymentPerson extends LifecareObject {
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import java.util.Map;
 
-	private String name;
-
-	private String personIdFormatted;
-
-	private String personIdAndName;
-
-	public String getName() {
-		return name;
-	}
-
-	public void setName(final String name) {
-		this.name = name;
-	}
-
-	public String getPersonIdFormatted() {
-		return personIdFormatted;
-	}
-
-	public void setPersonIdFormatted(final String personIdFormatted) {
-		this.personIdFormatted = personIdFormatted;
-	}
-
-	public String getPersonIdAndName() {
-		return personIdAndName;
-	}
-
-	public void setPersonIdAndName(final String personIdAndName) {
-		this.personIdAndName = personIdAndName;
-	}
+/**
+ * A person a payment concerns.
+ *
+ * @param other Lifecare's fields this model does not type, sent back unchanged because Lifecare's Create and Update
+ *              overwrite the whole object
+ */
+public record LifecarePaymentPerson(
+	String name,
+	String personIdFormatted,
+	String personIdAndName,
+	@JsonAnySetter @JsonAnyGetter Map<String, Object> other) {
 }

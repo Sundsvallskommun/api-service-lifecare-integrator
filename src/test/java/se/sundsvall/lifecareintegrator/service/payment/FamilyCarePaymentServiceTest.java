@@ -88,9 +88,7 @@ class FamilyCarePaymentServiceTest {
 	}
 
 	private static LifecareCreatedPayment created(final Integer paymentId) {
-		final var created = new LifecareCreatedPayment();
-		created.setPaymentId(paymentId);
-		return created;
+		return new LifecareCreatedPayment(paymentId);
 	}
 
 	private static void assertProblem(final Throwable thrown, final HttpStatus status, final String detail) {
@@ -204,10 +202,8 @@ class FamilyCarePaymentServiceTest {
 
 	@Test
 	void registerPaymentRefusesWhenLifecareNamesNoPersonOrNoPaymentDate() {
-		final var noPerson = proposal();
-		noPerson.getPayment().setSusPersonId(" ");
-		final var noDate = proposal();
-		noDate.getPayment().setPayDate(null);
+		final var noPerson = proposal(json -> json.withObjectProperty("payment").put("susPersonId", " "));
+		final var noDate = proposal(json -> json.withObjectProperty("payment").putNull("payDate"));
 		when(integrationMock.getPaymentForCreate(SERVICE_ID)).thenReturn(Optional.of(noPerson), Optional.of(noDate));
 
 		assertProblem(catchThrowable(() -> service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request())), UNPROCESSABLE_CONTENT, NO_HOUSEHOLD);

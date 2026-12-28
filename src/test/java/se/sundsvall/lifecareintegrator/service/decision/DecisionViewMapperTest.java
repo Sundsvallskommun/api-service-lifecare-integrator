@@ -10,6 +10,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.JSON;
@@ -45,9 +46,9 @@ class DecisionViewMapperTest {
 
 	@Test
 	void showsTheCoApplicantsReason() {
-		final var saved = read(SAVED, LifecareDecision.class);
-		saved.setReasonCodeCoApplicant(2);
-		saved.setReasonCoApplicant("Arbetslös, väntar på ersättning/stöd");
+		final var json = (ObjectNode) JSON.readTree(SAVED);
+		json.put("reasonCodeCoApplicant", 2).put("reasonCoApplicant", "Arbetslös, väntar på ersättning/stöd");
+		final var saved = JSON.treeToValue(json, LifecareDecision.class);
 
 		final var decision = DecisionViewMapper.toSavedDecision(saved);
 
@@ -88,7 +89,7 @@ class DecisionViewMapperTest {
 			DecisionType.create().withCode(152).withName("avslag").withCategory(10),
 			DecisionType.create().withCode(153).withName("bifall").withCategory(0),
 			DecisionType.create().withCode(161).withName("EK Återkrav").withCategory(9));
-		assertThat(DecisionViewMapper.toDecisionTypes(new LifecareDecisionProposal())).isEmpty();
+		assertThat(DecisionViewMapper.toDecisionTypes(new LifecareDecisionProposal(null, null, null))).isEmpty();
 	}
 
 	@Test

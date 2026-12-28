@@ -84,10 +84,10 @@ public class FamilyCarePaymentService {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NO_HOUSEHOLD);
 		}
 		findSamePayment(integration.getLatestPaymentList(serviceId), body).ifPresent(same -> {
-			throw Problem.valueOf(CONFLICT, SAME_PAYMENT.formatted(same.getPaymentId()));
+			throw Problem.valueOf(CONFLICT, SAME_PAYMENT.formatted(same.paymentId()));
 		});
 		final int paymentId = createInLifecare(serviceId, body)
-			.map(LifecareCreatedPayment::getPaymentId)
+			.map(LifecareCreatedPayment::paymentId)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(PAYMENT, paymentId, null, (int) serviceId));
 		return paymentId;
@@ -100,8 +100,8 @@ public class FamilyCarePaymentService {
 
 	/** Lifecare's web app asks for the person its proposal names, on the payment's date. */
 	private boolean hasHouseholdOnPayDate(final LifecarePayment body) {
-		final var personId = body.getSusPersonId();
-		final var payDate = body.getPayDate();
+		final var personId = body.susPersonId();
+		final var payDate = body.payDate();
 		return StringUtils.hasText(personId) && StringUtils.hasText(payDate) && integration.hasHouseholdThisDate(personId, payDate);
 	}
 

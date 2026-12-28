@@ -23,12 +23,12 @@ final class DecisionViewMapper {
 
 	/** The active decision types, in Lifecare's order. */
 	static List<DecisionType> toDecisionTypes(final LifecareDecisionProposal proposal) {
-		return listOf(proposal.getDecisionTypes()).stream()
-			.filter(type -> isTrue(type.getIsActive()))
+		return listOf(proposal.decisionTypes()).stream()
+			.filter(type -> isTrue(type.isActive()))
 			.map(type -> DecisionType.create()
-				.withCode(type.getCode())
-				.withName(type.getName())
-				.withCategory(type.getType()))
+				.withCode(type.code())
+				.withName(type.name())
+				.withCategory(type.type()))
 			.toList();
 	}
 
@@ -40,33 +40,33 @@ final class DecisionViewMapper {
 	/** A saved decision's category is its integer {@code decisionType}, not its {@code type}. */
 	static SavedDecision toSavedDecision(final LifecareDecision saved) {
 		return SavedDecision.create()
-			.withId(saved.getDecisionId())
-			.withDecisionTypeCode(saved.getDecisionCode())
-			.withCategory(saved.getDecisionType())
-			.withDate(toText(saved.getDate()).orElse(""))
-			.withPeriodFrom(toText(saved.getFromDate()).orElse(null))
-			.withPeriodTo(toText(saved.getToDate()).orElse(null))
-			.withAmount(Optional.ofNullable(saved.getAmount()).orElse(ZERO))
-			.withReasonCode(toReasonCode(saved.getReasonCode()))
-			.withReason(toText(saved.getReason()).orElse(null))
-			.withCoApplicantReasonCode(toReasonCode(saved.getReasonCodeCoApplicant()))
-			.withCoApplicantReason(toText(saved.getReasonCoApplicant()).orElse(null))
-			.withMessage(toText(saved.getMessage()).orElse(null))
-			.withLocked(isTrue(saved.getLockedMessage()));
+			.withId(saved.decisionId())
+			.withDecisionTypeCode(saved.decisionCode())
+			.withCategory(saved.decisionType())
+			.withDate(toText(saved.date()).orElse(""))
+			.withPeriodFrom(toText(saved.fromDate()).orElse(null))
+			.withPeriodTo(toText(saved.toDate()).orElse(null))
+			.withAmount(Optional.ofNullable(saved.amount()).orElse(ZERO))
+			.withReasonCode(toReasonCode(saved.reasonCode()))
+			.withReason(toText(saved.reason()).orElse(null))
+			.withCoApplicantReasonCode(toReasonCode(saved.reasonCodeCoApplicant()))
+			.withCoApplicantReason(toText(saved.reasonCoApplicant()).orElse(null))
+			.withMessage(toText(saved.message()).orElse(null))
+			.withLocked(isTrue(saved.lockedMessage()));
 	}
 
 	/** A node without a reason code is a heading for the nodes under it, unless they sit under a header of their own. */
 	private static Stream<DecisionReason> toDecisionReasons(final List<LifecareDecisionReason> nodes, final String header) {
 		return listOf(nodes).stream().flatMap(node -> {
-			final var nodeHeader = toText(node.getHeader()).orElse(header);
-			final var code = Optional.ofNullable(node.getReasonCode());
+			final var nodeHeader = toText(node.header()).orElse(header);
+			final var code = Optional.ofNullable(node.reasonCode());
 			final var own = code.map(value -> DecisionReason.create()
 				.withCode(value)
-				.withName(toText(node.getName()).orElse(null))
+				.withName(toText(node.name()).orElse(null))
 				.withHeader(nodeHeader))
 				.stream();
-			final var childHeader = code.map(_ -> nodeHeader).orElseGet(() -> toText(node.getName()).orElse(""));
-			return Stream.concat(own, toDecisionReasons(node.getOptions(), childHeader));
+			final var childHeader = code.map(_ -> nodeHeader).orElseGet(() -> toText(node.name()).orElse(""));
+			return Stream.concat(own, toDecisionReasons(node.options(), childHeader));
 		});
 	}
 
