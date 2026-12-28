@@ -86,7 +86,7 @@ public final class SignInStubs {
 
 	public static ProfessionalWebProperties properties(final WireMockServer wireMock, final String username, final String password, final String sessionCookie) {
 		return new ProfessionalWebProperties(wireMock.baseUrl() + "/", "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			username, password, SESSION_TTL, 1, 5, sessionCookie, false, null);
+			username, password, SESSION_TTL, 1, 5, sessionCookie, false, null, null);
 	}
 
 	public static ProfessionalWebHttp http() {

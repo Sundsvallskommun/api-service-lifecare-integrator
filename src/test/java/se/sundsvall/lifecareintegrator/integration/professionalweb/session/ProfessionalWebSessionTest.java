@@ -44,7 +44,7 @@ class ProfessionalWebSessionTest {
 
 	@Test
 	void unconfigured() {
-		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, null, false, null);
+		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, null, false, null, null);
 
 		assertThatThrownBy(() -> session(properties, Clock.systemUTC()).prepare()).hasMessageContaining("not configured");
 	}
@@ -124,7 +124,7 @@ class ProfessionalWebSessionTest {
 	@Test
 	void keepAliveFailureIsSwallowed() {
 		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1,
-			"LEGACY-TOKEN=x", false, null);
+			"LEGACY-TOKEN=x", false, null, null);
 		final var seeded = session(properties, Clock.systemUTC());
 		seeded.prepare();
 

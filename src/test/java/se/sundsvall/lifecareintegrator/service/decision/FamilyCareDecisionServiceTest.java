@@ -24,7 +24,7 @@ import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebDecisionProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -85,7 +85,7 @@ class FamilyCareDecisionServiceTest {
 	private AccessLogService accessLogServiceMock;
 
 	@Mock
-	private ProfessionalWebDecisionProperties propertiesMock;
+	private ProfessionalWebProperties propertiesMock;
 
 	@Captor
 	private ArgumentCaptor<LifecareDecision> bodyCaptor;

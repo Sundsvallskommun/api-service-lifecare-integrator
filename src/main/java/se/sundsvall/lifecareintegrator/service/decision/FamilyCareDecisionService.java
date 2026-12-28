@@ -16,7 +16,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.SavedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebDecisionProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
@@ -64,10 +64,10 @@ public class FamilyCareDecisionService {
 
 	private final ProfessionalWebIntegration integration;
 	private final AccessLogService accessLogService;
-	private final ProfessionalWebDecisionProperties properties;
+	private final ProfessionalWebProperties properties;
 
 	public FamilyCareDecisionService(final ProfessionalWebIntegration integration, final AccessLogService accessLogService,
-		final ProfessionalWebDecisionProperties properties) {
+		final ProfessionalWebProperties properties) {
 		this.integration = integration;
 		this.accessLogService = accessLogService;
 		this.properties = properties;

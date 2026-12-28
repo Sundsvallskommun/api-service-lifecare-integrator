@@ -82,7 +82,7 @@ class ProfessionalWebSignInTest {
 
 	@Test
 	void unreachable() {
-		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, "u", "p", Duration.ofMinutes(1), 1, 1, null, false, null);
+		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, "u", "p", Duration.ofMinutes(1), 1, 1, null, false, null, null);
 		final var broken = new ProfessionalWebSignIn(properties, http(), Clock.systemUTC());
 
 		assertThatThrownBy(() -> broken.signIn(cookies())).hasMessageContaining("could not be reached");
@@ -175,14 +175,14 @@ class ProfessionalWebSignInTest {
 	private ProfessionalWebSignIn totpSignIn(final boolean twoFactorEnabled, final String totpSecret) {
 		final var base = properties(wireMock, "user", "pw", null);
 		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), base.idpMethod(), base.federationProfile(),
-			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, twoFactorEnabled, totpSecret);
+			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, twoFactorEnabled, totpSecret, null);
 		return new ProfessionalWebSignIn(properties, http(), Clock.fixed(Instant.ofEpochSecond(59), ZoneOffset.UTC));
 	}
 
 	private ProfessionalWebSignIn signInWith(final String idpMethod) {
 		final var base = properties(wireMock, "user", "pw", null);
 		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), idpMethod, base.federationProfile(),
-			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, false, null);
+			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, false, null, null);
 		return new ProfessionalWebSignIn(properties, http(), Clock.systemUTC());
 	}
 
