@@ -18,6 +18,8 @@ import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeChange;
@@ -44,6 +46,7 @@ class FamilyCareResourceTest {
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
 	private static final long SERVICE_ID = 24;
+	private static final String CATALOGUE_PATH = "/{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue";
 	private static final String NORM_CALCULATION_PATH = "/{municipalityId}/family-care/norm-calculations/{calculationId}";
 	private static final NormCalculation CALCULATION = NormCalculation.create().withCalculationId(54321).withNormName("Riksnorm 2026");
 
@@ -134,6 +137,28 @@ class FamilyCareResourceTest {
 		// Verification
 		assertThat(result).isEqualTo(CALCULATION);
 		verify(normCalculationServiceMock).createCalculation(MUNICIPALITY_ID, SERVICE_ID, request);
+	}
+
+	@Test
+	void getNormCalculationCatalogue() {
+		// Mock
+		final var catalogue = NormCalculationCatalogue.create().withNorms(List.of(NormCalculationCatalogueEntry.create().withId(1).withName("Riksnorm 2026")));
+		when(normCalculationServiceMock.getCatalogue(42)).thenReturn(catalogue);
+
+		// Call
+		final var result = webTestClient.get()
+			.uri(builder -> builder.path(CATALOGUE_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", 42)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(NormCalculationCatalogue.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(catalogue);
+		verify(normCalculationServiceMock).getCatalogue(42);
 	}
 
 	@Test

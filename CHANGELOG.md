@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-28
 
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue`, which reads the norms and types a new normberäkning on a service may name.
 - Deprecate the ProfessionalWeb payment and decision pass-throughs that the `/family-care/` payment and decision operations replace.
 - Deprecate the ProfessionalWeb calculation pass-throughs that the `/family-care/` norm-calculation operations replace, all but the latest calculation and delete.
 - Deprecate `POST /{municipalityId}/actualisations`, which `POST …/actualisations/intake` replaces.

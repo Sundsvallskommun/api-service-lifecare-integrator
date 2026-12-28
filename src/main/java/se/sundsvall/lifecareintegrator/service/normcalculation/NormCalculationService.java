@@ -17,6 +17,7 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
@@ -129,6 +130,10 @@ public class NormCalculationService {
 		final var view = readForEdit(municipalityId, calculationId).withCatalogue(null);
 		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
 		return view;
+	}
+
+	public NormCalculationCatalogue getCatalogue(final long serviceId) {
+		return toCatalogue(read(integration.getCalculationProposal(serviceId)));
 	}
 
 	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {

@@ -46,6 +46,7 @@ import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTIO
 class FamilyCareResourceFailureTest {
 
 	private static final String MUNICIPALITY_ID = "2281";
+	private static final String CATALOGUE_PATH = "/{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue";
 	private static final String NORM_CALCULATION_PATH = "/{municipalityId}/family-care/norm-calculations/{calculationId}";
 	private static final String PREVIOUS_CALCULATION_PATH = "/{municipalityId}/family-care/persons/{partyId}/calculations/previous";
 
@@ -142,6 +143,24 @@ class FamilyCareResourceFailureTest {
 				tuple("expense.note", "size must be between 0 and 80"),
 				tuple("member.rowId", "must not be blank"),
 				tuple("member.days", "must be greater than or equal to 0"));
+	}
+
+	@Test
+	void getNormCalculationCatalogueWithInvalidServiceId() {
+		final var response = webTestClient.get()
+			.uri(builder -> builder.path(CATALOGUE_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", 0)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactly(tuple("getNormCalculationCatalogue.serviceId", "must be greater than 0"));
 	}
 
 	@Test

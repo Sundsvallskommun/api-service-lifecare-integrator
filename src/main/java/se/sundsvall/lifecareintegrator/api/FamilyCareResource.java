@@ -28,6 +28,7 @@ import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationService;
@@ -105,6 +106,22 @@ class FamilyCareResource {
 		final var calculation = normCalculationService.createCalculation(municipalityId, serviceId, request);
 		return created(fromPath("/{municipalityId}/family-care/norm-calculations/{calculationId}").buildAndExpand(municipalityId, calculation.getCalculationId()).toUri())
 			.body(calculation);
+	}
+
+	@GetMapping(path = "/services/{serviceId}/norm-calculations/catalogue", produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Get what a new normberäkning on a service may name",
+		description = "The norms and the income, expense and special expense types Lifecare offers for a new calculation on the service. Norm rows come with a calculation, so they are empty here",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
+	ResponseEntity<NormCalculationCatalogue> getNormCalculationCatalogue(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
+
+		return ok(normCalculationService.getCatalogue(serviceId));
 	}
 
 	@GetMapping(path = "/norm-calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)

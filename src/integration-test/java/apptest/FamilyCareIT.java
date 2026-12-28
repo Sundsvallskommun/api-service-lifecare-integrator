@@ -109,4 +109,17 @@ class FamilyCareIT extends AbstractAppTest {
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
 			.containsExactlyInAnyOrder(tuple(UPDATE, CALCULATION, "7", PARTY_ID), tuple(READ, PERSON, PARTY_ID, PARTY_ID));
 	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test05_getNormCalculationCatalogue() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/services/42/norm-calculations/catalogue")
+			.withHttpMethod(GET)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+	}
 }

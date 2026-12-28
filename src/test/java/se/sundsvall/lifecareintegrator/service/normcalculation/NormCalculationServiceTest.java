@@ -128,6 +128,18 @@ class NormCalculationServiceTest {
 	}
 
 	@Test
+	void readsTheCatalogueFromLifecaresProposalWithoutLogging() {
+		final var catalogue = service.getCatalogue(SERVICE_ID);
+
+		assertThat(catalogue.getNorms()).extracting(NormCalculationCatalogueEntry::getName).containsExactly("Riksnorm 2026", "Nettonorm 2026");
+		assertThat(catalogue.getNormRows()).isEmpty();
+		assertThat(catalogue.getIncomeTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(1, 27);
+		assertThat(catalogue.getExpenseTypes()).extracting(NormCalculationCatalogueEntry::getId).containsExactly(8, 3);
+		assertThat(catalogue.getSpecialExpenseTypes()).extracting(NormCalculationCatalogueEntry::getName).containsExactly("Tandvård");
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
 	void createsTheCalculationCarryingTheDaysOverAndCountingThem() {
 		final var request = request();
 		request.getMembers().forEach(member -> member.setIncluded(true));

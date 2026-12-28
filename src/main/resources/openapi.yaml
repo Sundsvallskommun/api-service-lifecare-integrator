@@ -5184,7 +5184,8 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Get Lifecare's underlag for a new calculation on a service
-      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+      description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue\
+        \ and POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
         \ instead. Lifecare's api2/Calculation/GetProposalService"
       operationId: getCalculationProposal
       parameters:
@@ -6689,6 +6690,103 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue:
+    get:
+      tags:
+      - Family care
+      summary: Get what a new normberäkning on a service may name
+      description: "The norms and the income, expense and special expense types Lifecare\
+        \ offers for a new calculation on the service. Norm rows come with a calculation,\
+        \ so they are empty here"
+      operationId: getNormCalculationCatalogue
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormCalculationCatalogue"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare or Party has no such object
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/family-care/services/{serviceId}/decision-types:
     get:
       tags:
@@ -8140,9 +8238,9 @@ components:
         type:
           type: string
           format: uri
-        detail:
-          type: string
         title:
+          type: string
+        detail:
           type: string
         status:
           type: integer

@@ -59,7 +59,7 @@ class ProfessionalWebCalculationResource {
 	@GetMapping(path = "/services/{serviceId}/calculations/proposal", produces = APPLICATION_JSON_VALUE)
 	@Operation(deprecated = true,
 		summary = "Get Lifecare's underlag for a new calculation on a service",
-		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations instead. Lifecare's api2/Calculation/GetProposalService",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue and POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations instead. Lifecare's api2/Calculation/GetProposalService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
