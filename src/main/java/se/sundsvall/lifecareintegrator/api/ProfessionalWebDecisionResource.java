@@ -58,8 +58,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/decisions/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's underlag for a new decision on a service, made from a calculation or without one",
-		description = "Lifecare's api2/Decision/GetProposalForService. Without amountType and calculationId Lifecare is asked with an empty amountType and calculationId 0, for a decision made without a calculation",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's underlag for a new decision on a service, made from a calculation or without one",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/decision-types, POST /{municipalityId}/family-care/services/{serviceId}/decisions and PUT /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/GetProposalForService. Without amountType and calculationId Lifecare is asked with an empty amountType and calculationId 0, for a decision made without a calculation",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -78,8 +79,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@GetMapping(path = "/decision-codes/{decisionCode}/reasons", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's reasons for a decision type",
-		description = "Lifecare's api2/Decision/GetMappedDecisionReasons",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's reasons for a decision type",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decision-types/{code}/reasons instead. Lifecare's api2/Decision/GetMappedDecisionReasons",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -96,8 +98,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@GetMapping(path = "/decisions/{decisionId}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a decision",
-		description = "Lifecare's api2/Decision/GetDecision",
+	@Operation(deprecated = true,
+		summary = "Get a decision",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/GetDecision",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -114,8 +117,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@PostMapping(path = "/services/{serviceId}/decisions", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Register a decision on a service",
-		description = "Lifecare's api2/Decision/Create. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Register a decision on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/decisions instead. Lifecare's api2/Decision/Create. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -138,8 +142,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a decision",
-		description = "Lifecare's api2/Decision/Update. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Update a decision",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/Update. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {

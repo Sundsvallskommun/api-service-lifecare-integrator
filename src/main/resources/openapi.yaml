@@ -758,7 +758,8 @@ paths:
       tags:
       - ProfessionalWeb decisions
       summary: Get a decision
-      description: Lifecare's api2/Decision/GetDecision
+      description: "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId}\
+        \ instead. Lifecare's api2/Decision/GetDecision"
       operationId: getDecision
       parameters:
       - name: municipalityId
@@ -848,12 +849,14 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
     put:
       tags:
       - ProfessionalWeb decisions
       summary: Update a decision
-      description: Lifecare's api2/Decision/Update. The body is sent to Lifecare as
-        it is
+      description: "Deprecated: use PUT /{municipalityId}/family-care/decisions/{decisionId}\
+        \ instead. Lifecare's api2/Decision/Update. The body is sent to Lifecare as\
+        \ it is"
       operationId: updateDecision
       parameters:
       - name: municipalityId
@@ -956,6 +959,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/{calculationId}:
     get:
       tags:
@@ -1446,7 +1450,8 @@ paths:
       tags:
       - ProfessionalWeb payments
       summary: Register a payment on a service
-      description: "Lifecare's api2/Payment/Create. The body is sent to Lifecare as\
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments\
+        \ instead. Lifecare's api2/Payment/Create. The body is sent to Lifecare as\
         \ it is, and not sent again unless Lifecare refuses it for a missing session"
       operationId: createPayment
       parameters:
@@ -1550,13 +1555,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/decisions:
     post:
       tags:
       - ProfessionalWeb decisions
       summary: Register a decision on a service
-      description: Lifecare's api2/Decision/Create. The body is sent to Lifecare as
-        it is
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/decisions\
+        \ instead. Lifecare's api2/Decision/Create. The body is sent to Lifecare as\
+        \ it is"
       operationId: createDecision
       parameters:
       - name: municipalityId
@@ -1659,6 +1666,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/calculations:
     post:
       tags:
@@ -4443,7 +4451,9 @@ paths:
       tags:
       - ProfessionalWeb payments
       summary: Get Lifecare's underlag for a new payment on a service
-      description: Lifecare's api2/Payment/GetPaymentForCreate
+      description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments/options\
+        \ and POST /{municipalityId}/family-care/services/{serviceId}/payments instead.\
+        \ Lifecare's api2/Payment/GetPaymentForCreate"
       operationId: getPaymentProposal
       parameters:
       - name: municipalityId
@@ -4533,12 +4543,14 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/payments/latest:
     get:
       tags:
       - ProfessionalWeb payments
       summary: Get the latest payments on a service
-      description: Lifecare's api2/Payment/GetLatestPayments
+      description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments\
+        \ instead. Lifecare's api2/Payment/GetLatestPayments"
       operationId: getLatestPayments
       parameters:
       - name: municipalityId
@@ -4628,6 +4640,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/journal-notes/proposal:
     get:
       tags:
@@ -4824,9 +4837,10 @@ paths:
       tags:
       - ProfessionalWeb payments
       summary: Ask whether the person of a service has a household on a date
-      description: "Lifecare's api2/Household/HasHouseholdThisDate/, for the person\
-        \ Lifecare's api2/Payment/GetPaymentForCreate names for the service. Lifecare\
-        \ answers true or false"
+      description: "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments,\
+        \ which checks the household, instead. Lifecare's api2/Household/HasHouseholdThisDate/,\
+        \ for the person Lifecare's api2/Payment/GetPaymentForCreate names for the\
+        \ service. Lifecare answers true or false"
       operationId: hasHousehold
       parameters:
       - name: municipalityId
@@ -4924,6 +4938,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/documents/proposal:
     get:
       tags:
@@ -5026,9 +5041,12 @@ paths:
       - ProfessionalWeb decisions
       summary: "Get Lifecare's underlag for a new decision on a service, made from\
         \ a calculation or without one"
-      description: "Lifecare's api2/Decision/GetProposalForService. Without amountType\
-        \ and calculationId Lifecare is asked with an empty amountType and calculationId\
-        \ 0, for a decision made without a calculation"
+      description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/decision-types,\
+        \ POST /{municipalityId}/family-care/services/{serviceId}/decisions and PUT\
+        \ /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's\
+        \ api2/Decision/GetProposalForService. Without amountType and calculationId\
+        \ Lifecare is asked with an empty amountType and calculationId 0, for a decision\
+        \ made without a calculation"
       operationId: getDecisionProposal
       parameters:
       - name: municipalityId
@@ -5137,6 +5155,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/services/{serviceId}/calculations/proposal:
     get:
       tags:
@@ -5909,7 +5928,8 @@ paths:
       tags:
       - ProfessionalWeb decisions
       summary: Get Lifecare's reasons for a decision type
-      description: Lifecare's api2/Decision/GetMappedDecisionReasons
+      description: "Deprecated: use GET /{municipalityId}/family-care/decision-types/{code}/reasons\
+        \ instead. Lifecare's api2/Decision/GetMappedDecisionReasons"
       operationId: getDecisionReasons
       parameters:
       - name: municipalityId
@@ -5999,6 +6019,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/{calculationId}/pdf:
     get:
       tags:
@@ -8083,9 +8104,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer

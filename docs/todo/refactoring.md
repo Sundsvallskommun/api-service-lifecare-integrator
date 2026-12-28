@@ -27,3 +27,16 @@ Done when the normberäkning reads and writes Lifecare's calculation JSON throug
 
 Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`,
 `src/main/java/se/sundsvall/lifecareintegrator/service/LifecareJson.java`.
+
+## Deprecated ProfessionalWeb payment and decision calls
+
+Nine pass-throughs in `ProfessionalWebPaymentResource` and `ProfessionalWebDecisionResource` are deprecated: the
+payment proposal, latest payments, household, payment create, decision proposal, decision reasons, decision get, create
+and update. The `/family-care/` payment and decision operations replace them. caremanagement is their only caller.
+
+Done when caremanagement calls the `/family-care/` operations in production and the nine endpoints are removed, with
+their `ProfessionalWebService` methods and the `byte[]` client and integration methods nothing else uses.
+
+Code: `src/main/java/se/sundsvall/lifecareintegrator/api/ProfessionalWebPaymentResource.java`,
+`src/main/java/se/sundsvall/lifecareintegrator/api/ProfessionalWebDecisionResource.java`,
+`src/main/java/se/sundsvall/lifecareintegrator/service/ProfessionalWebService.java`.

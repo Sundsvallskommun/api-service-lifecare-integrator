@@ -59,8 +59,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/payments/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's underlag for a new payment on a service",
-		description = "Lifecare's api2/Payment/GetPaymentForCreate",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's underlag for a new payment on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments/options and POST /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/GetPaymentForCreate",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -77,8 +78,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/payments/latest", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the latest payments on a service",
-		description = "Lifecare's api2/Payment/GetLatestPayments",
+	@Operation(deprecated = true,
+		summary = "Get the latest payments on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/GetLatestPayments",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -95,8 +97,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/household", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Ask whether the person of a service has a household on a date",
-		description = "Lifecare's api2/Household/HasHouseholdThisDate/, for the person Lifecare's api2/Payment/GetPaymentForCreate names for the service. Lifecare answers true or false",
+	@Operation(deprecated = true,
+		summary = "Ask whether the person of a service has a household on a date",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments, which checks the household, instead. Lifecare's api2/Household/HasHouseholdThisDate/, for the person Lifecare's api2/Payment/GetPaymentForCreate names for the service. Lifecare answers true or false",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -114,8 +117,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@PostMapping(path = "/services/{serviceId}/payments", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Register a payment on a service",
-		description = "Lifecare's api2/Payment/Create. The body is sent to Lifecare as it is, and not sent again unless Lifecare refuses it for a missing session",
+	@Operation(deprecated = true,
+		summary = "Register a payment on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/Create. The body is sent to Lifecare as it is, and not sent again unless Lifecare refuses it for a missing session",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
