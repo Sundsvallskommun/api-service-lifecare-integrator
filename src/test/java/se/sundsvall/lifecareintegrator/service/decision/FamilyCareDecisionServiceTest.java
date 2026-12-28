@@ -156,6 +156,15 @@ class FamilyCareDecisionServiceTest {
 		assertThat(decision.getId()).isEqualTo(98);
 		assertThat(decision.getCategory()).isEqualTo(10);
 		verify(integrationMock).getSavedDecision(DECISION_ID);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "98", null, "1", null)));
+	}
+
+	@Test
+	void getDecisionLogsTheReadWithoutAServiceWhenTheDecisionNamesNone() {
+		when(integrationMock.getSavedDecision(DECISION_ID)).thenReturn(Optional.of(savedDecision(json -> json.remove("serviceId"))));
+
+		service.getDecision(MUNICIPALITY_ID, DECISION_ID);
+
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "98", null, null, null)));
 	}
 
@@ -286,7 +295,7 @@ class FamilyCareDecisionServiceTest {
 		verify(integrationMock).getProposalForService(SAVED_SERVICE_ID, "", 0);
 		verify(integrationMock).updateDecision(eq(DECISION_ID), bodyCaptor.capture());
 		assertThat(toTree(bodyCaptor.getValue())).isEqualTo(capturedUpdateBody());
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DECISION, "98", null, null, null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, DECISION, "98", null, "1", null));
 	}
 
 	@Test

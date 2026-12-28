@@ -162,7 +162,7 @@ class FamilyCareDecisionResource {
 		return ok(decisionService.getDecision(municipalityId, decisionId));
 	}
 
-	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_PROBLEM_JSON_VALUE)
+	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Change a saved decision",
 		description = "Fills the saved decision from the request, with the caller's user as the decision maker, and saves it. Its decision type cannot change, and a decision whose message Lifecare has write-protected cannot be changed at all",
 		responses = {

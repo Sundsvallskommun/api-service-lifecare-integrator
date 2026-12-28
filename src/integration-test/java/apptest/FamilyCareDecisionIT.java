@@ -104,8 +104,8 @@ class FamilyCareDecisionIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
-			.containsExactly(tuple(READ, DECISION, "98"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(tuple(READ, DECISION, "98", "42"));
 	}
 
 	@Test
@@ -121,7 +121,7 @@ class FamilyCareDecisionIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId)
-			.containsExactly(tuple(UPDATE, DECISION, "98"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(tuple(UPDATE, DECISION, "98", "42"));
 	}
 }
