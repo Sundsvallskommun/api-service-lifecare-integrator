@@ -1249,6 +1249,198 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/decisions/{decisionId}:
+    get:
+      tags:
+      - Family care
+      summary: Get a saved decision
+      description: "The decision as Lifecare has it saved, without the personnummer\
+        \ of the persons it concerns"
+      operationId: getSavedDecision
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: decisionId
+        in: path
+        description: The decision's id in Lifecare
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 98
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedDecision"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such decision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or answered no decision"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "Lifecare is refused at once while its circuit breaker is open,\
+            \ or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    put:
+      tags:
+      - Family care
+      summary: Change a saved decision
+      description: "Fills the saved decision from the request, with the caller's user\
+        \ as the decision maker, and saves it. Its decision type cannot change, and\
+        \ a decision whose message Lifecare has write-protected cannot be changed\
+        \ at all"
+      operationId: changeDecision
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: decisionId
+        in: path
+        description: The decision's id in Lifecare
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 98
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+        required: true
+      responses:
+        "204":
+          description: No content
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such decision
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the change, or it cannot be saved: the decision\
+            \ is write-protected, the decision type changes, or what the service offers\
+            \ does not allow it, as for a new decision. Nothing is saved"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error, or did not confirm the change. A change can be saved\
+            \ again"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Lifecare is refused at once while its circuit breaker is open.
+            Nothing is sent
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/professional-web/services/{serviceId}/payments:
     post:
       tags:
@@ -2762,6 +2954,125 @@ paths:
         "503":
           description: "An integration is refused at once while its circuit breaker\
             \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/decisions:
+    post:
+      tags:
+      - Family care
+      summary: Save a new decision on a service
+      description: "Fills Lifecare's proposal for a new decision from the request,\
+        \ with the caller's user as the decision maker, and saves it. With a calculationId\
+        \ the proposal is read with that normberäkning, as Lifecare's calculation\
+        \ view reads it. A create is never retried: a 502 means the decision may have\
+        \ been saved"
+      operationId: registerDecision
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: calculationId
+        in: query
+        description: The normberäkning the decision is made from
+        required: false
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 25
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such service
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the decision, or it cannot be saved with\
+            \ what Lifecare offers on the service: the decision type, the period it\
+            \ requires, the decision maker, the co-applicant's reason, or write protection\
+            \ without a message. Nothing is saved"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error. When the create was sent but not confirmed,\
+            \ or answered without an id, the detail says to check the service's decisions\
+            \ in Lifecare before saving again"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Lifecare is refused at once while its circuit breaker is open.
+            Nothing is sent
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
           content:
             application/problem+json:
               schema:
@@ -6327,6 +6638,104 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/decision-types:
+    get:
+      tags:
+      - Family care
+      summary: Get the decision types a decision on a service can be saved with
+      description: "The decision types active on the service, in Lifecare's order,\
+        \ each with Lifecare's category"
+      operationId: getDecisionTypes
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DecisionType"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such service
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or answered no proposal"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "Lifecare is refused at once while its circuit breaker is open,\
+            \ or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/family-care/persons/{partyId}/calculations/previous:
     get:
       tags:
@@ -6422,6 +6831,97 @@ paths:
         "503":
           description: "An integration is refused at once while its circuit breaker\
             \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/decision-types/{code}/reasons:
+    get:
+      tags:
+      - Family care
+      summary: Get the reasons a decision of a decision type can give
+      description: "The reasons in Lifecare's list for the decision type, in its order,\
+        \ each with the heading it sits under"
+      operationId: getDecisionTypeReasons
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: code
+        in: path
+        description: The decision type's code in Lifecare
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 153
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DecisionReason"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such decision type
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Lifecare is refused at once while its circuit breaker is open
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
           content:
             application/problem+json:
               schema:
@@ -7583,9 +8083,9 @@ components:
         type:
           type: string
           format: uri
-        detail:
-          type: string
         title:
+          type: string
+        detail:
           type: string
         status:
           type: integer
@@ -7617,6 +8117,70 @@ components:
           type: string
         message:
           type: string
+    DecisionRequest:
+      type: object
+      description: A decision to save in Lifecare
+      properties:
+        decisionTypeCode:
+          type: integer
+          format: int32
+          description: The code of a decision type active on the service. A saved
+            decision keeps its type
+          examples:
+          - 153
+        date:
+          type: string
+          format: date
+          description: "The decision date. Left out, Lifecare's"
+          examples:
+          - 2026-09-23
+        periodFrom:
+          type: string
+          format: date
+          description: The start of the period. Required when the decision type requires
+            it
+          examples:
+          - 2026-09-01
+        periodTo:
+          type: string
+          format: date
+          description: The end of the period. Required when the decision type requires
+            it
+          examples:
+          - 2026-09-30
+        amount:
+          type: number
+          description: "The amount. Left out, 0"
+          examples:
+          - 3000
+        reasonCode:
+          type: integer
+          format: int32
+          description: The code of a reason of the decision type
+          examples:
+          - 19
+        coApplicantReasonCode:
+          type: integer
+          format: int32
+          description: The code of the co-applicant's reason. Required when the household
+            has a co-applicant and the decision gives a reason
+          examples:
+          - 2
+        message:
+          type: string
+          description: The decision message as HTML
+          examples:
+          - <p>Beslut</p>
+          maxLength: 1048576
+          minLength: 0
+        writeProtect:
+          type: boolean
+          description: "Write-protect the decision message in Lifecare. It needs a\
+            \ message with text, and the decision can no longer be changed after it"
+          examples:
+          - false
+      required:
+      - decisionTypeCode
     PaymentRecipient:
       type: object
       description: "Who the payment is paid to, in place of the payee's own details"
@@ -9588,6 +10152,28 @@ components:
             that stands was paid to
           examples:
           - 2
+    DecisionType:
+      type: object
+      description: A decision type a decision on the service can be saved with
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: The decision type's code in Lifecare
+          examples:
+          - 153
+        name:
+          type: string
+          description: The decision type's name in Lifecare
+          examples:
+          - "Ek Ekonomiskt bistånd 12 kap 1, 7 §§ SoL, bifall"
+        category:
+          type: integer
+          format: int32
+          description: "Lifecare's category of the decision type, such as 0 for a\
+            \ grant and 10 for a refusal"
+          examples:
+          - 0
     Calculation:
       type: object
       description: "A calculation from Lifecare Family Care, re-modelled to a common\
@@ -9782,6 +10368,103 @@ components:
           description: The date any deviation is valid to
           examples:
           - 2026-05-31
+    SavedDecision:
+      type: object
+      description: A decision saved in Lifecare
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: The decision's id in Lifecare
+          examples:
+          - 98
+        decisionTypeCode:
+          type: integer
+          format: int32
+          description: The decision type's code in Lifecare
+          examples:
+          - 153
+        category:
+          type: integer
+          format: int32
+          description: "Lifecare's category of the decision type, such as 0 for a\
+            \ grant and 10 for a refusal"
+          examples:
+          - 0
+        date:
+          type: string
+          description: "The decision date, yyyy-MM-dd, or empty when Lifecare has\
+            \ none"
+          examples:
+          - 2026-09-23
+        periodFrom:
+          type: string
+          description: "The start of the period, yyyy-MM-dd"
+          examples:
+          - 2026-09-01
+        periodTo:
+          type: string
+          description: "The end of the period, yyyy-MM-dd"
+          examples:
+          - 2026-09-30
+        amount:
+          type: number
+          description: The amount
+          examples:
+          - 3000
+        reasonCode:
+          type: integer
+          format: int32
+          description: The reason's code in Lifecare
+          examples:
+          - 19
+        reason:
+          type: string
+          description: The reason's name in Lifecare
+          examples:
+          - "Arbetar deltid ofrivilligt, otillräcklig inkomst"
+        coApplicantReasonCode:
+          type: integer
+          format: int32
+          description: The code of the co-applicant's reason in Lifecare
+          examples:
+          - 2
+        coApplicantReason:
+          type: string
+          description: The name of the co-applicant's reason in Lifecare
+          examples:
+          - "Arbetslös, väntar på ersättning/stöd"
+        message:
+          type: string
+          description: The decision message as HTML
+          examples:
+          - <p>Beslut</p>
+        locked:
+          type: boolean
+          description: "Whether Lifecare has write-protected the decision message,\
+            \ so the decision can no longer be changed"
+          examples:
+          - false
+    DecisionReason:
+      type: object
+      description: A reason a decision of the decision type can give
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: The reason's code in Lifecare
+          examples:
+          - 19
+        name:
+          type: string
+          description: The reason's name in Lifecare
+          examples:
+          - "Arbetar deltid ofrivilligt, otillräcklig inkomst"
+        header:
+          type: string
+          description: The heading the reason sits under in Lifecare's list
+          examples:
+          - "Arbetar deltid, ofrivilligt"
     Execution:
       type: object
       description: An execution (verkställighet) from the Lifecare family care system

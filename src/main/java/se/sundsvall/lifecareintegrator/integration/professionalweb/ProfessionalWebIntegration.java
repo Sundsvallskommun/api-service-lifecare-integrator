@@ -10,7 +10,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
@@ -128,6 +132,26 @@ public class ProfessionalWebIntegration {
 
 	public byte[] updateDecision(final long decisionId, final byte[] body) {
 		return client.updateDecision(DECISION, decisionId, body);
+	}
+
+	public Optional<LifecareDecisionProposal> getProposalForService(final long serviceId, final String amountType, final long calculationId) {
+		return ProfessionalWebJson.read(client.getDecisionProposalForService(SERVICE, serviceId, amountType, calculationId, NEW_PROPOSAL), LifecareDecisionProposal.class);
+	}
+
+	public List<LifecareDecisionReason> getDecisionReasonList(final long decisionCode) {
+		return ProfessionalWebJson.readList(client.getMappedDecisionReasons(decisionCode), LifecareDecisionReason.class);
+	}
+
+	public Optional<LifecareDecision> getSavedDecision(final long decisionId) {
+		return ProfessionalWebJson.read(client.getDecision(DECISION, decisionId), LifecareDecision.class);
+	}
+
+	public Optional<LifecareCreatedDecision> createDecision(final long serviceId, final LifecareDecision decision) {
+		return ProfessionalWebJson.read(client.createDecision(SERVICE, serviceId, ProfessionalWebJson.toBytes(decision)), LifecareCreatedDecision.class);
+	}
+
+	public void updateDecision(final long decisionId, final LifecareDecision decision) {
+		client.updateDecision(DECISION, decisionId, ProfessionalWebJson.toBytes(decision));
 	}
 
 	public byte[] getDocuments(final String personNumber) {

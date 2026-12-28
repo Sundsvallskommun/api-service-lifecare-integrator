@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -80,6 +83,43 @@ class ProfessionalWebJsonTest {
 
 		assertThat(payee.getPayeeId()).isEqualTo(2);
 		assertThat(payee.getIsActive()).isTrue();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"decision-create.json", "decision-update.json"
+	})
+	void capturedDecisionBodyIsWrittenBackUnchanged(final String fixture) throws IOException {
+		final var captured = readFixture(fixture);
+
+		final var written = ProfessionalWebJson.toBytes(ProfessionalWebJson.read(captured, LifecareDecision.class).orElseThrow());
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@Test
+	void savedDecisionIsWrittenBackWithTheTypedFieldsItLacksAsNull() throws IOException {
+		final var saved = (ObjectNode) TREES.readTree(readFixture("decision-update-saved.json"));
+
+		final var written = TREES.readTree(ProfessionalWebJson.toBytes(ProfessionalWebJson.read(readFixture("decision-update-saved.json"), LifecareDecision.class).orElseThrow()));
+
+		final var person = (ObjectNode) saved.get("decisionPersons").get(0);
+		person.putNull("personIdAndName");
+		person.putNull("receivedDateIsInvalid");
+		person.putNull("isValid");
+		assertThat(written).isEqualTo(saved);
+	}
+
+	@Test
+	void writesADecisionWithoutAReasonCodeAsAnEmptyStringAndReadsOneBack() {
+		final var decision = ProfessionalWebJson.read("{\"reasonCode\":\"\",\"reasonCodeCoApplicant\":0}".getBytes(UTF_8), LifecareDecision.class).orElseThrow();
+
+		assertThat(decision.getReasonCode()).isNull();
+		assertThat(decision.getReasonCodeCoApplicant()).isZero();
+		decision.setReasonCodeCoApplicant(null);
+		final var written = TREES.readTree(ProfessionalWebJson.toBytes(decision));
+		assertThat(written.get("reasonCode").stringValue()).isEmpty();
+		assertThat(written.get("reasonCodeCoApplicant").stringValue()).isEmpty();
 	}
 
 	@Test

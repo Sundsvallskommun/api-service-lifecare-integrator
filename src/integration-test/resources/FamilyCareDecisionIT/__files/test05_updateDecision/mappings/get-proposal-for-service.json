@@ -1,0 +1,79 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Decision/GetProposalForService",
+		"queryParameters": {
+			"businessType": {
+				"equalTo": "8"
+			},
+			"businessId": {
+				"equalTo": "42"
+			},
+			"amountType": {
+				"equalTo": ""
+			},
+			"calculationId": {
+				"equalTo": "0"
+			},
+			"proposalId": {
+				"equalTo": "0"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"decision": {
+				"decisionPersons": []
+			},
+			"decisionMakers": [
+				{
+					"id": "RPA_031DEV",
+					"name": "RPA_031DEV",
+					"title": "Automatiserad testhandläggare"
+				},
+				{
+					"id": "TEST",
+					"name": "Test Handläggare",
+					"title": "Testhandläggare"
+				},
+				{
+					"id": "JOE01DOE",
+					"name": "Joe Doe",
+					"title": "Handläggare"
+				}
+			],
+			"decisionTypes": [
+				{
+					"code": 152,
+					"name": "EK Ekonomiskt bistånd 12 kap 1, 7 §§ SoL, avslag",
+					"type": 10,
+					"isActive": true,
+					"requiresFromDate": false,
+					"requiresToDate": false
+				},
+				{
+					"code": 153,
+					"name": "Ek Ekonomiskt bistånd 12 kap 1, 7 §§ SoL, bifall",
+					"type": 0,
+					"isActive": true,
+					"requiresFromDate": true,
+					"requiresToDate": true
+				}
+			]
+		},
+		"status": 200
+	}
+}

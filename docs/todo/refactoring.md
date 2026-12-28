@@ -14,12 +14,12 @@ elderly care work is in an `ElderlyCareResource` under `/elderly-care`, and care
 paths.
 
 Code: the resources in `src/main/java/se/sundsvall/lifecareintegrator/api/` other than `FamilyCareResource`,
-`FamilyCarePaymentResource` and `AccessLogResource`.
+`FamilyCarePaymentResource`, `FamilyCareDecisionResource` and `AccessLogResource`.
 
 ## Normberäkning on Lifecare's JSON trees
 
 The normberäkning reads and builds Lifecare's JSON as `JsonNode` through `LifecareJson`, field name by field name.
-The payment operations read and write it through typed models in `integration/professionalweb/model/`, which keep
+The payment and decision operations read and write it through typed models in `integration/professionalweb/model/`, which keep
 the fields they do not type. The two ways of reading the same api2 answers sit side by side.
 
 Done when the normberäkning reads and writes Lifecare's calculation JSON through typed models the same way, and

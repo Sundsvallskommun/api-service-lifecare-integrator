@@ -80,7 +80,12 @@ The first operations, in this order:
    checks the household, refuses a standing payment with the same amount, month, payment date and account with 409,
    then creates. What the payment form offers and the service's payments are read as operations too, and Lifecare's
    JSON for all three is read and written through typed models.
-4. **Save a decision**, create or update with the proposal's values filled in.
+4. **Save a decision**, `POST /{municipalityId}/family-care/services/{serviceId}/decisions` and
+   `PUT /{municipalityId}/family-care/decisions/{decisionId}`. The client sends the decision type's code and the
+   caseworker's choices, and for a new decision the normberäkning it is made from, if any. The service fills in
+   Lifecare's proposal or the saved decision, names the caller's user as decision maker, and creates or updates. The
+   decision types, a type's reasons and a saved decision are read as operations too, through typed models. Which
+   categories a client may save, and what outcome each stands for, stay with the client.
 
 Not part of this: the prepare run in caremanagement reads the same two FamilyCare resources 17 times in one run. That
 is fixed in caremanagement by reading once.

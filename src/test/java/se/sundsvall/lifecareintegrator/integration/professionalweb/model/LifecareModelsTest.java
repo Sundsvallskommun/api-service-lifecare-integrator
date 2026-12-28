@@ -15,8 +15,9 @@ class LifecareModelsTest {
 
 	@ParameterizedTest
 	@ValueSource(classes = {
-		LifecareBalance.class, LifecareCreatedPayment.class, LifecareLatestPayment.class, LifecarePayee.class, LifecarePayment.class, LifecarePaymentConcernMonth.class,
-		LifecarePaymentForCreate.class, LifecarePaymentMethod.class, LifecarePaymentPerson.class, LifecarePosting.class
+		LifecareBalance.class, LifecareCreatedDecision.class, LifecareCreatedPayment.class, LifecareDecision.class, LifecareDecisionMaker.class, LifecareDecisionPerson.class,
+		LifecareDecisionProposal.class, LifecareDecisionReason.class, LifecareDecisionType.class, LifecareLatestPayment.class, LifecarePayee.class, LifecarePayment.class,
+		LifecarePaymentConcernMonth.class, LifecarePaymentForCreate.class, LifecarePaymentMethod.class, LifecarePaymentPerson.class, LifecarePosting.class
 	})
 	void testBean(final Class<?> model) {
 		MatcherAssert.assertThat(model, allOf(

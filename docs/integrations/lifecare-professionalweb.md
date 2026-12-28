@@ -2,12 +2,12 @@
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
 resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself, and the payment operations read and write it through typed models. The access log reads the ids it needs out of them, see
+JSON itself, and the payment and decision operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and the normberäkning and payment operations under `/family-care/`. See
+The api2 resources under `/professional-web/`, and the normberäkning, payment and decision operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -36,7 +36,7 @@ under Configuration in `README.md`.
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration`, the print's parameter form, and
     `ProfessionalWebJson`, which reads Lifecare's JSON into the typed models and writes them back;
-  - `model/`: the typed models of Lifecare's JSON the payment operations use;
+  - `model/`: the typed models of Lifecare's JSON the payment and decision operations use;
   - `configuration/`: the client's Feign configuration (interceptors, retryer, error decoder) and the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
     indicator, and the HTTP client sign-in uses, OkHttp pinned to HTTP/1.1 like the Feign client;
@@ -154,5 +154,42 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   - An amount is written plain: `100`, not `1E+2` or `100.00`.
   - The models type only the fields the service reads or sets. The objects sent back keep every other field as
     Lifecare sent it, since `Payment/Create` takes the whole object.
+- Saving a decision, in `service/decision/`, makes the calls Lifecare's web app makes:
+  1. `Decision/GetProposalForService` for the service. A new decision made from a normberäkning asks with
+     `amountType=TotalSum` and its `calculationId`, as Lifecare's calculation view does, and otherwise with
+     `amountType=` and `calculationId=0`. A change first reads the decision with `Decision/GetDecision`, then asks
+     without a normberäkning for the decision's `serviceId`. Only the proposal's decision types and decision makers
+     are used then.
+  2. The proposal's `decision`, or the saved decision, filled from the request in `DecisionBodyBuilder`. What cannot
+     be decided safely answers 422 before anything is sent: a decision type not active on the service, write
+     protection without a message with text, a co-applicant without a `personId`, a co-applicant without a reason
+     when the decision gives one, a decision maker the proposal's `decisionMakers` lacks, and a period the decision
+     type requires (`requiresFromDate`, `requiresToDate`) but the request leaves out. A change also refuses a
+     decision with `lockedMessage` set and a new decision type.
+  3. `Decision/Create`, never sent again, or `Decision/Update`. When Lifecare does not confirm a create, or answers
+     without a `decisionId` above 0, the service answers 502 and says to check the service's decisions in Lifecare
+     first. It does not look itself. An update Lifecare does not confirm answers 502 too, and can be sent again.
+
+  The body is the decision as the web app sends it:
+
+  - The decision maker is the caller's user from `X-Sent-By`, or `test-decision-maker` when that is set, matched
+    against the `id` of the proposal's `decisionMakers` whatever its case. It is never the integration account.
+    `decisionMaker` and `decisionMakerTitle` come from the match. `decisionMakerName` is written only when the
+    decision already has one as text, which a saved decision does and a blank one does not.
+  - A saved decision carries its category in the integer `decisionType` and the decision type itself in `type`.
+    The proposal's `decisionTypes` carry the category in `type`. An update sends `type` back with an empty
+    `reasons` list.
+  - Each person is marked `included`, gets `receivedDateIsInvalid` false and `isValid` true, and loses
+    `notificationType`. Its `personIdAndName` is `personIdFormatted`, a comma and a space, then `name`. The
+    payment's separator is one space.
+  - `coApplicant` is the co-applicant's `personId`, or `NOONE` without one. A reason code the request leaves out
+    is an empty string, and so is `reasonCodeCoApplicant` without a co-applicant.
+  - `lockedMessage` is only ever set to true, on write protection. Lifecare's lock is one way. A locked message can
+    be revised but never written again, so the service refuses to change such a decision.
+  - Without a period `fromDate` and `toDate` are empty strings. `date` keeps the proposal's unless the request
+    gives one. The amount is written plain, 0 when the request has none.
+  - `aktualiseringId`, `whereDidChildGoType` and `guardianType` are taken out, and `sharedCustody` too on a new
+    decision. Every other field goes back as Lifecare sent it, since `Decision/Create` and `Decision/Update` take
+    the whole object.
 - Request and response bodies are never logged.
 

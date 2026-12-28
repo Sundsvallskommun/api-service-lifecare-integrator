@@ -16,7 +16,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionMaker;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -485,6 +490,72 @@ class ProfessionalWebIntegrationTest {
 		assertThat(created).map(LifecareCreatedPayment::getPaymentId).hasValue(6);
 		verify(clientMock).createPayment(eq(8), eq(42L), bodyCaptor.capture());
 		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"amount\":100,", "\"chainId\":2");
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getProposalForServiceReadsTheDecisionProposalForTheServiceAsAnInsats() {
+		when(clientMock.getDecisionProposalForService(8, 42, "TotalSum", 7, 0))
+			.thenReturn("{\"decision\":{\"serviceId\":42},\"decisionMakers\":[{\"id\":\"TEST\"}],\"decisionTypes\":[{\"code\":153,\"type\":0}]}".getBytes(UTF_8));
+
+		final var proposal = integration.getProposalForService(42, "TotalSum", 7).orElseThrow();
+
+		assertThat(proposal.getDecision().getServiceId()).isEqualTo(42);
+		assertThat(proposal.getDecisionMakers()).extracting(LifecareDecisionMaker::getId).containsExactly("TEST");
+		assertThat(proposal.getDecisionTypes()).extracting(LifecareDecisionType::getCode, LifecareDecisionType::getType).containsExactly(tuple(153, 0));
+		verify(clientMock).getDecisionProposalForService(8, 42, "TotalSum", 7, 0);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getDecisionReasonListReadsTheTreeOfTheDecisionType() {
+		when(clientMock.getMappedDecisionReasons(5)).thenReturn("[{\"header\":\"Bifall\",\"options\":[{\"name\":\"Försörjningsstöd\",\"reasonCode\":1}]}]".getBytes(UTF_8));
+
+		final var reasons = integration.getDecisionReasonList(5);
+
+		assertThat(reasons).extracting(LifecareDecisionReason::getHeader).containsExactly("Bifall");
+		assertThat(reasons.getFirst().getOptions()).extracting(LifecareDecisionReason::getReasonCode).containsExactly(1);
+		verify(clientMock).getMappedDecisionReasons(5);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getSavedDecisionReadsTheDecisionAsADecision() {
+		when(clientMock.getDecision(4, 9)).thenReturn("{\"decisionId\":9,\"decisionType\":10,\"type\":{\"code\":152}}".getBytes(UTF_8));
+
+		final var decision = integration.getSavedDecision(9).orElseThrow();
+
+		assertThat(decision.getDecisionId()).isEqualTo(9);
+		assertThat(decision.getDecisionType()).isEqualTo(10);
+		assertThat(decision.getType().getCode()).isEqualTo(152);
+		verify(clientMock).getDecision(4, 9);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void createDecisionSendsTheTypedBodyForTheServiceAndReadsTheId() {
+		final var decision = new LifecareDecision();
+		decision.setAmount(new BigDecimal("5.00").stripTrailingZeros());
+		decision.putOtherField("bidrTfnr", 0);
+		when(clientMock.createDecision(eq(8), eq(42L), any())).thenReturn("{\"decisionId\":99}".getBytes(UTF_8));
+
+		final var created = integration.createDecision(42, decision);
+
+		assertThat(created).map(LifecareCreatedDecision::getDecisionId).hasValue(99);
+		verify(clientMock).createDecision(eq(8), eq(42L), bodyCaptor.capture());
+		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"amount\":5,", "\"reasonCode\":\"\"", "\"bidrTfnr\":0");
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void updateDecisionSendsTheTypedBodyForTheDecision() {
+		final var decision = new LifecareDecision();
+		decision.setDecisionId(9);
+
+		integration.updateDecision(9, decision);
+
+		verify(clientMock).updateDecision(eq(4), eq(9L), bodyCaptor.capture());
+		assertThat(new String(bodyCaptor.getValue(), UTF_8)).contains("\"decisionId\":9,");
 		verifyNoMoreInteractions(clientMock);
 	}
 
