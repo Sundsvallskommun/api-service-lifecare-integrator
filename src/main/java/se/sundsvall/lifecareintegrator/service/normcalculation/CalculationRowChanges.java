@@ -18,21 +18,6 @@ import tools.jackson.databind.node.ObjectNode;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.find;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.hasNumber;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.idOf;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integerOrNull;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.notZero;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.orNull;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.text;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
@@ -56,6 +41,21 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.members;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normRow;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normRowName;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.find;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.hasNumber;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.idOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integerOrNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.notZero;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.orNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.text;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 
 /**
  * The changes a client makes to a calculation saved in Lifecare, made on the tree read for edit. Lifecare has no row

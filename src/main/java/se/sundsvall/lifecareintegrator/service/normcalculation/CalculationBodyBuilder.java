@@ -3,13 +3,13 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.orNull;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.orNull;
 
 /**
  * The bodies of {@code Calculation/Create} and {@code Calculation/Update}, byte for byte the way Lifecare's web app

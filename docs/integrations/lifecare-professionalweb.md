@@ -82,7 +82,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   encoder and decoder, with a mapper that ignores fields no model types, keeps a decimal as Lifecare spells it,
   without exponent, and writes a model's typed fields in alphabetical order. An answer without a body, or with JSON `null`, reads as nothing, an empty list or `false`.
 - The Feign client turns a refusal into a problem, in `ProfessionalWebErrorDecoder`. Its circuit breaker `lifecare-professionalweb` counts Lifecare's 5xx, a Lifecare
-  that cannot be reached and a session it will not give, but no 4xx, also not the ones answered with 502:
+  that cannot be reached, a session it will not give and an answer the decoder cannot read as its typed model, but no 4xx, also not the ones answered with 502:
 
   |   Lifecare    |                      Answer                      |
   |---------------|--------------------------------------------------|

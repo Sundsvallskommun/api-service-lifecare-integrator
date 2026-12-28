@@ -1,4 +1,4 @@
-package se.sundsvall.lifecareintegrator.service;
+package se.sundsvall.lifecareintegrator.service.normcalculation;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -18,16 +18,16 @@ import tools.jackson.databind.node.ObjectNode;
  * counts as nothing, a number is compared by value whatever its JSON spelling, and an integral amount is written
  * without decimals.
  */
-public final class LifecareJson {
+final class LifecareJson {
 
-	public static final JsonNodeFactory NODES = JsonNodeFactory.instance;
+	static final JsonNodeFactory NODES = JsonNodeFactory.instance;
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
 	private LifecareJson() {}
 
 	/** The number in the field, 0 when there is none. */
-	public static double number(final JsonNode node, final String field) {
+	static double number(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		if (value.isNumber()) {
 			return value.doubleValue();
@@ -36,12 +36,12 @@ public final class LifecareJson {
 	}
 
 	/** The number in the field, as an int, 0 when there is none. */
-	public static int integer(final JsonNode node, final String field) {
+	static int integer(final JsonNode node, final String field) {
 		return (int) number(node, field);
 	}
 
 	/** The number in the field when it is one. */
-	public static Optional<BigDecimal> decimal(final JsonNode node, final String field) {
+	static Optional<BigDecimal> decimal(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		if (value.isNumber()) {
 			return Optional.of(value.decimalValue());
@@ -50,7 +50,7 @@ public final class LifecareJson {
 	}
 
 	/** The number in the field as an Integer, null when it is not a number. */
-	public static Integer integerOrNull(final JsonNode node, final String field) {
+	static Integer integerOrNull(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		if (value.isNumber()) {
 			return value.intValue();
@@ -59,7 +59,7 @@ public final class LifecareJson {
 	}
 
 	/** The string in the field, null when it is not a string. */
-	public static String text(final JsonNode node, final String field) {
+	static String text(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		if (value.isString()) {
 			return value.stringValue();
@@ -68,18 +68,18 @@ public final class LifecareJson {
 	}
 
 	/** The string in the field, empty when there is none. */
-	public static String textOrEmpty(final JsonNode node, final String field) {
+	static String textOrEmpty(final JsonNode node, final String field) {
 		return Optional.ofNullable(text(node, field)).orElse("");
 	}
 
 	/** Whether the field is JSON true (the JavaScript {@code === true}). */
-	public static boolean isTrue(final JsonNode node, final String field) {
+	static boolean isTrue(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		return value.isBoolean() && value.booleanValue();
 	}
 
 	/** Whether the field is truthy as JavaScript reads it. */
-	public static boolean truthy(final JsonNode node, final String field) {
+	static boolean truthy(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		if (value.isBoolean()) {
 			return value.booleanValue();
@@ -94,18 +94,18 @@ public final class LifecareJson {
 	}
 
 	/** Whether the field holds a number other than 0 or no number at all (the JavaScript {@code !== 0}). */
-	public static boolean notZero(final JsonNode node, final String field) {
+	static boolean notZero(final JsonNode node, final String field) {
 		final var value = node.path(field);
 		return !value.isNumber() || value.doubleValue() != 0;
 	}
 
 	/** The objects of the array in the field, empty when there is none. */
-	public static List<ObjectNode> objects(final JsonNode node, final String field) {
+	static List<ObjectNode> objects(final JsonNode node, final String field) {
 		return elements(node.path(field));
 	}
 
 	/** The objects of the array, empty when it is not one. */
-	public static List<ObjectNode> elements(final JsonNode value) {
+	static List<ObjectNode> elements(final JsonNode value) {
 		final var result = new ArrayList<ObjectNode>();
 		if (value.isArray()) {
 			value.values().forEach(element -> {
@@ -118,19 +118,19 @@ public final class LifecareJson {
 	}
 
 	/** The first object of the array in the field that matches. */
-	public static Optional<ObjectNode> find(final JsonNode node, final String field, final Predicate<ObjectNode> match) {
+	static Optional<ObjectNode> find(final JsonNode node, final String field, final Predicate<ObjectNode> match) {
 		return objects(node, field).stream().filter(match).findFirst();
 	}
 
 	/** The objects as a JSON array. */
-	public static ArrayNode array(final List<? extends JsonNode> elements) {
+	static ArrayNode array(final List<? extends JsonNode> elements) {
 		final var array = NODES.arrayNode();
 		elements.forEach(array::add);
 		return array;
 	}
 
 	/** Whether two values are the same as JavaScript's {@code ===} sees them: numbers by value, the rest by content. */
-	public static boolean same(final JsonNode first, final JsonNode second) {
+	static boolean same(final JsonNode first, final JsonNode second) {
 		if (first.isNumber() && second.isNumber()) {
 			return first.doubleValue() == second.doubleValue();
 		}
@@ -138,13 +138,13 @@ public final class LifecareJson {
 	}
 
 	/** Whether the field holds the number, whatever its JSON spelling. */
-	public static boolean hasNumber(final JsonNode node, final String field, final double number) {
+	static boolean hasNumber(final JsonNode node, final String field, final double number) {
 		final var value = node.path(field);
 		return value.isNumber() && value.doubleValue() == number;
 	}
 
 	/** An id as text: an integral number without decimals, a string as it is, anything else empty. */
-	public static String idOf(final JsonNode value) {
+	static String idOf(final JsonNode value) {
 		if (value.isNumber()) {
 			final var number = value.doubleValue();
 			if (number == Math.rint(number)) {
@@ -159,7 +159,7 @@ public final class LifecareJson {
 	}
 
 	/** A number the way JavaScript writes it: without decimals when it is integral. */
-	public static JsonNode numberNode(final double value) {
+	static JsonNode numberNode(final double value) {
 		if (value == Math.rint(value) && Math.abs(value) < Integer.MAX_VALUE) {
 			return NODES.numberNode(BigDecimal.valueOf(value).intValueExact());
 		}
@@ -167,12 +167,12 @@ public final class LifecareJson {
 	}
 
 	/** A number from an API amount, the way JavaScript writes it. */
-	public static JsonNode numberNode(final BigDecimal value) {
+	static JsonNode numberNode(final BigDecimal value) {
 		return numberNode(value.doubleValue());
 	}
 
 	/** The value, or JSON null when it is missing (the JavaScript {@code ?? null}). */
-	public static JsonNode orNull(final JsonNode value) {
+	static JsonNode orNull(final JsonNode value) {
 		if (value.isMissingNode()) {
 			return NullNode.getInstance();
 		}
@@ -180,7 +180,7 @@ public final class LifecareJson {
 	}
 
 	/** Sets the field to the value, or removes it when the value is missing (JSON leaves an undefined out). */
-	public static void setOrRemove(final ObjectNode node, final String field, final JsonNode value) {
+	static void setOrRemove(final ObjectNode node, final String field, final JsonNode value) {
 		if (value.isMissingNode()) {
 			node.remove(field);
 			return;
@@ -189,7 +189,7 @@ public final class LifecareJson {
 	}
 
 	/** A string field that JSON's empty string or null leaves unset. */
-	public static String textOrNull(final JsonNode node, final String field) {
+	static String textOrNull(final JsonNode node, final String field) {
 		final var value = text(node, field);
 		if (value == null || value.isEmpty()) {
 			return null;
@@ -198,14 +198,14 @@ public final class LifecareJson {
 	}
 
 	/** Lifecare's JSON, a missing node when it answered nothing. */
-	public static JsonNode read(final byte[] json) {
+	static JsonNode read(final byte[] json) {
 		if (json == null || json.length == 0) {
 			return MissingNode.getInstance();
 		}
 		return JSON.readTree(json);
 	}
 
-	public static byte[] toBytes(final JsonNode node) {
+	static byte[] toBytes(final JsonNode node) {
 		return JSON.writeValueAsBytes(node);
 	}
 }

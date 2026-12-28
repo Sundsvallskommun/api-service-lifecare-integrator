@@ -8,7 +8,6 @@ import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBu
 import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.blank;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogues;
@@ -18,6 +17,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withPlacedPersons;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
 
 class CalculationBodyBuilderTest {
 

@@ -1,4 +1,4 @@
-package se.sundsvall.lifecareintegrator.service;
+package se.sundsvall.lifecareintegrator.service.normcalculation;
 
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;

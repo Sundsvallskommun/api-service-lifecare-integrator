@@ -18,21 +18,11 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculatio
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
-import se.sundsvall.lifecareintegrator.service.LifecareJson;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static java.math.BigDecimal.ZERO;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.decimal;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.text;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
@@ -40,6 +30,15 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.INCLUDED;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.PERSON_ID;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.decimal;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.text;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 
 /**
  * Fills Lifecare's blank calculation from the request: the norm, the period, who is included, and every income,

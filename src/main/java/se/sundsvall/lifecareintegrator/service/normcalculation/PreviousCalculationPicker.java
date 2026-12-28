@@ -5,10 +5,10 @@ import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.number;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.textOrEmpty;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.number;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.textOrEmpty;
 
 /**
  * Picks the calculation preceding a new one's period from the service's list in Lifecare.

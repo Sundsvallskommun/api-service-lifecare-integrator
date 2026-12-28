@@ -19,17 +19,6 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationSumma
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.decimal;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.idOf;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integerOrNull;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.text;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.textOrEmpty;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.textOrNull;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
@@ -48,6 +37,17 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.expenseRowIds;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.keepsExpense;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.memberRowId;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.decimal;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.idOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integerOrNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.text;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.textOrEmpty;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.textOrNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 
 /**
  * A calculation as Lifecare answers it, as the typed view. Members go with their party id, never their personnummer,

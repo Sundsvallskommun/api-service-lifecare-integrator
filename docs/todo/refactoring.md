@@ -25,8 +25,8 @@ the fields they do not type. The two ways of reading the same api2 answers sit s
 Done when the normberäkning reads and writes Lifecare's calculation JSON through typed models the same way, and
 `LifecareJson` is gone.
 
-Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`,
-`src/main/java/se/sundsvall/lifecareintegrator/service/LifecareJson.java`.
+Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`, with
+`LifecareJson.java` in it.
 
 ## Deprecated endpoints
 

@@ -7,16 +7,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.read;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.setOrRemove;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.toBytes;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.AMOUNT;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
@@ -30,6 +20,16 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.householdSizeChanged;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.needsRecount;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.sharedCostShare;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.read;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.setOrRemove;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.toBytes;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 
 /**
  * The counts Lifecare makes before a calculation is saved, asked the way Lifecare's web app asks them: placing the

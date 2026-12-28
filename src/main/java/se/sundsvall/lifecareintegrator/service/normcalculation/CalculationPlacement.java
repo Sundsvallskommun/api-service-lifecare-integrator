@@ -3,24 +3,23 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import se.sundsvall.lifecareintegrator.service.LifecareJson;
 import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.HouseholdSize;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.find;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.integerOrNull;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.number;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.setOrRemove;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.text;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.find;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integerOrNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.number;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.setOrRemove;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.text;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 
 /**
  * How the members sit on the norm and what that makes of the amounts: placement on normintervall, jobbstimulans on the

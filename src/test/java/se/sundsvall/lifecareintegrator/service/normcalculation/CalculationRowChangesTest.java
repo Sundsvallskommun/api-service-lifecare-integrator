@@ -14,7 +14,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeExpense;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeHeader;
@@ -23,6 +22,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.householdSizeChanged;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.needsRecount;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.sharedCostShare;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
 
 class CalculationRowChangesTest {
 

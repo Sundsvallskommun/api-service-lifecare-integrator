@@ -49,7 +49,6 @@ import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
-import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toPersonObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.APPLICANT_PARTY_ID;
@@ -60,6 +59,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.forEdit;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.savedCalculation;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
