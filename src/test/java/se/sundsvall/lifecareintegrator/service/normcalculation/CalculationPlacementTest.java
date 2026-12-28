@@ -6,9 +6,9 @@ import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBu
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOfSaved;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normRowName;

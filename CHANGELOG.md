@@ -2,6 +2,10 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-28
+
+- Rework the Lifecare JSON helpers so that every family care operation shares them.
+
 ## 2026-12-18
 
 - Add `GET` and `PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}`, which read a normberäkning with its catalogues and change it one row at a time with Lifecare's counting.

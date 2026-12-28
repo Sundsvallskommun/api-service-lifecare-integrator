@@ -18,24 +18,25 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculatio
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
+import se.sundsvall.lifecareintegrator.service.LifecareJson;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static java.math.BigDecimal.ZERO;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.decimal;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.elements;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.text;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.SPECIAL_EXPENSES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.array;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.decimal;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.elements;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.same;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.text;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.INCLUDED;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.PERSON_ID;
@@ -108,7 +109,7 @@ final class CalculationDraftFill {
 			.findFirst()
 			.ifPresentOrElse(norm -> {
 				calculation.set("normId", norm.path("normId").deepCopy());
-				calculation.set("normText", CalculationJson.orNull(norm.path("name")).deepCopy());
+				calculation.set("normText", LifecareJson.orNull(norm.path("name")).deepCopy());
 			}, () -> unknown.add(normName)));
 		calculation.put("date", today.toString());
 		calculation.put("startDate", request.getFromDate().toString());
@@ -249,7 +250,7 @@ final class CalculationDraftFill {
 
 	private static ObjectNode newIncomeRow(final JsonNode calculationId, final ObjectNode type) {
 		final var row = NODES.objectNode();
-		row.set("calculationId", CalculationJson.orNull(calculationId).deepCopy());
+		row.set("calculationId", LifecareJson.orNull(calculationId).deepCopy());
 		row.put("serialNumber", 0);
 		row.set("incomeType", type.path(TEXT).deepCopy());
 		row.put(AMOUNT_APPLICANT, 0);

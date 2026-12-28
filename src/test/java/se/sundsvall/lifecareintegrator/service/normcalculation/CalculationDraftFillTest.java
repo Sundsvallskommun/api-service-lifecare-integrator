@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.NOT_IN_HOUSEHOLD;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.identityKey;
@@ -27,7 +28,6 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.personsOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
 
 class CalculationDraftFillTest {
 

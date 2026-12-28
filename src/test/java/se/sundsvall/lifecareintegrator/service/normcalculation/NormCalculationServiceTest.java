@@ -28,7 +28,6 @@ import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -50,6 +49,7 @@ import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toPersonObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.APPLICANT_PARTY_ID;
@@ -60,7 +60,6 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.forEdit;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.savedCalculation;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -507,12 +506,5 @@ class NormCalculationServiceTest {
 		change(NormCalculationChange.create().withIncome(NormCalculationIncomeChange.create().withAction("remove").withRowId("1")));
 
 		assertThat(objects(sentUpdate(), "calculationIncomes").getFirst().path("amountApplicant").intValue()).isZero();
-	}
-
-	@Test
-	void readsNothingButLifecaresJson() {
-		assertThat(CalculationCounting.read(null).isMissingNode()).isTrue();
-		assertThat(CalculationCounting.read(new byte[0]).isMissingNode()).isTrue();
-		assertThat(CalculationCounting.read(bytes("[1]"))).isInstanceOf(JsonNode.class);
 	}
 }

@@ -3,12 +3,12 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.array;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.integer;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.orNull;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.isTrue;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.orNull;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
 
 /**

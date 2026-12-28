@@ -4,20 +4,20 @@ import org.springframework.stereotype.Component;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.MissingNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.NODES;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.array;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.integer;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.numberNode;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.read;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.same;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.setOrRemove;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.toBytes;
+import static se.sundsvall.lifecareintegrator.service.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.array;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.integer;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.objects;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.same;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.setOrRemove;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.AMOUNT;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.INCLUDED;
@@ -44,7 +44,6 @@ class CalculationCounting {
 
 	private static final String START_DATE = "startDate";
 	private static final String END_DATE = "endDate";
-	private static final JsonMapper JSON = JsonMapper.builder().build();
 
 	private final ProfessionalWebIntegration integration;
 
@@ -153,18 +152,6 @@ class CalculationCounting {
 			body.set(END_DATE, calculation.path(END_DATE).deepCopy());
 			setOrRemove(member, AMOUNT, read(integration.getCalculationAmount(toBytes(body))).path("amount"));
 		});
-	}
-
-	/** Lifecare's JSON, a missing node when it answered nothing. */
-	static JsonNode read(final byte[] json) {
-		if (json == null || json.length == 0) {
-			return MissingNode.getInstance();
-		}
-		return JSON.readTree(json);
-	}
-
-	static byte[] toBytes(final JsonNode node) {
-		return JSON.writeValueAsBytes(node);
 	}
 
 	static ObjectNode asObject(final JsonNode node) {
