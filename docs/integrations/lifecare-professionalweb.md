@@ -2,12 +2,12 @@
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
 resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself. The access log reads the ids it needs out of them, see
+JSON itself, and the payment operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and the normberäkning operations under `/family-care/`. See
+The api2 resources under `/professional-web/`, and the normberäkning and payment operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -34,7 +34,9 @@ under Configuration in `README.md`.
 ## Code and configuration
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
-  - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
+  - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration`, the print's parameter form, and
+    `ProfessionalWebJson`, which reads Lifecare's JSON into the typed models and writes them back;
+  - `model/`: the typed models of Lifecare's JSON the payment operations use;
   - `configuration/`: the client's Feign configuration (interceptors, retryer, error decoder) and the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
     indicator, and the HTTP client sign-in uses, OkHttp pinned to HTTP/1.1 like the Feign client;
@@ -123,5 +125,34 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     `sumUtg`, `sumSpec`, `commonHouseholdCost`), and the view of a calculation to change carries those.
   - Calculation/Create is never sent again. When Lifecare does not confirm it, the service answers 502 and says to
     check Lifecare first. An open circuit breaker sends nothing, so it answers 503 as for any other call.
+- Registering a payment, in `service/payment/`, makes the calls Lifecare's web app makes:
+  1. `Payment/GetPaymentForCreate`, a fresh proposal every time, since its balance changes with each payment.
+  2. The proposal's `payment` filled from the request in `PaymentBodyBuilder`. What the proposal does not offer
+     answers 422 before anything is sent: a payment method not in use, a month Lifecare takes no payments for, a
+     purpose the posting rows lack, or none given among several, no balance or more than one, a balance that does not
+     cover the amount, an amount above `maxAmountForPayment` unless Lifecare only notifies about it, and a payee that
+     is not active or is paid with another payment method.
+  3. `Household/HasHouseholdThisDate/` for the proposal's `payment.susPersonId` on the body's `payDate`. Without a
+     household it answers 422.
+  4. `Payment/GetLatestPayments`. A payment that is not cancelled with the same amount, `concernedMonth`, `payDate`
+     and account digits answers 409 with its id.
+  5. `Payment/Create`, never sent again. When Lifecare does not confirm it, or answers without a `paymentId`, the
+     service answers 502 and says to check the service's payments in Lifecare first. It does not look itself.
+
+  The body is the proposal's `payment` as the web app sends it:
+
+  - The payee's `clearing`, `accountNumber`, `name` and address are copied flat into it. The request's recipient
+    takes the place of the name and address fields it gives.
+  - Payee `2147483646` is Lifecare's address payee. It pays to an address rather than an account, is offered
+    whether active or not, and needs the recipient's name.
+  - Every posting row goes back, the amount on the chosen purpose and 0 on the others. The balance goes back as
+    `balance` with its `ownerId` as `id` and as `balanceId`.
+  - Each payment person gets `personIdAndName`: `personIdFormatted`, one space, then `name`.
+  - `billingNumber` stays JSON null without an invoice number; `localNumber` and the seven `messageRow` fields are
+    empty strings. `ocrCheck` is false, `aktualiseringId` is taken out, and `creditAccount` and `simpleAccount`
+    are added as empty strings.
+  - An amount is written plain: `100`, not `1E+2` or `100.00`.
+  - The models type only the fields the service reads or sets. The objects sent back keep every other field as
+    Lifecare sent it, since `Payment/Create` takes the whole object.
 - Request and response bodies are never logged.
 

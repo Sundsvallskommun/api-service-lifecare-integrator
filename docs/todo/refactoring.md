@@ -9,8 +9,21 @@ Resources are cut by Lifecare API instead of by Lifecare business, see
 classes under `/professional-web` and resources under paths of their own, such as `/actualisations` and
 `/calculations`. Elderly care decisions are read through `/decisions` together with family care's.
 
-Done when family care work, ProfessionalWeb included, is in `FamilyCareResource` under `/family-care`, elderly care
-work is in an `ElderlyCareResource` under `/elderly-care`, and caremanagement and pw-drakel call the new paths.
+Done when family care work, ProfessionalWeb included, is in the `FamilyCare*Resource` classes under `/family-care`,
+elderly care work is in an `ElderlyCareResource` under `/elderly-care`, and caremanagement and pw-drakel call the new
+paths.
 
-Code: the resources in `src/main/java/se/sundsvall/lifecareintegrator/api/` other than `FamilyCareResource` and
-`AccessLogResource`.
+Code: the resources in `src/main/java/se/sundsvall/lifecareintegrator/api/` other than `FamilyCareResource`,
+`FamilyCarePaymentResource` and `AccessLogResource`.
+
+## Normberäkning on Lifecare's JSON trees
+
+The normberäkning reads and builds Lifecare's JSON as `JsonNode` through `LifecareJson`, field name by field name.
+The payment operations read and write it through typed models in `integration/professionalweb/model/`, which keep
+the fields they do not type. The two ways of reading the same api2 answers sit side by side.
+
+Done when the normberäkning reads and writes Lifecare's calculation JSON through typed models the same way, and
+`LifecareJson` is gone.
+
+Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`,
+`src/main/java/se/sundsvall/lifecareintegrator/service/LifecareJson.java`.

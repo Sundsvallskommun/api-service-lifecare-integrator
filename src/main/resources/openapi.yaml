@@ -2450,6 +2450,221 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/payments:
+    get:
+      tags:
+      - Family care
+      summary: Get the payments registered on a service
+      description: "The payments Lifecare lists as the service's latest, the latest\
+        \ payment date first"
+      operationId: getRegisteredPayments
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegisteredPayment"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such service
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "Lifecare is refused at once while its circuit breaker is open,\
+            \ or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags:
+      - Family care
+      summary: Register a payment on a service
+      description: "Fills Lifecare's proposal for a new payment from the request and\
+        \ the payee's details, checks that the service's person has a household on\
+        \ the payment date and that Lifecare has no standing payment like it, and\
+        \ registers it. A create is never retried: a 502 means the payment may have\
+        \ been registered"
+      operationId: registerPayment
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterPaymentRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateResponse"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such service
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: "Lifecare already has a standing payment with the same amount,\
+            \ month, payment date and account. The detail names its id. Nothing is\
+            \ registered"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the payment, or it cannot be registered with\
+            \ what Lifecare offers on the service: the payment method, month, purpose,\
+            \ payee or balance, the maximum amount, or no household on the payment\
+            \ date. Nothing is registered"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error. When the create was sent but not confirmed,\
+            \ or answered without an id, the detail says to check the service's payments\
+            \ in Lifecare before registering again"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: Lifecare is refused at once while its circuit breaker is open.
+            Nothing is sent
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/family-care/services/{serviceId}/norm-calculations:
     post:
       tags:
@@ -6015,6 +6230,103 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/services/{serviceId}/payments/options:
+    get:
+      tags:
+      - Family care
+      summary: Get what a payment on a service can be registered with
+      description: "The payment methods in use, the active payees, the posting rows,\
+        \ the balances and the months Lifecare takes payments for, with values to\
+        \ start a new payment from"
+      operationId: getPaymentOptions
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentOptions"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "404":
+          description: Lifecare has no such service
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or answered no proposal"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "Lifecare is refused at once while its circuit breaker is open,\
+            \ or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /{municipalityId}/family-care/persons/{partyId}/calculations/previous:
     get:
       tags:
@@ -7305,6 +7617,116 @@ components:
           type: string
         message:
           type: string
+    PaymentRecipient:
+      type: object
+      description: "Who the payment is paid to, in place of the payee's own details"
+      properties:
+        name:
+          type: string
+          description: The name
+          examples:
+          - Anna Andersson
+        careOf:
+          type: string
+          description: The care-of address
+          examples:
+          - c/o Andersson
+        address:
+          type: string
+          description: The street address
+          examples:
+          - Storgatan 1
+        zipCode:
+          type: string
+          description: The postal code
+          examples:
+          - "85230"
+        city:
+          type: string
+          description: The postal town
+          examples:
+          - Sundsvall
+    RegisterPaymentRequest:
+      type: object
+      description: A payment to register on a service in Lifecare
+      properties:
+        amount:
+          type: number
+          description: "The amount, above 0 with at most two decimals"
+          examples:
+          - 3000
+          exclusiveMinimum: 0
+        applicationMonth:
+          type: string
+          description: "The month the payment concerns, yyyy-MM. Lifecare must take\
+            \ payments for it"
+          examples:
+          - 2026-09
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        paymentDate:
+          type: string
+          format: date
+          description: "The payment date. Left out, Lifecare's proposed date"
+          examples:
+          - 2026-09-21
+        paymentMethodCode:
+          type: integer
+          format: int32
+          description: The code of a payment method in use on the service
+          examples:
+          - 14
+        payeeId:
+          type: integer
+          format: int32
+          description: "The id of an active payee of the service's person, with the\
+            \ same payment method, or 2147483646 to pay to the recipient's address"
+          examples:
+          - 2
+        recipient:
+          $ref: "#/components/schemas/PaymentRecipient"
+          description: "Who the payment is paid to, each field given in place of the\
+            \ payee's own. Its name is required with payee 2147483646"
+        purpose:
+          type: integer
+          format: int32
+          description: The purpose of the posting row the amount is booked on. Required
+            when the service has more than one posting row
+          examples:
+          - 1
+        localPaymentNumber:
+          type: string
+          description: The local payment number
+          examples:
+          - "4711"
+        invoiceNumber:
+          type: string
+          description: The invoice number
+          examples:
+          - "123"
+        messageLines:
+          type: array
+          items:
+            type: string
+            description: A message line
+            examples:
+            - Ekonomiskt bistånd september
+          maxItems: 7
+          minItems: 0
+      required:
+      - amount
+      - applicationMonth
+      - payeeId
+      - paymentMethodCode
+    CreateResponse:
+      type: object
+      description: The id of the created resource in Lifecare FC
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: The id of the created resource in Lifecare FC
+          examples:
+          - 12345
     CreateNormCalculationRequest:
       type: object
       description: A normberäkning to create in Lifecare from business values and
@@ -8067,16 +8489,6 @@ components:
       - calculationToDate
       - normId
       - partyId
-    CreateResponse:
-      type: object
-      description: The id of the created resource in Lifecare FC
-      properties:
-        id:
-          type: integer
-          format: int32
-          description: The id of the created resource in Lifecare FC
-          examples:
-          - 12345
     CreateActualisationRequest:
       type: object
       description: Request to create an actualisation in Lifecare FC. All ids come
@@ -8934,6 +9346,248 @@ components:
         _meta:
           $ref: "#/components/schemas/PagingMetaData"
           readOnly: true
+    RegisteredPayment:
+      type: object
+      description: A payment registered on a service in Lifecare
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: The payment's id in Lifecare
+          examples:
+          - 6
+        payDate:
+          type: string
+          description: "The payment date, yyyy-MM-dd"
+          examples:
+          - 2026-09-21
+        concernedMonth:
+          type: string
+          description: "The month the payment concerns, yyyy-MM"
+          examples:
+          - 2026-09
+        amount:
+          type: number
+          description: The amount
+          examples:
+          - 3000
+        recipient:
+          type: string
+          description: The name the payment is paid to
+          examples:
+          - Anna Andersson
+        paymentMethod:
+          type: string
+          description: The payment method's name
+          examples:
+          - Bankgiro via Plusgiro
+        cancelled:
+          type: boolean
+          description: Whether the payment is cancelled
+          examples:
+          - false
+        status:
+          type: string
+          description: The payment's status as Lifecare names it
+          examples:
+          - Utbetald
+    Payee:
+      type: object
+      description: A payee of the service's person
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: The payee's id in Lifecare. 2147483646 is Lifecare's payee
+            that pays to an address
+          examples:
+          - 2
+        label:
+          type: string
+          description: The payee's label
+          examples:
+          - Konto A
+        name:
+          type: string
+          description: The account holder's name
+          examples:
+          - Anna Andersson
+        paymentMethodCode:
+          type: integer
+          format: int32
+          description: The code of the payee's payment method
+          examples:
+          - 14
+        paymentMethod:
+          type: string
+          description: The name of the payee's payment method
+          examples:
+          - Bankgiro via Plusgiro
+        clearing:
+          type: string
+          description: The clearing number
+          examples:
+          - "8420"
+        accountNumber:
+          type: string
+          description: The account number
+          examples:
+          - "11111111"
+        streetAddress:
+          type: string
+          description: The street address
+          examples:
+          - Storgatan 1
+        careOfAddress:
+          type: string
+          description: The care-of address
+          examples:
+          - c/o Andersson
+        postalCode:
+          type: string
+          description: The postal code
+          examples:
+          - "85230"
+        postalAddress:
+          type: string
+          description: The postal town
+          examples:
+          - Sundsvall
+    PaymentBalance:
+      type: object
+      description: A balance of a service
+      properties:
+        name:
+          type: string
+          description: The balance's name
+          examples:
+          - Ek. Bistånd
+        approvedAmount:
+          type: number
+          description: The amount decided
+          examples:
+          - 4000
+        bookedAmount:
+          type: number
+          description: The amount paid or on its way
+          examples:
+          - 1000
+        balanceAmount:
+          type: number
+          description: The amount left to pay
+          examples:
+          - 3000
+    PaymentConcernMonth:
+      type: object
+      description: A month Lifecare takes payments for
+      properties:
+        month:
+          type: string
+          description: "The month, yyyy-MM"
+          examples:
+          - 2026-09
+        label:
+          type: string
+          description: The month as Lifecare names it
+          examples:
+          - September 2026
+    PaymentMethod:
+      type: object
+      description: A payment method a service offers
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: The payment method's code in Lifecare
+          examples:
+          - 14
+        name:
+          type: string
+          description: The payment method's name
+          examples:
+          - Bankgiro via Plusgiro
+        localNumberEnabled:
+          type: boolean
+          description: Whether a payment with the method may have a local payment
+            number
+          examples:
+          - false
+        localNumberMandatory:
+          type: boolean
+          description: Whether a payment with the method must have a local payment
+            number
+          examples:
+          - false
+    PaymentOptions:
+      type: object
+      description: "What a payment on a service can be registered with, from Lifecare's\
+        \ proposal for a new payment"
+      properties:
+        paymentMethods:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentMethod"
+            description: The payment methods in use on the service
+        payees:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payee"
+            description: The active payees of the service's person
+        postings:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentPosting"
+            description: The service's posting rows; a payment is booked on one of
+              their purposes
+        balances:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentBalance"
+            description: The service's balances
+        concernMonths:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentConcernMonth"
+            description: The months Lifecare takes payments for
+        proposal:
+          $ref: "#/components/schemas/PaymentProposal"
+          description: Values to start a new payment from
+    PaymentPosting:
+      type: object
+      description: A posting row of a service
+      properties:
+        purpose:
+          type: integer
+          format: int32
+          description: The purpose's code in Lifecare
+          examples:
+          - 1
+        text:
+          type: string
+          description: The purpose as text
+          examples:
+          - Försörjningsstöd
+    PaymentProposal:
+      type: object
+      description: Values to start a new payment from
+      properties:
+        paymentDate:
+          type: string
+          description: "Lifecare's proposed payment date, yyyy-MM-dd"
+          examples:
+          - 2026-09-21
+        amount:
+          type: number
+          description: "What is left on the balances, when it is above 0"
+          examples:
+          - 3000
+        payeeId:
+          type: integer
+          format: int32
+          description: The active payee whose account the service's latest payment
+            that stands was paid to
+          examples:
+          - 2
     Calculation:
       type: object
       description: "A calculation from Lifecare Family Care, re-modelled to a common\

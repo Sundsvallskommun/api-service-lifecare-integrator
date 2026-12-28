@@ -1,0 +1,63 @@
+{
+	"paymentMethods": [
+		{
+			"code": 14,
+			"name": "Bankgiro via Plusgiro",
+			"localNumberEnabled": false,
+			"localNumberMandatory": false
+		}
+	],
+	"payees": [
+		{
+			"id": 2147483646,
+			"label": "Adress",
+			"name": "Kontoinnehavare A",
+			"paymentMethodCode": 0,
+			"paymentMethod": "",
+			"clearing": "",
+			"accountNumber": "",
+			"streetAddress": "",
+			"careOfAddress": "",
+			"postalCode": "",
+			"postalAddress": "Sundsvall"
+		},
+		{
+			"id": 2,
+			"label": "Konto A",
+			"name": "Kontoinnehavare A",
+			"paymentMethodCode": 14,
+			"paymentMethod": "Bankgiro via Plusgiro",
+			"clearing": "",
+			"accountNumber": "11111111",
+			"streetAddress": "",
+			"careOfAddress": "",
+			"postalCode": "",
+			"postalAddress": "Sundsvall"
+		}
+	],
+	"postings": [
+		{
+			"purpose": 1,
+			"text": "Försörjningsstöd exklusive tillfälligt boende"
+		}
+	],
+	"balances": [
+		{
+			"name": "Ek. Bistånd 3,00",
+			"approvedAmount": 4.0,
+			"bookedAmount": 1.0,
+			"balanceAmount": 3.0
+		}
+	],
+	"concernMonths": [
+		{
+			"month": "2026-09",
+			"label": "September 2026"
+		}
+	],
+	"proposal": {
+		"paymentDate": "2026-09-21",
+		"amount": 3.0,
+		"payeeId": 2
+	}
+}

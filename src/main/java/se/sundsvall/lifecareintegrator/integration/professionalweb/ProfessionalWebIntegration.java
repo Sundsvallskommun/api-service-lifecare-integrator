@@ -3,12 +3,17 @@ package se.sundsvall.lifecareintegrator.integration.professionalweb;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -185,6 +190,22 @@ public class ProfessionalWebIntegration {
 
 	public byte[] createPayment(final long serviceId, final byte[] body) {
 		return client.createPayment(SERVICE, serviceId, body);
+	}
+
+	public Optional<LifecarePaymentForCreate> getPaymentForCreate(final long serviceId) {
+		return ProfessionalWebJson.read(client.getPaymentForCreate(SERVICE, serviceId), LifecarePaymentForCreate.class);
+	}
+
+	public List<LifecareLatestPayment> getLatestPaymentList(final long serviceId) {
+		return ProfessionalWebJson.readList(client.getLatestPayments(SERVICE, serviceId), LifecareLatestPayment.class);
+	}
+
+	public boolean hasHouseholdThisDate(final String personId, final String date) {
+		return ProfessionalWebJson.read(client.hasHouseholdThisDate(personId, date), Boolean.class).orElse(false);
+	}
+
+	public Optional<LifecareCreatedPayment> createPayment(final long serviceId, final LifecarePayment payment) {
+		return ProfessionalWebJson.read(client.createPayment(SERVICE, serviceId, ProfessionalWebJson.toBytes(payment)), LifecareCreatedPayment.class);
 	}
 
 	public byte[] createPayee(final byte[] body) {

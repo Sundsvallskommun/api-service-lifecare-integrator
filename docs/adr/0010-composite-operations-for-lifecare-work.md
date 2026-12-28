@@ -1,6 +1,6 @@
 # 0010 The service offers Lifecare operations, not only Lifecare calls
 
-**Status:** accepted, 2026-12-18
+**Status:** accepted, 2026-12-18, amended 2026-12-28 for the payment's duplicate check
 
 ## Context
 
@@ -56,7 +56,9 @@ Rules for every operation:
    contract.
 3. No guards against unlikely cases, such as two payments on one service at the same time, or a create Lifecare saved
    whose answer was lost and which the client then retries. Such protection belongs in Lifecare. The service adds no
-   lock, duplicate check or retry detection, and handles a case like this if it turns up in practice.
+   lock or retry detection, does not look in Lifecare afterwards whether a create it could not confirm went through,
+   and handles a case like this if it turns up in practice. The one exception is the payment's duplicate check below,
+   since a payment registered twice pays twice.
 4. The access log records each object as the 1:1 resources do now.
 5. The 1:1 resources stay until no client calls them. Each one a client stops using goes into `docs/todo/` for
    removal.
@@ -73,7 +75,11 @@ The first operations, in this order:
    service runs place-persons, amount and job-stimuli and saves, twice when the calculation is final. A saved
    calculation is read with what a change may name and changed one row at a time, since the Drakel web app's
    normberäkning tab works that way.
-3. **Register a payment**. The service validates against the payment proposal, checks the household, then creates.
+3. **Register a payment**, `POST /{municipalityId}/family-care/services/{serviceId}/payments`. The client sends
+   Lifecare's own ids for the payee and the payment method. The service validates against the payment proposal,
+   checks the household, refuses a standing payment with the same amount, month, payment date and account with 409,
+   then creates. What the payment form offers and the service's payments are read as operations too, and Lifecare's
+   JSON for all three is read and written through typed models.
 4. **Save a decision**, create or update with the proposal's values filled in.
 
 Not part of this: the prepare run in caremanagement reads the same two FamilyCare resources 17 times in one run. That
@@ -85,8 +91,8 @@ is fixed in caremanagement by reading once.
   service's tests.
 - One implementation of the actualisation instead of two.
 - The service gets no state of its own besides the access log, and no migration.
-- caremanagement's duplicate check on payments and its adoption of an earlier actualisation attempt have no
-  counterpart here. Both cases are left to Lifecare.
+- caremanagement's duplicate check on payments moves here. Its adoption of an earlier actualisation attempt has no
+  counterpart here and is left to Lifecare.
 - An operation makes up to a dozen Lifecare calls in one request, each with its own read timeout (30 seconds by
   default). A client's timeout must be longer than the slowest operation.
 - The operations are shaped by financial assistance today. Keeping the catalogue names and amounts as input, and no
