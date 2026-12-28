@@ -115,18 +115,19 @@ final class NormCalculationViewMapper {
 	}
 
 	/**
-	 * What a change may name, from GetCalculationForEdit's answer: the norms, the calculation's norm rows and the types.
+	 * What a calculation may name, from GetCalculationForEdit's or GetProposalService's answer: the norms, the
+	 * calculation's norm rows and the types. A proposal has no norm rows.
 	 *
-	 * @param  forEdit GetCalculationForEdit's answer
-	 * @return         the catalogue
+	 * @param  answer GetCalculationForEdit's or GetProposalService's answer
+	 * @return        the catalogue
 	 */
-	static NormCalculationCatalogue toCatalogue(final JsonNode forEdit) {
+	static NormCalculationCatalogue toCatalogue(final JsonNode answer) {
 		return NormCalculationCatalogue.create()
-			.withNorms(elements(forEdit.path("norms")).stream().map(norm -> toEntry(norm, "normId", text(norm, "name"))).toList())
-			.withNormRows(objects(forEdit.path("calculation").path("norm"), "rows").stream().map(row -> toEntry(row, "rowId", toNormRowLabel(row))).toList())
-			.withIncomeTypes(toEntries(forEdit.path("incomeTypes")))
-			.withExpenseTypes(toEntries(forEdit.path("expenseTypes")))
-			.withSpecialExpenseTypes(toEntries(forEdit.path("specialExpenseTypes")));
+			.withNorms(elements(answer.path("norms")).stream().map(norm -> toEntry(norm, "normId", text(norm, "name"))).toList())
+			.withNormRows(objects(answer.path("calculation").path("norm"), "rows").stream().map(row -> toEntry(row, "rowId", toNormRowLabel(row))).toList())
+			.withIncomeTypes(toEntries(answer.path("incomeTypes")))
+			.withExpenseTypes(toEntries(answer.path("expenseTypes")))
+			.withSpecialExpenseTypes(toEntries(answer.path("specialExpenseTypes")));
 	}
 
 	/** Lifecare signs what reduces the result negative; the view carries those as amounts. */

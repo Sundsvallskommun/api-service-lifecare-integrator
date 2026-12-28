@@ -121,7 +121,7 @@ class FamilyCareResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
-		return ok(normCalculationService.getCatalogue(serviceId));
+		return ok(normCalculationService.getCatalogue(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/norm-calculations/{calculationId}", produces = APPLICATION_JSON_VALUE)

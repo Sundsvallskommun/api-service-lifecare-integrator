@@ -24,6 +24,8 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 
 @WireMockAppTestSuite(files = "classpath:/FamilyCareIT/", classes = Application.class)
 class FamilyCareIT extends AbstractAppTest {
@@ -121,5 +123,9 @@ class FamilyCareIT extends AbstractAppTest {
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getView)
+			.containsExactly(tuple(READ, SERVICE, "42", CALCULATION_PROPOSAL));
 	}
 }

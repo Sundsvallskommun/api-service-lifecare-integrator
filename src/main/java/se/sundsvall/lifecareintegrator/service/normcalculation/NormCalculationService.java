@@ -36,9 +36,11 @@ import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationMemberObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationObject;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toServiceObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.asObject;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.withDays;
@@ -132,8 +134,10 @@ public class NormCalculationService {
 		return view;
 	}
 
-	public NormCalculationCatalogue getCatalogue(final long serviceId) {
-		return toCatalogue(read(integration.getCalculationProposal(serviceId)));
+	public NormCalculationCatalogue getCatalogue(final String municipalityId, final long serviceId) {
+		final var catalogue = toCatalogue(read(integration.getCalculationProposal(serviceId)));
+		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, CALCULATION_PROPOSAL)));
+		return catalogue;
 	}
 
 	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {

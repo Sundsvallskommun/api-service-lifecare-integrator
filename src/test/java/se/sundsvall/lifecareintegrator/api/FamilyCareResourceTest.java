@@ -143,7 +143,7 @@ class FamilyCareResourceTest {
 	void getNormCalculationCatalogue() {
 		// Mock
 		final var catalogue = NormCalculationCatalogue.create().withNorms(List.of(NormCalculationCatalogueEntry.create().withId(1).withName("Riksnorm 2026")));
-		when(normCalculationServiceMock.getCatalogue(42)).thenReturn(catalogue);
+		when(normCalculationServiceMock.getCatalogue(MUNICIPALITY_ID, 42)).thenReturn(catalogue);
 
 		// Call
 		final var result = webTestClient.get()
@@ -158,7 +158,7 @@ class FamilyCareResourceTest {
 
 		// Verification
 		assertThat(result).isEqualTo(catalogue);
-		verify(normCalculationServiceMock).getCatalogue(42);
+		verify(normCalculationServiceMock).getCatalogue(MUNICIPALITY_ID, 42);
 	}
 
 	@Test
