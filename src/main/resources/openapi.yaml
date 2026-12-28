@@ -2858,7 +2858,8 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "502":
           description: "Lifecare could not be reached, would not give a session or\
-            \ answered with an error. When the create was sent but not confirmed,\
+            \ answered with an error. When Lifecare's proposal names no person or\
+            \ payment date, the detail says so. When the create was sent but not confirmed,\
             \ or answered without an id, the detail says to check the service's payments\
             \ in Lifecare before registering again"
           content:
@@ -6598,9 +6599,9 @@ paths:
       tags:
       - Family care
       summary: Get what a payment on a service can be registered with
-      description: "The payment methods in use, the active payees, the posting rows,\
-        \ the balances and the months Lifecare takes payments for, with values to\
-        \ start a new payment from"
+      description: "The payment methods in use, the active payees and the address\
+        \ payee, the posting rows, the balances and the months Lifecare takes payments\
+        \ for, with values to start a new payment from"
       operationId: getPaymentOptions
       parameters:
       - name: municipalityId

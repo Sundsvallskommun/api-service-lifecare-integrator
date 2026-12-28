@@ -81,7 +81,7 @@ class FamilyCarePaymentIT extends AbstractAppTest {
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(CREATED)
-			.withExpectedResponseHeader(LOCATION, List.of("^/2281/family-care/services/42/payments/6$"))
+			.withExpectedResponseHeader(LOCATION, List.of("^/2281/family-care/services/42/payments$"))
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
 

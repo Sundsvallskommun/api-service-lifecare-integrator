@@ -50,7 +50,7 @@ class FamilyCarePaymentResource {
 
 	@GetMapping(path = "/services/{serviceId}/payments/options", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get what a payment on a service can be registered with",
-		description = "The payment methods in use, the active payees, the posting rows, the balances and the months Lifecare takes payments for, with values to start a new payment from",
+		description = "The payment methods in use, the active payees and the address payee, the posting rows, the balances and the months Lifecare takes payments for, with values to start a new payment from",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(oneOf = {
@@ -122,7 +122,7 @@ class FamilyCarePaymentResource {
 				description = "Lifecare refused the payment, or it cannot be registered with what Lifecare offers on the service: the payment method, month, purpose, payee or balance, the maximum amount, or no household on the payment date. Nothing is registered",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
-				description = "Lifecare could not be reached, would not give a session or answered with an error. When the create was sent but not confirmed, or answered without an id, the detail says to check the service's payments in Lifecare before registering again",
+				description = "Lifecare could not be reached, would not give a session or answered with an error. When Lifecare's proposal names no person or payment date, the detail says so. When the create was sent but not confirmed, or answered without an id, the detail says to check the service's payments in Lifecare before registering again",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "503",
 				description = "Lifecare is refused at once while its circuit breaker is open. Nothing is sent",
@@ -134,7 +134,7 @@ class FamilyCarePaymentResource {
 		@Valid @NotNull @RequestBody final RegisterPaymentRequest request) {
 
 		final var id = paymentService.registerPayment(municipalityId, serviceId, request);
-		return created(fromPath("/{municipalityId}/family-care/services/{serviceId}/payments/{id}").buildAndExpand(municipalityId, serviceId, id).toUri())
+		return created(fromPath("/{municipalityId}/family-care/services/{serviceId}/payments").buildAndExpand(municipalityId, serviceId).toUri())
 			.body(CreateResponse.create().withId(id));
 	}
 }

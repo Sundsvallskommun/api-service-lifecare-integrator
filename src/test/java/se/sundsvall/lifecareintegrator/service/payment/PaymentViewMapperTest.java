@@ -92,6 +92,15 @@ class PaymentViewMapperTest {
 	}
 
 	@Test
+	void offersTheAddressPayeeWhetherActiveOrNot() {
+		final var proposal = read("""
+			{ "payees": [ { "payeeId": 2147483646, "isActive": false }, { "payeeId": 8, "isActive": false } ] }
+			""", LifecarePaymentForCreate.class);
+
+		assertThat(toPaymentOptions(proposal, List.of()).getPayees()).extracting(Payee::getId).containsExactly(2147483646);
+	}
+
+	@Test
 	void namesThePaymentMethodFromTheListWhenThePayeeHasNoText() {
 		final var proposal = read("""
 			{ "paymentMethods": [ { "paymentCode": 14, "payment": "Bankgiro via Plusgiro", "inUse": false } ],

@@ -49,6 +49,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.PA
 import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.CREATED_WITHOUT_ID;
 import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.CREATE_UNANSWERED;
 import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.NO_HOUSEHOLD;
+import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.NO_PERSON_OR_PAY_DATE;
 import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.NO_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService.SAME_PAYMENT;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.METHOD_NOT_IN_USE;
@@ -201,13 +202,13 @@ class FamilyCarePaymentServiceTest {
 	}
 
 	@Test
-	void registerPaymentRefusesWhenLifecareNamesNoPersonOrNoPaymentDate() {
+	void registerPaymentAnswersBadGatewayWhenLifecareNamesNoPersonOrNoPaymentDate() {
 		final var noPerson = proposal(json -> json.withObjectProperty("payment").put("susPersonId", " "));
 		final var noDate = proposal(json -> json.withObjectProperty("payment").putNull("payDate"));
 		when(integrationMock.getPaymentForCreate(SERVICE_ID)).thenReturn(Optional.of(noPerson), Optional.of(noDate));
 
-		assertProblem(catchThrowable(() -> service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request())), UNPROCESSABLE_CONTENT, NO_HOUSEHOLD);
-		assertProblem(catchThrowable(() -> service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request().withPaymentDate(null))), UNPROCESSABLE_CONTENT, NO_HOUSEHOLD);
+		assertProblem(catchThrowable(() -> service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request())), BAD_GATEWAY, NO_PERSON_OR_PAY_DATE);
+		assertProblem(catchThrowable(() -> service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request().withPaymentDate(null))), BAD_GATEWAY, NO_PERSON_OR_PAY_DATE);
 		verify(integrationMock, times(2)).getPaymentForCreate(SERVICE_ID);
 		verify(integrationMock, never()).hasHouseholdThisDate(anyString(), anyString());
 	}

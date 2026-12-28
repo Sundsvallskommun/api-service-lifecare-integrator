@@ -119,7 +119,7 @@ class FamilyCarePaymentResourceTest {
 			.bodyValue(request)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/2281/family-care/services/24/payments/6")
+			.expectHeader().location("/2281/family-care/services/24/payments")
 			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();

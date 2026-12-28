@@ -22,6 +22,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentMethod;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
 
+import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.ADDRESS_PAYEE_ID;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.isCancelled;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.isTrue;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.listOf;
@@ -41,13 +42,18 @@ final class PaymentViewMapper {
 		final var methods = listOf(proposal.paymentMethods());
 		return PaymentOptions.create()
 			.withPaymentMethods(methods.stream().filter(method -> isTrue(method.inUse())).map(PaymentViewMapper::toPaymentMethod).toList())
-			.withPayees(listOf(proposal.payees()).stream().filter(payee -> isTrue(payee.isActive())).map(payee -> toPayee(payee, methods)).toList())
+			.withPayees(listOf(proposal.payees()).stream().filter(PaymentViewMapper::isOffered).map(payee -> toPayee(payee, methods)).toList())
 			.withPostings(listOf(Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).orElse(null)).stream().map(PaymentViewMapper::toPosting).toList())
 			.withBalances(listOf(proposal.balances()).stream().map(PaymentViewMapper::toBalance).toList())
 			.withConcernMonths(listOf(proposal.paymentConcernMonths()).stream()
 				.map(month -> PaymentConcernMonth.create().withMonth(toMonth(month.concernMonth())).withLabel(month.displayMonth()))
 				.toList())
 			.withProposal(toProposal(proposal, registered));
+	}
+
+	/** The address payee is offered whether active or not. */
+	private static boolean isOffered(final LifecarePayee payee) {
+		return isTrue(payee.isActive()) || Objects.equals(payee.payeeId(), ADDRESS_PAYEE_ID);
 	}
 
 	static List<RegisteredPayment> toRegisteredPayments(final List<LifecareLatestPayment> registered) {

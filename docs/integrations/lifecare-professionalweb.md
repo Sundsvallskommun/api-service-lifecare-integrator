@@ -136,7 +136,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      cover the amount, an amount above `maxAmountForPayment` unless Lifecare only notifies about it, and a payee that
      is not active or is paid with another payment method.
   3. `Household/HasHouseholdThisDate/` for the proposal's `payment.susPersonId` on the body's `payDate`. Without a
-     household it answers 422.
+     household it answers 422. A proposal without the person, or a body without a `payDate`, answers 502 before
+     it is asked.
   4. `Payment/GetLatestPayments`. A payment that is not cancelled with the same amount, `concernedMonth`, `payDate`
      and account digits answers 409 with its id.
   5. `Payment/Create`, never sent again. When Lifecare does not confirm it, or answers without a `paymentId`, the

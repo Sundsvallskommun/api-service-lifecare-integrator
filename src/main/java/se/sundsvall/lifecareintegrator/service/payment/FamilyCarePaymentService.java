@@ -43,6 +43,7 @@ import static se.sundsvall.lifecareintegrator.service.payment.PaymentViewMapper.
 public class FamilyCarePaymentService {
 
 	static final String NO_PROPOSAL = "Lifecare answered no payment proposal for the service";
+	static final String NO_PERSON_OR_PAY_DATE = "Lifecare answered a payment proposal without the service's person or a payment date";
 	static final String NO_HOUSEHOLD = "The service's person has no household in Lifecare on the payment date";
 	static final String SAME_PAYMENT = "Lifecare already has a payment with the same amount, month, payment date and account, with id %s";
 	static final String CREATE_UNANSWERED = "Lifecare did not confirm the payment was registered. Check the service's payments in Lifecare before registering it again";
@@ -80,7 +81,10 @@ public class FamilyCarePaymentService {
 	 */
 	public int registerPayment(final String municipalityId, final long serviceId, final RegisterPaymentRequest request) {
 		final var body = PaymentBodyBuilder.build(readProposal(serviceId), request);
-		if (!hasHouseholdOnPayDate(body)) {
+		if (lacksPersonOrPayDate(body)) {
+			throw Problem.valueOf(BAD_GATEWAY, NO_PERSON_OR_PAY_DATE);
+		}
+		if (!integration.hasHouseholdThisDate(body.susPersonId(), body.payDate())) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NO_HOUSEHOLD);
 		}
 		findSamePayment(integration.getLatestPaymentList(serviceId), body).ifPresent(same -> {
@@ -98,11 +102,8 @@ public class FamilyCarePaymentService {
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, NO_PROPOSAL));
 	}
 
-	/** Lifecare's web app asks for the person its proposal names, on the payment's date. */
-	private boolean hasHouseholdOnPayDate(final LifecarePayment body) {
-		final var personId = body.susPersonId();
-		final var payDate = body.payDate();
-		return StringUtils.hasText(personId) && StringUtils.hasText(payDate) && integration.hasHouseholdThisDate(personId, payDate);
+	private static boolean lacksPersonOrPayDate(final LifecarePayment body) {
+		return !StringUtils.hasText(body.susPersonId()) || !StringUtils.hasText(body.payDate());
 	}
 
 	/** A create is never retried: a call Lifecare never answered may still have registered the payment. */
