@@ -1,4 +1,4 @@
-package se.sundsvall.lifecareintegrator.api;
+package se.sundsvall.lifecareintegrator.configuration;
 
 import java.util.Base64;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +25,7 @@ import static se.sundsvall.lifecareintegrator.api.CallerHeaders.CLIENT_ID;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.toJwt;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 class CallerInterceptorTest {
 
@@ -143,7 +143,8 @@ class CallerInterceptorTest {
 		return request;
 	}
 
-	private static HandlerMethod createOwnHandler() throws NoSuchMethodException {
-		return new HandlerMethod(new UserResource(null), UserResource.class.getMethod("toString"));
+	/** Any handler in the service's own package counts as one of its resources, this test included. */
+	private HandlerMethod createOwnHandler() throws NoSuchMethodException {
+		return new HandlerMethod(this, CallerInterceptorTest.class.getMethod("toString"));
 	}
 }

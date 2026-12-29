@@ -25,7 +25,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient

@@ -1,11 +1,14 @@
-package se.sundsvall.lifecareintegrator.api;
+package se.sundsvall.lifecareintegrator.configuration;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Base64;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.Application;
@@ -21,7 +24,8 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
  * Refuses a call to the service's own resources unless it names the calling system and the user. WSO2 passes its own
  * signed JWT on in X-JWT-Assertion, so the service trusts it without checking the signature.
  */
-public class CallerInterceptor implements HandlerInterceptor {
+@Component
+public class CallerInterceptor implements HandlerInterceptor, WebMvcConfigurer {
 
 	public static final String JWT_ASSERTION_HEADER = "X-JWT-Assertion";
 	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the X-JWT-Assertion header";
@@ -35,7 +39,12 @@ public class CallerInterceptor implements HandlerInterceptor {
 		this.jsonMapper = jsonMapper;
 	}
 
-	public static boolean isOwnResource(final HandlerMethod handler) {
+	@Override
+	public void addInterceptors(final InterceptorRegistry registry) {
+		registry.addInterceptor(this);
+	}
+
+	private static boolean isOwnResource(final HandlerMethod handler) {
 		return handler.getBeanType().getPackageName().startsWith(OWN_PACKAGE_PREFIX);
 	}
 

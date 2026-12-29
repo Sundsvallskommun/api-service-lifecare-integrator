@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Let `CallerInterceptor` register itself from `configuration`, replacing `CallerConfiguration`.
 - Declare `X-Sent-By` as a required header on every operation, and leave `X-Reference` and the 401 out of the OpenAPI specification.
 - Stop refusing a long calling system, user or `X-Reference` with 400; a read whose access cannot be logged answers 503.
 - Rename `LogSanitizer` to `Redactor` and its `describe` to `describeRedacted`, and tidy its names and comments.

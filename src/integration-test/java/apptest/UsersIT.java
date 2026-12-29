@@ -7,7 +7,7 @@ import se.sundsvall.lifecareintegrator.Application;
 
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @WireMockAppTestSuite(files = "classpath:/UsersIT/", classes = Application.class)
 class UsersIT extends AbstractAppTest {
