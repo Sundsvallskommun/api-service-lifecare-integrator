@@ -22,10 +22,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
@@ -57,6 +62,7 @@ class ProfessionalWebIntegrationTest {
 	private static final byte[] LIFECARE_JSON = "{\"id\":42,\"personnummer\":\"191212121212\",\"rows\":[{\"amount\":12.50}]}".getBytes(UTF_8);
 	private static final byte[] BODY = "{ \"id\": 7,\n \"text\": \"Påminnelse åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final LifecareReminder REMINDER = new LifecareReminder(7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Map.of());
+	private static final LifecareRecord RECORD = new LifecareRecord(7, null, null, null, null, null, null, null, null, null, null, null, null, Map.of());
 	private static final byte[] PDF = "%PDF-1.4\nbinaryå".getBytes(UTF_8);
 	private static final String PARAMETER_PAGE = """
 		<html><body><form id="myForm" method="post" action="">
@@ -313,6 +319,76 @@ class ProfessionalWebIntegrationTest {
 		integration.updateReminder(REMINDER);
 
 		verify(clientMock).submitReminderUpdate(REMINDER);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getRecordsForPersonReadsTheListOfThePerson() {
+		final var list = new LifecareRecordList(null);
+		when(clientMock.readDocumentsListForClient("199001122390")).thenReturn(Optional.of(list));
+
+		assertThat(integration.getRecordsForPerson("199001122390")).containsSame(list);
+
+		verify(clientMock).readDocumentsListForClient("199001122390");
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getJournalNoteToShowAndToEditReadInViewAndEditMode() {
+		when(clientMock.readJournalNoteWithContent(7, true, false)).thenReturn(Optional.of(RECORD));
+		when(clientMock.readJournalNoteWithContent(7, false, true)).thenReturn(Optional.empty());
+
+		assertThat(integration.getJournalNoteToShow(7)).containsSame(RECORD);
+		assertThat(integration.getJournalNoteToEdit(7)).isEmpty();
+
+		verify(clientMock).readJournalNoteWithContent(7, true, false);
+		verify(clientMock).readJournalNoteWithContent(7, false, true);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getDocumentToShowAndToEditReadInViewAndEditMode() {
+		when(clientMock.readDocumentWithContent(7, true, false)).thenReturn(Optional.of(RECORD));
+		when(clientMock.readDocumentWithContent(7, false, true)).thenReturn(Optional.empty());
+
+		assertThat(integration.getDocumentToShow(7)).containsSame(RECORD);
+		assertThat(integration.getDocumentToEdit(7)).isEmpty();
+
+		verify(clientMock).readDocumentWithContent(7, true, false);
+		verify(clientMock).readDocumentWithContent(7, false, true);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getNoteAndDocumentProposalForServiceReadTheProposals() {
+		final var noteProposal = new LifecareNoteProposal(null, null);
+		final var documentProposal = new LifecareDocumentProposal(null, null);
+		when(clientMock.readNoteProposalForService(42)).thenReturn(Optional.of(noteProposal));
+		when(clientMock.readDocumentProposalForService(42)).thenReturn(Optional.of(documentProposal));
+
+		assertThat(integration.getNoteProposalForService(42)).containsSame(noteProposal);
+		assertThat(integration.getDocumentProposalForService(42)).containsSame(documentProposal);
+
+		verify(clientMock).readNoteProposalForService(42);
+		verify(clientMock).readDocumentProposalForService(42);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void createAndUpdateRecordsSendTheTypedBody() {
+		final var created = new LifecareListedRecord(27, null, null, null, null, null, null, null, null, null, null, null, null);
+		when(clientMock.submitJournalNote(RECORD)).thenReturn(Optional.of(created));
+		when(clientMock.submitDocument(RECORD)).thenReturn(Optional.empty());
+
+		assertThat(integration.createJournalNote(RECORD)).containsSame(created);
+		assertThat(integration.createDocument(RECORD)).isEmpty();
+		integration.updateJournalNote(RECORD);
+		integration.updateDocument(RECORD);
+
+		verify(clientMock).submitJournalNote(RECORD);
+		verify(clientMock).submitDocument(RECORD);
+		verify(clientMock).submitJournalNoteUpdate(RECORD);
+		verify(clientMock).submitDocumentUpdate(RECORD);
 		verifyNoMoreInteractions(clientMock);
 	}
 

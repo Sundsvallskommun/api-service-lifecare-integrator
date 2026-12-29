@@ -42,6 +42,9 @@ Endpoints marked deprecated in OpenAPI wait to be removed:
   job stimulus operations replace them. caremanagement calls them.
 - Six ProfessionalWeb reminder pass-throughs: the list, the proposal, the get, create, update and remove. The
   `/family-care/` reminder operations replace them. caremanagement calls them.
+- Eleven ProfessionalWeb document pass-throughs: the list, the journal note and document reads to show and to edit,
+  the two proposals, and the two creates and updates. The `/family-care/` record operations replace them.
+  caremanagement calls them.
 - `POST /actualisations`, replaced by `POST /actualisations/intake`. caremanagement's older actualisation create calls
   it, reached only from an older api-service-operaton worker.
 - No client: `GET /executions`, `GET /investigations`, `GET /resource-allocations`, `GET /contacts`,

@@ -2,12 +2,12 @@
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
 resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself, and the payment, decision, job stimulus and reminder operations read and write it through typed models. The access log reads the ids it needs out of them, see
+JSON itself, and the payment, decision, job stimulus, reminder and record operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and the normberäkning, payment, decision, job stimulus and reminder operations under `/family-care/`. See
+The api2 resources under `/professional-web/`, and the normberäkning, payment, decision, job stimulus, reminder and record operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -35,7 +35,7 @@ under Configuration in `README.md`.
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
-  - `model/`: the typed models of Lifecare's JSON the payment, decision, job stimulus and reminder operations use, as records;
+  - `model/`: the typed models of Lifecare's JSON the payment, decision, job stimulus, reminder and record operations use, as records;
   - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
     the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
@@ -235,5 +235,34 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      `recurringDays` 0 and `coCaseworkerId` empty, each taken from the reminder when it carries it, and
      `isDateDirty`, whether the date changed. Only a changed date has to be today or later, so an overdue reminder
      can still be marked done.
+- Reading and writing a person's journal notes and documents, in `service/record/`, makes the calls Lifecare's web app
+  makes:
+  1. `Document/GetDocumentsListForClient/` for the personnummer from [Party](party.md). It lists every record the
+     person has, in every area. A row is kept when its `ownerTypeText`, the name of the type of what it is written
+     under, starts with one of the areas the caller names, such as `EK` in "EK Ekonomiskt bistånd", whatever its
+     letter case. A row without an owner type is left out, so a mistake hides a row rather than showing another
+     area's.
+  2. A row whose `documentType_Name` is `JournalNote` is a journal note when its `typeCode` is 1 or 3. A row of any
+     other kind is a document when its code is 1, 13, 14 or 15. Any other row is shown under neither. Lifecare's codes
+     are undocumented; these are the ones its own list shows under Journal and Dokument. Notes and documents have code
+     lists of their own, so 1 is Journalanteckning on a note and Inkommen handling on a document.
+  3. The contents are read one row at a time with `GetJournalNoteWithContent/` or `GetDocumentWithContent/` and
+     `hideRevisions=true&inEdit=false`, to show, so a bulk read does not look like the records were opened for
+     editing. `Form` and `Pdf` rows have no written content and are not read. A read that fails goes to the
+     application log with only its exception's class, and its content is left out.
+  4. Reading or changing one record first finds it among the person's rows of that kind in the areas, then reads it
+     with `hideRevisions=false&inEdit=true`, to edit. It can be changed unless `protected` or `locked` is true or
+     `lockedSignature` or `lockedDate` has text.
+  5. A change sends the record back whole to `UpdateJournalNote/` or `UpdateDocument/` with `content`, the
+     `occurenceDate` when given, and a time written to both `time` and `occurenceTime`, which Lifecare carries side
+     by side. `protected` is only ever set to true, so write protection is never taken off.
+  6. A new record starts from `GetNoteProposalForService` or `GetDocumentProposalForService`. Its type must be active
+     and, for a document, not a form (`isForm`). The blank `documentJournalNote` or `document` goes to
+     `CreateJournalNote/` or `CreateDocument/` with `content`, `title` (the request's, else the type's name),
+     `noteTypeCode` or `documentTypeCode`, and `protected` (the request's, else the type's `writeProtectAuto`). A
+     note takes the request's `occurenceDate` and `occurenceTime`; a document its `occurenceDate`, and only when its
+     type `canChangeOccurenceDate`. Lifecare answers a row of the list, whose `id` is the new record's id.
+  7. The models keep the fields they do not type in `other`, since Lifecare's create and update take the whole
+     object. `serviceId`, `time` and `locked`, which a blank lacks, are sent only when the record carries them.
 - Request and response bodies are never logged.
 

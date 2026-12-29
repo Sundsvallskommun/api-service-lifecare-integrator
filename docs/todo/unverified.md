@@ -32,20 +32,33 @@ sent in Lifecare's format.
 ## One document id for FamilyCare and ProfessionalWeb
 
 `GET /documents/{documentId}/content` (FamilyCare, an id written as text) and the ProfessionalWeb document and journal
-note resources (`documentId`, a number) log under the same `FAMILY_CARE DOCUMENT` key, on the assumption that both
+note resources and the FamilyCare record operations (`documentId`, a number) log under the same `FAMILY_CARE DOCUMENT` key, on the assumption that both
 name the same Lifecare document. If they do not, reads of two different documents end up under one key.
 
-Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`. Done when a document has been looked up
+Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`, `FamilyCareRecordService`. Done when a document has been looked up
 through both and the ids compared.
 
 ## The service of a ProfessionalWeb journal note, document or calculation
 
 `GET /professional-web/journal-notes/{id}` and `GET …/documents/{id}`, with their `/edit` variants, and
 `GET …/calculations/{calculationId}` log without a service id. The answers seen are hand-written, and only the
-proposals are known to carry `serviceId`. The edit answer of a calculation is known not to carry it.
+proposals are known to carry `serviceId`. The edit answer of a calculation is known not to carry it. The FamilyCare
+record reads log without one too, and a record change logs the service only when the record read to edit carries
+`serviceId`.
 
-Code: `ProfessionalWebService`. Done when real answers have been read and the log takes the service from them, or
-they are known not to carry one.
+Code: `ProfessionalWebService`, `FamilyCareRecordService`. Done when real answers have been read and the log takes
+the service from them, or they are known not to carry one.
+
+## A person's record list and a record read with its content
+
+`Document/GetDocumentsListForClient/`, `GetJournalNoteWithContent/` and `GetDocumentWithContent/` have not been
+captured. A row of the list is assumed to look like the captured answer of `CreateJournalNote/`, and a record read
+with its content like the proposal's captured blank note, with `time`, `locked`, `lockedSignature` and `lockedDate`
+as caremanagement reads them. A row whose owner type does not start with its area is left out of every record
+operation.
+
+Code: `LifecareListedRecord`, `LifecareRecord`, `RecordViewMapper`. Done when real answers have been read and the
+models match them.
 
 ## The service in a ProfessionalWeb calculation update
 

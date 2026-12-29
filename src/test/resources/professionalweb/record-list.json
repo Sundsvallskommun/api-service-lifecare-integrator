@@ -1,0 +1,132 @@
+{
+	"documentModels": [
+		{
+			"id": 1,
+			"documentId": null,
+			"title": "Journalanteckning",
+			"date": "2026-09-22",
+			"time": "17:01",
+			"type": "Beslut",
+			"typeCode": 3,
+			"documentType": 3,
+			"owner": 3,
+			"ownerId": 1,
+			"ownerType": 53,
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"communicated": false,
+			"hasCreatedPdfs": false,
+			"readByClient": false,
+			"readByClientDateTime": null,
+			"updateDate": "2026-09-22",
+			"updateSignature": "RPA_031DEV",
+			"responsibleCaseworker": "RPA_031DEV",
+			"protected": true,
+			"locked": false,
+			"content": null,
+			"lifecareCreated": true,
+			"parentDocumentId": 0,
+			"modifiedByText": "RPA_031DEV 2026-09-22",
+			"documentType_Name": "JournalNote",
+			"owner_Name": "Service"
+		},
+		{
+			"id": 2,
+			"title": "Inkommen",
+			"date": "2026-09-21",
+			"time": "",
+			"type": "Inkommen handling",
+			"typeCode": 1,
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"responsibleCaseworker": null,
+			"updateSignature": "",
+			"updateDate": "2026-09-21",
+			"protected": false,
+			"locked": true,
+			"documentType_Name": "Pdf"
+		},
+		{
+			"id": 3,
+			"title": "Brev",
+			"date": "2026-09-20",
+			"time": "08:00",
+			"type": "Avgifter Brev",
+			"typeCode": 13,
+			"ownerTypeText": "EK Återansökan Digital Ekonomiskt bistånd",
+			"updateSignature": "X",
+			"updateDate": "2026-09-20",
+			"protected": false,
+			"locked": false,
+			"documentType_Name": "Regular"
+		},
+		{
+			"id": 4,
+			"title": "Blankett",
+			"date": "2026-09-20",
+			"typeCode": 15,
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"documentType_Name": "Form"
+		},
+		{
+			"id": 5,
+			"title": "Blankett",
+			"date": "2026-09-20",
+			"typeCode": 1,
+			"ownerTypeText": "Vux LVM-utredning § 7",
+			"documentType_Name": "Form"
+		},
+		{
+			"id": 6,
+			"title": "Okänd",
+			"date": "2026-09-20",
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"documentType_Name": "JournalNote"
+		},
+		{
+			"id": 7,
+			"title": "Anteckning",
+			"date": "2026-09-19",
+			"typeCode": 1,
+			"ownerTypeText": "ek Ekonomiskt bistånd",
+			"documentType_Name": "JournalNote"
+		},
+		{
+			"id": 8,
+			"title": "Dokument",
+			"date": "2026-09-19",
+			"typeCode": 14,
+			"ownerTypeText": "",
+			"documentType_Name": "Regular"
+		},
+		{
+			"id": 9,
+			"title": "Annan anteckning",
+			"date": "2026-09-19",
+			"typeCode": 13,
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"documentType_Name": "JournalNote"
+		},
+		{
+			"id": 10,
+			"title": "Annat dokument",
+			"date": "2026-09-19",
+			"typeCode": 3,
+			"ownerTypeText": "EK Ekonomiskt bistånd",
+			"documentType_Name": "Regular"
+		},
+		{
+			"id": 11,
+			"title": "Anteckning BoU",
+			"date": "2026-09-18",
+			"typeCode": 1,
+			"ownerTypeText": "BoU Avgift föräldrar",
+			"documentType_Name": "JournalNote"
+		},
+		{
+			"id": 12,
+			"title": "Brev utan ägare",
+			"date": "2026-09-18",
+			"typeCode": 13,
+			"documentType_Name": "Regular"
+		}
+	]
+}

@@ -57,8 +57,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/persons/{partyId}/documents", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "List a person's journal notes and documents",
-		description = "Lifecare's api2/Document/GetDocumentsListForClient/",
+	@Operation(deprecated = true,
+		summary = "List a person's journal notes and documents",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/records instead. Lifecare's api2/Document/GetDocumentsListForClient/",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -75,8 +76,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/journal-notes/{id}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a journal note to show",
-		description = "Lifecare's api2/Document/GetJournalNoteWithContent/, without revisions",
+	@Operation(deprecated = true,
+		summary = "Get a journal note to show",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/journal-notes/contents instead. Lifecare's api2/Document/GetJournalNoteWithContent/, without revisions",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -93,8 +95,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/journal-notes/{id}/edit", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a journal note to edit",
-		description = "Lifecare's api2/Document/GetJournalNoteWithContent/, with revisions, as the object an update takes back",
+	@Operation(deprecated = true,
+		summary = "Get a journal note to edit",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/journal-notes/{id} instead. Lifecare's api2/Document/GetJournalNoteWithContent/, with revisions, as the object an update takes back",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -111,8 +114,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/documents/{id}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a document to show",
-		description = "Lifecare's api2/Document/GetDocumentWithContent/, without revisions",
+	@Operation(deprecated = true,
+		summary = "Get a document to show",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/documents/contents instead. Lifecare's api2/Document/GetDocumentWithContent/, without revisions",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -129,8 +133,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/documents/{id}/edit", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a document to edit",
-		description = "Lifecare's api2/Document/GetDocumentWithContent/, with revisions, as the object an update takes back",
+	@Operation(deprecated = true,
+		summary = "Get a document to edit",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/documents/{id} instead. Lifecare's api2/Document/GetDocumentWithContent/, with revisions, as the object an update takes back",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -147,8 +152,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/journal-notes/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's proposal for a new journal note on a service",
-		description = "Lifecare's api2/Document/GetNoteProposalForService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's proposal for a new journal note on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/journal-note-types instead. Lifecare's api2/Document/GetNoteProposalForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -165,8 +171,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/documents/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's proposal for a new document on a service",
-		description = "Lifecare's api2/Document/GetDocumentProposalForService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's proposal for a new document on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/document-types instead. Lifecare's api2/Document/GetDocumentProposalForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -183,8 +190,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PostMapping(path = "/journal-notes", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a journal note",
-		description = "Lifecare's api2/Document/CreateJournalNote/. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a journal note",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/journal-notes instead. Lifecare's api2/Document/CreateJournalNote/. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -206,8 +214,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PutMapping(path = "/journal-notes/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a journal note",
-		description = "Lifecare's api2/Document/UpdateJournalNote/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
+	@Operation(deprecated = true,
+		summary = "Update a journal note",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/persons/{partyId}/journal-notes/{id} instead. Lifecare's api2/Document/UpdateJournalNote/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -230,8 +239,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PostMapping(path = "/documents", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a document",
-		description = "Lifecare's api2/Document/CreateDocument/. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a document",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/documents instead. Lifecare's api2/Document/CreateDocument/. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -253,8 +263,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PutMapping(path = "/documents/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a document",
-		description = "Lifecare's api2/Document/UpdateDocument/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
+	@Operation(deprecated = true,
+		summary = "Update a document",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/persons/{partyId}/documents/{id} instead. Lifecare's api2/Document/UpdateDocument/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {

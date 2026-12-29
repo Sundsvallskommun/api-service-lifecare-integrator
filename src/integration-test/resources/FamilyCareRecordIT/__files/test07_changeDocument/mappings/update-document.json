@@ -1,0 +1,49 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Document/UpdateDocument/",
+		"headers": {
+			"Content-Type": {
+				"contains": "application/json"
+			},
+			"X-LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		},
+		"bodyPatterns": [
+			{
+				"equalToJson": {
+					"documentId": 3,
+					"serviceId": 2,
+					"title": "Brev",
+					"content": "<p>new</p>",
+					"ownerId": 2,
+					"ownerType": 53,
+					"documentTypeCode": 0,
+					"noteTypeCode": 1,
+					"occurenceDate": "2026-09-01",
+					"occurenceTime": "08:00",
+					"time": "08:00",
+					"protected": false,
+					"locked": false,
+					"lockedSignature": null,
+					"lockedDate": "",
+					"revisions": [
+						{
+							"revision": 1
+						}
+					],
+					"unknownToTheIntegrator": "kept"
+				}
+			}
+		]
+	},
+	"response": {
+		"status": 200
+	}
+}

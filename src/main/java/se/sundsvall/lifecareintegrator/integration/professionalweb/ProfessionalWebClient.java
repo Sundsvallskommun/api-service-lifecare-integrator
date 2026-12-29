@@ -18,10 +18,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
@@ -217,6 +222,46 @@ public interface ProfessionalWebClient {
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/UpdateDocument/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] updateDocument(
 		@RequestBody final byte[] body);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetDocumentsListForClient/", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareRecordList> readDocumentsListForClient(
+		@RequestParam(value = "id") final String personNumber);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetJournalNoteWithContent/", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareRecord> readJournalNoteWithContent(
+		@RequestParam(value = "id") final long id,
+		@RequestParam(value = "hideRevisions") final boolean hideRevisions,
+		@RequestParam(value = "inEdit") final boolean inEdit);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetDocumentWithContent/", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareRecord> readDocumentWithContent(
+		@RequestParam(value = "id") final long id,
+		@RequestParam(value = "hideRevisions") final boolean hideRevisions,
+		@RequestParam(value = "inEdit") final boolean inEdit);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetNoteProposalForService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareNoteProposal> readNoteProposalForService(
+		@RequestParam(value = "id") final long serviceId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetDocumentProposalForService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareDocumentProposal> readDocumentProposalForService(
+		@RequestParam(value = "id") final long serviceId);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/CreateJournalNote/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareListedRecord> submitJournalNote(
+		@RequestBody final LifecareRecord journalNote);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/CreateDocument/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareListedRecord> submitDocument(
+		@RequestBody final LifecareRecord document);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/UpdateJournalNote/", consumes = APPLICATION_JSON_VALUE)
+	void submitJournalNoteUpdate(
+		@RequestBody final LifecareRecord journalNote);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/UpdateDocument/", consumes = APPLICATION_JSON_VALUE)
+	void submitDocumentUpdate(
+		@RequestBody final LifecareRecord document);
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Payment/GetPaymentForCreate", produces = APPLICATION_JSON_VALUE)
 	byte[] getPaymentForCreate(

@@ -16,10 +16,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
@@ -214,6 +219,50 @@ public class ProfessionalWebIntegration {
 
 	public byte[] updateDocument(final byte[] body) {
 		return client.updateDocument(body);
+	}
+
+	public Optional<LifecareRecordList> getRecordsForPerson(final String personNumber) {
+		return client.readDocumentsListForClient(personNumber);
+	}
+
+	public Optional<LifecareRecord> getJournalNoteToShow(final long id) {
+		return client.readJournalNoteWithContent(id, true, false);
+	}
+
+	public Optional<LifecareRecord> getJournalNoteToEdit(final long id) {
+		return client.readJournalNoteWithContent(id, false, true);
+	}
+
+	public Optional<LifecareRecord> getDocumentToShow(final long id) {
+		return client.readDocumentWithContent(id, true, false);
+	}
+
+	public Optional<LifecareRecord> getDocumentToEdit(final long id) {
+		return client.readDocumentWithContent(id, false, true);
+	}
+
+	public Optional<LifecareNoteProposal> getNoteProposalForService(final long serviceId) {
+		return client.readNoteProposalForService(serviceId);
+	}
+
+	public Optional<LifecareDocumentProposal> getDocumentProposalForService(final long serviceId) {
+		return client.readDocumentProposalForService(serviceId);
+	}
+
+	public Optional<LifecareListedRecord> createJournalNote(final LifecareRecord journalNote) {
+		return client.submitJournalNote(journalNote);
+	}
+
+	public Optional<LifecareListedRecord> createDocument(final LifecareRecord document) {
+		return client.submitDocument(document);
+	}
+
+	public void updateJournalNote(final LifecareRecord journalNote) {
+		client.submitJournalNoteUpdate(journalNote);
+	}
+
+	public void updateDocument(final LifecareRecord document) {
+		client.submitDocumentUpdate(document);
 	}
 
 	public byte[] getPaymentProposal(final long serviceId) {

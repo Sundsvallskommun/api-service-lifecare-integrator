@@ -18,12 +18,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.ResolvableType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import tools.jackson.databind.json.JsonMapper;
@@ -162,6 +166,36 @@ class ProfessionalWebCodecTest {
 		final var written = write(read(proposal, LifecareReminderProposal.class).reminderForAdd());
 
 		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(proposal).get("reminderForAdd"));
+	}
+
+	@Test
+	void proposedRecordsAreWrittenBackUnchanged() throws IOException {
+		final var notes = readFixture("record-note-proposal.json");
+		final var documents = readFixture("record-document-proposal.json");
+
+		final var note = write(read(notes, LifecareNoteProposal.class).documentJournalNote());
+		final var document = write(read(documents, LifecareDocumentProposal.class).document());
+
+		assertThat(TREES.readTree(note)).isEqualTo(TREES.readTree(notes).get("documentJournalNote"));
+		assertThat(TREES.readTree(document)).isEqualTo(TREES.readTree(documents).get("document"));
+	}
+
+	@Test
+	void recordForEditIsWrittenBackUnchanged() throws IOException {
+		final var forEdit = readFixture("record-for-edit.json");
+
+		final var written = write(read(forEdit, LifecareRecord.class));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(forEdit));
+	}
+
+	@Test
+	void readsTheRowACreateAnswers() throws IOException {
+		final var created = read(readFixture("record-created.json"), LifecareListedRecord.class);
+
+		assertThat(created.id()).isEqualTo(27);
+		assertThat(created.documentTypeName()).isEqualTo("JournalNote");
+		assertThat(created.isProtected()).isFalse();
 	}
 
 	@Test
