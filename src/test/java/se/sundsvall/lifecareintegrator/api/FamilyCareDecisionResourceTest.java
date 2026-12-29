@@ -114,7 +114,7 @@ class FamilyCareDecisionResourceTest {
 	@Test
 	void registerDecision() {
 		// Mock
-		when(decisionServiceMock.createDecision(MUNICIPALITY_ID, SERVICE_ID, null, request())).thenReturn(99);
+		when(decisionServiceMock.createDecision(MUNICIPALITY_ID, SERVICE_ID, null, request())).thenReturn(CreateResponse.create().withId(99));
 
 		// Call
 		final var result = webTestClient.post()
@@ -137,7 +137,7 @@ class FamilyCareDecisionResourceTest {
 	@Test
 	void registerDecisionFromANormCalculation() {
 		// Mock
-		when(decisionServiceMock.createDecision(MUNICIPALITY_ID, SERVICE_ID, 25L, request())).thenReturn(99);
+		when(decisionServiceMock.createDecision(MUNICIPALITY_ID, SERVICE_ID, 25L, request())).thenReturn(CreateResponse.create().withId(99));
 
 		// Call
 		webTestClient.post()

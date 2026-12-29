@@ -107,7 +107,7 @@ class CalculationResourceTest {
 			.withCalculationToDate(LocalDate.parse("2026-05-31"));
 
 		// Mock
-		when(familyCareServiceMock.createCalculation(eq(MUNICIPALITY_ID), any(CreateCalculationRequest.class))).thenReturn(12345);
+		when(familyCareServiceMock.createCalculation(eq(MUNICIPALITY_ID), any(CreateCalculationRequest.class))).thenReturn(CreateResponse.create().withId(12345));
 
 		// Call
 		final var result = webTestClient.post()

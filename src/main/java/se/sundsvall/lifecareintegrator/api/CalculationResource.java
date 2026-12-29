@@ -95,8 +95,8 @@ class CalculationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Valid @RequestBody final CreateCalculationRequest request) {
 
-		final var id = familyCareService.createCalculation(municipalityId, request);
-		return created(fromPath("/{municipalityId}/calculations/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreateResponse.create().withId(id));
+		final var response = familyCareService.createCalculation(municipalityId, request);
+		return created(fromPath("/{municipalityId}/calculations/{id}").buildAndExpand(municipalityId, response.getId()).toUri())
+			.body(response);
 	}
 }

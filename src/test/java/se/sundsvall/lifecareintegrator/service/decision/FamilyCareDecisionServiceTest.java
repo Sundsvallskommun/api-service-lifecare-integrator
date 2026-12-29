@@ -21,6 +21,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
@@ -184,7 +185,7 @@ class FamilyCareDecisionServiceTest {
 
 		final var decisionId = service.createDecision(MUNICIPALITY_ID, SERVICE_ID, null, grant());
 
-		assertThat(decisionId).isEqualTo(99);
+		assertThat(decisionId).isEqualTo(CreateResponse.create().withId(99));
 		assertThat(toTree(bodyCaptor.getValue())).isEqualTo(capturedCreateBody());
 		verify(integrationMock).getProposalForService(SERVICE_ID, "", 0);
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, DECISION, "99", null, "2", null));
@@ -195,7 +196,7 @@ class FamilyCareDecisionServiceTest {
 		when(integrationMock.getProposalForService(SERVICE_ID, "TotalSum", CALCULATION_ID)).thenReturn(Optional.of(createProposal()));
 		when(integrationMock.createDecision(eq(SERVICE_ID), any(LifecareDecision.class))).thenReturn(Optional.of(created(99)));
 
-		assertThat(service.createDecision(MUNICIPALITY_ID, SERVICE_ID, CALCULATION_ID, grant())).isEqualTo(99);
+		assertThat(service.createDecision(MUNICIPALITY_ID, SERVICE_ID, CALCULATION_ID, grant())).isEqualTo(CreateResponse.create().withId(99));
 		verify(integrationMock).getProposalForService(SERVICE_ID, "TotalSum", CALCULATION_ID);
 		verify(integrationMock).createDecision(eq(SERVICE_ID), any(LifecareDecision.class));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, DECISION, "99", null, "2", null));

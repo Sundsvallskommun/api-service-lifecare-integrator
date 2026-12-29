@@ -102,9 +102,9 @@ class ActualisationResource {
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Valid @RequestBody final CreateActualisationRequest request) {
 
-		final var id = familyCareService.createActualisation(municipalityId, request);
-		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreateResponse.create().withId(id));
+		final var response = familyCareService.createActualisation(municipalityId, request);
+		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, response.getId()).toUri())
+			.body(response);
 	}
 
 	@PostMapping(path = "/intake", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)

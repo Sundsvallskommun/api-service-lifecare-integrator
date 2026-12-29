@@ -132,8 +132,8 @@ class FamilyCarePaymentResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final RegisterPaymentRequest request) {
 
-		final var id = paymentService.registerPayment(municipalityId, serviceId, request);
+		final var response = paymentService.registerPayment(municipalityId, serviceId, request);
 		return created(fromPath("/{municipalityId}/family-care/services/{serviceId}/payments").buildAndExpand(municipalityId, serviceId).toUri())
-			.body(CreateResponse.create().withId(id));
+			.body(response);
 	}
 }

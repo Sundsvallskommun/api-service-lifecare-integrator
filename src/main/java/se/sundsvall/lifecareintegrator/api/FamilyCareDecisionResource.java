@@ -131,9 +131,9 @@ class FamilyCareDecisionResource {
 		@Parameter(name = "calculationId", description = "The normberäkning the decision is made from", example = "25") @Positive @RequestParam(required = false) final Long calculationId,
 		@Valid @NotNull @RequestBody final DecisionRequest request) {
 
-		final var id = decisionService.createDecision(municipalityId, serviceId, calculationId, request);
-		return created(fromPath("/{municipalityId}/family-care/decisions/{id}").buildAndExpand(municipalityId, id).toUri())
-			.body(CreateResponse.create().withId(id));
+		final var response = decisionService.createDecision(municipalityId, serviceId, calculationId, request);
+		return created(fromPath("/{municipalityId}/family-care/decisions/{id}").buildAndExpand(municipalityId, response.getId()).toUri())
+			.body(response);
 	}
 
 	@GetMapping(path = "/decisions/{decisionId}", produces = APPLICATION_JSON_VALUE)

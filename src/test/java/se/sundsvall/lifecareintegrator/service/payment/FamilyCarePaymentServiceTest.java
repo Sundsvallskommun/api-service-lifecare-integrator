@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
@@ -149,7 +150,7 @@ class FamilyCarePaymentServiceTest {
 
 		final var paymentId = service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request());
 
-		assertThat(paymentId).isEqualTo(6);
+		assertThat(paymentId).isEqualTo(CreateResponse.create().withId(6));
 		assertThat(toTree(bodyCaptor.getValue())).isEqualTo(capturedCreateBody());
 		verify(integrationMock).getPaymentForCreate(SERVICE_ID);
 		verify(integrationMock).hasHouseholdThisDate(PERSON_ID, PAY_DATE);
@@ -182,7 +183,7 @@ class FamilyCarePaymentServiceTest {
 			"""));
 		when(integrationMock.createPayment(eq(SERVICE_ID), any(LifecarePayment.class))).thenReturn(Optional.of(created(6)));
 
-		assertThat(service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request())).isEqualTo(6);
+		assertThat(service.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request())).isEqualTo(CreateResponse.create().withId(6));
 		verify(integrationMock).getPaymentForCreate(SERVICE_ID);
 		verify(integrationMock).hasHouseholdThisDate(PERSON_ID, PAY_DATE);
 		verify(integrationMock).getLatestPaymentList(SERVICE_ID);

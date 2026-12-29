@@ -116,7 +116,7 @@ class ActualisationResourceTest {
 			.withTypeId(1);
 
 		// Mock
-		when(familyCareServiceMock.createActualisation(eq(MUNICIPALITY_ID), any(CreateActualisationRequest.class))).thenReturn(12345);
+		when(familyCareServiceMock.createActualisation(eq(MUNICIPALITY_ID), any(CreateActualisationRequest.class))).thenReturn(CreateResponse.create().withId(12345));
 
 		// Call
 		final var result = webTestClient.post()

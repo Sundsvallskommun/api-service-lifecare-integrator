@@ -110,7 +110,7 @@ class FamilyCarePaymentResourceTest {
 			.withPayeeId(2147483646)
 			.withRecipient(PaymentRecipient.create().withName("Anna Andersson"))
 			.withMessageLines(List.of("Rad 1"));
-		when(paymentServiceMock.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(6);
+		when(paymentServiceMock.registerPayment(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(CreateResponse.create().withId(6));
 
 		// Call
 		final var result = webTestClient.post()

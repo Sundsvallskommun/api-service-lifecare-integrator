@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentOptions;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPaymentsResponse;
@@ -77,9 +78,9 @@ public class FamilyCarePaymentService {
 	/**
 	 * Registers the payment after the checks Lifecare's web app makes, and refuses one Lifecare already has standing.
 	 *
-	 * @return the payment's id in Lifecare
+	 * @return the payment's id in Lifecare, as the create answer
 	 */
-	public int registerPayment(final String municipalityId, final long serviceId, final RegisterPaymentRequest request) {
+	public CreateResponse registerPayment(final String municipalityId, final long serviceId, final RegisterPaymentRequest request) {
 		final var body = PaymentBodyBuilder.build(readProposal(serviceId), request);
 		if (lacksPersonOrPayDate(body)) {
 			throw Problem.valueOf(BAD_GATEWAY, NO_PERSON_OR_PAY_DATE);
@@ -94,7 +95,7 @@ public class FamilyCarePaymentService {
 			.map(LifecareCreatedPayment::paymentId)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(PAYMENT, paymentId, null, (int) serviceId));
-		return paymentId;
+		return CreateResponse.create().withId(paymentId);
 	}
 
 	private LifecarePaymentForCreate readProposal(final long serviceId) {

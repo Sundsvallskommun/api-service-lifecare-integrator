@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionTypesResponse;
@@ -93,9 +94,9 @@ public class FamilyCareDecisionService {
 	 * Creates the decision on Lifecare's proposal, read with the normberäkning when one is given, as Lifecare's
 	 * calculation view reads it.
 	 *
-	 * @return the decision's id in Lifecare
+	 * @return the decision's id in Lifecare, as the create answer
 	 */
-	public int createDecision(final String municipalityId, final long serviceId, final Long calculationId, final DecisionRequest request) {
+	public CreateResponse createDecision(final String municipalityId, final long serviceId, final Long calculationId, final DecisionRequest request) {
 		final var proposal = Optional.ofNullable(calculationId)
 			.map(id -> readProposal(serviceId, TOTAL_SUM, id))
 			.orElseGet(() -> readProposal(serviceId, NO_AMOUNT_TYPE, NO_CALCULATION));
@@ -105,7 +106,7 @@ public class FamilyCareDecisionService {
 			.filter(id -> id > 0)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DECISION, decisionId, String.valueOf(serviceId)));
-		return decisionId;
+		return CreateResponse.create().withId(decisionId);
 	}
 
 	/** Changes the saved decision. The proposal for its service names the decision types and decision makers. */

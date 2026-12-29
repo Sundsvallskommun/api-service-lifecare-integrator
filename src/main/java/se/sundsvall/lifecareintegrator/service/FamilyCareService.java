@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
@@ -193,11 +194,11 @@ public class FamilyCareService {
 		return proposal;
 	}
 
-	public Integer createActualisation(final String municipalityId, final CreateActualisationRequest request) {
+	public CreateResponse createActualisation(final String municipalityId, final CreateActualisationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 		final var actualisationId = familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
 		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, request.getPartyId(), request.getServiceId()));
-		return actualisationId;
+		return CreateResponse.create().withId(actualisationId);
 	}
 
 	public CalculationProposal getCalculationProposal(final String municipalityId, final String partyId) {
@@ -211,7 +212,7 @@ public class FamilyCareService {
 		return calculationProposal;
 	}
 
-	public Integer createCalculation(final String municipalityId, final CreateCalculationRequest request) {
+	public CreateResponse createCalculation(final String municipalityId, final CreateCalculationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 
 		// Resolve all household member partyIds in one batch — all must resolve for the calculation to be valid
@@ -223,7 +224,7 @@ public class FamilyCareService {
 
 		final var calculationId = familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));
 		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(CALCULATION, calculationId, request.getPartyId(), request.getServiceId()));
-		return calculationId;
+		return CreateResponse.create().withId(calculationId);
 	}
 
 	public void addActualisationAttachment(final String municipalityId, final Integer actualisationId, final String documentType,

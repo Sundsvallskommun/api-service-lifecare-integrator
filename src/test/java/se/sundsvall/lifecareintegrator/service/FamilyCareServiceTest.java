@@ -37,6 +37,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -260,7 +261,7 @@ class FamilyCareServiceTest {
 		final var captor = ArgumentCaptor.forClass(PostAktualiseringsBodyRequest.class);
 		verify(familyCareIntegrationMock).createActualisation(captor.capture());
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
-		assertThat(result).isEqualTo(42);
+		assertThat(result).isEqualTo(CreateResponse.create().withId(42));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "42", PARTY_ID, "7", null));
 	}
 
@@ -427,7 +428,7 @@ class FamilyCareServiceTest {
 		verify(familyCareIntegrationMock).createCalculation(captor.capture());
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
 		assertThat(captor.getValue().getCalculationPersons().getFirst().getPersonId()).isEqualTo(MEMBER_PERSON_NUMBER);
-		assertThat(result).isEqualTo(99);
+		assertThat(result).isEqualTo(CreateResponse.create().withId(99));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, CALCULATION, "99", PARTY_ID, null, null));
 	}
 
