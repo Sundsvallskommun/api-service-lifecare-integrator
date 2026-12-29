@@ -49,9 +49,8 @@ import static se.sundsvall.lifecareintegrator.service.reminder.ReminderViewMappe
 /**
  * A service's reminders (bevakningar) in Lifecare: the ones on it, what a reminder can have, and creating, changing and
  * removing one the way Lifecare's web app does. A new reminder is always a manual one on the service itself
- * (IFO.Insats,
- * Manuell bevakning insats), for the service's own caseworker. A change or removal is made only to a reminder Lifecare
- * lists for the service.
+ * (IFO.Insats, Manuell bevakning insats), for the service's own caseworker. A change or removal is made only to a
+ * reminder Lifecare lists for the service.
  */
 @Service
 public class FamilyCareReminderService {

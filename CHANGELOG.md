@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Answer a saved decision without a date with `date` null, like its other missing fields.
 - Require the person's `partyId` on `GET /{municipalityId}/documents/{documentId}/content` and `POST …/actualisations/{actualisationId}/attachments`, and answer 404 for a document or actualisation that is not the person's.
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which reads the latest normberäkningar on a service and whether each is final.
 - Deprecate `GET /{municipalityId}/professional-web/services/{serviceId}/calculations/latest`, which `GET …/family-care/services/{serviceId}/norm-calculations` replaces.

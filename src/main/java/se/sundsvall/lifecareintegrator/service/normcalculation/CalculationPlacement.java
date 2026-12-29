@@ -146,11 +146,10 @@ final class CalculationPlacement {
 	/**
 	 * Counts jobbstimulans on the incomes the way the web app sends it. Every income goes with its gross equal to its
 	 * amount, for the applicant and the co-applicant alike: Lifecare takes gross minus amount as the jobbstimulans
-	 * deduction, so a row left at gross 0 shows the whole income as a
-	 * deduction in Lifecare's summering. Then, on an income type jobbstimulans applies to, the entered amount is the
-	 * gross and the counted amount what is left once the type's percent is taken off (Lön efter skatt 5 000 at 25 % goes
-	 * as 5 000 gross and 3 750 counted) - only when Lifecare has marked the applicant as having jobbstimulans in the
-	 * period.
+	 * deduction, so a row left at gross 0 shows the whole income as a deduction in Lifecare's summering. Then, on an
+	 * income type jobbstimulans applies to, the entered amount is the gross and the counted amount what is left once the
+	 * type's percent is taken off (Lön efter skatt 5 000 at 25 % goes as 5 000 gross and 3 750 counted) - only when
+	 * Lifecare has marked the applicant as having jobbstimulans in the period.
 	 */
 	static ObjectNode withJobStimulusIncomes(final ObjectNode calculation, final JsonNode types) {
 		objects(calculation, INCOMES).forEach(row -> {

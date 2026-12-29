@@ -7,26 +7,17 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-import static tools.jackson.core.StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN;
-import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
-import static tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS;
-import static tools.jackson.databind.MapperFeature.SORT_CREATOR_PROPERTIES_FIRST;
-
 /** Lifecare captures (made-up persons and accounts) read the way the integration reads them. */
 final class PaymentFixtures {
 
-	static final JsonMapper JSON = JsonMapper.builder()
-		.disable(FAIL_ON_UNKNOWN_PROPERTIES)
-		.enable(USE_BIG_DECIMAL_FOR_FLOATS)
-		.enable(WRITE_BIGDECIMAL_AS_PLAIN)
-		.disable(SORT_CREATOR_PROPERTIES_FIRST)
-		.build();
+	static final JsonMapper JSON = ProfessionalWebApi2Configuration.createJsonMapper();
 
 	private PaymentFixtures() {}
 

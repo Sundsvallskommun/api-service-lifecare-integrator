@@ -43,7 +43,7 @@ final class DecisionViewMapper {
 			.withId(saved.decisionId())
 			.withDecisionTypeCode(saved.decisionCode())
 			.withCategory(saved.decisionType())
-			.withDate(toText(saved.date()).orElse(""))
+			.withDate(toText(saved.date()).orElse(null))
 			.withPeriodFrom(toText(saved.fromDate()).orElse(null))
 			.withPeriodTo(toText(saved.toDate()).orElse(null))
 			.withAmount(Optional.ofNullable(saved.amount()).orElse(ZERO))

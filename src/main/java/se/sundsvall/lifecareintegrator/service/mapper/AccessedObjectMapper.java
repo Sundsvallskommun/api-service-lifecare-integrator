@@ -45,8 +45,7 @@ import static se.sundsvall.lifecareintegrator.service.mapper.MapperUtil.toString
 /**
  * Turns what a call gives out or changes into the objects the access log records. The family care and elderly care
  * objects carry the partyId of the person the read asked for. The objects a ProfessionalWeb call names by id carry
- * none,
- * and their ids are read by {@link ProfessionalWebObjectMapper}.
+ * none, and their ids are read by {@link ProfessionalWebObjectMapper}.
  */
 public final class AccessedObjectMapper {
 

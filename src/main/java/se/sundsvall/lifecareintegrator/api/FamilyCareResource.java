@@ -51,9 +51,6 @@ import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 @ApiResponse(responseCode = "403",
 	description = "Lifecare does not let the integration account do this",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-@ApiResponse(responseCode = "404",
-	description = "Lifecare or Party has no such object",
-	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 @ApiResponse(responseCode = "502",
 	description = "Lifecare could not be reached, would not give a session or answered with an error",
 	content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -76,6 +73,9 @@ class FamilyCareResource {
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "204", description = "The person has no calculation before the month", content = @Content),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare or Party has no such object",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the request",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -95,6 +95,9 @@ class FamilyCareResource {
 		description = "Fills Lifecare's proposal from the request, carries the members' days over from the service's previous calculation, has Lifecare place the members and count the amounts, and saves it. With finalize it is saved again as final. A create is never retried: a 502 that says so means the calculation may exist, and a 502 with an id means it was saved under that id",
 		responses = {
 			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare or Party has no such object",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the calculation, the catalogue has no entry with a name the request gives, Lifecare's household has no member the request names, no member is included, or an own household size is asked for without a size. Nothing is created",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -114,6 +117,9 @@ class FamilyCareResource {
 		description = "The calculations Lifecare lists as the latest on the service, each with whether it is saved as final",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare has no such service",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the request",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -130,6 +136,9 @@ class FamilyCareResource {
 		description = "The norms and the income, expense and special expense types Lifecare offers for a new calculation on the service. Norm rows come with a calculation, so they are empty here",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare has no such service",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the request",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -146,6 +155,9 @@ class FamilyCareResource {
 		description = "The calculation as Lifecare holds it, with the row ids a change names and the norms, norm rows and types Lifecare offers for it",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare or Party has no such object",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the request",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
@@ -162,6 +174,9 @@ class FamilyCareResource {
 		description = "Makes at most one change, has Lifecare place the members and count the amounts, shared costs and jobbstimulans again, and saves it. Without a change the calculation is counted and saved again. With finalize it is saved as final, after which Lifecare allows no change. A removed row goes to 0, which Lifecare drops",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare or Party has no such object",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "422",
 				description = "Lifecare refused the change, the calculation is saved as final, the catalogue has no active type, norm or norm row the change names, the income type is already on the calculation, or an own household size is asked for without a size",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))

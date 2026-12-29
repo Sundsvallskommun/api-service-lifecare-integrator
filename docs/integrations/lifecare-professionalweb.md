@@ -131,10 +131,11 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 - Registering a payment, in `service/payment/`, makes the calls Lifecare's web app makes:
   1. `Payment/GetPaymentForCreate`, a fresh proposal every time, since its balance changes with each payment.
   2. The proposal's `payment` filled from the request in `PaymentBodyBuilder`. What the proposal does not offer
-     answers 422 before anything is sent: a payment method not in use, a month Lifecare takes no payments for, a
-     purpose the posting rows lack, or none given among several, no balance or more than one, a balance that does not
-     cover the amount, an amount above `maxAmountForPayment` unless Lifecare only notifies about it, and a payee that
-     is not active or is paid with another payment method.
+     answers 422 before anything is sent: a payment method not in use, a month Lifecare takes no payments for, no
+     posting row, a purpose the posting rows lack, or none given among several, no balance or more than one, a balance
+     that does not cover the amount, an amount above `maxAmountForPayment` unless Lifecare only notifies about it, and
+     a payee that is not active or is paid with another payment method. The address payee without the recipient's
+     name answers 422 too.
   3. `Household/HasHouseholdThisDate/` for the proposal's `payment.susPersonId` on the body's `payDate`. Without a
      household it answers 422. A proposal without the person, or a body without a `payDate`, answers 502 before
      it is asked.

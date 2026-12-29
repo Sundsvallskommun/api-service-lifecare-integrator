@@ -27,6 +27,7 @@ import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.isTrue;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.listOf;
 import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.toDigits;
+import static se.sundsvall.lifecareintegrator.service.payment.PaymentBodyBuilder.toEmptyWhenNull;
 
 /** Lifecare's payment answers in the service's own models. The personnummer on Lifecare's rows is left behind. */
 final class PaymentViewMapper {
@@ -43,7 +44,7 @@ final class PaymentViewMapper {
 		return PaymentOptions.create()
 			.withPaymentMethods(methods.stream().filter(method -> isTrue(method.inUse())).map(PaymentViewMapper::toPaymentMethod).toList())
 			.withPayees(listOf(proposal.payees()).stream().filter(PaymentViewMapper::isOffered).map(payee -> toPayee(payee, methods)).toList())
-			.withPostings(listOf(Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).orElse(null)).stream().map(PaymentViewMapper::toPosting).toList())
+			.withPostings(Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).orElse(List.of()).stream().map(PaymentViewMapper::toPosting).toList())
 			.withBalances(listOf(proposal.balances()).stream().map(PaymentViewMapper::toBalance).toList())
 			.withConcernMonths(listOf(proposal.paymentConcernMonths()).stream()
 				.map(month -> PaymentConcernMonth.create().withMonth(toMonth(month.concernMonth())).withLabel(month.displayMonth()))
@@ -145,9 +146,5 @@ final class PaymentViewMapper {
 			.withApprovedAmount(balance.approvedAmount())
 			.withBookedAmount(balance.bookedAmount())
 			.withBalanceAmount(balance.balanceAmount());
-	}
-
-	private static String toEmptyWhenNull(final String value) {
-		return Objects.toString(value, "");
 	}
 }

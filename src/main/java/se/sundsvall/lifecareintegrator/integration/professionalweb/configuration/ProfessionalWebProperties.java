@@ -9,8 +9,7 @@ import org.springframework.util.StringUtils;
  * Configuration for Lifecare ProfessionalWeb. Nothing is required: without a {@code url} the integration is off and
  * every call answers 502, so environments that never talk to ProfessionalWeb start without any of it. A decision saved
  * through the family care operations names {@code testDecisionMaker} as its decision maker, or the caller's user when
- * it
- * is unset.
+ * it is unset.
  */
 @ConfigurationProperties("integration.lifecare-professionalweb")
 public record ProfessionalWebProperties(

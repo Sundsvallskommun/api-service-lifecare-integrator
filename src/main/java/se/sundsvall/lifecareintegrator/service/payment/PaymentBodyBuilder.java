@@ -63,7 +63,7 @@ final class PaymentBodyBuilder {
 			throw refuse(MONTH_NOT_OPEN.formatted(request.getApplicationMonth()));
 		}
 
-		final var postings = Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).map(PaymentBodyBuilder::listOf).orElse(List.of());
+		final var postings = Optional.ofNullable(proposal.payment()).map(LifecarePayment::postings).orElse(List.of());
 		final var purpose = choosePurpose(postings, request.getPurpose());
 		final var balance = pickBalance(listOf(proposal.balances()));
 		final var balanceAmount = Optional.ofNullable(balance.balanceAmount()).orElse(ZERO);
@@ -234,7 +234,7 @@ final class PaymentBodyBuilder {
 		return "";
 	}
 
-	private static String toEmptyWhenNull(final String value) {
+	static String toEmptyWhenNull(final String value) {
 		return Objects.toString(value, "");
 	}
 

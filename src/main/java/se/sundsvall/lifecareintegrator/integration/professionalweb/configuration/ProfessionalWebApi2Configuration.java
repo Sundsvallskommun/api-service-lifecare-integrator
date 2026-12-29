@@ -50,10 +50,9 @@ public class ProfessionalWebApi2Configuration {
 	/**
 	 * Lifecare's JSON for the typed models. A decimal keeps Lifecare's spelling, also in a field no model types, and is
 	 * written without exponent, as Lifecare's web app writes it. A model writes its fields in alphabetical order, not in
-	 * the
-	 * order of its record components.
+	 * the order of its record components.
 	 */
-	static JsonMapper createJsonMapper() {
+	public static JsonMapper createJsonMapper() {
 		return JsonMapper.builder()
 			.disable(FAIL_ON_UNKNOWN_PROPERTIES)
 			.enable(USE_BIG_DECIMAL_FOR_FLOATS)

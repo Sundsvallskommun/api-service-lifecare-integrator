@@ -90,6 +90,9 @@ class FamilyCareDecisionResource {
 			@ApiResponse(responseCode = "404",
 				description = "Lifecare has no such decision type",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
 				description = "Lifecare could not be reached, would not give a session or answered with an error",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
@@ -119,10 +122,10 @@ class FamilyCareDecisionResource {
 				description = "Lifecare refused the decision, or it cannot be saved with what Lifecare offers on the service: the decision type, the period it requires, the decision maker, the co-applicant's reason, or write protection without a message. Nothing is saved",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
-				description = "Lifecare could not be reached, would not give a session or answered with an error. When the create was sent but not confirmed, or answered without an id, the detail says to check the service's decisions in Lifecare before saving again",
+				description = "Lifecare could not be reached, would not give a session, answered with an error or answered no proposal. When the create was sent but not confirmed, or answered without an id, the detail says to check the service's decisions in Lifecare before saving again",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "503",
-				description = "Lifecare is refused at once while its circuit breaker is open. Nothing is sent",
+				description = "Lifecare is refused at once while its circuit breaker is open. The decision is not saved",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<CreateResponse> registerDecision(
@@ -138,7 +141,7 @@ class FamilyCareDecisionResource {
 
 	@GetMapping(path = "/decisions/{decisionId}", produces = APPLICATION_JSON_VALUE)
 	@Operation(summary = "Get a saved decision",
-		description = "The decision as Lifecare has it saved, without the personnummer of the persons it concerns",
+		description = "The decision as Lifecare has it saved, without the persons it concerns",
 		responses = {
 			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(oneOf = {
@@ -146,6 +149,9 @@ class FamilyCareDecisionResource {
 			}))),
 			@ApiResponse(responseCode = "404",
 				description = "Lifecare has no such decision",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
 				description = "Lifecare could not be reached, would not give a session, answered with an error or answered no decision",
@@ -176,10 +182,10 @@ class FamilyCareDecisionResource {
 				description = "Lifecare refused the change, or it cannot be saved: the decision is write-protected, the decision type changes, or what the service offers does not allow it, as for a new decision. Nothing is saved",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
-				description = "Lifecare could not be reached, would not give a session, answered with an error, or did not confirm the change. A change can be saved again",
+				description = "Lifecare could not be reached, would not give a session, answered with an error, answered no decision or no proposal, or did not confirm the change. A change can be saved again",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "503",
-				description = "Lifecare is refused at once while its circuit breaker is open. Nothing is sent",
+				description = "Lifecare is refused at once while its circuit breaker is open. The decision is not saved",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
 	ResponseEntity<Void> changeDecision(

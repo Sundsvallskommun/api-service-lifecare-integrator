@@ -16,7 +16,7 @@ public class SavedDecision {
 	@Schema(description = "Lifecare's category of the decision type, such as 0 for a grant and 10 for a refusal", examples = "0")
 	private Integer category;
 
-	@Schema(description = "The decision date, yyyy-MM-dd, or empty when Lifecare has none", examples = "2026-09-23")
+	@Schema(description = "The decision date, yyyy-MM-dd", examples = "2026-09-23")
 	private String date;
 
 	@Schema(description = "The start of the period, yyyy-MM-dd", examples = "2026-09-01")

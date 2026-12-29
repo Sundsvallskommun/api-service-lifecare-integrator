@@ -66,11 +66,9 @@ class DecisionViewMapperTest {
 			.withId(7)
 			.withDecisionTypeCode(161)
 			.withCategory(9)
-			.withDate("")
 			.withAmount(BigDecimal.ZERO)
 			.withLocked(true));
 		assertThat(DecisionViewMapper.toSavedDecision(read("{}", LifecareDecision.class))).isEqualTo(SavedDecision.create()
-			.withDate("")
 			.withAmount(BigDecimal.ZERO)
 			.withLocked(false));
 	}

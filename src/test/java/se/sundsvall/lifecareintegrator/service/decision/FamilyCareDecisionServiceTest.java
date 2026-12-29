@@ -300,7 +300,7 @@ class FamilyCareDecisionServiceTest {
 	}
 
 	@Test
-	void updateDecisionRefusesWhatCannotBeChangedBeforeSendingAnything() {
+	void updateDecisionRefusesALockedDecisionBeforeSendingAnything() {
 		final var locked = savedDecision(json -> json.put("lockedMessage", true));
 		when(integrationMock.getSavedDecision(DECISION_ID)).thenReturn(Optional.of(locked));
 		when(integrationMock.getProposalForService(SAVED_SERVICE_ID, "", 0)).thenReturn(Optional.of(updateProposal()));

@@ -7,16 +7,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
-
-import static tools.jackson.core.StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN;
-import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
-import static tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS;
-import static tools.jackson.databind.MapperFeature.SORT_CREATOR_PROPERTIES_FIRST;
 
 /** Lifecare captures (made-up persons) read the way the integration reads them. */
 final class DecisionFixtures {
@@ -25,12 +21,7 @@ final class DecisionFixtures {
 
 	static final String MESSAGE = "<p style=\"font-family: 'Times New Roman'; font-size: 12pt;\">Din ans&ouml;kan om f&ouml;rs&ouml;rjningsst&ouml;d enligt 12 Kap 1&sect; SoL&nbsp; Socialtj&auml;nstlagen f&ouml;r period xx-xx har avslagits/delvis avslagits.</p>";
 
-	static final JsonMapper JSON = JsonMapper.builder()
-		.disable(FAIL_ON_UNKNOWN_PROPERTIES)
-		.enable(USE_BIG_DECIMAL_FOR_FLOATS)
-		.enable(WRITE_BIGDECIMAL_AS_PLAIN)
-		.disable(SORT_CREATOR_PROPERTIES_FIRST)
-		.build();
+	static final JsonMapper JSON = ProfessionalWebApi2Configuration.createJsonMapper();
 
 	private DecisionFixtures() {}
 

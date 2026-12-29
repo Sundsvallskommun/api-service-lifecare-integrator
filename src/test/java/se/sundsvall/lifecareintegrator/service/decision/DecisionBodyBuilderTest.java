@@ -180,7 +180,7 @@ class DecisionBodyBuilderTest {
 
 	@Test
 	void createWithoutAnAmountSavesZero() {
-		assertThat(toTree(buildCreate(createProposal(), grant().withAmount(null), DECISION_MAKER)).get("amount").asInt()).isZero();
+		assertThat(buildCreate(createProposal(), grant().withAmount(null), DECISION_MAKER).amount()).isEqualTo(BigDecimal.ZERO);
 	}
 
 	@Test

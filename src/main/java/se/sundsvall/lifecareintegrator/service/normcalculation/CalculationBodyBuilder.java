@@ -23,9 +23,9 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJs
  * <li>{@code isValid: true} on every member;</li>
  * <li>{@code normSubscription}, {@code dateSubscriptions} (two of them) and {@code daySubscription}: Knockout
  * subscription objects of the shape {da, Jb, Kb, hb} where da holds the observed value (the norm row id, an empty date,
- * the member's days) and Jb, Kb, hb are always false, null, null. The days go as a string, deviationDays included,
- * as the web app's number field holds them. A member not placed on the norm goes without a
- * normRowId at all, and its normSubscription without da;</li>
+ * the member's days) and Jb, Kb, hb are always false, null, null. The days go as a string, deviationDays included, as
+ * the web app's number field holds them. A member not placed on the norm goes without a normRowId at all, and its
+ * normSubscription without da;</li>
  * <li>the household size twice: in Lifecare's own camelCase fields where Lifecare read it (Update only), and again in
  * the PascalCase fields HasCustomHouseholdSize, HouseholdSize and NumberOfFamilyMembers appended at the end of the
  * body.</li>
