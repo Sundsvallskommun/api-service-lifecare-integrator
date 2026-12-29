@@ -4,14 +4,21 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpenseRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationPerson;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationType;
 import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.DraftPerson;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -22,6 +29,9 @@ final class CalculationFixtures {
 
 	static final JsonMapper JSON = JsonMapper.builder().build();
 
+	/** The JSON the ProfessionalWeb client reads and writes the typed Lifecare models with. */
+	static final JsonMapper LIFECARE = ProfessionalWebApi2Configuration.createJsonMapper();
+
 	private CalculationFixtures() {}
 
 	static ObjectNode json(final String text) {
@@ -30,6 +40,52 @@ final class CalculationFixtures {
 
 	static JsonNode tree(final String text) {
 		return JSON.readTree(text);
+	}
+
+	/** A typed Lifecare model as the JSON the client sends. */
+	static ObjectNode tree(final Object model) {
+		return (ObjectNode) JSON.readTree(LIFECARE.writeValueAsBytes(model));
+	}
+
+	static <T> T read(final JsonNode json, final Class<T> type) {
+		return LIFECARE.readValue(json.toString(), type);
+	}
+
+	static <T> T read(final String json, final Class<T> type) {
+		return LIFECARE.readValue(json, type);
+	}
+
+	static LifecareCalculation calculation(final JsonNode json) {
+		return read(json, LifecareCalculation.class);
+	}
+
+	static LifecareCalculation calculation(final String json) {
+		return read(json, LifecareCalculation.class);
+	}
+
+	static LifecareCalculationPerson person(final JsonNode json) {
+		return read(json, LifecareCalculationPerson.class);
+	}
+
+	static LifecareCalculationForEdit catalogue(final JsonNode json) {
+		return read(json, LifecareCalculationForEdit.class);
+	}
+
+	static List<ObjectNode> objects(final LifecareCalculation calculation, final String field) {
+		return objects(tree(calculation), field);
+	}
+
+	static List<LifecareCalculationType> types(final String json) {
+		return Arrays.asList(read(json, LifecareCalculationType[].class));
+	}
+
+	/** The objects of the array in the field, empty when there is none. */
+	static List<ObjectNode> objects(final JsonNode node, final String field) {
+		final var result = new ArrayList<ObjectNode>();
+		if (node.path(field) instanceof final ArrayNode array) {
+			array.values().forEach(element -> result.add((ObjectNode) element));
+		}
+		return result;
 	}
 
 	static String applicantPerson(final boolean included, final int normRowId, final int amount) {

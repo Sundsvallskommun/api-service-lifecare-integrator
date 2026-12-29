@@ -4,28 +4,32 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
 import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.HouseholdSize;
 import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.blank;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.calculation;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogues;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.person;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.personsOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withPlacedPersons;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
 
 class CalculationBodyBuilderTest {
 
 	/** Filled from the request and placed by Lifecare (PlacePersons, capture 2026-09-24): Riksnorm, Ensamstående, 3 940. */
-	private static ObjectNode placed() {
-		final var filled = applyDraft(blank(), request(), personsOf(request(), "880209-T050", "141201-T010"), catalogues(), LocalDate.of(2026, 9, 24));
-		return withPlacedPersons(filled, List.of(json("""
-			{"personId":"19880209T050","included":true,"normRowId":2,"normRow":null,"amount":3940}""")), true);
+	private static LifecareCalculation placed() {
+		final var filled = applyDraft(calculation(blank()), request(), personsOf(request(), "880209-T050", "141201-T010"), catalogue(catalogues()), LocalDate.of(2026, 9, 24));
+		return withPlacedPersons(filled, List.of(person(json("""
+			{"personId":"19880209T050","included":true,"normRowId":2,"normRow":null,"amount":3940}"""))), true);
 	}
 
 	private static List<String> keys(final ObjectNode node) {
@@ -36,7 +40,7 @@ class CalculationBodyBuilderTest {
 	void sendsANewBeräkningTheWayTheWebAppDoes() {
 		final var calculation = placed();
 
-		final var body = CalculationBodyBuilder.create(calculation, householdSizeOf(calculation, false, null));
+		final var body = tree(CalculationBodyBuilder.create(calculation, householdSizeOf(calculation, false, null)));
 
 		final var persons = objects(body, "calculationPersons");
 		assertThat(persons.get(0)).isEqualTo(json("""
@@ -68,14 +72,14 @@ class CalculationBodyBuilderTest {
 		assertThat(body.path("HouseholdSize").intValue()).isEqualTo(1);
 		assertThat(body.path("NumberOfFamilyMembers").intValue()).isEqualTo(1);
 		// The beräkning handed in is not changed.
-		assertThat(objects(calculation, "calculationPersons").getFirst().has("isValid")).isFalse();
+		assertThat(objects(tree(calculation), "calculationPersons").getFirst().has("isValid")).isFalse();
 	}
 
 	@Test
 	void keepsTheOrderOfLifecaresFields() {
 		final var calculation = placed();
 
-		final var body = CalculationBodyBuilder.create(calculation, new HouseholdSize(false, 1, 1));
+		final var body = tree(CalculationBodyBuilder.create(calculation, new HouseholdSize(false, 1, 1)));
 
 		assertThat(keys(body).subList(0, 6)).containsExactly("calculationId", "serviceId", "investigationId", "normId", "normText", "date");
 	}
@@ -85,22 +89,21 @@ class CalculationBodyBuilderTest {
 		final var person = json("""
 			{"personId":"x","normRowId":3,"deviationDays":10}""");
 
-		final var sent = CalculationBodyBuilder.asSentPerson(person);
+		final var sent = tree(CalculationBodyBuilder.toSentPerson(person(person)));
 
 		// As the web app's number field holds them (capture 2026-09-30).
 		assertThat(sent.path("deviationDays").stringValue()).isEqualTo("10");
 		assertThat(sent.path("daySubscription").path("da").stringValue()).isEqualTo("10");
 		assertThat(person.path("deviationDays").intValue()).isEqualTo(10);
 		assertThat(sent.path("normSubscription").path("da").intValue()).isEqualTo(3);
-		assertThat(CalculationBodyBuilder.asSentPerson(json("{\"personId\":\"y\"}")).path("daySubscription").path("da").isNull()).isTrue();
+		assertThat(tree(CalculationBodyBuilder.toSentPerson(person(json("{\"personId\":\"y\"}")))).path("daySubscription").path("da").isNull()).isTrue();
 	}
 
 	@Test
 	void savesAsSlutligWithTheSameUpdate() {
-		final var calculation = placed();
-		calculation.put("calculationId", 30);
+		final var calculation = calculation(tree(placed()).put("calculationId", 30));
 
-		final var body = CalculationBodyBuilder.update(calculation, new HouseholdSize(true, 4, 3), true);
+		final var body = tree(CalculationBodyBuilder.update(calculation, new HouseholdSize(true, 4, 3), true));
 
 		assertThat(body.path("isFinalized").booleanValue()).isTrue();
 		assertThat(objects(body, "calculationIncomes")).allSatisfy(row -> assertThat(row.path("isValid").booleanValue()).isTrue());
@@ -111,10 +114,9 @@ class CalculationBodyBuilderTest {
 
 	@Test
 	void sendsAChangeWithTheHouseholdSizeWhereLifecareReadItAndAtTheEnd() {
-		final var calculation = placed();
-		calculation.put("calculationId", 31);
+		final var calculation = calculation(tree(placed()).put("calculationId", 31));
 
-		final var body = CalculationBodyBuilder.update(calculation, new HouseholdSize(true, 3, 1), false);
+		final var body = tree(CalculationBodyBuilder.update(calculation, new HouseholdSize(true, 3, 1), false));
 
 		assertThat(body.path("calculationId").intValue()).isEqualTo(31);
 		assertThat(body.path("aktualiseringId").intValue()).isZero();
@@ -127,9 +129,8 @@ class CalculationBodyBuilderTest {
 
 	@Test
 	void keepsASlutligBeräkningSlutlig() {
-		final var calculation = placed();
-		calculation.put("isFinalized", true);
+		final var calculation = calculation(tree(placed()).put("isFinalized", true));
 
-		assertThat(CalculationBodyBuilder.update(calculation, new HouseholdSize(false, 1, 1), false).path("isFinalized").booleanValue()).isTrue();
+		assertThat(tree(CalculationBodyBuilder.update(calculation, new HouseholdSize(false, 1, 1), false)).path("isFinalized").booleanValue()).isTrue();
 	}
 }

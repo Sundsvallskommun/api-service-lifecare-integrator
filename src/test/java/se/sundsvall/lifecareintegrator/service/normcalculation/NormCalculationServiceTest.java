@@ -5,6 +5,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,9 +28,19 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncom
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberChange;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculatedAmount;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -59,11 +70,14 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.CHILD_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.JSON;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.blank;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.calculation;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogues;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.forEdit;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.read;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.savedCalculation;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -89,7 +103,16 @@ class NormCalculationServiceTest {
 	private AccessLogService accessLogServiceMock;
 
 	@Captor
-	private ArgumentCaptor<byte[]> bodyCaptor;
+	private ArgumentCaptor<LifecareCalculation> calculationCaptor;
+
+	@Captor
+	private ArgumentCaptor<LifecarePlacementRequest> placementCaptor;
+
+	@Captor
+	private ArgumentCaptor<LifecareAmountRequest> amountCaptor;
+
+	@Captor
+	private ArgumentCaptor<LifecareSharedCostRequest> sharedCostCaptor;
 
 	private NormCalculationService service;
 
@@ -102,33 +125,40 @@ class NormCalculationServiceTest {
 		when(partyIntegrationMock.getPersonNumbers(MUNICIPALITY_ID, List.of(APPLICANT_PARTY_ID, CHILD_PARTY_ID)))
 			.thenReturn(Map.of(APPLICANT_PARTY_ID, "19880209T050", CHILD_PARTY_ID, "20141201T010"));
 		when(partyIntegrationMock.getPartyIds(eq(MUNICIPALITY_ID), any())).thenReturn(Map.of("19880209T050", APPLICANT_PARTY_ID));
-		when(integrationMock.getCalculationProposal(SERVICE_ID)).thenReturn(bytes(proposal.toString()));
+		when(integrationMock.getCalculationProposalForService(SERVICE_ID)).thenReturn(answer(proposal, LifecareCalculationForEdit.class));
 		when(integrationMock.getJobStimulus(SERVICE_ID)).thenReturn(bytes("{\"applicant\":null,\"coApplicant\":null,\"hasCoApplicant\":false}"));
-		when(integrationMock.getLatestCalculation(SERVICE_ID)).thenReturn(bytes("[{\"calculationId\":26,\"startDate\":\"2026-08-01\",\"isFinalized\":true}]"));
-		when(integrationMock.getCalculation(26)).thenReturn(bytes(PREVIOUS));
-		when(integrationMock.placePersons(any())).thenReturn(bytes("""
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, "2026-08-01", true)));
+		when(integrationMock.getSavedCalculation(26)).thenReturn(Optional.of(calculation(PREVIOUS)));
+		when(integrationMock.getPlacement(any())).thenReturn(answer("""
 			{"calculationPersons":[{"personId":"19880209T050","normRowId":2,"normRow":null,"amount":3940},{"personId":"20141201T010","normRowId":3,"normRow":null,"amount":1034}],
-			 "norm":{"rows":[{"rowId":2,"name":"Ensamstående 3940.00"},{"rowId":3,"name":"Barn 0 år 1034.00"}]}}"""));
+			 "norm":{"rows":[{"rowId":2,"name":"Ensamstående 3940.00"},{"rowId":3,"name":"Barn 0 år 1034.00"}]}}""", LifecarePlacement.class));
 		// Lifecare finds jobbstimulans in the period.
-		when(integrationMock.getCalculationJobStimuli(any())).thenReturn(bytes("{\"hasApplicantJobStimuli\":true}"));
-		when(integrationMock.getCalculationAmount(any())).thenReturn(bytes("{\"amount\":512}"));
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenReturn(bytes(savedCalculation().toString()));
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()));
-		when(integrationMock.updateCalculation(eq(CALCULATION_ID), any(byte[].class))).thenReturn(bytes(savedCalculation().put("isFinalized", true).toString()));
+		when(integrationMock.getJobStimuliMarking(any())).thenReturn(Optional.of(new LifecareJobStimuliMarking(true, null)));
+		when(integrationMock.getCalculatedAmount(any())).thenReturn(Optional.of(new LifecareCalculatedAmount(BigDecimal.valueOf(512))));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class))).thenReturn(answer(savedCalculation(), LifecareCreatedCalculation.class));
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenReturn(answer(forEdit(savedCalculation()), LifecareCalculationForEdit.class));
 	}
 
 	private static byte[] bytes(final String json) {
 		return json.getBytes(UTF_8);
 	}
 
+	private static <T> Optional<T> answer(final String json, final Class<T> type) {
+		return Optional.of(read(json, type));
+	}
+
+	private static <T> Optional<T> answer(final JsonNode json, final Class<T> type) {
+		return Optional.of(read(json, type));
+	}
+
 	private ObjectNode sentCreate() {
-		verify(integrationMock).createCalculation(eq(SERVICE_ID), bodyCaptor.capture());
-		return (ObjectNode) JSON.readTree(bodyCaptor.getValue());
+		verify(integrationMock).createCalculation(eq(SERVICE_ID), calculationCaptor.capture());
+		return tree(calculationCaptor.getValue());
 	}
 
 	private ObjectNode sentUpdate() {
-		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), bodyCaptor.capture());
-		return (ObjectNode) JSON.readTree(bodyCaptor.getValue());
+		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), calculationCaptor.capture());
+		return tree(calculationCaptor.getValue());
 	}
 
 	@Test
@@ -174,18 +204,18 @@ class NormCalculationServiceTest {
 		assertThat(created.getCalculationId()).isEqualTo(30);
 		assertThat(created.getMembers()).singleElement().satisfies(member -> assertThat(member.getPartyId()).isEqualTo(APPLICANT_PARTY_ID));
 		// The answer is read for edit, so its row ids are the ones a change looks up.
-		verify(integrationMock).getCalculationForEdit(CALCULATION_ID);
+		verify(integrationMock).getCalculationToEdit(CALCULATION_ID);
 		assertThat(created.getCatalogue()).isNull();
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, toFamilyCareObject(CALCULATION, 30, APPLICANT_PARTY_ID, 1));
-		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 	}
 
 	@Test
 	void sendsPlacePersonsOnlyTheIncludedMembers() {
 		service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request());
 
-		verify(integrationMock).placePersons(bodyCaptor.capture());
-		final var placeBody = JSON.readTree(bodyCaptor.getValue());
+		verify(integrationMock).getPlacement(placementCaptor.capture());
+		final var placeBody = tree(placementCaptor.getValue());
 		assertThat(placeBody.path("normId").intValue()).isEqualTo(1);
 		assertThat(placeBody.path("calculationPersons")).singleElement()
 			.satisfies(member -> assertThat(member.path("personId").stringValue()).isEqualTo("19880209T050"));
@@ -196,12 +226,12 @@ class NormCalculationServiceTest {
 
 	@Test
 	void createsWithoutAPreviousCalculation() {
-		when(integrationMock.getLatestCalculation(SERVICE_ID)).thenReturn(bytes("[]"));
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of());
 
 		service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request());
 
-		verify(integrationMock, never()).getCalculation(anyLong());
-		verify(integrationMock, never()).getCalculationAmount(any());
+		verify(integrationMock, never()).getSavedCalculation(anyLong());
+		verify(integrationMock, never()).getCalculatedAmount(any());
 		assertThat(objects(sentCreate(), "calculationPersons").getFirst().path("deviationDays").isNull()).isTrue();
 	}
 
@@ -225,17 +255,17 @@ class NormCalculationServiceTest {
 
 	@Test
 	void failsWhenLifecareReadsTheNewCalculationBackWithoutOne() {
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes("{}"));
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenReturn(answer("{}", LifecareCalculationForEdit.class));
 		final var request = request().withFinalize(true);
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 	}
 
 	@Test
 	void passesOnARefusalOfTheCreate() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Lifecare's own text"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Lifecare's own text"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -248,7 +278,7 @@ class NormCalculationServiceTest {
 		final var proposal = catalogues();
 		proposal.set("calculation", blank());
 		((ObjectNode) proposal.path("calculation").path("calculationPersons").get(0)).put("normRowId", 7).put("amount", 100);
-		when(integrationMock.getCalculationProposal(SERVICE_ID)).thenReturn(bytes(proposal.toString()));
+		when(integrationMock.getCalculationProposalForService(SERVICE_ID)).thenReturn(answer(proposal, LifecareCalculationForEdit.class));
 
 		service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request().withNormName("Nettonorm 2026"));
 
@@ -271,7 +301,7 @@ class NormCalculationServiceTest {
 	@Test
 	void passesAnOpenCircuitBreakerOnAsNothingWasSent() {
 		final var open = CallNotPermittedException.createCallNotPermittedException(CircuitBreaker.ofDefaults("professionalweb"));
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(open);
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class))).thenThrow(open);
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request)).isSameAs(open);
@@ -279,7 +309,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void givesTheIdOfACreatedCalculationWhenWhatFollowsFails() {
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenThrow(Problem.valueOf(BAD_GATEWAY, "unreadable"));
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenThrow(Problem.valueOf(BAD_GATEWAY, "unreadable"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -292,7 +322,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void tellsACreateLifecareNeverAnsweredApart() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class))).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -300,7 +330,7 @@ class NormCalculationServiceTest {
 				assertThat(problem.getStatus()).isEqualTo(BAD_GATEWAY);
 				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED);
 			});
-		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any(byte[].class));
+		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class));
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.hasMessageContaining(NormCalculationService.CREATE_UNANSWERED);
 		verifyNoInteractions(accessLogServiceMock);
@@ -308,7 +338,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void failsWhenLifecareCreatesWithoutAnId() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenReturn(bytes("{}"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(LifecareCalculation.class))).thenReturn(answer("{}", LifecareCreatedCalculation.class));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -318,17 +348,17 @@ class NormCalculationServiceTest {
 
 	/** Lifecare reads the calculation for edit, then, once saved, as final. */
 	private void readsForEditThenAsFinal() {
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()),
-			bytes(forEdit(savedCalculation().put("isFinalized", true)).toString()));
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenReturn(answer(forEdit(savedCalculation()), LifecareCalculationForEdit.class),
+			answer(forEdit(savedCalculation().put("isFinalized", true)), LifecareCalculationForEdit.class));
 	}
 
 	private void readsForEdit(final ObjectNode forEdit) {
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit.toString()));
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenReturn(answer(forEdit, LifecareCalculationForEdit.class));
 	}
 
 	/** PlacePersons answers without a norm, so the saved one with its shared costs stays. */
 	private void placesWhereTheMembersAre() {
-		when(integrationMock.placePersons(any())).thenReturn(bytes("{\"calculationPersons\":" + savedCalculation().path("calculationPersons") + "}"));
+		when(integrationMock.getPlacement(any())).thenReturn(answer("{\"calculationPersons\":" + savedCalculation().path("calculationPersons") + "}", LifecarePlacement.class));
 	}
 
 	private NormCalculation change(final NormCalculationChange change) {
@@ -365,24 +395,24 @@ class NormCalculationServiceTest {
 		assertThat(objects(body, "calculationIncomes").getFirst().path("grossAmountApplicant").intValue()).isEqualTo(5000);
 		assertThat(body.path("isFinalized").booleanValue()).isFalse();
 		// The answer is read for edit again, so its row ids are the ones the next change looks up.
-		verify(integrationMock, times(2)).getCalculationForEdit(CALCULATION_ID);
+		verify(integrationMock, times(2)).getCalculationToEdit(CALCULATION_ID);
 		assertThat(changed.getCalculationId()).isEqualTo(30);
 		assertThat(changed.getExpenses()).extracting(NormCalculationExpense::getRowId).containsExactly("E-3");
 		assertThat(changed.getCatalogue().getNorms()).isNotEmpty();
-		verify(integrationMock, never()).getCalculationAmount(any());
-		verify(integrationMock, never()).getCalculationSharedCost(any());
+		verify(integrationMock, never()).getCalculatedAmount(any());
+		verify(integrationMock, never()).getSharedCost(any());
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(APPLICANT_OBJECT));
 	}
 
 	@Test
 	void logsAChangeLifecareSavedEvenWhenTheAnswerCannotBeRead() {
-		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()))
+		when(integrationMock.getCalculationToEdit(CALCULATION_ID)).thenReturn(answer(forEdit(savedCalculation()), LifecareCalculationForEdit.class))
 			.thenThrow(Problem.valueOf(BAD_GATEWAY, "unreadable"));
 		final var change = NormCalculationChange.create();
 
 		assertThatThrownBy(() -> change(change)).hasMessageContaining("unreadable");
-		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), any(byte[].class));
+		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), any(LifecareCalculation.class));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
 	}
 
@@ -398,12 +428,12 @@ class NormCalculationServiceTest {
 		final var saved = savedCalculation();
 		saved.set("norm", JSON.readTree("{\"rows\":[{\"rowId\":2,\"name\":\"Ensamstående 3940.00\",\"monthlyAmount\":3940,\"dailyAmount\":130}]}"));
 		readsForEdit(forEdit(saved));
-		when(integrationMock.getCalculationAmount(any())).thenReturn(bytes("{\"amount\":1300}"));
+		when(integrationMock.getCalculatedAmount(any())).thenReturn(answer("{\"amount\":1300}", LifecareCalculatedAmount.class));
 
 		change(NormCalculationChange.create().withMember(NormCalculationMemberChange.create().withRowId("1").withDays(10).withNormRowId(2)));
 
-		verify(integrationMock).getCalculationAmount(bodyCaptor.capture());
-		final var amountBody = JSON.readTree(bodyCaptor.getValue());
+		verify(integrationMock).getCalculatedAmount(amountCaptor.capture());
+		final var amountBody = tree(amountCaptor.getValue());
 		assertThat(amountBody.path("person").path("deviationDays").intValue()).isEqualTo(10);
 		assertThat(amountBody.path("normRow").path("rowId").intValue()).isEqualTo(2);
 		final var sent = objects(sentUpdate(), "calculationPersons").getFirst();
@@ -413,8 +443,8 @@ class NormCalculationServiceTest {
 
 	@Test
 	void keepsANormRowAMemberAlreadyHas() {
-		when(integrationMock.placePersons(any())).thenReturn(bytes("""
-			{"calculationPersons":[{"personId":"19880209T050","normRowId":1,"normRow":"Make/maka/sambo","amount":3550}]}"""));
+		when(integrationMock.getPlacement(any())).thenReturn(answer("""
+			{"calculationPersons":[{"personId":"19880209T050","normRowId":1,"normRow":"Make/maka/sambo","amount":3550}]}""", LifecarePlacement.class));
 
 		change(NormCalculationChange.create());
 
@@ -429,12 +459,12 @@ class NormCalculationServiceTest {
 		saved.set("norm", JSON.readTree("{\"shared\":[{\"normId\":1,\"noOfMembers\":1,\"monthlyAmount\":1280},{\"normId\":1,\"noOfMembers\":4,\"monthlyAmount\":2030}]}"));
 		readsForEdit(forEdit(saved));
 		placesWhereTheMembersAre();
-		when(integrationMock.getCalculationSharedCost(any())).thenReturn(bytes("2030"));
+		when(integrationMock.getSharedCost(any())).thenReturn(Optional.of(BigDecimal.valueOf(2030)));
 
 		change(header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4)));
 
-		verify(integrationMock).getCalculationSharedCost(bodyCaptor.capture());
-		assertThat(JSON.readTree(bodyCaptor.getValue())).isEqualTo(JSON.readTree("""
+		verify(integrationMock).getSharedCost(sharedCostCaptor.capture());
+		assertThat(tree(sharedCostCaptor.getValue())).isEqualTo(JSON.readTree("""
 			{"startDate":"2026-09-01","endDate":"2026-09-30","normShared":{"normId":1,"noOfMembers":4,"monthlyAmount":2030}}"""));
 		final var body = sentUpdate();
 		assertThat(body.path("householdSize").intValue()).isEqualTo(4);
@@ -448,7 +478,7 @@ class NormCalculationServiceTest {
 	void leavesTheSharedCostsWhenTheNormHasNoRowForTheSize() {
 		change(header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4)));
 
-		verify(integrationMock, never()).getCalculationSharedCost(any());
+		verify(integrationMock, never()).getSharedCost(any());
 		assertThat(sentUpdate().has("amountForHouseholdSize")).isFalse();
 	}
 
@@ -458,13 +488,13 @@ class NormCalculationServiceTest {
 		saved.set("norm", JSON.readTree("{\"shared\":[{\"normId\":1,\"noOfMembers\":4}]}"));
 		readsForEdit(forEdit(saved));
 		placesWhereTheMembersAre();
-		when(integrationMock.getCalculationSharedCost(any())).thenReturn(bytes("{}"));
+		when(integrationMock.getSharedCost(any())).thenReturn(Optional.empty());
 		final var change = header(NormCalculationHeaderChange.create().withCustomHouseholdSize(true).withHouseholdSize(4));
 
 		assertThatThrownBy(() -> change(change))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY)
 			.hasMessageContaining(CalculationCounting.NO_SHARED_COST);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 	}
 
 	@Test
@@ -472,20 +502,20 @@ class NormCalculationServiceTest {
 		final var forEdit = forEdit(savedCalculation());
 		forEdit.set("norms", JSON.readTree("[{\"normId\":1,\"name\":\"Riksnorm 2026\"},{\"normId\":6,\"name\":\"Specnorm\"}]"));
 		readsForEdit(forEdit);
-		when(integrationMock.placePersons(any())).thenReturn(bytes("{\"calculationPersons\":[{\"personId\":\"19880209T050\",\"normRowId\":1,\"normRow\":\"Make\",\"amount\":2000}]}"));
+		when(integrationMock.getPlacement(any())).thenReturn(answer("{\"calculationPersons\":[{\"personId\":\"19880209T050\",\"normRowId\":1,\"normRow\":\"Make\",\"amount\":2000}]}", LifecarePlacement.class));
 
 		change(header(NormCalculationHeaderChange.create().withNormId(6)));
 
 		// Sent on their old rows, as the web app does; Lifecare decides what fits the new norm.
-		verify(integrationMock).placePersons(bodyCaptor.capture());
-		final var placeBody = JSON.readTree(bodyCaptor.getValue());
+		verify(integrationMock).getPlacement(placementCaptor.capture());
+		final var placeBody = tree(placementCaptor.getValue());
 		assertThat(placeBody.path("normId").intValue()).isEqualTo(6);
 		assertThat(placeBody.path("calculationPersons").get(0).path("normRowId").intValue()).isEqualTo(2);
 		final var body = sentUpdate();
 		assertThat(body.path("normText").stringValue()).isEqualTo("Specnorm");
 		assertThat(objects(body, "calculationPersons").getFirst().path("normRowId").intValue()).isEqualTo(1);
 		assertThat(objects(body, "calculationPersons").getFirst().path("amount").intValue()).isEqualTo(2000);
-		verify(integrationMock, never()).getCalculationAmount(any());
+		verify(integrationMock, never()).getCalculatedAmount(any());
 	}
 
 	@Test
@@ -506,7 +536,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> change(change))
 			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
 			.hasMessageContaining(NormCalculationService.FINALIZED);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
@@ -517,7 +547,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> change(change))
 			.hasFieldOrPropertyWithValue("status", BAD_REQUEST)
 			.hasMessageContaining(NormCalculationService.MORE_THAN_ONE_CHANGE);
-		verify(integrationMock, never()).getCalculationForEdit(anyLong());
+		verify(integrationMock, never()).getCalculationToEdit(anyLong());
 	}
 
 	@Test
@@ -528,7 +558,7 @@ class NormCalculationServiceTest {
 		// Refused before anything else is asked.
 		verifyNoInteractions(partyIntegrationMock);
 		verify(integrationMock, never()).getJobStimulus(anyLong());
-		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 	}
 
 	@Test

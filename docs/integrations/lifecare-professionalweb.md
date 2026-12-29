@@ -1,8 +1,8 @@
 # Lifecare ProfessionalWeb
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
-resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself, and the payment, decision, job stimulus, reminder and record operations read and write it through typed models. The access log reads the ids it needs out of them, see
+resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning, payment, decision, job stimulus,
+reminder and record operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
@@ -35,7 +35,7 @@ under Configuration in `README.md`.
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
-  - `model/`: the typed models of Lifecare's JSON the payment, decision, job stimulus, reminder and record operations use, as records;
+  - `model/`: the typed models of Lifecare's JSON the normberäkning, payment, decision, job stimulus, reminder and record operations use, as records;
   - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
     the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
@@ -101,6 +101,12 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
 
   - `CalculationBodyBuilder` builds the Create and Update bodies field for field as the web app does: its Knockout
     subscription fields, `deviationDays` as a string, the fields it leaves out, and the PascalCase fields at the end.
+  - The models keep every field they do not type in `other`, as for a payment below, since `Calculation/Create` and
+    `Update` take the whole object. A field Lifecare leaves out is sent without it, and one it answers as null as
+    null. The days, the norm row's name, `isBonusChild` and the notes stay in `other`, since Lifecare answers each
+    in more than one shape.
+  - `GetJobStimuliForCalculation` gets the service's jobbstimulans periods back as `GetJobStimulusForService`
+    answered them.
   - The proposal's own rows are reset to 0, and rows of the same type are added together with their notes joined, each once. A
     type Lifecare no longer offers (`isActive` false) counts as one it lacks. A
     note longer than 80 characters makes Lifecare refuse the calculation, so notes are cut to 80. A change refuses a

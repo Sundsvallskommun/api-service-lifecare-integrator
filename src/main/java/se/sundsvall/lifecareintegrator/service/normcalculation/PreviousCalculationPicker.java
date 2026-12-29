@@ -1,27 +1,20 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
-
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.number;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.textOrEmpty;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 
 /**
  * Picks the calculation preceding a new one's period from the service's list in Lifecare.
  */
 final class PreviousCalculationPicker {
 
-	private static final String START_DATE = "startDate";
-
 	/** Newer first: a later period, then, within the same period, a final one, then the one made last. */
-	private static final Comparator<ObjectNode> NEWER_FIRST = Comparator
-		.comparing((ObjectNode calculation) -> textOrEmpty(calculation, START_DATE)).reversed()
-		.thenComparing((ObjectNode calculation) -> isTrue(calculation, "isFinalized"), Comparator.reverseOrder())
-		.thenComparing((ObjectNode calculation) -> number(calculation, "calculationId"), Comparator.reverseOrder());
+	private static final Comparator<LifecareListedCalculation> NEWER_FIRST = Comparator
+		.comparing(PreviousCalculationPicker::toStartDate).reversed()
+		.thenComparing((LifecareListedCalculation calculation) -> Boolean.TRUE.equals(calculation.isFinalized()), Comparator.reverseOrder())
+		.thenComparing((LifecareListedCalculation calculation) -> Optional.ofNullable(calculation.calculationId()).orElse(0), Comparator.reverseOrder());
 
 	private PreviousCalculationPicker() {}
 
@@ -33,10 +26,14 @@ final class PreviousCalculationPicker {
 	 * @param  periodStart  the new calculation's period start, yyyy-MM-dd
 	 * @return              the previous calculation, if any
 	 */
-	static Optional<ObjectNode> pick(final JsonNode calculations, final String periodStart) {
-		return elements(calculations).stream()
-			.filter(calculation -> !textOrEmpty(calculation, START_DATE).isEmpty())
-			.filter(calculation -> textOrEmpty(calculation, START_DATE).compareTo(periodStart) < 0)
+	static Optional<LifecareListedCalculation> pick(final List<LifecareListedCalculation> calculations, final String periodStart) {
+		return calculations.stream()
+			.filter(calculation -> !toStartDate(calculation).isEmpty())
+			.filter(calculation -> toStartDate(calculation).compareTo(periodStart) < 0)
 			.min(NEWER_FIRST);
+	}
+
+	private static String toStartDate(final LifecareListedCalculation calculation) {
+		return Optional.ofNullable(calculation.startDate()).orElse("");
 	}
 }

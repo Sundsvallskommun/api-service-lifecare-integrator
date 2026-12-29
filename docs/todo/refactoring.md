@@ -16,18 +16,6 @@ paths.
 Code: the resources in `src/main/java/se/sundsvall/lifecareintegrator/api/` other than `FamilyCareResource`,
 `FamilyCarePaymentResource`, `FamilyCareDecisionResource` and `AccessLogResource`.
 
-## Normberäkning on Lifecare's JSON trees
-
-The normberäkning reads and builds Lifecare's JSON as `JsonNode` through `LifecareJson`, field name by field name.
-The payment and decision operations read and write it through typed models in `integration/professionalweb/model/`, which keep
-the fields they do not type. The two ways of reading the same api2 answers sit side by side.
-
-Done when the normberäkning reads and writes Lifecare's calculation JSON through typed models the same way, and
-`LifecareJson` is gone.
-
-Code: `src/main/java/se/sundsvall/lifecareintegrator/service/normcalculation/`, with
-`LifecareJson.java` in it.
-
 ## Deprecated endpoints
 
 Endpoints marked deprecated in OpenAPI wait to be removed:

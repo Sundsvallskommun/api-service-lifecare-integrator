@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
@@ -12,55 +13,40 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpen
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationHeaderChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncomeChange;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberChange;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationExpense;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationIncome;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationPerson;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationType;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNormRow;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNormShared;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.EXPENSES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.INCOMES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.PERSONS;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.SPECIAL_EXPENSES;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationBodyBuilder.withField;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.sameName;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.AMOUNT_APPLICANT;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.AMOUNT_CO_APPLICANT;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.GROSS_AMOUNT_APPLICANT;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.GROSS_AMOUNT_CO_APPLICANT;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.HAS_CUSTOM_HOUSEHOLD_SIZE;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.HOUSEHOLD_SIZE;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.INCLUDED;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.INCOME_CODE;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM_ID;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM_ROW;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM_ROW_ID;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.PERSON_ID;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.ROW_ID;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.toNewExpenseRow;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.toNewIncomeRow;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.expensesOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.findNormRow;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.incomesOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.isIncluded;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.isPlaced;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.listOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.members;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normRow;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normRowName;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.elements;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.find;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.hasNumber;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.idOf;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integerOrNull;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.notZero;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.numberNode;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.orNull;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.text;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.normSharedOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.personsOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.specialExpensesOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.toLifecareAmount;
 
 /**
- * The changes a client makes to a calculation saved in Lifecare, made on the tree read for edit. Lifecare has no row
- * ids: an income is named by its type id, an expense by its list, type id and occurrence, a member by its personKey. A
- * removed row goes to 0, which Lifecare drops on save. Every method changes the calculation it is handed.
+ * The changes a client makes to a calculation saved in Lifecare, made on the calculation read for edit. Lifecare has no
+ * row ids: an income is named by its type id, an expense by its list, type id and occurrence, a member by its
+ * personKey. A removed row goes to 0, which Lifecare drops on save. Every method answers a changed copy of the
+ * calculation it is handed.
  */
 final class CalculationRowChanges {
 
@@ -80,13 +66,6 @@ final class CalculationRowChanges {
 	static final String NO_TYPE = "Give the type to add";
 	static final String UNKNOWN_ACTION = "Unknown action '%s'";
 
-	private static final String APPLIED_AMOUNT = "appliedAmount";
-	private static final String APPROVED_AMOUNT = "approvedAmount";
-	private static final String EXPENSE_CODE = "expenseCode";
-	private static final String NOTE = "note";
-	private static final String TEXT = "text";
-	private static final String IS_ACTIVE = "isActive";
-
 	private CalculationRowChanges() {}
 
 	/**
@@ -96,7 +75,7 @@ final class CalculationRowChanges {
 	 * @param size       the household size
 	 * @param members    the members included
 	 */
-	record SharedCost(JsonNode normShared, int size, int members) {
+	record SharedCost(LifecareNormShared normShared, int size, int members) {
 
 		/**
 		 * The members' share: the amount times the members over the household size (2 030 x 3/4 = 1 523).
@@ -110,18 +89,28 @@ final class CalculationRowChanges {
 	}
 
 	/** Whether Lifecare keeps the income: one with every amount 0 it drops. */
-	static boolean keepsIncome(final JsonNode row) {
-		return notZero(row, AMOUNT_APPLICANT) || notZero(row, AMOUNT_CO_APPLICANT);
+	static boolean keepsIncome(final LifecareCalculationIncome row) {
+		return isNotZero(row.amountApplicant()) || isNotZero(row.amountCoApplicant());
 	}
 
 	/** Whether Lifecare keeps the expense: one with every amount 0 it drops. */
-	static boolean keepsExpense(final JsonNode row) {
-		return notZero(row, APPLIED_AMOUNT) || notZero(row, APPROVED_AMOUNT);
+	static boolean keepsExpense(final LifecareCalculationExpense row) {
+		return isNotZero(row.appliedAmount()) || isNotZero(row.approvedAmount());
+	}
+
+	/** Whether the amount is other than 0 or no amount at all (the JavaScript {@code !== 0}). */
+	private static boolean isNotZero(final BigDecimal amount) {
+		return amount == null || amount.signum() != 0;
+	}
+
+	/** An id as text, empty when there is none. */
+	static String toRowId(final Integer id) {
+		return Optional.ofNullable(id).map(String::valueOf).orElse("");
 	}
 
 	// ---- incomes ---------------------------------------------------------------------------------------------------
 
-	static ObjectNode changeIncome(final ObjectNode calculation, final JsonNode types, final NormCalculationIncomeChange change) {
+	static LifecareCalculation changeIncome(final LifecareCalculation calculation, final List<LifecareCalculationType> types, final NormCalculationIncomeChange change) {
 		requireRowIdUnlessAdding(change.getAction(), change.getRowId());
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addIncome(calculation, types, change);
@@ -132,68 +121,57 @@ final class CalculationRowChanges {
 	}
 
 	/** Adds an income of a type from Lifecare's catalogue, by name. A type already on the calculation is refused. */
-	private static ObjectNode addIncome(final ObjectNode calculation, final JsonNode types, final NormCalculationIncomeChange change) {
+	private static LifecareCalculation addIncome(final LifecareCalculation calculation, final List<LifecareCalculationType> types, final NormCalculationIncomeChange change) {
 		if (!StringUtils.hasText(change.getTypeName())) {
 			throw Problem.valueOf(BAD_REQUEST, NO_TYPE);
 		}
-		final var type = elements(types).stream()
-			.filter(candidate -> truthy(candidate, IS_ACTIVE) && sameName(text(candidate, TEXT), change.getTypeName()))
+		final var type = types.stream()
+			.filter(candidate -> Boolean.TRUE.equals(candidate.isActive()) && sameName(candidate.text(), change.getTypeName()))
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_INCOME_TYPE.formatted(change.getTypeName())));
-		final var code = type.path("id");
-		final var incomes = objects(calculation, INCOMES);
-		if (incomes.stream().anyMatch(row -> same(row.path(INCOME_CODE), code) && keepsIncome(row))) {
-			throw Problem.valueOf(UNPROCESSABLE_CONTENT, INCOME_PRESENT.formatted(text(type, TEXT)));
+		final var incomes = incomesOf(calculation);
+		if (incomes.stream().anyMatch(row -> Objects.equals(row.incomeCode(), type.id()) && keepsIncome(row))) {
+			throw Problem.valueOf(UNPROCESSABLE_CONTENT, INCOME_PRESENT.formatted(type.text()));
 		}
-		final var rows = new ArrayList<>(incomes.stream().filter(row -> !same(row.path(INCOME_CODE), code)).toList());
-		final var row = NODES.objectNode();
-		row.set("calculationId", orNull(calculation.path("calculationId")).deepCopy());
-		row.put("serialNumber", 0);
-		row.set("incomeType", type.path(TEXT).deepCopy());
-		row.put(AMOUNT_APPLICANT, 0);
-		row.put("applicantSearchDate", "");
-		row.putNull("applicantNote");
-		row.put(AMOUNT_CO_APPLICANT, 0);
-		row.put("coApplicantSearchDate", "");
-		row.put(GROSS_AMOUNT_APPLICANT, 0);
-		row.put(GROSS_AMOUNT_CO_APPLICANT, 0);
-		row.set(INCOME_CODE, code.deepCopy());
-		row.put("changeable", true);
-		row.put("isValid", true);
-		applyIncomeFields(row, change);
-		rows.add(row);
-		calculation.set(INCOMES, array(rows));
-		return calculation;
+		final var rows = new ArrayList<>(incomes.stream().filter(row -> !Objects.equals(row.incomeCode(), type.id())).toList());
+		rows.add(withIncomeFields(toNewIncomeRow(calculation.calculationId(), type), change));
+		return calculation.withIncomes(rows);
 	}
 
 	/** Sets the fields on the income row; a change without fields takes the row to 0, which removes it. */
-	private static ObjectNode withIncomeFields(final ObjectNode calculation, final String rowId, final NormCalculationIncomeChange change) {
-		final var rows = objects(calculation, INCOMES).stream().filter(row -> idOf(row.path(INCOME_CODE)).equals(rowId)).toList();
-		if (rows.isEmpty()) {
+	private static LifecareCalculation withIncomeFields(final LifecareCalculation calculation, final String rowId, final NormCalculationIncomeChange change) {
+		final var incomes = incomesOf(calculation);
+		if (incomes.stream().noneMatch(row -> isIncome(row, rowId))) {
 			throw Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(rowId));
 		}
-		rows.forEach(row -> applyIncomeFields(row, change));
-		return calculation;
+		return calculation.withIncomes(incomes.stream().map(row -> {
+			if (isIncome(row, rowId)) {
+				return withIncomeFields(row, change);
+			}
+			return row;
+		}).toList());
+	}
+
+	private static boolean isIncome(final LifecareCalculationIncome row, final String rowId) {
+		return toRowId(row.incomeCode()).equals(rowId);
 	}
 
 	/** Each side's amount goes as both counted and gross; jobbstimulans counts it down afterwards. */
-	private static void applyIncomeFields(final ObjectNode row, final NormCalculationIncomeChange change) {
-		row.set(AMOUNT_APPLICANT, amountNode(change.getAmountApplicant()));
-		row.set(GROSS_AMOUNT_APPLICANT, amountNode(change.getAmountApplicant()));
-		row.put("applicantSearchDate", lifecareDay(change.getApplicantDate()));
-		row.set(AMOUNT_CO_APPLICANT, amountNode(change.getAmountCoApplicant()));
-		row.set(GROSS_AMOUNT_CO_APPLICANT, amountNode(change.getAmountCoApplicant()));
-		row.put("coApplicantSearchDate", lifecareDay(change.getCoApplicantDate()));
-		row.put("applicantNote", change.getNote());
+	private static LifecareCalculationIncome withIncomeFields(final LifecareCalculationIncome row, final NormCalculationIncomeChange change) {
+		final var applicant = toAmount(change.getAmountApplicant());
+		final var coApplicant = toAmount(change.getAmountCoApplicant());
+		return row.withAmounts(applicant, coApplicant)
+			.withGrossAmounts(applicant, coApplicant)
+			.withNoteAndDates(change.getNote(), toLifecareDay(change.getApplicantDate()), toLifecareDay(change.getCoApplicantDate()));
 	}
 
 	// ---- expenses --------------------------------------------------------------------------------------------------
 
 	/** Each expense row's id: its list and type id, with the occurrence when the type repeats (E-3, E-3-2). */
-	static List<String> expenseRowIds(final List<ObjectNode> rows, final String prefix) {
+	static List<String> expenseRowIds(final List<LifecareCalculationExpense> rows, final String prefix) {
 		final var seen = new HashMap<String, Integer>();
 		return rows.stream().map(row -> {
-			final var code = idOf(row.path(EXPENSE_CODE));
+			final var code = toRowId(row.expenseCode());
 			final var occurrence = seen.merge(code, 1, Integer::sum);
 			final var id = prefix + "-" + code;
 			if (occurrence == 1) {
@@ -203,7 +181,7 @@ final class CalculationRowChanges {
 		}).toList();
 	}
 
-	static ObjectNode changeExpense(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationExpenseChange change) {
+	static LifecareCalculation changeExpense(final LifecareCalculation calculation, final LifecareCalculationForEdit forEdit, final NormCalculationExpenseChange change) {
 		requireRowIdUnlessAdding(change.getAction(), change.getRowId());
 		return switch (change.getAction()) {
 			case ACTION_ADD -> addExpense(calculation, forEdit, change);
@@ -214,123 +192,106 @@ final class CalculationRowChanges {
 	}
 
 	/** Adds an expense or a special expense of a type from Lifecare's catalogue, by id. */
-	private static ObjectNode addExpense(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationExpenseChange change) {
+	private static LifecareCalculation addExpense(final LifecareCalculation calculation, final LifecareCalculationForEdit forEdit, final NormCalculationExpenseChange change) {
 		if (change.getTypeId() == null) {
 			throw Problem.valueOf(BAD_REQUEST, NO_TYPE);
 		}
 		final var special = Boolean.TRUE.equals(change.getSpecial());
-		final JsonNode types;
-		final String list;
+		final List<LifecareCalculationType> types;
 		if (special) {
-			types = forEdit.path("specialExpenseTypes");
-			list = SPECIAL_EXPENSES;
+			types = listOf(forEdit.specialExpenseTypes());
 		} else {
-			types = forEdit.path("expenseTypes");
-			list = EXPENSES;
+			types = listOf(forEdit.expenseTypes());
 		}
-		final var type = elements(types).stream()
-			.filter(candidate -> truthy(candidate, IS_ACTIVE) && hasNumber(candidate, "id", change.getTypeId()))
+		final var type = types.stream()
+			.filter(candidate -> Boolean.TRUE.equals(candidate.isActive()) && Objects.equals(candidate.id(), change.getTypeId()))
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_EXPENSE_TYPE.formatted(change.getTypeId())));
 		final var approved = Optional.ofNullable(change.getApprovedAmount()).or(() -> Optional.ofNullable(change.getAppliedAmount())).orElse(BigDecimal.ZERO);
-		final var rows = new ArrayList<>(objects(calculation, list));
-		final var row = NODES.objectNode();
-		row.set(EXPENSE_CODE, type.path("id").deepCopy());
-		row.set("expenseType", type.path(TEXT).deepCopy());
-		row.set(APPLIED_AMOUNT, numberNode(Optional.ofNullable(change.getAppliedAmount()).orElse(approved)));
-		row.set(APPROVED_AMOUNT, numberNode(approved));
-		row.put(NOTE, change.getNote());
-		row.put("changeable", true);
-		row.put("markForCopy", false);
-		row.put("showMarkForCopy", false);
-		rows.add(row);
-		calculation.set(list, array(rows));
-		return calculation;
+		final var applied = Optional.ofNullable(change.getAppliedAmount()).orElse(approved);
+		final var row = toNewExpenseRow(type).withEntries(toLifecareAmount(applied), toLifecareAmount(approved), change.getNote());
+		if (special) {
+			return calculation.withExpenses(calculation.calculationExpenses(), withRowAdded(specialExpensesOf(calculation), row));
+		}
+		return calculation.withExpenses(withRowAdded(expensesOf(calculation), row), calculation.calculationSpecialExpenses());
+	}
+
+	private static List<LifecareCalculationExpense> withRowAdded(final List<LifecareCalculationExpense> rows, final LifecareCalculationExpense row) {
+		final var added = new ArrayList<>(rows);
+		added.add(row);
+		return added;
 	}
 
 	/** Sets the amounts and the note given on the expense row; what is not given stays as it is. */
-	private static ObjectNode withExpenseFields(final ObjectNode calculation, final String rowId, final NormCalculationExpenseChange change) {
-		final var row = findExpenseRow(calculation, rowId).orElseThrow(() -> Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(rowId)));
-		if (change.getAppliedAmount() != null) {
-			row.set(APPLIED_AMOUNT, numberNode(change.getAppliedAmount()));
+	private static LifecareCalculation withExpenseFields(final LifecareCalculation calculation, final String rowId, final NormCalculationExpenseChange change) {
+		final var prefix = Optional.ofNullable(rowId).map(id -> id.split("-", 2)[0]).orElse("");
+		if (EXPENSE_PREFIX.equals(prefix)) {
+			return calculation.withExpenses(withExpenseFields(expensesOf(calculation), prefix, rowId, change), calculation.calculationSpecialExpenses());
 		}
-		if (change.getApprovedAmount() != null) {
-			row.set(APPROVED_AMOUNT, numberNode(change.getApprovedAmount()));
+		if (SPECIAL_EXPENSE_PREFIX.equals(prefix)) {
+			return calculation.withExpenses(calculation.calculationExpenses(), withExpenseFields(specialExpensesOf(calculation), prefix, rowId, change));
 		}
-		if (change.getNote() != null) {
-			row.put(NOTE, change.getNote());
-		}
-		return calculation;
+		throw Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(rowId));
 	}
 
-	private static Optional<ObjectNode> findExpenseRow(final ObjectNode calculation, final String rowId) {
-		final var prefix = Optional.ofNullable(rowId).map(id -> id.split("-", 2)[0]).orElse("");
-		final List<ObjectNode> rows;
-		if (EXPENSE_PREFIX.equals(prefix)) {
-			rows = objects(calculation, EXPENSES);
-		} else if (SPECIAL_EXPENSE_PREFIX.equals(prefix)) {
-			rows = objects(calculation, SPECIAL_EXPENSES);
-		} else {
-			return Optional.empty();
-		}
+	private static List<LifecareCalculationExpense> withExpenseFields(final List<LifecareCalculationExpense> rows, final String prefix, final String rowId,
+		final NormCalculationExpenseChange change) {
 		final var index = expenseRowIds(rows, prefix).indexOf(rowId);
 		if (index < 0) {
-			return Optional.empty();
+			throw Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(rowId));
 		}
-		return Optional.of(rows.get(index));
+		final var row = rows.get(index);
+		final var changed = new ArrayList<>(rows);
+		changed.set(index, row.withEntries(
+			Optional.ofNullable(change.getAppliedAmount()).map(CalculationPlacement::toLifecareAmount).orElse(row.appliedAmount()),
+			Optional.ofNullable(change.getApprovedAmount()).map(CalculationPlacement::toLifecareAmount).orElse(row.approvedAmount()),
+			Optional.ofNullable(change.getNote()).orElse(row.note())));
+		return changed;
 	}
 
 	// ---- members ---------------------------------------------------------------------------------------------------
 
 	/** A member's id on the calculation: Lifecare's personKey, or its place for one not saved yet. */
-	static String memberRowId(final JsonNode person, final int index) {
-		if (integer(person, "personKey") > 0) {
-			return idOf(person.path("personKey"));
+	static String memberRowId(final LifecareCalculationPerson person, final int index) {
+		if (Optional.ofNullable(person.personKey()).orElse(0) > 0) {
+			return String.valueOf(person.personKey());
 		}
 		return "new-" + (index + 1);
 	}
 
 	/** Sets the member's days in the household and norm row. No days means the whole period. */
-	static ObjectNode changeMember(final ObjectNode calculation, final NormCalculationMemberChange change) {
-		final var persons = objects(calculation, PERSONS);
-		ObjectNode member = null;
-		for (var index = 0; index < persons.size() && member == null; index++) {
-			if (memberRowId(persons.get(index), index).equals(change.getRowId())) {
-				member = persons.get(index);
-			}
+	static LifecareCalculation changeMember(final LifecareCalculation calculation, final NormCalculationMemberChange change) {
+		final var persons = new ArrayList<>(personsOf(calculation));
+		var index = 0;
+		while (index < persons.size() && !memberRowId(persons.get(index), index).equals(change.getRowId())) {
+			index++;
 		}
-		if (member == null) {
+		if (index == persons.size()) {
 			throw Problem.valueOf(NOT_FOUND, NO_SUCH_ROW.formatted(change.getRowId()));
 		}
-		Optional<ObjectNode> row = Optional.empty();
+		Optional<LifecareNormRow> row = Optional.empty();
 		if (change.getNormRowId() != null) {
-			row = Optional.of(normRow(calculation, NODES.numberNode(change.getNormRowId()))
+			row = Optional.of(findNormRow(calculation, change.getNormRowId())
 				.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_NORM_ROW.formatted(change.getNormRowId()))));
 		}
-		if (change.getDays() == null) {
-			member.putNull(DEVIATION_DAYS);
-		} else {
-			member.put(DEVIATION_DAYS, change.getDays());
-		}
-		final var target = member;
-		row.ifPresent(found -> {
-			target.set(NORM_ROW_ID, found.path(ROW_ID).deepCopy());
-			target.put(NORM_ROW, normRowName(Optional.ofNullable(text(found, "name")).orElse("")));
-		});
-		return calculation;
+		final var member = persons.get(index).withDeviationDays(change.getDays());
+		persons.set(index, row
+			.map(found -> member.withPlacement(found.rowId(), normRowName(Optional.ofNullable(found.name()).orElse("")), member.amount()))
+			.orElse(member));
+		return calculation.withPersons(persons);
 	}
 
 	/**
 	 * Whether a member already on the calculation has other days or another norm row than before: Lifecare then counts its
 	 * amount again. A member just taken in has the amount Lifecare placed it with.
 	 */
-	static boolean needsRecount(final JsonNode before, final JsonNode member) {
-		final var previous = find(before, PERSONS, candidate -> same(candidate.path(PERSON_ID), member.path(PERSON_ID)));
+	static boolean needsRecount(final LifecareCalculation before, final LifecareCalculationPerson member) {
+		final var previous = personsOf(before).stream().filter(candidate -> Objects.equals(candidate.personId(), member.personId())).findFirst();
 		return previous.isPresent()
-			&& truthy(member, INCLUDED)
-			&& integer(member, NORM_ROW_ID) > 0
-			&& (!same(previous.get().path(NORM_ROW_ID), member.path(NORM_ROW_ID))
-				|| !same(orNull(previous.get().path(DEVIATION_DAYS)), orNull(member.path(DEVIATION_DAYS))));
+			&& isIncluded(member)
+			&& isPlaced(member)
+			&& (!Objects.equals(previous.get().normRowId(), member.normRowId())
+				|| !Objects.equals(previous.get().deviationDays(), member.deviationDays()));
 	}
 
 	// ---- header ----------------------------------------------------------------------------------------------------
@@ -340,56 +301,56 @@ final class CalculationRowChanges {
 	 * is an own size. An own size is saved for the household's coming calculations too, as Lifecare's web app does when its
 	 * question about that is answered yes.
 	 */
-	static ObjectNode changeHeader(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationHeaderChange change) {
-		if (change.getNormId() != null && !hasNumber(calculation, NORM_ID, change.getNormId())) {
-			final var norm = elements(forEdit.path("norms")).stream()
-				.filter(candidate -> hasNumber(candidate, NORM_ID, change.getNormId()))
+	static LifecareCalculation changeHeader(final LifecareCalculation calculation, final LifecareCalculationForEdit forEdit, final NormCalculationHeaderChange change) {
+		var changed = calculation;
+		if (change.getNormId() != null && !Objects.equals(calculation.normId(), change.getNormId())) {
+			final var norm = listOf(forEdit.norms()).stream()
+				.filter(candidate -> Objects.equals(candidate.normId(), change.getNormId()))
 				.findFirst()
 				.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_NORM.formatted(change.getNormId())));
-			calculation.set(NORM_ID, norm.path(NORM_ID).deepCopy());
-			calculation.set("normText", orNull(norm.path("name")).deepCopy());
+			changed = changed.withNorm(norm.normId(), norm.name());
 		}
 		if (change.getCustomHouseholdSize() == null && change.getHouseholdSize() == null) {
-			return calculation;
+			return changed;
 		}
 		final var custom = Optional.ofNullable(change.getCustomHouseholdSize()).orElseGet(() -> change.getHouseholdSize() != null);
 		if (custom && change.getHouseholdSize() == null) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, NO_HOUSEHOLD_SIZE);
 		}
-		calculation.put(HAS_CUSTOM_HOUSEHOLD_SIZE, custom);
 		if (custom) {
-			calculation.put(HOUSEHOLD_SIZE, change.getHouseholdSize());
+			changed = changed.withHouseholdSize(change.getHouseholdSize(), true);
 		} else {
-			calculation.put(HOUSEHOLD_SIZE, members(calculation));
+			changed = changed.withHouseholdSize(members(changed), false);
 		}
-		calculation.put("saveHouseholdSize", custom);
-		return calculation;
+		return changed.withOther(withField(changed.other(), "saveHouseholdSize", custom));
 	}
 
 	// ---- shared costs ----------------------------------------------------------------------------------------------
 
 	/** Whether the norm, the household size or the members counted changed: the shared costs then change too. */
-	static boolean householdSizeChanged(final JsonNode before, final JsonNode after) {
-		return !same(before.path(NORM_ID), after.path(NORM_ID))
+	static boolean householdSizeChanged(final LifecareCalculation before, final LifecareCalculation after) {
+		return !Objects.equals(before.normId(), after.normId())
 			|| sharedSize(before) != sharedSize(after)
 			|| members(before) != members(after);
 	}
 
 	/** The norm's shared row for the household's size, and the members' share. Empty when the norm has no such row. */
-	static Optional<SharedCost> sharedCostShare(final JsonNode calculation) {
+	static Optional<SharedCost> sharedCostShare(final LifecareCalculation calculation) {
 		final var size = sharedSize(calculation);
 		final var members = members(calculation);
 		if (size == 0) {
 			return Optional.empty();
 		}
-		return find(calculation.path(NORM), "shared", row -> hasNumber(row, "noOfMembers", size))
+		return normSharedOf(calculation).stream()
+			.filter(row -> Objects.equals(row.noOfMembers(), size))
+			.findFirst()
 			.map(normShared -> new SharedCost(normShared, size, members));
 	}
 
 	/** The household size the shared costs are counted on: the own size when there is one, else the members. */
-	private static int sharedSize(final JsonNode calculation) {
-		final var own = Optional.ofNullable(integerOrNull(calculation, HOUSEHOLD_SIZE)).orElse(0);
-		if (truthy(calculation, HAS_CUSTOM_HOUSEHOLD_SIZE) && own > 0) {
+	private static int sharedSize(final LifecareCalculation calculation) {
+		final var own = Optional.ofNullable(calculation.householdSize()).orElse(0);
+		if (Boolean.TRUE.equals(calculation.hasCustomHouseholdSize()) && own > 0) {
 			return own;
 		}
 		return members(calculation);
@@ -401,12 +362,12 @@ final class CalculationRowChanges {
 		}
 	}
 
-	private static JsonNode amountNode(final BigDecimal amount) {
-		return numberNode(Optional.ofNullable(amount).orElse(BigDecimal.ZERO));
+	private static BigDecimal toAmount(final BigDecimal amount) {
+		return toLifecareAmount(Optional.ofNullable(amount).orElse(BigDecimal.ZERO));
 	}
 
 	/** A date as Lifecare stores it; empty when there is none. */
-	private static String lifecareDay(final LocalDate date) {
+	private static String toLifecareDay(final LocalDate date) {
 		return Optional.ofNullable(date).map(LocalDate::toString).orElse("");
 	}
 }

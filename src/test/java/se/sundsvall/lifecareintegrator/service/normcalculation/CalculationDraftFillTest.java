@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.service.normcalculation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
@@ -23,11 +24,14 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.Calculatio
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.withDays;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.CHILD_PARTY_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.blank;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.calculation;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogues;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.objects;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.personsOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.request;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
 
 class CalculationDraftFillTest {
 
@@ -36,7 +40,11 @@ class CalculationDraftFillTest {
 	private static final String CHILD_NUMBER = "141201-T010";
 
 	private static ObjectNode fill(final CreateNormCalculationRequest request, final String... numbers) {
-		return applyDraft(blank(), request, personsOf(request, numbers), catalogues(), TODAY);
+		return tree(applyDraft(calculation(blank()), request, personsOf(request, numbers), catalogue(catalogues()), TODAY));
+	}
+
+	private static ObjectNode withDaysOf(final ObjectNode filled, final List<DraftPerson> persons, final JsonNode previous) {
+		return tree(withDays(calculation(filled), persons, Optional.of(previous).filter(found -> !found.isMissingNode()).map(CalculationFixtures::calculation)));
 	}
 
 	@Test
@@ -70,7 +78,7 @@ class CalculationDraftFillTest {
 		final var base = blank();
 		final var before = base.deepCopy();
 
-		applyDraft(base, request(), personsOf(request(), APPLICANT_NUMBER, CHILD_NUMBER), catalogues(), TODAY);
+		applyDraft(calculation(base), request(), personsOf(request(), APPLICANT_NUMBER, CHILD_NUMBER), catalogue(catalogues()), TODAY);
 
 		assertThat(base).isEqualTo(before);
 	}
@@ -283,7 +291,7 @@ class CalculationDraftFillTest {
 
 	@Test
 	void carriesTheDaysAMemberHadInThePreviousCalculationOver() {
-		final var calculation = withDays(filledWithChild(), personsWithChild(null), json(PREVIOUS));
+		final var calculation = withDaysOf(filledWithChild(), personsWithChild(null), json(PREVIOUS));
 
 		assertThat(days(calculation).getFirst().isNull()).isTrue();
 		assertThat(days(calculation).get(1).intValue()).isEqualTo(15);
@@ -291,7 +299,7 @@ class CalculationDraftFillTest {
 
 	@Test
 	void letsTheRequestsDaysWin() {
-		final var calculation = withDays(filledWithChild(), personsWithChild(12), json(PREVIOUS));
+		final var calculation = withDaysOf(filledWithChild(), personsWithChild(12), json(PREVIOUS));
 
 		assertThat(days(calculation)).extracting(JsonNode::intValue).containsExactly(12, 15);
 	}
@@ -301,8 +309,8 @@ class CalculationDraftFillTest {
 		final var tooMany = json(PREVIOUS.replace("\"deviationDays\":15", "\"deviationDays\":31"));
 		final var none = json(PREVIOUS.replace("\"deviationDays\":15", "\"deviationDays\":0"));
 
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), tooMany)).get(1).isNull()).isTrue();
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), none)).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), tooMany)).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), none)).get(1).isNull()).isTrue();
 	}
 
 	@Test
@@ -311,15 +319,15 @@ class CalculationDraftFillTest {
 		final var elsewhere = json(PREVIOUS.replace("20141201T010", "20100101T999"));
 		final var withoutPerson = json(PREVIOUS.replace("\"personId\":\"20141201T010\",", ""));
 
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), excluded)).get(1).isNull()).isTrue();
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), elsewhere)).get(1).isNull()).isTrue();
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), withoutPerson)).get(1).isNull()).isTrue();
-		assertThat(days(withDays(filledWithChild(), personsWithChild(null), MissingNode.getInstance())).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), excluded)).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), elsewhere)).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), withoutPerson)).get(1).isNull()).isTrue();
+		assertThat(days(withDaysOf(filledWithChild(), personsWithChild(null), MissingNode.getInstance())).get(1).isNull()).isTrue();
 	}
 
 	@Test
 	void givesNoDaysToAMemberWhoIsNotIncluded() {
-		final var calculation = withDays(fill(request(), APPLICANT_NUMBER, CHILD_NUMBER), personsOf(request(), APPLICANT_NUMBER, CHILD_NUMBER), json(PREVIOUS));
+		final var calculation = withDaysOf(fill(request(), APPLICANT_NUMBER, CHILD_NUMBER), personsOf(request(), APPLICANT_NUMBER, CHILD_NUMBER), json(PREVIOUS));
 
 		assertThat(objects(calculation, "calculationPersons").get(1).path("included").booleanValue()).isFalse();
 		assertThat(days(calculation).get(1).isNull()).isTrue();

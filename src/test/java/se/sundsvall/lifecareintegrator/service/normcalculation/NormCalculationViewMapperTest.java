@@ -1,19 +1,21 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpense;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncome;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMember;
-import tools.jackson.databind.node.MissingNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.APPLICANT_PARTY_ID;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.calculation;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.catalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.json;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.types;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toCatalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toNormCalculation;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toPersonNumbers;
@@ -49,7 +51,7 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void showsTheCalculation() {
-		final var view = toNormCalculation(json(CALCULATION), tree(INCOME_TYPES), Map.of("19880209T050", APPLICANT_PARTY_ID));
+		final var view = toNormCalculation(calculation(CALCULATION), types(INCOME_TYPES), Map.of("19880209T050", APPLICANT_PARTY_ID));
 
 		assertThat(view.getCalculationId()).isEqualTo(30);
 		assertThat(view.getServiceId()).isEqualTo(1);
@@ -96,7 +98,7 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void showsWhatReducesTheResultAsAmounts() {
-		final var summary = toNormCalculation(json(CALCULATION), tree(INCOME_TYPES), Map.of()).getSummary();
+		final var summary = toNormCalculation(calculation(CALCULATION), types(INCOME_TYPES), Map.of()).getSummary();
 
 		assertThat(summary.getIncome()).isEqualByComparingTo("5000");
 		assertThat(summary.getJobStimulus()).isEqualByComparingTo("1250");
@@ -112,19 +114,19 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void showsNothingLifecareLeftOut() {
-		final var view = toNormCalculation(json("{\"calculationSummary\":null}"), MissingNode.getInstance(), Map.of());
+		final var view = toNormCalculation(calculation("{\"calculationSummary\":null}"), List.of(), Map.of());
 
 		assertThat(view.getSummary()).isNull();
 		assertThat(view.getCalculationId()).isNull();
 		assertThat(view.getDate()).isNull();
 		assertThat(view.getMembers()).isEmpty();
 		assertThat(view.getFinalized()).isFalse();
-		assertThat(toNormCalculation(MissingNode.getInstance(), MissingNode.getInstance(), Map.of()).getIncomes()).isEmpty();
+		assertThat(toNormCalculation(calculation("{}"), List.of(), Map.of()).getIncomes()).isEmpty();
 	}
 
 	@Test
 	void showsTheAmountAsCountedOnAnIncomeWithoutJobbstimulans() {
-		final var income = toNormCalculation(json(CALCULATION), MissingNode.getInstance(), Map.of()).getIncomes().getFirst();
+		final var income = toNormCalculation(calculation(CALCULATION), List.of(), Map.of()).getIncomes().getFirst();
 
 		assertThat(income.getAmountApplicant()).isEqualByComparingTo("3750");
 		assertThat(income.getApplicantJobStimulus()).isFalse();
@@ -132,17 +134,17 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void collectsTheMembersPersonnummer() {
-		assertThat(toPersonNumbers(json(CALCULATION))).containsExactly("19880209T050", "20141201T010");
+		assertThat(toPersonNumbers(calculation(CALCULATION))).containsExactly("19880209T050", "20141201T010");
 	}
 
 	@Test
 	void listsWhatAChangeMayNameLeavingOutInactiveTypes() {
-		final var catalogue = toCatalogue(json("""
+		final var catalogue = toCatalogue(catalogue(json("""
 			{"norms":[{"normId":6,"name":"Riksnorm 2026"}],
 			 "calculation":{"norm":{"rows":[{"rowId":1,"name":"Make/maka/sambo","monthlyAmount":3550},{"rowId":2,"name":"Ensamstående 3940.00","monthlyAmount":3940},{"rowId":3,"name":"Barn"}]}},
 			 "incomeTypes":[{"id":1,"text":"Lön efter skatt","isActive":true},{"id":5,"text":"Bostadsbidrag","isActive":false}],
 			 "expenseTypes":[{"id":3,"text":"Boendekostnad","isActive":true},{"id":9,"text":"Fackavgift"}],
-			 "specialExpenseTypes":[{"id":7,"text":"Tandvård","isActive":true}]}"""));
+			 "specialExpenseTypes":[{"id":7,"text":"Tandvård","isActive":true}]}""")));
 
 		assertThat(catalogue.getNorms()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName).containsExactly(tuple(6, "Riksnorm 2026"));
 		assertThat(catalogue.getNormRows()).extracting(NormCalculationCatalogueEntry::getId, NormCalculationCatalogueEntry::getName)
@@ -154,7 +156,7 @@ class NormCalculationViewMapperTest {
 
 	@Test
 	void listsNothingLifecareLeftOut() {
-		final var catalogue = toCatalogue(MissingNode.getInstance());
+		final var catalogue = toCatalogue(catalogue(json("{}")));
 
 		assertThat(catalogue.getNorms()).isEmpty();
 		assertThat(catalogue.getNormRows()).isEmpty();

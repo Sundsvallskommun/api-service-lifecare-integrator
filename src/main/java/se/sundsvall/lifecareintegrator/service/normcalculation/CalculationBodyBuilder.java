@@ -1,20 +1,20 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationPerson;
 
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.DEVIATION_DAYS;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.NODES;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.array;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.isTrue;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.objects;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.orNull;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.expensesOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.incomesOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.isPlaced;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.personsOf;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.specialExpensesOf;
 
 /**
- * The bodies of {@code Calculation/Create} and {@code Calculation/Update}, byte for byte the way Lifecare's web app
- * sends them (captures 2026-09-24). This is the fragile part of the integration and the
- * only place that knows the shape.
+ * The bodies of {@code Calculation/Create} and {@code Calculation/Update}, the way Lifecare's web app sends them
+ * (captures 2026-09-24). This is the fragile part of the integration and the only place that knows the shape.
  *
  * <p>
  * Lifecare's web app is a Knockout application, and it sends its view-model's internal state along with every member:
@@ -33,20 +33,14 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJs
  *
  * <p>
  * Lifecare accepts the bodies without these additions in some cases and silently loses data in others, which is why
- * they are reproduced exactly rather than trimmed. Field order follows the tree Lifecare handed out, new fields last.
+ * they are reproduced exactly rather than trimmed. Lifecare's fields go first, the web app's additions last.
  * </p>
  */
 final class CalculationBodyBuilder {
 
-	static final String PERSONS = "calculationPersons";
-	static final String INCOMES = "calculationIncomes";
-	static final String EXPENSES = "calculationExpenses";
-	static final String SPECIAL_EXPENSES = "calculationSpecialExpenses";
-
-	private static final String NORM_ROW_ID = "normRowId";
 	private static final String CHANGEABLE = "changeable";
 	private static final String IS_VALID = "isValid";
-	private static final String HOUSEHOLD_SIZE = "householdSize";
+	private static final String DEVIATION_DAYS = "deviationDays";
 	private static final String NUMBER_OF_FAMILY_MEMBERS = "numberOfFamilyMembers";
 
 	private CalculationBodyBuilder() {}
@@ -69,15 +63,17 @@ final class CalculationBodyBuilder {
 	 * @param  household   the household size
 	 * @return             the body
 	 */
-	static ObjectNode create(final ObjectNode calculation, final HouseholdSize household) {
-		final var body = calculation.deepCopy();
-		body.set(PERSONS, array(objects(calculation, PERSONS).stream().map(CalculationBodyBuilder::asSentPerson).toList()));
-		body.set(INCOMES, array(objects(calculation, INCOMES).stream().map(row -> changeable(row, true)).toList()));
-		body.set(EXPENSES, array(objects(calculation, EXPENSES).stream().map(row -> changeable(row, false)).toList()));
-		body.set(SPECIAL_EXPENSES, array(objects(calculation, SPECIAL_EXPENSES).stream().map(row -> changeable(row, false)).toList()));
-		body.remove("aktualiseringId");
-		body.remove(HOUSEHOLD_SIZE);
-		body.remove(NUMBER_OF_FAMILY_MEMBERS);
+	static LifecareCalculation create(final LifecareCalculation calculation, final HouseholdSize household) {
+		final var other = new LinkedHashMap<>(calculation.other());
+		other.remove("aktualiseringId");
+		other.remove(NUMBER_OF_FAMILY_MEMBERS);
+		final var body = calculation
+			.withPersons(personsOf(calculation).stream().map(CalculationBodyBuilder::toSentPerson).toList())
+			.withIncomes(incomesOf(calculation).stream().map(row -> row.withOther(withMarkings(row.other(), true))).toList())
+			.withExpenses(expensesOf(calculation).stream().map(row -> row.withOther(withMarkings(row.other(), false))).toList(),
+				specialExpensesOf(calculation).stream().map(row -> row.withOther(withMarkings(row.other(), false))).toList())
+			.withHouseholdSize(null, calculation.hasCustomHouseholdSize())
+			.withOther(other);
 		return withHouseholdFields(body, household);
 	}
 
@@ -91,82 +87,81 @@ final class CalculationBodyBuilder {
 	 * @param  finalize    whether to save it as slutlig
 	 * @return             the body
 	 */
-	static ObjectNode update(final ObjectNode calculation, final HouseholdSize household, final boolean finalize) {
-		final var body = calculation.deepCopy();
-		body.set(PERSONS, array(objects(calculation, PERSONS).stream().map(CalculationBodyBuilder::asSentPerson).toList()));
-		body.set(INCOMES, array(objects(calculation, INCOMES).stream().map(row -> changeable(row, true)).toList()));
-		body.put(HOUSEHOLD_SIZE, household.size());
-		body.put(NUMBER_OF_FAMILY_MEMBERS, household.members());
-		body.put("isFinalized", finalize || isTrue(calculation, "isFinalized"));
-		return withHouseholdFields(body, household);
+	static LifecareCalculation update(final LifecareCalculation calculation, final HouseholdSize household, final boolean finalize) {
+		final var body = calculation
+			.withPersons(personsOf(calculation).stream().map(CalculationBodyBuilder::toSentPerson).toList())
+			.withIncomes(incomesOf(calculation).stream().map(row -> row.withOther(withMarkings(row.other(), true))).toList())
+			.withHouseholdSize(household.size(), calculation.hasCustomHouseholdSize())
+			.withFinalized(finalize || Boolean.TRUE.equals(calculation.isFinalized()));
+		return withHouseholdFields(body.withOther(withField(body.other(), NUMBER_OF_FAMILY_MEMBERS, household.members())), household);
 	}
 
 	/**
 	 * A member the way the web app sends it: isValid and its Knockout subscriptions added, and a member never placed on
 	 * the norm without a normRowId at all.
 	 */
-	static ObjectNode asSentPerson(final ObjectNode person) {
-		final var placed = integer(person, NORM_ROW_ID) > 0;
-		final var sent = person.deepCopy();
-		final ObjectNode normSubscription;
-		if (placed) {
-			normSubscription = subscription(person.get(NORM_ROW_ID).deepCopy());
+	static LifecareCalculationPerson toSentPerson(final LifecareCalculationPerson person) {
+		final var other = new LinkedHashMap<>(person.other());
+		Integer normRowId = null;
+		final Map<String, Object> normSubscription;
+		if (isPlaced(person)) {
+			normRowId = person.normRowId();
+			normSubscription = toSubscription(normRowId);
 		} else {
-			sent.remove(NORM_ROW_ID);
-			normSubscription = subscriptionWithoutValue();
+			normSubscription = toSubscriptionWithoutValue();
 		}
-		sent.put(IS_VALID, true);
-		sent.set("normSubscription", normSubscription);
-		final var dateSubscriptions = NODES.arrayNode();
-		dateSubscriptions.add(subscription(NODES.stringNode("")));
-		dateSubscriptions.add(subscription(NODES.stringNode("")));
-		sent.set("dateSubscriptions", dateSubscriptions);
+		other.put(IS_VALID, true);
+		other.put("normSubscription", normSubscription);
+		other.put("dateSubscriptions", List.of(toSubscription(""), toSubscription("")));
 		// The web app sends the days as its number field holds them, a string (capture 2026-09-30); Lifecare answers with a
 		// number.
-		final var days = orNull(person.path(DEVIATION_DAYS));
-		final JsonNode sentDays;
-		if (days.isNumber()) {
-			sentDays = NODES.stringNode(String.valueOf(days.intValue()));
-			sent.set(DEVIATION_DAYS, sentDays);
-		} else {
-			sentDays = days;
+		var sentDays = other.get(DEVIATION_DAYS);
+		if (sentDays instanceof final Number days) {
+			sentDays = String.valueOf(days.intValue());
+			other.put(DEVIATION_DAYS, sentDays);
 		}
-		sent.set("daySubscription", subscription(sentDays.deepCopy()));
-		return sent;
+		other.put("daySubscription", toSubscription(sentDays));
+		return person.withNormRowId(normRowId).withOther(other);
 	}
 
-	private static ObjectNode changeable(final ObjectNode row, final boolean valid) {
-		final var copy = row.deepCopy();
-		copy.put(CHANGEABLE, true);
+	/** The fields with one set: in its place when it is there, else last. */
+	static Map<String, Object> withField(final Map<String, Object> other, final String field, final Object value) {
+		final var changed = new LinkedHashMap<>(other);
+		changed.put(field, value);
+		return changed;
+	}
+
+	/** A row's fields with the web app's markings: changeable, and valid on an income. */
+	static Map<String, Object> withMarkings(final Map<String, Object> other, final boolean valid) {
+		final var marked = withField(other, CHANGEABLE, true);
 		if (valid) {
-			copy.put(IS_VALID, true);
+			marked.put(IS_VALID, true);
 		}
-		return copy;
+		return marked;
 	}
 
 	/** A Knockout subscription observing the value. */
-	private static ObjectNode subscription(final JsonNode value) {
-		final var subscription = NODES.objectNode();
-		subscription.set("da", value);
-		subscription.put("Jb", false);
-		subscription.putNull("Kb");
-		subscription.putNull("hb");
+	private static Map<String, Object> toSubscription(final Object value) {
+		final var subscription = new LinkedHashMap<String, Object>();
+		subscription.put("da", value);
+		subscription.putAll(toSubscriptionWithoutValue());
 		return subscription;
 	}
 
 	/** A Knockout subscription whose observed value is undefined, which JSON leaves out. */
-	private static ObjectNode subscriptionWithoutValue() {
-		final var subscription = NODES.objectNode();
+	private static Map<String, Object> toSubscriptionWithoutValue() {
+		final var subscription = new LinkedHashMap<String, Object>();
 		subscription.put("Jb", false);
-		subscription.putNull("Kb");
-		subscription.putNull("hb");
+		subscription.put("Kb", null);
+		subscription.put("hb", null);
 		return subscription;
 	}
 
-	private static ObjectNode withHouseholdFields(final ObjectNode body, final HouseholdSize household) {
-		body.put("HasCustomHouseholdSize", household.custom());
-		body.put("HouseholdSize", household.size());
-		body.put("NumberOfFamilyMembers", household.members());
-		return body;
+	private static LifecareCalculation withHouseholdFields(final LifecareCalculation body, final HouseholdSize household) {
+		final var other = new LinkedHashMap<>(body.other());
+		other.put("HasCustomHouseholdSize", household.custom());
+		other.put("HouseholdSize", household.size());
+		other.put("NumberOfFamilyMembers", household.members());
+		return body.withOther(other);
 	}
 }

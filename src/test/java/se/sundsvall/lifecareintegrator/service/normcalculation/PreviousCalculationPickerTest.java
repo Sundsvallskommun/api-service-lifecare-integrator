@@ -1,15 +1,17 @@
 package se.sundsvall.lifecareintegrator.service.normcalculation;
 
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.JsonNode;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.tree;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationFixtures.read;
 
 class PreviousCalculationPickerTest {
 
 	/** Calculation/ListCalculations for service 1 (capture 2026-09-24), newest first. */
-	private static final JsonNode SERVICE = tree("""
+	private static final List<LifecareListedCalculation> SERVICE = listed("""
 		[{"calculationId":31,"startDate":"2026-09-01","isFinalized":true},
 		 {"calculationId":30,"startDate":"2026-10-01","isFinalized":true},
 		 {"calculationId":29,"startDate":"2026-12-01","isFinalized":false},
@@ -20,8 +22,12 @@ class PreviousCalculationPickerTest {
 		 {"calculationId":1,"startDate":"2026-01-01","isFinalized":false},
 		 {"calculationId":0,"startDate":"","isFinalized":true}]""");
 
+	private static List<LifecareListedCalculation> listed(final String json) {
+		return Arrays.asList(read(json, LifecareListedCalculation[].class));
+	}
+
 	private static Integer previousId(final String periodStart) {
-		return PreviousCalculationPicker.pick(SERVICE, periodStart).map(calculation -> calculation.path("calculationId").intValue()).orElse(null);
+		return PreviousCalculationPicker.pick(SERVICE, periodStart).map(LifecareListedCalculation::calculationId).orElse(null);
 	}
 
 	@Test
@@ -37,15 +43,15 @@ class PreviousCalculationPickerTest {
 
 	@Test
 	void prefersAFinalCalculationInTheSamePeriod() {
-		final var samePeriod = tree("""
+		final var samePeriod = listed("""
 			[{"calculationId":40,"startDate":"2026-08-01","isFinalized":false},{"calculationId":39,"startDate":"2026-08-01","isFinalized":true}]""");
 
-		assertThat(PreviousCalculationPicker.pick(samePeriod, "2026-09-01")).get().satisfies(calculation -> assertThat(calculation.path("calculationId").intValue()).isEqualTo(39));
+		assertThat(PreviousCalculationPicker.pick(samePeriod, "2026-09-01")).get().satisfies(calculation -> assertThat(calculation.calculationId()).isEqualTo(39));
 	}
 
 	@Test
 	void hasNothingBeforeTheFirstPeriod() {
 		assertThat(previousId("2026-01-01")).isNull();
-		assertThat(PreviousCalculationPicker.pick(tree("{}"), "2026-01-01")).isEmpty();
+		assertThat(PreviousCalculationPicker.pick(List.of(), "2026-01-01")).isEmpty();
 	}
 }

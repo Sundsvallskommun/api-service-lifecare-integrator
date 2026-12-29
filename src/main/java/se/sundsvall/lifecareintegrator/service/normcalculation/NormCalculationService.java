@@ -23,12 +23,14 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChang
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberRequest;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.DraftPerson;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.MissingNode;
-import tools.jackson.databind.node.ObjectNode;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -42,24 +44,18 @@ import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMappe
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationMemberObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toNormCalculationObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toServiceObject;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.asObject;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationCounting.NO_CALCULATION;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.applyDraft;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.withDays;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.NORM_ID;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.householdSizeOfSaved;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.listOf;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withEnteredIncomes;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationPlacement.withJobStimulusIncomes;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeExpense;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeHeader;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeIncome;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.CalculationRowChanges.changeMember;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integer;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.integerOrNull;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.read;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.same;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.toBytes;
-import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toCatalogue;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toLatestNormCalculations;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toNormCalculation;
@@ -82,8 +78,6 @@ public class NormCalculationService {
 	private static final Logger LOG = LoggerFactory.getLogger(NormCalculationService.class);
 	private static final ZoneId SWEDISH_TIME = ZoneId.of("Europe/Stockholm");
 	private static final Set<HttpStatus> LIFECARE_REFUSALS = Set.of(BAD_REQUEST, FORBIDDEN, NOT_FOUND, UNPROCESSABLE_CONTENT);
-	private static final String CALCULATION_FIELD = "calculation";
-	private static final String INCOME_TYPES = "incomeTypes";
 
 	private final ProfessionalWebIntegration integration;
 	private final CalculationCounting counting;
@@ -103,18 +97,19 @@ public class NormCalculationService {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, CalculationRowChanges.NO_HOUSEHOLD_SIZE);
 		}
 		final var persons = toDraftPersons(municipalityId, request.getMembers());
-		final var proposal = read(integration.getCalculationProposal(serviceId));
-		final var jobStimulus = read(integration.getJobStimulus(serviceId));
+		final var proposal = integration.getCalculationProposalForService(serviceId);
+		final var jobStimulus = readJobStimulus(serviceId);
 
-		final var base = asObject(proposal.path(CALCULATION_FIELD));
-		final var filled = applyDraft(base, request, persons, proposal, LocalDate.now(SWEDISH_TIME));
+		final var forCreate = requireCalculation(proposal);
+		final var base = forCreate.calculation();
+		final var filled = applyDraft(base, request, persons, forCreate, LocalDate.now(SWEDISH_TIME));
 		final var dated = withDays(filled, persons, findPreviousCalculation(serviceId, request.getFromDate()));
-		final var keepPlacements = same(filled.path(NORM_ID), base.path(NORM_ID));
-		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus, keepPlacements)), proposal.path(INCOME_TYPES));
+		final var keepPlacements = Objects.equals(filled.normId(), base.normId());
+		final var calculation = withJobStimulusIncomes(counting.withCountedDays(counting.placeAndMark(dated, jobStimulus, keepPlacements)), listOf(forCreate.incomeTypes()));
 		final var household = householdSizeOf(calculation, request.getCustomHouseholdSize(), request.getHouseholdSize());
 
-		final var created = createInLifecare(serviceId, CalculationBodyBuilder.create(calculation, household));
-		final var calculationId = Optional.ofNullable(integerOrNull(created, "calculationId"))
+		final var calculationId = createInLifecare(serviceId, CalculationBodyBuilder.create(calculation, household))
+			.map(LifecareCreatedCalculation::calculationId)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(CALCULATION, calculationId, findApplicantPartyId(request), (int) serviceId));
 
@@ -137,7 +132,7 @@ public class NormCalculationService {
 	}
 
 	public NormCalculationCatalogue getCatalogue(final String municipalityId, final long serviceId) {
-		final var catalogue = toCatalogue(read(integration.getCalculationProposal(serviceId)));
+		final var catalogue = toCatalogue(integration.getCalculationProposalForService(serviceId).orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, NO_CALCULATION)));
 		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, CALCULATION_PROPOSAL)));
 		return catalogue;
 	}
@@ -171,43 +166,52 @@ public class NormCalculationService {
 		if (Stream.of(change.getHeader(), change.getIncome(), change.getExpense(), change.getMember()).filter(Objects::nonNull).count() > 1) {
 			throw Problem.valueOf(BAD_REQUEST, MORE_THAN_ONE_CHANGE);
 		}
-		final var forEdit = read(integration.getCalculationForEdit(calculationId));
-		final var before = asObject(forEdit.path(CALCULATION_FIELD));
-		if (truthy(before, "isFinalized")) {
+		final var forEdit = requireCalculation(integration.getCalculationToEdit(calculationId));
+		final var before = forEdit.calculation();
+		if (Boolean.TRUE.equals(before.isFinalized())) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, FINALIZED);
 		}
-		final var types = forEdit.path(INCOME_TYPES);
-		final var changed = applyChange(withEnteredIncomes(before.deepCopy(), types), forEdit, change);
+		final var types = listOf(forEdit.incomeTypes());
+		final var changed = applyChange(withEnteredIncomes(before, types), forEdit, change);
 		final var partyIds = partyIntegration.getPartyIds(municipalityId, toPersonNumbers(before));
-		final var jobStimulus = read(integration.getJobStimulus(integer(before, "serviceId")));
+		final var jobStimulus = readJobStimulus(before.serviceId());
 
-		final var keepPlacements = same(changed.path(NORM_ID), before.path(NORM_ID));
+		final var keepPlacements = Objects.equals(changed.normId(), before.normId());
 		final var counted = counting.withCountedAmounts(before, counting.placeAndMark(changed, jobStimulus, keepPlacements));
 		final var calculation = withJobStimulusIncomes(counting.withSharedCost(before, counted), types);
 
 		final var body = CalculationBodyBuilder.update(calculation, householdSizeOfSaved(calculation), Boolean.TRUE.equals(change.getFinalize()));
-		integration.updateCalculation(calculationId, toBytes(body));
+		integration.updateCalculation(calculationId, body);
 		accessLogService.logWrite(municipalityId, UPDATE, toNormCalculationObject(toNormCalculation(before, types, partyIds)));
-		final var view = toEditView(read(integration.getCalculationForEdit(calculationId)), partyIds);
+		final var view = toEditView(requireCalculation(integration.getCalculationToEdit(calculationId)), partyIds);
 		accessLogService.logReads(municipalityId, toNormCalculationMemberObjects(view));
 		return view;
 	}
 
 	private NormCalculation readForEdit(final String municipalityId, final long calculationId) {
-		final var forEdit = read(integration.getCalculationForEdit(calculationId));
-		return toEditView(forEdit, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(forEdit.path(CALCULATION_FIELD))));
+		final var forEdit = requireCalculation(integration.getCalculationToEdit(calculationId));
+		return toEditView(forEdit, partyIntegration.getPartyIds(municipalityId, toPersonNumbers(forEdit.calculation())));
 	}
 
-	private static NormCalculation toEditView(final JsonNode forEdit, final Map<String, String> partyIds) {
-		return toNormCalculation(asObject(forEdit.path(CALCULATION_FIELD)), forEdit.path(INCOME_TYPES), partyIds).withCatalogue(toCatalogue(forEdit));
+	private static NormCalculation toEditView(final LifecareCalculationForEdit forEdit, final Map<String, String> partyIds) {
+		return toNormCalculation(forEdit.calculation(), listOf(forEdit.incomeTypes()), partyIds).withCatalogue(toCatalogue(forEdit));
 	}
 
-	private static ObjectNode applyChange(final ObjectNode calculation, final JsonNode forEdit, final NormCalculationChange change) {
+	private static LifecareCalculationForEdit requireCalculation(final Optional<LifecareCalculationForEdit> answer) {
+		return answer.filter(found -> found.calculation() != null).orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, NO_CALCULATION));
+	}
+
+	/** The service's jobbstimulans periods as Lifecare answers them, to send back along with a calculation. */
+	private String readJobStimulus(final long serviceId) {
+		return new String(integration.getJobStimulus(serviceId), UTF_8);
+	}
+
+	private static LifecareCalculation applyChange(final LifecareCalculation calculation, final LifecareCalculationForEdit forEdit, final NormCalculationChange change) {
 		if (change.getHeader() != null) {
 			return changeHeader(calculation, forEdit, change.getHeader());
 		}
 		if (change.getIncome() != null) {
-			return changeIncome(calculation, forEdit.path(INCOME_TYPES), change.getIncome());
+			return changeIncome(calculation, listOf(forEdit.incomeTypes()), change.getIncome());
 		}
 		if (change.getExpense() != null) {
 			return changeExpense(calculation, forEdit, change.getExpense());
@@ -219,9 +223,9 @@ public class NormCalculationService {
 	}
 
 	/** A create is never retried: a call Lifecare never answered may still have saved the calculation. */
-	private JsonNode createInLifecare(final long serviceId, final ObjectNode body) {
+	private Optional<LifecareCreatedCalculation> createInLifecare(final long serviceId, final LifecareCalculation body) {
 		try {
-			return read(integration.createCalculation(serviceId, toBytes(body)));
+			return integration.createCalculation(serviceId, body);
 		} catch (final RuntimeException e) {
 			if (e instanceof final ThrowableProblem problem && LIFECARE_REFUSALS.contains(problem.getStatus())) {
 				throw e;
@@ -234,12 +238,10 @@ public class NormCalculationService {
 		}
 	}
 
-	private JsonNode findPreviousCalculation(final long serviceId, final LocalDate periodStart) {
-		final var listed = read(integration.getLatestCalculation(serviceId));
-		return PreviousCalculationPicker.pick(listed, periodStart.toString())
-			.flatMap(previous -> Optional.ofNullable(integerOrNull(previous, "calculationId")))
-			.map(previousId -> read(integration.getCalculation(previousId)))
-			.orElseGet(MissingNode::getInstance);
+	private Optional<LifecareCalculation> findPreviousCalculation(final long serviceId, final LocalDate periodStart) {
+		return PreviousCalculationPicker.pick(integration.getLatestCalculationList(serviceId), periodStart.toString())
+			.map(LifecareListedCalculation::calculationId)
+			.flatMap(integration::getSavedCalculation);
 	}
 
 	private List<DraftPerson> toDraftPersons(final String municipalityId, final List<NormCalculationMemberRequest> members) {
