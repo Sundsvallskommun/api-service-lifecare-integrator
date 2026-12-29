@@ -1,5 +1,6 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -10,6 +11,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculatedAmount;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
@@ -17,6 +23,8 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
@@ -24,12 +32,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -112,6 +123,42 @@ public class ProfessionalWebIntegration {
 
 	public byte[] updateCalculation(final long calculationId, final byte[] body) {
 		return client.updateCalculation(CALCULATION, calculationId, body);
+	}
+
+	public Optional<LifecareCalculationForEdit> getCalculationProposalForService(final long serviceId) {
+		return client.readCalculationProposalForService(SERVICE, serviceId);
+	}
+
+	public Optional<LifecareCalculation> getSavedCalculation(final long calculationId) {
+		return client.readCalculation(CALCULATION, calculationId);
+	}
+
+	public Optional<LifecareCalculationForEdit> getCalculationToEdit(final long calculationId) {
+		return client.readCalculationForEdit(CALCULATION, calculationId);
+	}
+
+	public Optional<LifecarePlacement> getPlacement(final LifecarePlacementRequest request) {
+		return client.readPlacement(request);
+	}
+
+	public Optional<LifecareCalculatedAmount> getCalculatedAmount(final LifecareAmountRequest request) {
+		return client.readCalculatedAmount(request);
+	}
+
+	public Optional<BigDecimal> getSharedCost(final LifecareSharedCostRequest request) {
+		return client.readSharedCost(request);
+	}
+
+	public Optional<LifecareJobStimuliMarking> getJobStimuliMarking(final LifecareJobStimuliRequest request) {
+		return client.readJobStimuliForCalculation(request);
+	}
+
+	public Optional<LifecareCreatedCalculation> createCalculation(final long serviceId, final LifecareCalculation calculation) {
+		return client.submitCalculation(SERVICE, serviceId, calculation);
+	}
+
+	public void updateCalculation(final long calculationId, final LifecareCalculation calculation) {
+		client.submitCalculationUpdate(CALCULATION, calculationId, calculation);
 	}
 
 	public void deleteCalculation(final long calculationId) {

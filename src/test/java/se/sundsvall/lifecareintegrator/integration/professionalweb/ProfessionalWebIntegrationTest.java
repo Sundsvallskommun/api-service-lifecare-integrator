@@ -1,5 +1,6 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculatedAmount;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
@@ -23,6 +29,8 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
@@ -30,12 +38,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -122,7 +133,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getLatestCalculationListReadsOnlyTheLatestOfTheService() {
-		final var calculation = new LifecareListedCalculation(6, true);
+		final var calculation = new LifecareListedCalculation(6, "2026-09-01", true);
 		when(clientMock.readCalculations(8, 42, 0, 42, true)).thenReturn(List.of(calculation));
 
 		assertThat(integration.getLatestCalculationList(42)).containsExactly(calculation);
@@ -208,6 +219,81 @@ class ProfessionalWebIntegrationTest {
 		assertThat(integration.updateCalculation(7, BODY)).isEqualTo(LIFECARE_JSON);
 
 		verify(clientMock).updateCalculation(3, 7, BODY);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getCalculationProposalForServiceReadsTheProposalForTheServiceAsAnInsats() {
+		final var proposal = new LifecareCalculationForEdit(null, List.of(), List.of(), List.of(), List.of());
+		when(clientMock.readCalculationProposalForService(8, 42)).thenReturn(Optional.of(proposal));
+
+		assertThat(integration.getCalculationProposalForService(42)).containsSame(proposal);
+
+		verify(clientMock).readCalculationProposalForService(8, 42);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getSavedCalculationReadsTheIdAsACalculation() {
+		final var calculation = JsonMapper.shared().readValue("{\"calculationId\":7}", LifecareCalculation.class);
+		when(clientMock.readCalculation(3, 7)).thenReturn(Optional.of(calculation));
+
+		assertThat(integration.getSavedCalculation(7)).containsSame(calculation);
+
+		verify(clientMock).readCalculation(3, 7);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getCalculationToEditReadsTheIdAsACalculation() {
+		final var forEdit = new LifecareCalculationForEdit(null, List.of(), List.of(), List.of(), List.of());
+		when(clientMock.readCalculationForEdit(3, 7)).thenReturn(Optional.of(forEdit));
+
+		assertThat(integration.getCalculationToEdit(7)).containsSame(forEdit);
+
+		verify(clientMock).readCalculationForEdit(3, 7);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void theCountsSendTheQuestionAndReadTheAnswer() {
+		final var placementRequest = new LifecarePlacementRequest("2026-09-01", "2026-09-30", 1, List.of());
+		final var placement = new LifecarePlacement(List.of(), null);
+		final var amountRequest = new LifecareAmountRequest(null, null, "2026-09-01", "2026-09-30");
+		final var amount = new LifecareCalculatedAmount(BigDecimal.TEN);
+		final var sharedCostRequest = new LifecareSharedCostRequest("2026-09-01", "2026-09-30", null);
+		final var jobStimuliRequest = new LifecareJobStimuliRequest(null, "{}");
+		final var marking = new LifecareJobStimuliMarking(true, false);
+		when(clientMock.readPlacement(placementRequest)).thenReturn(Optional.of(placement));
+		when(clientMock.readCalculatedAmount(amountRequest)).thenReturn(Optional.of(amount));
+		when(clientMock.readSharedCost(sharedCostRequest)).thenReturn(Optional.of(BigDecimal.ONE));
+		when(clientMock.readJobStimuliForCalculation(jobStimuliRequest)).thenReturn(Optional.of(marking));
+
+		assertThat(integration.getPlacement(placementRequest)).containsSame(placement);
+		assertThat(integration.getCalculatedAmount(amountRequest)).containsSame(amount);
+		assertThat(integration.getSharedCost(sharedCostRequest)).contains(BigDecimal.ONE);
+		assertThat(integration.getJobStimuliMarking(jobStimuliRequest)).containsSame(marking);
+	}
+
+	@Test
+	void createCalculationSendsTheCalculationForTheServiceAndReadsTheId() {
+		final var calculation = JsonMapper.shared().readValue("{\"calculationId\":0}", LifecareCalculation.class);
+		final var created = new LifecareCreatedCalculation(7);
+		when(clientMock.submitCalculation(8, 42, calculation)).thenReturn(Optional.of(created));
+
+		assertThat(integration.createCalculation(42, calculation)).containsSame(created);
+
+		verify(clientMock).submitCalculation(8, 42, calculation);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void updateCalculationSendsTheCalculationForTheIdAsACalculation() {
+		final var calculation = JsonMapper.shared().readValue("{\"calculationId\":7}", LifecareCalculation.class);
+
+		integration.updateCalculation(7, calculation);
+
+		verify(clientMock).submitCalculationUpdate(3, 7, calculation);
 		verifyNoMoreInteractions(clientMock);
 	}
 

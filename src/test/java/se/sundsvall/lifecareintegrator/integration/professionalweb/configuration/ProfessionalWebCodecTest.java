@@ -15,10 +15,13 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.ResolvableType;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
@@ -187,6 +190,32 @@ class ProfessionalWebCodecTest {
 		final var written = write(read(forEdit, LifecareRecord.class));
 
 		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(forEdit));
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+		"calculation-create.json, se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation",
+		"calculation-update.json, se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation",
+		"calculation-placement-request.json, se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest",
+		"calculation-amount-request.json, se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest",
+		"calculation-shared-cost-request.json, se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest"
+	})
+	void sentCalculationBodyIsWrittenBackUnchanged(final String fixture, final Class<?> type) throws IOException {
+		final var sent = readFixture(fixture);
+
+		final var written = write(read(sent, type));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(sent));
+	}
+
+	@Test
+	void sendsTheJobStimulusPeriodsAlongWithTheCalculationAsLifecareAnsweredThem() throws IOException {
+		final var sent = TREES.readTree(readFixture("calculation-job-stimuli-request.json"));
+		final var calculation = read(TREES.writeValueAsBytes(sent.get("calculation")), LifecareCalculation.class);
+
+		final var written = write(new LifecareJobStimuliRequest(calculation, sent.get("jobStimulus").toString()));
+
+		assertThat(TREES.readTree(written)).isEqualTo(sent);
 	}
 
 	@Test

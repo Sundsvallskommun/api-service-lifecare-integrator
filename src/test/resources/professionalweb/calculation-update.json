@@ -1,0 +1,110 @@
+{
+	"calculationId": 30,
+	"serviceId": 1,
+	"normId": 1,
+	"normText": "Riksnorm 2026",
+	"date": "2026-09-24",
+	"startDate": "2026-09-01",
+	"endDate": "2026-09-30",
+	"calculationSummary": {
+		"income": 5000,
+		"jobStimulus": 1250,
+		"jobStimulusDeduction": -1250,
+		"norm": -3940,
+		"familyCost": 3940,
+		"commonHouseholdCost": 508,
+		"expences": -5000,
+		"sum": -552,
+		"specialPurpose": 0,
+		"balance": -552.50
+	},
+	"calculationPersons": [
+		{
+			"personId": "19880209T050",
+			"personKey": 1,
+			"name": "Testsson, Test",
+			"normRowId": 2,
+			"normRow": "Ensamstående",
+			"amount": 3940,
+			"included": true,
+			"deviationFromDate": "",
+			"deviationToDate": "",
+			"personIdFormatted": "880209-T050",
+			"isValid": true,
+			"normSubscription": {
+				"da": 2,
+				"Jb": false,
+				"Kb": null,
+				"hb": null
+			},
+			"dateSubscriptions": [
+				{
+					"da": "",
+					"Jb": false,
+					"Kb": null,
+					"hb": null
+				},
+				{
+					"da": "",
+					"Jb": false,
+					"Kb": null,
+					"hb": null
+				}
+			],
+			"daySubscription": {
+				"da": null,
+				"Jb": false,
+				"Kb": null,
+				"hb": null
+			}
+		}
+	],
+	"calculationIncomes": [
+		{
+			"incomeCode": 1,
+			"incomeType": "Lön efter skatt",
+			"amountApplicant": 3750,
+			"grossAmountApplicant": 5000,
+			"amountCoApplicant": 0,
+			"grossAmountCoApplicant": 0,
+			"changeable": true,
+			"isValid": true
+		}
+	],
+	"calculationExpenses": [
+		{
+			"expenseCode": 3,
+			"expenseType": "Boendekostnad",
+			"appliedAmount": 5000,
+			"approvedAmount": 5000,
+			"note": ""
+		}
+	],
+	"calculationSpecialExpenses": [],
+	"hasCustomHouseholdSize": true,
+	"isFinalized": false,
+	"updateTimestamp": "2026-09-24",
+	"hasApplicantJobStimuli": true,
+	"norm": {
+		"shared": [
+			{
+				"normId": 1,
+				"noOfMembers": 1,
+				"monthlyAmount": 1280
+			},
+			{
+				"normId": 1,
+				"noOfMembers": 4,
+				"monthlyAmount": 2030
+			}
+		]
+	},
+	"householdSize": 4,
+	"saveHouseholdSize": true,
+	"amountForHouseholdSize": 2030,
+	"commonHouseholdCost": 508,
+	"numberOfFamilyMembers": 1,
+	"HasCustomHouseholdSize": true,
+	"HouseholdSize": 4,
+	"NumberOfFamilyMembers": 1
+}

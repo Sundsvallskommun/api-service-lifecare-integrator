@@ -1,0 +1,25 @@
+{
+	"startDate": "2026-09-01",
+	"endDate": "2026-09-30",
+	"normId": 1,
+	"calculationPersons": [
+		{
+			"calculationId": 0,
+			"personId": "19880209T050",
+			"personKey": 0,
+			"name": "Testsson, Test",
+			"normRowId": 0,
+			"normRow": null,
+			"amount": 0,
+			"deviationFromDate": "",
+			"deviationToDate": "",
+			"deviationDays": null,
+			"lunchDeduction": 0,
+			"included": true,
+			"birthDate": "",
+			"relationType": 0,
+			"isBonusChild": "",
+			"personIdFormatted": "880209-T050"
+		}
+	]
+}

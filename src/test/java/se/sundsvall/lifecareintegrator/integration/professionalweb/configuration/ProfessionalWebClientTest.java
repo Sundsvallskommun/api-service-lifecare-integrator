@@ -164,9 +164,9 @@ class ProfessionalWebClientTest {
 	@Test
 	void readCalculationsIsReadAsTheModel() {
 		final var url = CALCULATION + "ListCalculations?businessType=8&businessId=42&investigationId=0&serviceId=42&onlylatest=true";
-		wireMock.stubFor(get(urlEqualTo(url)).willReturn(okJson("[{\"calculationId\":6,\"isFinalized\":true,\"totalSum\":1200.0}]")));
+		wireMock.stubFor(get(urlEqualTo(url)).willReturn(okJson("[{\"calculationId\":6,\"startDate\":\"2026-09-01\",\"isFinalized\":true,\"totalSum\":1200.0}]")));
 
-		assertThat(client.readCalculations(8, 42, 0, 42, true)).containsExactly(new LifecareListedCalculation(6, true));
+		assertThat(client.readCalculations(8, 42, 0, 42, true)).containsExactly(new LifecareListedCalculation(6, "2026-09-01", true));
 	}
 
 	@Test

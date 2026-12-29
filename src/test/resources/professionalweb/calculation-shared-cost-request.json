@@ -1,0 +1,9 @@
+{
+	"startDate": "2026-09-01",
+	"endDate": "2026-09-30",
+	"normShared": {
+		"normId": 1,
+		"noOfMembers": 4,
+		"monthlyAmount": 2030
+	}
+}

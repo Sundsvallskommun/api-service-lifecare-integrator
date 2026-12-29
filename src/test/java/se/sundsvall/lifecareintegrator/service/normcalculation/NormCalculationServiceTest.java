@@ -112,9 +112,9 @@ class NormCalculationServiceTest {
 		// Lifecare finds jobbstimulans in the period.
 		when(integrationMock.getCalculationJobStimuli(any())).thenReturn(bytes("{\"hasApplicantJobStimuli\":true}"));
 		when(integrationMock.getCalculationAmount(any())).thenReturn(bytes("{\"amount\":512}"));
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenReturn(bytes(savedCalculation().toString()));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenReturn(bytes(savedCalculation().toString()));
 		when(integrationMock.getCalculationForEdit(CALCULATION_ID)).thenReturn(bytes(forEdit(savedCalculation()).toString()));
-		when(integrationMock.updateCalculation(eq(CALCULATION_ID), any())).thenReturn(bytes(savedCalculation().put("isFinalized", true).toString()));
+		when(integrationMock.updateCalculation(eq(CALCULATION_ID), any(byte[].class))).thenReturn(bytes(savedCalculation().put("isFinalized", true).toString()));
 	}
 
 	private static byte[] bytes(final String json) {
@@ -133,7 +133,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void readsTheLatestCalculationsAndLogsEach() {
-		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, true), new LifecareListedCalculation(30, null)));
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, "2026-08-01", true), new LifecareListedCalculation(30, "2026-09-01", null)));
 
 		final var latest = service.getLatestCalculations(MUNICIPALITY_ID, SERVICE_ID);
 
@@ -177,7 +177,7 @@ class NormCalculationServiceTest {
 		verify(integrationMock).getCalculationForEdit(CALCULATION_ID);
 		assertThat(created.getCatalogue()).isNull();
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, toFamilyCareObject(CALCULATION, 30, APPLICANT_PARTY_ID, 1));
-		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
 	}
 
 	@Test
@@ -230,12 +230,12 @@ class NormCalculationServiceTest {
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
 	}
 
 	@Test
 	void passesOnARefusalOfTheCreate() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Lifecare's own text"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(Problem.valueOf(UNPROCESSABLE_CONTENT, "Lifecare's own text"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -271,7 +271,7 @@ class NormCalculationServiceTest {
 	@Test
 	void passesAnOpenCircuitBreakerOnAsNothingWasSent() {
 		final var open = CallNotPermittedException.createCallNotPermittedException(CircuitBreaker.ofDefaults("professionalweb"));
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(open);
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(open);
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request)).isSameAs(open);
@@ -292,7 +292,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void tellsACreateLifecareNeverAnsweredApart() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenThrow(Problem.valueOf(BAD_GATEWAY, "Lifecare answered with status 500"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -300,7 +300,7 @@ class NormCalculationServiceTest {
 				assertThat(problem.getStatus()).isEqualTo(BAD_GATEWAY);
 				assertThat(problem.getDetail()).isEqualTo(NormCalculationService.CREATE_UNANSWERED);
 			});
-		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any());
+		doThrow(new IllegalStateException("timeout")).when(integrationMock).createCalculation(eq(SERVICE_ID), any(byte[].class));
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
 			.hasMessageContaining(NormCalculationService.CREATE_UNANSWERED);
 		verifyNoInteractions(accessLogServiceMock);
@@ -308,7 +308,7 @@ class NormCalculationServiceTest {
 
 	@Test
 	void failsWhenLifecareCreatesWithoutAnId() {
-		when(integrationMock.createCalculation(eq(SERVICE_ID), any())).thenReturn(bytes("{}"));
+		when(integrationMock.createCalculation(eq(SERVICE_ID), any(byte[].class))).thenReturn(bytes("{}"));
 		final var request = request();
 
 		assertThatThrownBy(() -> service.createCalculation(MUNICIPALITY_ID, SERVICE_ID, request))
@@ -382,7 +382,7 @@ class NormCalculationServiceTest {
 		final var change = NormCalculationChange.create();
 
 		assertThatThrownBy(() -> change(change)).hasMessageContaining("unreadable");
-		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), any());
+		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), any(byte[].class));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, CALCULATION_OBJECT);
 	}
 
@@ -464,7 +464,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> change(change))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY)
 			.hasMessageContaining(CalculationCounting.NO_SHARED_COST);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
 	}
 
 	@Test
@@ -506,7 +506,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> change(change))
 			.hasFieldOrPropertyWithValue("status", UNPROCESSABLE_CONTENT)
 			.hasMessageContaining(NormCalculationService.FINALIZED);
-		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
@@ -528,7 +528,7 @@ class NormCalculationServiceTest {
 		// Refused before anything else is asked.
 		verifyNoInteractions(partyIntegrationMock);
 		verify(integrationMock, never()).getJobStimulus(anyLong());
-		verify(integrationMock, never()).updateCalculation(anyLong(), any());
+		verify(integrationMock, never()).updateCalculation(anyLong(), any(byte[].class));
 	}
 
 	@Test

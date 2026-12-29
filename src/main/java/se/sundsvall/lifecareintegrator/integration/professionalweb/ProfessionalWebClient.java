@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,6 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculatedAmount;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
@@ -19,6 +25,8 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
@@ -26,12 +34,15 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 
 import static org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -62,6 +73,11 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetProposalService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCalculationForEdit> readCalculationProposalForService(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/ListCalculations", produces = APPLICATION_JSON_VALUE)
 	byte[] listCalculations(
 		@RequestParam(value = "businessType") final int businessType,
@@ -83,8 +99,18 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetCalculation", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCalculation> readCalculation(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetCalculationForEdit", produces = APPLICATION_JSON_VALUE)
 	byte[] getCalculationForEdit(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetCalculationForEdit", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCalculationForEdit> readCalculationForEdit(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
@@ -102,17 +128,33 @@ public interface ProfessionalWebClient {
 	byte[] placePersons(
 		@RequestBody final byte[] body);
 
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/PlacePersons", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecarePlacement> readPlacement(
+		@RequestBody final LifecarePlacementRequest request);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetAmount", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] getCalculationAmount(
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetAmount", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCalculatedAmount> readCalculatedAmount(
+		@RequestBody final LifecareAmountRequest request);
 
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetSharedCost", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] getCalculationSharedCost(
 		@RequestBody final byte[] body);
 
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetSharedCost", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<BigDecimal> readSharedCost(
+		@RequestBody final LifecareSharedCostRequest request);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetJobStimuliForCalculation", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] getJobStimuliForCalculation(
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetJobStimuliForCalculation", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareJobStimuliMarking> readJobStimuliForCalculation(
+		@RequestBody final LifecareJobStimuliRequest request);
 
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] createCalculation(
@@ -120,11 +162,23 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestBody final byte[] body);
 
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/Create", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCreatedCalculation> submitCalculation(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestBody final LifecareCalculation calculation);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/Update", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] updateCalculation(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/Update", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	void submitCalculationUpdate(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestBody final LifecareCalculation calculation);
 
 	@DeleteMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/Delete", consumes = APPLICATION_JSON_VALUE)
 	void deleteCalculation(
