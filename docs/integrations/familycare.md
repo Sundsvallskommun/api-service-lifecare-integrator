@@ -40,6 +40,11 @@ Configuration in `README.md`.
 - Dates must be sent as RFC 3339 with a time component. See `integration/familycare/FamilyCareDates.java`.
 - The period reads require both dates. A bound left open in our API is sent as 1900-01-01 or 2100-12-31, so it reads
   everything on that side. See `service/DateWindow.java`.
+- `GET Decisions` filters on the decision date. The decision list promises decisions valid in the window, so it
+  reads all the person's decisions and filters them on validity overlap, as for elderly care. See
+  `service/DecisionService.java`.
+- Pages count from 0. Our API counts from 1, and answers the page the caller asked for rather than FamilyCare's
+  `PageNumber`. See `integration/familycare/FamilyCareIntegration.java`.
 - Errors arrive as `{"Message": "…"}` and are kept as the problem's `detail`. See `integration/LifecareErrorDecoder.java`.
 - A missing person, whether FamilyCare answers 404 or nothing, reaches the caller as 404 with the service's own
   `detail`, `No person found for partyId '…'`, see [adr/0009](../adr/0009-own-detail-for-a-missing-person.md). Any

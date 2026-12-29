@@ -4,6 +4,8 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Filter FamilyCare decisions in `GET /{municipalityId}/decisions` on validity overlap with `from`/`to`, as elderly care decisions are, instead of on the decision date.
+- Answer the FamilyCare lists with the page the caller asked for, counted from 1.
 - Rework the normberäkning to read and write Lifecare's JSON through typed models.
 - Answer `POST /{municipalityId}/calculations`, `POST …/actualisations` and `POST …/actualisations/intake` without a `Location`, which pointed at paths that do not exist.
 - Fail `GET /{municipalityId}/decisions` when Party fails after Lifecare has answered, instead of reporting the source as unavailable.

@@ -77,7 +77,8 @@ public class DecisionService {
 	}
 
 	public DecisionsResponse getDecisions(final String municipalityId, final String partyId, final LocalDate from, final LocalDate to) {
-		final var window = DateWindow.of(from, to);
+		validateWindow(from, to);
+		final var everything = DateWindow.of(null, null);
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 
 		final var results = List.of(
@@ -85,8 +86,8 @@ public class DecisionService {
 				solDecisions -> toSolDecisions(municipalityId, solDecisions, from, to)),
 			readSource(SOURCE_ELDERLY_CARE, LAW_LSS, () -> elderlyCareIntegration.getLssDecisions(personNumber),
 				lssDecisions -> toLssDecisions(municipalityId, lssDecisions, from, to)),
-			readSource(SOURCE_FAMILY_CARE, null, () -> familyCareIntegration.getAllDecisions(personNumber, window.start(), window.end()),
-				familyCareDecisions -> toFamilyCareDecisions(municipalityId, familyCareDecisions)));
+			readSource(SOURCE_FAMILY_CARE, null, () -> familyCareIntegration.getAllDecisions(personNumber, everything.start(), everything.end()),
+				familyCareDecisions -> toFamilyCareDecisions(municipalityId, familyCareDecisions, from, to)));
 
 		final var response = DecisionsResponse.create()
 			.withDecisions(results.stream()
@@ -120,11 +121,15 @@ public class DecisionService {
 			.toList();
 	}
 
-	/** FC filters on the date window itself, and requires one: a bound left open reads everything on that side. */
-	private List<Decision> toFamilyCareDecisions(final String municipalityId, final List<PersonBasedDecisionDTO> familyCareDecisions) {
+	/**
+	 * FC's own date filter is on the decision date, so all the person's decisions are read and filtered on validity
+	 * overlap, as {@link #toSolDecisions}.
+	 */
+	private List<Decision> toFamilyCareDecisions(final String municipalityId, final List<PersonBasedDecisionDTO> familyCareDecisions, final LocalDate from, final LocalDate to) {
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(familyCareDecisions));
 		return familyCareDecisions.stream()
 			.map(decision -> FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber))
+			.filter(decision -> overlapsWindow(decision, from, to))
 			.toList();
 	}
 
@@ -187,6 +192,12 @@ public class DecisionService {
 	private Decision resolveFamilyCareDecision(final String municipalityId, final PersonBasedDecisionDTO decision) {
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(List.of(decision)));
 		return FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber);
+	}
+
+	private static void validateWindow(final LocalDate from, final LocalDate to) {
+		if (from != null && to != null && from.isAfter(to)) {
+			throw Problem.valueOf(BAD_REQUEST, DateWindow.INVALID_DATE_WINDOW);
+		}
 	}
 
 	private static void validateLaw(final String source, final String law) {

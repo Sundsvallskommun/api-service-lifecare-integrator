@@ -186,6 +186,18 @@ class FamilyCareIntegrationTest {
 	}
 
 	@Test
+	void getPaymentsAnswersThePageAskedForWhateverFamilyCareNumbersIt() {
+		// Mock: FamilyCare numbers its answer from 0
+		when(familyCareClientMock.getPayments(PERSON_NUMBER, START, END, 15, 1, true)).thenReturn(new ApiPaginationCompositePersonBasedPaymentDTO().pageNumber(1));
+
+		// Act
+		final var result = familyCareIntegration.getPayments(PERSON_NUMBER, START_DATE, END_DATE, 15, 2, true);
+
+		// Verify
+		assertThat(result.getPageNumber()).isEqualTo(2);
+	}
+
+	@Test
 	void getPaymentsDelegatesWithFormattedDates() {
 		// Parameter values
 		final var composite = new ApiPaginationCompositePersonBasedPaymentDTO().pageNumber(2);
