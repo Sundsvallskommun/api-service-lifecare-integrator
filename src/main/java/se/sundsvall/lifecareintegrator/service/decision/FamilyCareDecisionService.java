@@ -11,9 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
-import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionTypesResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.SavedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebProperties;
@@ -73,14 +73,14 @@ public class FamilyCareDecisionService {
 		this.properties = properties;
 	}
 
-	public List<DecisionType> getDecisionTypes(final String municipalityId, final long serviceId) {
+	public DecisionTypesResponse getDecisionTypes(final String municipalityId, final long serviceId) {
 		final var types = toDecisionTypes(readProposal(serviceId, NO_AMOUNT_TYPE, NO_CALCULATION));
 		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, DECISION_PROPOSAL)));
-		return types;
+		return DecisionTypesResponse.create().withDecisionTypes(types);
 	}
 
-	public List<DecisionReason> getDecisionReasons(final long decisionTypeCode) {
-		return toDecisionReasons(integration.getDecisionReasonList(decisionTypeCode));
+	public DecisionReasonsResponse getDecisionReasons(final long decisionTypeCode) {
+		return DecisionReasonsResponse.create().withReasons(toDecisionReasons(integration.getDecisionReasonList(decisionTypeCode)));
 	}
 
 	public SavedDecision getDecision(final String municipalityId, final long decisionId) {

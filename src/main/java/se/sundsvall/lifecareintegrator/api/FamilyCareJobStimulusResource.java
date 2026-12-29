@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +21,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.AddJobStimulusPeriodRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriod;
+import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriodsResponse;
 import se.sundsvall.lifecareintegrator.service.jobstimulus.FamilyCareJobStimulusService;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -69,7 +68,7 @@ class FamilyCareJobStimulusResource {
 				description = "Lifecare is refused at once while its circuit breaker is open, or the access could not be logged",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
-	ResponseEntity<List<JobStimulusPeriod>> getJobStimulusPeriods(
+	ResponseEntity<JobStimulusPeriodsResponse> getJobStimulusPeriods(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
@@ -91,7 +90,7 @@ class FamilyCareJobStimulusResource {
 				description = "Lifecare is refused at once while its circuit breaker is open",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
-	ResponseEntity<List<JobStimulusPeriod>> addJobStimulusPeriod(
+	ResponseEntity<JobStimulusPeriodsResponse> addJobStimulusPeriod(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final AddJobStimulusPeriodRequest request) {

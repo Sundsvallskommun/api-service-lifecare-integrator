@@ -13,7 +13,7 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentOptions;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPayment;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPaymentsResponse;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -66,12 +66,12 @@ public class FamilyCarePaymentService {
 		return options;
 	}
 
-	public List<RegisteredPayment> getRegisteredPayments(final String municipalityId, final long serviceId) {
+	public RegisteredPaymentsResponse getRegisteredPayments(final String municipalityId, final long serviceId) {
 		final var payments = toRegisteredPayments(integration.getLatestPaymentList(serviceId));
 		accessLogService.logReads(municipalityId, payments.stream()
 			.map(payment -> toFamilyCareObject(PAYMENT, payment.getId(), null, (int) serviceId))
 			.toList());
-		return payments;
+		return RegisteredPaymentsResponse.create().withPayments(payments);
 	}
 
 	/**

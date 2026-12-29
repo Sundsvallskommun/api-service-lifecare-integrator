@@ -49,6 +49,9 @@ dedicated ProfessionalWeb resources.
 - **A list in a mapped response is never null.** A missing list from Lifecare becomes `[]`, see
   [adr/0001](adr/0001-empty-lists-instead-of-null.md). ProfessionalWeb answers are not mapped and keep Lifecare's
   `null`.
+- **A mapped list is answered inside an object, never as a bare array**, such as `{"periods": […]}`, so the answer
+  can gain a field without breaking its clients. Only `GET /users` and the deprecated `GET /contacts` still answer an
+  array.
 - **The ProfessionalWeb resources pass JSON through untouched in both directions.** Lifecare's answer is returned as
   it came, and a client's body is sent to Lifecare as it came, personnummer included. They map Lifecare's refusals to
   problems, see [ProfessionalWeb](integrations/lifecare-professionalweb.md).

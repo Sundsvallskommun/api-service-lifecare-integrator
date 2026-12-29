@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -20,6 +19,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentRecipient;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPayment;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPaymentsResponse;
 import se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -80,7 +80,8 @@ class FamilyCarePaymentResourceTest {
 	@Test
 	void getRegisteredPayments() {
 		// Mock
-		final var payments = List.of(RegisteredPayment.create().withId(6).withPayDate("2026-09-21").withConcernedMonth("2026-09").withCancelled(false));
+		final var payments = RegisteredPaymentsResponse.create()
+			.withPayments(List.of(RegisteredPayment.create().withId(6).withPayDate("2026-09-21").withConcernedMonth("2026-09").withCancelled(false)));
 		when(paymentServiceMock.getRegisteredPayments(MUNICIPALITY_ID, SERVICE_ID)).thenReturn(payments);
 
 		// Call
@@ -90,7 +91,7 @@ class FamilyCarePaymentResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<RegisteredPayment>>() {})
+			.expectBody(RegisteredPaymentsResponse.class)
 			.returnResult()
 			.getResponseBody();
 

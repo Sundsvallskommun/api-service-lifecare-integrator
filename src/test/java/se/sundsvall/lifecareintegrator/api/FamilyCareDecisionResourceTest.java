@@ -9,15 +9,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionTypesResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.SavedDecision;
 import se.sundsvall.lifecareintegrator.service.decision.FamilyCareDecisionService;
 
@@ -68,7 +69,7 @@ class FamilyCareDecisionResourceTest {
 	@Test
 	void getDecisionTypes() {
 		// Mock
-		final var types = List.of(DecisionType.create().withCode(153).withName("bifall").withCategory(0));
+		final var types = DecisionTypesResponse.create().withDecisionTypes(List.of(DecisionType.create().withCode(153).withName("bifall").withCategory(0)));
 		when(decisionServiceMock.getDecisionTypes(MUNICIPALITY_ID, SERVICE_ID)).thenReturn(types);
 
 		// Call
@@ -79,7 +80,7 @@ class FamilyCareDecisionResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<DecisionType>>() {})
+			.expectBody(DecisionTypesResponse.class)
 			.returnResult()
 			.getResponseBody();
 
@@ -91,7 +92,7 @@ class FamilyCareDecisionResourceTest {
 	@Test
 	void getDecisionTypeReasons() {
 		// Mock
-		final var reasons = List.of(DecisionReason.create().withCode(19).withName("Deltid").withHeader("Arbete"));
+		final var reasons = DecisionReasonsResponse.create().withReasons(List.of(DecisionReason.create().withCode(19).withName("Deltid").withHeader("Arbete")));
 		when(decisionServiceMock.getDecisionReasons(153)).thenReturn(reasons);
 
 		// Call
@@ -101,7 +102,7 @@ class FamilyCareDecisionResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<DecisionReason>>() {})
+			.expectBody(DecisionReasonsResponse.class)
 			.returnResult()
 			.getResponseBody();
 

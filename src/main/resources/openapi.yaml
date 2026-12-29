@@ -2720,9 +2720,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/RegisteredPayment"
+                $ref: "#/components/schemas/RegisteredPaymentsResponse"
         "400":
           description: Bad request
           content:
@@ -3045,9 +3043,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/JobStimulusPeriod"
+                $ref: "#/components/schemas/JobStimulusPeriodsResponse"
         "422":
           description: Lifecare refused the request
           content:
@@ -3151,9 +3147,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/JobStimulusPeriod"
+                $ref: "#/components/schemas/JobStimulusPeriodsResponse"
         "422":
           description: "Lifecare refused the period, or the service has no applicant\
             \ in Lifecare"
@@ -7049,9 +7043,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/DecisionType"
+                $ref: "#/components/schemas/DecisionTypesResponse"
         "400":
           description: Bad request
           content:
@@ -7253,9 +7245,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/DecisionReason"
+                $ref: "#/components/schemas/DecisionReasonsResponse"
         "400":
           description: Bad request
           content:
@@ -9284,6 +9274,16 @@ components:
             end
           examples:
           - 2027-12-31
+    JobStimulusPeriodsResponse:
+      type: object
+      description: The job stimulus (jobbstimulans) periods on a service in Lifecare
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobStimulusPeriod"
+            description: "The applicant's periods, then the co-applicant's, in Lifecare's\
+              \ order"
     CalculationExpenseRequest:
       type: object
       description: An expense or special expense included in a calculation
@@ -10376,6 +10376,15 @@ components:
           description: The payment's status as Lifecare names it
           examples:
           - Utbetald
+    RegisteredPaymentsResponse:
+      type: object
+      description: The payments registered on a service in Lifecare
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegisteredPayment"
+            description: "The payments, the latest payment date first"
     Payee:
       type: object
       description: A payee of the service's person
@@ -10595,6 +10604,15 @@ components:
             \ grant and 10 for a refusal"
           examples:
           - 0
+    DecisionTypesResponse:
+      type: object
+      description: The decision types a decision on a service can be saved with
+      properties:
+        decisionTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionType"
+            description: "The decision types, in Lifecare's order"
     Calculation:
       type: object
       description: "A calculation from Lifecare Family Care, re-modelled to a common\
@@ -10886,6 +10904,15 @@ components:
           description: The heading the reason sits under in Lifecare's list
           examples:
           - "Arbetar deltid, ofrivilligt"
+    DecisionReasonsResponse:
+      type: object
+      description: The reasons a decision of a decision type can give
+      properties:
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionReason"
+            description: "The reasons, in Lifecare's order"
     Execution:
       type: object
       description: An execution (verkställighet) from the Lifecare family care system

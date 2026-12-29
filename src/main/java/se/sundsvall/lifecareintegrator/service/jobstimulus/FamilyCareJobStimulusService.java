@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.AddJobStimulusPeriodRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriod;
+import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriodsResponse;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 
@@ -36,13 +36,13 @@ public class FamilyCareJobStimulusService {
 		this.accessLogService = accessLogService;
 	}
 
-	public List<JobStimulusPeriod> getJobStimulusPeriods(final String municipalityId, final long serviceId) {
+	public JobStimulusPeriodsResponse getJobStimulusPeriods(final String municipalityId, final long serviceId) {
 		final var jobStimulus = integration.getJobStimulusForService(serviceId);
 		final var periods = jobStimulus.map(JobStimulusViewMapper::toJobStimulusPeriods).orElse(List.of());
 		if (jobStimulus.isPresent()) {
 			accessLogService.logReads(municipalityId, List.of(toJobStimulusObject(serviceId)));
 		}
-		return periods;
+		return JobStimulusPeriodsResponse.create().withPeriods(periods);
 	}
 
 	/**
@@ -50,7 +50,7 @@ public class FamilyCareJobStimulusService {
 	 *
 	 * @return every period after the save, with the ids Lifecare gave them
 	 */
-	public List<JobStimulusPeriod> addJobStimulusPeriod(final String municipalityId, final long serviceId, final AddJobStimulusPeriodRequest request) {
+	public JobStimulusPeriodsResponse addJobStimulusPeriod(final String municipalityId, final long serviceId, final AddJobStimulusPeriodRequest request) {
 		final var current = integration.getJobStimulusForService(serviceId)
 			.filter(jobStimulus -> jobStimulus.applicant() != null)
 			.orElseThrow(() -> Problem.valueOf(UNPROCESSABLE_CONTENT, NO_APPLICANT));
@@ -61,6 +61,7 @@ public class FamilyCareJobStimulusService {
 		final var saved = integration.saveJobStimulus(buildPeriodAdded(current, request.getFromDate().toString(), toDate));
 		accessLogService.logWrite(municipalityId, UPDATE, toJobStimulusObject(serviceId));
 		return saved.map(JobStimulusViewMapper::toJobStimulusPeriods)
+			.map(periods -> JobStimulusPeriodsResponse.create().withPeriods(periods))
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, SAVED_WITHOUT_PERIODS));
 	}
 

@@ -120,7 +120,7 @@ class FamilyCareDecisionServiceTest {
 	void getDecisionTypesAnswersTheActiveOnesAndLogsTheProposalRead() {
 		when(integrationMock.getProposalForService(SERVICE_ID, "", 0)).thenReturn(Optional.of(createProposal()));
 
-		final var types = service.getDecisionTypes(MUNICIPALITY_ID, SERVICE_ID);
+		final var types = service.getDecisionTypes(MUNICIPALITY_ID, SERVICE_ID).getDecisionTypes();
 
 		assertThat(types).extracting(DecisionType::getCode, DecisionType::getCategory).containsExactly(
 			tuple(152, 10), tuple(153, 0));
@@ -142,7 +142,7 @@ class FamilyCareDecisionServiceTest {
 		final var reason = new LifecareDecisionReason("Bifall", "Försörjningsstöd", 1, null);
 		when(integrationMock.getDecisionReasonList(12)).thenReturn(List.of(reason));
 
-		assertThat(service.getDecisionReasons(12)).containsExactly(DecisionReason.create().withCode(1).withName("Försörjningsstöd").withHeader("Bifall"));
+		assertThat(service.getDecisionReasons(12).getReasons()).containsExactly(DecisionReason.create().withCode(1).withName("Försörjningsstöd").withHeader("Bifall"));
 		verify(integrationMock).getDecisionReasonList(12);
 		verifyNoInteractions(accessLogServiceMock);
 	}

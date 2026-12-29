@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,9 +23,9 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
-import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
+import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionTypesResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.SavedDecision;
 import se.sundsvall.lifecareintegrator.service.decision.FamilyCareDecisionService;
 
@@ -73,7 +72,7 @@ class FamilyCareDecisionResource {
 				description = "Lifecare is refused at once while its circuit breaker is open, or the access could not be logged",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
-	ResponseEntity<List<DecisionType>> getDecisionTypes(
+	ResponseEntity<DecisionTypesResponse> getDecisionTypes(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
@@ -98,7 +97,7 @@ class FamilyCareDecisionResource {
 				description = "Lifecare is refused at once while its circuit breaker is open",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
-	ResponseEntity<List<DecisionReason>> getDecisionTypeReasons(
+	ResponseEntity<DecisionReasonsResponse> getDecisionTypeReasons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "code", description = "The decision type's code in Lifecare", example = "153") @Positive @PathVariable final Long code) {
 

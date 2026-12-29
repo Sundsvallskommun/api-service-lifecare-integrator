@@ -132,7 +132,7 @@ class FamilyCarePaymentServiceTest {
 			[ { "paymentId": 4, "payDate": "2026-09-21" }, { "paymentId": 5, "payDate": "2026-09-22" } ]
 			"""));
 
-		final var payments = service.getRegisteredPayments(MUNICIPALITY_ID, SERVICE_ID);
+		final var payments = service.getRegisteredPayments(MUNICIPALITY_ID, SERVICE_ID).getPayments();
 
 		assertThat(payments).extracting("id").containsExactly(5, 4);
 		verify(integrationMock).getLatestPaymentList(SERVICE_ID);

@@ -8,13 +8,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.familycare.AddJobStimulusPeriodRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriod;
+import se.sundsvall.lifecareintegrator.api.model.familycare.JobStimulusPeriodsResponse;
 import se.sundsvall.lifecareintegrator.service.jobstimulus.FamilyCareJobStimulusService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,9 +36,9 @@ class FamilyCareJobStimulusResourceTest {
 	private static final long SERVICE_ID = 24;
 	private static final String PERIODS_PATH = "/{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods";
 	private static final Map<String, Object> PATH_VARIABLES = Map.of("municipalityId", MUNICIPALITY_ID, "serviceId", SERVICE_ID);
-	private static final List<JobStimulusPeriod> PERIODS = List.of(
+	private static final JobStimulusPeriodsResponse PERIODS = JobStimulusPeriodsResponse.create().withPeriods(List.of(
 		JobStimulusPeriod.create().withId(101).withRole("APPLICANT").withFromDate(LocalDate.parse("2026-01-01")).withToDate(LocalDate.parse("2027-12-31")),
-		JobStimulusPeriod.create().withId(201).withRole("CO_APPLICANT").withFromDate(LocalDate.parse("2026-03-01")));
+		JobStimulusPeriod.create().withId(201).withRole("CO_APPLICANT").withFromDate(LocalDate.parse("2026-03-01"))));
 
 	@MockitoBean
 	private FamilyCareJobStimulusService jobStimulusServiceMock;
@@ -63,7 +63,7 @@ class FamilyCareJobStimulusResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<JobStimulusPeriod>>() {})
+			.expectBody(JobStimulusPeriodsResponse.class)
 			.returnResult()
 			.getResponseBody();
 
@@ -87,7 +87,7 @@ class FamilyCareJobStimulusResourceTest {
 			.exchange()
 			.expectStatus().isCreated()
 			.expectHeader().location("/2281/family-care/services/24/job-stimulus-periods")
-			.expectBody(new ParameterizedTypeReference<List<JobStimulusPeriod>>() {})
+			.expectBody(JobStimulusPeriodsResponse.class)
 			.returnResult()
 			.getResponseBody();
 

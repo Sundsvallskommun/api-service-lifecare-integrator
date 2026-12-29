@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +23,7 @@ import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentOptions;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
-import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPayment;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RegisteredPaymentsResponse;
 import se.sundsvall.lifecareintegrator.service.payment.FamilyCarePaymentService;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -97,7 +96,7 @@ class FamilyCarePaymentResource {
 				description = "Lifecare is refused at once while its circuit breaker is open, or the access could not be logged",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 		})
-	ResponseEntity<List<RegisteredPayment>> getRegisteredPayments(
+	ResponseEntity<RegisteredPaymentsResponse> getRegisteredPayments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 

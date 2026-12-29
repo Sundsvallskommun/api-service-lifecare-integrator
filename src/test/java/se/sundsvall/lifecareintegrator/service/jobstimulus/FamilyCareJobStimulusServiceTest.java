@@ -80,7 +80,7 @@ class FamilyCareJobStimulusServiceTest {
 	void getJobStimulusPeriodsAnswersThePeriodsAndLogsTheRead() {
 		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(Optional.of(jobStimulus(CURRENT)));
 
-		final var periods = service.getJobStimulusPeriods(MUNICIPALITY_ID, SERVICE_ID);
+		final var periods = service.getJobStimulusPeriods(MUNICIPALITY_ID, SERVICE_ID).getPeriods();
 
 		assertThat(periods).extracting(JobStimulusPeriod::getId).containsExactly(101, 102, 103);
 		verify(integrationMock).getJobStimulusForService(SERVICE_ID);
@@ -91,7 +91,7 @@ class FamilyCareJobStimulusServiceTest {
 	void getJobStimulusPeriodsLogsNothingWhenLifecareAnswersNothing() {
 		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(Optional.empty());
 
-		assertThat(service.getJobStimulusPeriods(MUNICIPALITY_ID, SERVICE_ID)).isEmpty();
+		assertThat(service.getJobStimulusPeriods(MUNICIPALITY_ID, SERVICE_ID).getPeriods()).isEmpty();
 
 		verify(integrationMock).getJobStimulusForService(SERVICE_ID);
 	}
@@ -103,7 +103,7 @@ class FamilyCareJobStimulusServiceTest {
 		when(integrationMock.getJobStimulusToDate(FROM_DATE)).thenReturn(Optional.of("2030-01-14"));
 		when(integrationMock.saveJobStimulus(any(LifecareJobStimulus.class))).thenReturn(Optional.of(saved));
 
-		final var periods = service.addJobStimulusPeriod(MUNICIPALITY_ID, SERVICE_ID, AddJobStimulusPeriodRequest.create().withFromDate(FROM_DATE));
+		final var periods = service.addJobStimulusPeriod(MUNICIPALITY_ID, SERVICE_ID, AddJobStimulusPeriodRequest.create().withFromDate(FROM_DATE)).getPeriods();
 
 		assertThat(periods).extracting(JobStimulusPeriod::getFromDate).containsExactly(
 			LocalDate.parse("2021-01-01"), LocalDate.parse("2022-07-08"), LocalDate.parse("2026-01-01"), FROM_DATE);
