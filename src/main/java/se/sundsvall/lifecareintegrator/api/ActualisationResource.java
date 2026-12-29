@@ -141,7 +141,7 @@ class ActualisationResource {
 	ResponseEntity<Void> addActualisationAttachment(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "actualisationId", description = "Id of the actualisation", example = "12345") @NotNull @PathVariable final Integer actualisationId,
-		@Parameter(name = "partyId", description = "Party id of the person the actualisation is about") @ValidUuid @RequestPart("partyId") final String partyId,
+		@Parameter(name = "partyId", description = "Party id of the person the actualisation is about", schema = @Schema(type = "string", examples = "81471222-5798-11e9-ae24-57fa13b361e1")) @ValidUuid @RequestPart("partyId") final String partyId,
 		@Parameter(name = "documentType", description = "The document type code") @NotBlank @RequestPart("documentType") final String documentType,
 		@Parameter(name = "senderType", description = "The document sender type code") @NotBlank @RequestPart("senderType") final String senderType,
 		@Parameter(name = "title", description = "The document title") @RequestPart(value = "title", required = false) final String title,

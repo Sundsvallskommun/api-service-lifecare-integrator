@@ -4979,6 +4979,8 @@ paths:
                 partyId:
                   type: string
                   description: Party id of the person the actualisation is about
+                  examples:
+                  - 81471222-5798-11e9-ae24-57fa13b361e1
                 documentType:
                   type: string
                   description: The document type code
