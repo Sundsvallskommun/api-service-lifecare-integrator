@@ -3,18 +3,19 @@ package se.sundsvall.lifecareintegrator.service.mapper;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogEntry;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.PagedAccessLogResponse;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessAction;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
-import se.sundsvall.lifecareintegrator.service.Caller;
 
 public final class AccessLogMapper {
 
 	private AccessLogMapper() {}
 
-	public static AccessLogEntity toAccessLogEntity(final String municipalityId, final AccessAction action, final AccessedObject object, final Caller caller) {
+	public static AccessLogEntity toAccessLogEntity(final String municipalityId, final AccessAction action, final AccessedObject object,
+		final String callingSystem, final Identifier sentBy, final String reference) {
 		return AccessLogEntity.create()
 			.withMunicipalityId(municipalityId)
 			.withAction(action)
@@ -24,10 +25,10 @@ public final class AccessLogMapper {
 			.withPartyId(object.partyId())
 			.withServiceId(object.serviceId())
 			.withView(object.view())
-			.withClientId(caller.clientId())
-			.withSentBy(caller.user())
-			.withSentByType(caller.userType())
-			.withReference(caller.reference());
+			.withClientId(callingSystem)
+			.withSentBy(sentBy.getValue())
+			.withSentByType(sentBy.getTypeString())
+			.withReference(reference);
 	}
 
 	public static PagedAccessLogResponse toPagedAccessLogResponse(final Page<AccessLogEntity> page) {

@@ -9,7 +9,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.Application;
-import se.sundsvall.lifecareintegrator.service.Caller;
+import se.sundsvall.lifecareintegrator.service.CallingSystem;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,16 +24,8 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 public class CallerInterceptor implements HandlerInterceptor {
 
 	public static final String JWT_ASSERTION_HEADER = "X-JWT-Assertion";
-	public static final String REFERENCE_HEADER = "X-Reference";
-	public static final int REFERENCE_MAX_LENGTH = 255;
-	public static final int CLIENT_MAX_LENGTH = 255;
-	public static final int USER_MAX_LENGTH = 255;
-	public static final int USER_TYPE_MAX_LENGTH = 64;
 	public static final String MISSING_CLIENT = "A JWT naming the calling system in 'sub' is required in the X-JWT-Assertion header";
 	public static final String MISSING_USER = "The user is required in the X-Sent-By header, as '<value>; type=<type>'";
-	public static final String REFERENCE_TOO_LONG = "The X-Reference header must not be longer than " + REFERENCE_MAX_LENGTH + " characters";
-	public static final String CLIENT_TOO_LONG = "The calling system in the JWT's 'sub' must not be longer than " + CLIENT_MAX_LENGTH + " characters";
-	public static final String USER_TOO_LONG = "The user in the X-Sent-By header must not be longer than " + USER_MAX_LENGTH + " characters, and its type not longer than " + USER_TYPE_MAX_LENGTH;
 
 	private static final String OWN_PACKAGE_PREFIX = Application.class.getPackageName() + ".";
 
@@ -53,28 +45,17 @@ public class CallerInterceptor implements HandlerInterceptor {
 			return true;
 		}
 
-		final var clientId = getClientId(request.getHeader(JWT_ASSERTION_HEADER))
+		final var callingSystem = getSubject(request.getHeader(JWT_ASSERTION_HEADER))
 			.orElseThrow(() -> Problem.valueOf(UNAUTHORIZED, MISSING_CLIENT));
-		final var user = Optional.ofNullable(Identifier.get())
-			.orElseThrow(() -> Problem.valueOf(BAD_REQUEST, MISSING_USER));
-		final var reference = request.getHeader(REFERENCE_HEADER);
-		requireFitsTheLog(clientId, CLIENT_MAX_LENGTH, CLIENT_TOO_LONG);
-		requireFitsTheLog(user.getValue(), USER_MAX_LENGTH, USER_TOO_LONG);
-		requireFitsTheLog(user.getTypeString(), USER_TYPE_MAX_LENGTH, USER_TOO_LONG);
-		requireFitsTheLog(reference, REFERENCE_MAX_LENGTH, REFERENCE_TOO_LONG);
+		if (Identifier.get() == null) {
+			throw Problem.valueOf(BAD_REQUEST, MISSING_USER);
+		}
 
-		new Caller(clientId, user.getValue(), user.getTypeString(), reference).setForCurrentRequest();
+		CallingSystem.set(callingSystem);
 		return true;
 	}
 
-	/** The access log keeps each of these in a column of a fixed width. */
-	private static void requireFitsTheLog(final String value, final int maxLength, final String detail) {
-		if (value != null && value.length() > maxLength) {
-			throw Problem.valueOf(BAD_REQUEST, detail);
-		}
-	}
-
-	private Optional<String> getClientId(final String jwt) {
+	private Optional<String> getSubject(final String jwt) {
 		return Optional.ofNullable(jwt)
 			.map(value -> value.trim().split("\\."))
 			.filter(parts -> parts.length >= 2)

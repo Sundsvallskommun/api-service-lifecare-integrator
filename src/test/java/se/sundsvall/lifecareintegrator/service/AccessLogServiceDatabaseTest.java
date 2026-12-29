@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogUserParameters;
 import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
@@ -24,6 +25,7 @@ import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CONTACT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.service.AccessLogService.REFERENCE_HEADER;
 
 /**
  * The rules that only hold against a real database and the real circuit breakers: the rows of one read are written
@@ -49,8 +51,11 @@ class AccessLogServiceDatabaseTest {
 	@BeforeEach
 	void setCaller() {
 		repository.deleteAll();
-		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
-		new Caller("caremanagement", "joe01doe", "adAccount", "ERRAND-42").setForCurrentRequest();
+		final var request = new MockHttpServletRequest();
+		request.addHeader(REFERENCE_HEADER, "ERRAND-42");
+		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+		CallingSystem.set("caremanagement");
+		Identifier.set(Identifier.parse("joe01doe; type=adAccount"));
 	}
 
 	@AfterEach
@@ -58,6 +63,7 @@ class AccessLogServiceDatabaseTest {
 		circuitBreakerRegistry.circuitBreaker("accessLogRepository").reset();
 		circuitBreakerRegistry.circuitBreaker("accessLogReadRepository").reset();
 		repository.deleteAll();
+		Identifier.remove();
 		RequestContextHolder.resetRequestAttributes();
 	}
 

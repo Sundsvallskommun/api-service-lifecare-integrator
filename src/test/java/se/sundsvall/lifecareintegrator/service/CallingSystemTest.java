@@ -9,7 +9,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class CallerTest {
+class CallingSystemTest {
 
 	@AfterEach
 	void resetRequest() {
@@ -17,24 +17,23 @@ class CallerTest {
 	}
 
 	@Test
-	void currentReturnsTheCallerSetForTheRequest() {
+	void getAnswersTheCallingSystemSetForTheRequest() {
 		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
-		final var caller = new Caller("caremanagement", "joe01doe", "adAccount", "ERRAND-42");
 
-		caller.setForCurrentRequest();
+		CallingSystem.set("caremanagement");
 
-		assertThat(Caller.current()).isSameAs(caller);
+		assertThat(CallingSystem.get()).isEqualTo("caremanagement");
 	}
 
 	@Test
-	void currentWithoutCallerThrows() {
+	void getWithoutCallingSystemIsNull() {
 		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
 
-		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
+		assertThat(CallingSystem.get()).isNull();
 	}
 
 	@Test
-	void currentOutsideARequestThrows() {
-		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
+	void getOutsideARequestThrows() {
+		assertThatThrownBy(CallingSystem::get).isInstanceOf(IllegalStateException.class);
 	}
 }

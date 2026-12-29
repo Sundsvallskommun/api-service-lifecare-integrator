@@ -13,7 +13,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.method.HandlerMethod;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.dept44.support.Identifier;
-import se.sundsvall.lifecareintegrator.service.Caller;
+import se.sundsvall.lifecareintegrator.service.CallingSystem;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -43,7 +43,7 @@ class CallerInterceptorTest {
 		final var request = createRequest(JWT, SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(Caller.current()).isEqualTo(new Caller(CLIENT_ID, "joe01doe", "adAccount", null));
+		assertThat(CallingSystem.get()).isEqualTo(CLIENT_ID);
 	}
 
 	@Test
@@ -52,7 +52,7 @@ class CallerInterceptorTest {
 		final var request = createRequest(jwt, SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(Caller.current().clientId()).isEqualTo(CLIENT_ID);
+		assertThat(CallingSystem.get()).isEqualTo(CLIENT_ID);
 	}
 
 	@Test
@@ -63,7 +63,7 @@ class CallerInterceptorTest {
 		final var request = createRequest("eyJhbGciOiJSUzI1NiJ9." + payload + ".signature", SENT_BY);
 
 		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(Caller.current().clientId()).isEqualTo("?>?");
+		assertThat(CallingSystem.get()).isEqualTo("?>?");
 	}
 
 	@ParameterizedTest
@@ -119,7 +119,7 @@ class CallerInterceptorTest {
 		assertThatThrownBy(() -> interceptor.preHandle(request, response, handler))
 			.isInstanceOf(ThrowableProblem.class)
 			.hasFieldOrPropertyWithValue("status", BAD_REQUEST);
-		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
+		assertThat(CallingSystem.get()).isNull();
 	}
 
 	@Test
@@ -129,50 +129,7 @@ class CallerInterceptorTest {
 
 		assertThat(interceptor.preHandle(request, response, foreignHandler)).isTrue();
 		assertThat(interceptor.preHandle(request, response, new Object())).isTrue();
-		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
-	}
-
-	@Test
-	void preHandleKeepsTheReference() throws Exception {
-		final var reference = "R".repeat(255);
-		final var request = createRequest(JWT, SENT_BY);
-		request.addHeader("X-Reference", reference);
-
-		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(Caller.current()).isEqualTo(new Caller(CLIENT_ID, "joe01doe", "adAccount", reference));
-	}
-
-	@Test
-	void preHandleRefusesAReferenceLongerThanTheLogKeeps() throws Exception {
-		final var request = createRequest(JWT, SENT_BY);
-		request.addHeader("X-Reference", "R".repeat(256));
-		final var handler = createOwnHandler();
-
-		assertThatThrownBy(() -> interceptor.preHandle(request, response, handler))
-			.isInstanceOf(ThrowableProblem.class)
-			.hasFieldOrPropertyWithValue("status", BAD_REQUEST);
-		assertThatThrownBy(Caller::current).isInstanceOf(IllegalStateException.class);
-	}
-
-	@Test
-	void preHandleRefusesACallerTheLogCannotKeep() throws Exception {
-		final var handler = createOwnHandler();
-		final var longSub = createRequest(toJwt("{\"sub\":\"" + "c".repeat(256) + "\"}"), SENT_BY);
-		assertThatThrownBy(() -> interceptor.preHandle(longSub, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.CLIENT_TOO_LONG);
-
-		final var longUser = createRequest(JWT, "u".repeat(256) + "; type=adAccount");
-		assertThatThrownBy(() -> interceptor.preHandle(longUser, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.USER_TOO_LONG);
-
-		final var longType = createRequest(JWT, "joe01doe; type=" + "t".repeat(65));
-		assertThatThrownBy(() -> interceptor.preHandle(longType, response, handler)).hasFieldOrPropertyWithValue("detail", CallerInterceptor.USER_TOO_LONG);
-	}
-
-	@Test
-	void preHandleKeepsACallerAtTheLimitsOfTheLog() throws Exception {
-		final var request = createRequest(toJwt("{\"sub\":\"" + "c".repeat(255) + "\"}"), "u".repeat(255) + "; type=" + "t".repeat(64));
-
-		assertThat(interceptor.preHandle(request, response, createOwnHandler())).isTrue();
-		assertThat(Caller.current().user()).hasSize(255);
+		assertThat(CallingSystem.get()).isNull();
 	}
 
 	/** Sets the user the way dept44's IdentifierFilter does before the interceptor runs. */

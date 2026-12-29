@@ -21,8 +21,9 @@ dedicated ProfessionalWeb resources.
   resources with 401 unless `X-JWT-Assertion` holds a JWT with a `sub`, and with 400 unless `X-Sent-By` holds
   `<value>; type=<type>`, before Lifecare is called. The gateway signs the JWT, so its signature is not checked.
   Actuator and the API documentation need neither, see [adr/0008](adr/0008-access-log-for-lifecare-objects.md).
-  `X-Reference`, when sent, is the client's own reference for the call. The access log keeps at most 255 characters of
-  the reference, the calling system and the user, and 64 of the user's type, so a longer value answers 400.
+  `X-Reference`, when sent, is the client's own reference for the call. The interceptor keeps the calling system in
+  `CallingSystem`, as dept44's `Identifier` keeps the user. A value longer than the access log keeps (255 characters,
+  64 for the user's type) cannot be logged, so a read answers 503.
 - **Lifecare accesses are logged.** After Lifecare has answered, `AccessLogService` writes one row per object the
   answer gives out or the call changes, with the calling system, the user and the reference, see
   [adr/0008](adr/0008-access-log-for-lifecare-objects.md).

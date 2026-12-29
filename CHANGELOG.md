@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Stop refusing a long calling system, user or `X-Reference` with 400; a read whose access cannot be logged answers 503.
 - Rename `LogSanitizer` to `Redactor` and its `describe` to `describeRedacted`, and tidy its names and comments.
 - Remove `integration.lifecare-professionalweb.session-cookie`: the service always signs in to ProfessionalWeb itself.
 - Filter FamilyCare decisions in `GET /{municipalityId}/decisions` on validity overlap with `from`/`to`, as elderly care decisions are, instead of on the decision date.

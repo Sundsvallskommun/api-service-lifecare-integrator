@@ -104,8 +104,7 @@ Lifecare data is about.
   otherwise answers with the sources that work when one of them fails.
 - An update of a decision or calculation logs the id in the path. Lifecare may act on an id in the body instead,
   which this service does not check.
-- A client that does not send `X-Sent-By` today stops working. A reference longer than 255 characters is refused with
-  400, since the log keeps no more.
+- A client that does not send `X-Sent-By` today stops working.
 - ProfessionalWeb answers are still passed on untouched, but the service now reads ids out of them, from lists and
   composite answers to write one row per object, and from creates to log the new object's id.
 - An object Lifecare gives without an id cannot be logged. The call stands and the gap goes to the application log,

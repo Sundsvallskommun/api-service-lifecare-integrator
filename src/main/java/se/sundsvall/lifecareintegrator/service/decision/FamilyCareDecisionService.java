@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
@@ -22,7 +23,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
-import se.sundsvall.lifecareintegrator.service.Caller;
 
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
@@ -130,7 +130,7 @@ public class FamilyCareDecisionService {
 	private String getDecisionMaker() {
 		return Optional.ofNullable(properties.testDecisionMaker())
 			.filter(StringUtils::hasText)
-			.orElseGet(() -> Caller.current().user());
+			.orElseGet(() -> Identifier.get().getValue());
 	}
 
 	/** A create is never retried: a call Lifecare never answered may still have saved the decision. */

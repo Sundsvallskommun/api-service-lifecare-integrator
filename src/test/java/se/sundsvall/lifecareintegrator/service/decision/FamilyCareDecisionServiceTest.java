@@ -16,11 +16,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReason;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionType;
@@ -31,7 +29,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
-import se.sundsvall.lifecareintegrator.service.Caller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -96,13 +93,12 @@ class FamilyCareDecisionServiceTest {
 
 	@BeforeEach
 	void setCaller() {
-		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
-		new Caller("it-client", DECISION_MAKER.toLowerCase(), "adAccount", null).setForCurrentRequest();
+		Identifier.set(Identifier.create().withValue(DECISION_MAKER.toLowerCase()).withTypeString("adAccount"));
 	}
 
 	@AfterEach
 	void verifyNoMoreCalls() {
-		RequestContextHolder.resetRequestAttributes();
+		Identifier.remove();
 		verifyNoMoreInteractions(integrationMock, accessLogServiceMock);
 	}
 
@@ -218,7 +214,7 @@ class FamilyCareDecisionServiceTest {
 	@Test
 	void createDecisionNamesTheCallerWhenTheTestDecisionMakerIsBlank() {
 		when(propertiesMock.testDecisionMaker()).thenReturn(" ");
-		new Caller("it-client", "joe01doe", "adAccount", null).setForCurrentRequest();
+		Identifier.set(Identifier.create().withValue("joe01doe").withTypeString("adAccount"));
 		when(integrationMock.getProposalForService(SERVICE_ID, "", 0)).thenReturn(Optional.of(createProposal()));
 
 		assertProblem(catchThrowable(() -> service.createDecision(MUNICIPALITY_ID, SERVICE_ID, null, grant())), UNPROCESSABLE_CONTENT,

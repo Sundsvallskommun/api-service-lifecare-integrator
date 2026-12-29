@@ -19,8 +19,7 @@ What every environment needs before the changes since 2026-11-19 can start there
 - `POST /professional-web/exchange` is gone and answers 404. Check that no client still calls it.
 - ProfessionalWeb writes whose body gives `serviceId` in another case, or as something other than a whole number,
   are refused with 400.
-- Clients may send their own reference in `X-Reference`, at most 255 characters, to find their accesses in the log.
-- A calling system or user longer than 255 characters, or a user type longer than 64, is refused with 400.
+- Clients may send their own reference in `X-Reference` to find their accesses in the log.
 - `GET /documents/{documentId}/content` needs the query parameter `partyId`, and `POST /actualisations/{id}/attachments`
   a `partyId` part. Without them both answer 400, so api-service-caremanagement and pw-drakel must send them before
   this deploys.

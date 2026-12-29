@@ -18,10 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_CLIENT;
 import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.MISSING_USER;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_HEADER;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.REFERENCE_MAX_LENGTH;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.USER_MAX_LENGTH;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.USER_TYPE_MAX_LENGTH;
+import static se.sundsvall.lifecareintegrator.service.AccessLogService.REFERENCE_HEADER;
 
 @Configuration
 public class CallerConfiguration implements WebMvcConfigurer {
@@ -45,7 +42,7 @@ public class CallerConfiguration implements WebMvcConfigurer {
 			if (CallerInterceptor.isOwnResource(handler)) {
 				operation.addParametersItem(new HeaderParameter()
 					.name(Identifier.HEADER_NAME)
-					.description("The user in the client system, at most " + USER_MAX_LENGTH + " characters with a type of at most " + USER_TYPE_MAX_LENGTH)
+					.description("The user in the client system")
 					.required(true)
 					.example("joe01doe; type=adAccount")
 					.schema(new StringSchema()));
@@ -54,7 +51,7 @@ public class CallerConfiguration implements WebMvcConfigurer {
 					.description("The client's own reference for the call, such as an errand id, stored with every access it logs")
 					.required(false)
 					.example("ERRAND-42")
-					.schema(new StringSchema().maxLength(REFERENCE_MAX_LENGTH)));
+					.schema(new StringSchema()));
 				operation.getResponses().addApiResponse("401", toProblemResponse(MISSING_CLIENT));
 				operation.getResponses().putIfAbsent("400", toProblemResponse(MISSING_USER));
 			}
