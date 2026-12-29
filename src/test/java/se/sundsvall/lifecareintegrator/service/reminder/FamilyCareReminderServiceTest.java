@@ -52,7 +52,6 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.REMINDER_PROPOSAL;
-import static se.sundsvall.lifecareintegrator.service.reminder.FamilyCareReminderService.CREATED_WITHOUT_ID;
 import static se.sundsvall.lifecareintegrator.service.reminder.FamilyCareReminderService.NOT_ON_SERVICE;
 import static se.sundsvall.lifecareintegrator.service.reminder.FamilyCareReminderService.NO_CASEWORKER;
 import static se.sundsvall.lifecareintegrator.service.reminder.FamilyCareReminderService.NO_MANUAL_REMINDER;
@@ -190,7 +189,7 @@ class FamilyCareReminderServiceTest {
 
 		final var answer = service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"));
 
-		assertThat(answer).isEqualTo(CreateResponse.create().withId(41));
+		assertThat(answer).contains(CreateResponse.create().withId(41));
 		verify(integrationMock).getReminderProposalForService(SERVICE_ID);
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
@@ -248,12 +247,13 @@ class FamilyCareReminderServiceTest {
 	}
 
 	@Test
-	void createReminderAnsweredWithoutAnId() {
+	void createReminderAnsweredWithoutAnIdAnswersNoId() {
 		givenProposal();
 		givenPerson();
 		when(integrationMock.createReminder(any(LifecareReminder.class))).thenReturn(Optional.empty());
 
-		assertProblem(catchThrowable(() -> service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"))), BAD_GATEWAY, CREATED_WITHOUT_ID);
+		assertThat(service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"))).isEmpty();
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject(null));
 		verify(integrationMock).getReminderProposalForService(SERVICE_ID);
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);

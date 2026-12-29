@@ -14,8 +14,8 @@ it, or the answer is known not to carry one.
 ## The answer of a reminder create
 
 `POST /family-care/services/{serviceId}/reminders` answers with the `reminderId` of `Reminders/CreateReminder/`'s
-answer, and 502 when there is none. The only answer seen is hand-written; Lifecare's real one may be empty, and
-every create then answers 502 though Lifecare made the reminder.
+answer, and 201 without an id when there is none. The only answer seen is hand-written; Lifecare's real one may be
+empty, and then no create answers an id.
 
 Code: `FamilyCareReminderService.createReminder`. Done when a real answer has been read and the operation takes the
 id from where it is, or reads it some other way.

@@ -111,7 +111,7 @@ class FamilyCareReminderResource {
 	@Operation(summary = "Create a reminder on a service",
 		description = "Creates a manual reminder (bevakning) on the service for the person, for the service's own caseworker. A second call creates a second reminder",
 		responses = {
-			@ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "201", description = "Created, with the reminder's id when Lifecare answers it", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "404",
 				description = "Lifecare has no such service, or Party has no person with the partyId",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
@@ -119,7 +119,7 @@ class FamilyCareReminderResource {
 				description = "Lifecare refused the reminder, or it cannot be created with what Lifecare offers on the service: a date in the past, no manual reminder on the service, no caseworker, or a priority or status that is not an active one. Nothing is created",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "502",
-				description = "Lifecare could not be reached, would not give a session, answered with an error or answered no proposal. When the create was answered without an id, the detail says to read the service's reminders before creating it again",
+				description = "Lifecare could not be reached, would not give a session, answered with an error or answered no proposal",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
 			@ApiResponse(responseCode = "503",
 				description = "Lifecare is refused at once while its circuit breaker is open",
@@ -130,9 +130,10 @@ class FamilyCareReminderResource {
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final CreateReminderRequest request) {
 
-		final var reminder = reminderService.createReminder(municipalityId, serviceId, request);
-		return created(fromPath("/{municipalityId}/family-care" + REMINDERS_PATH).buildAndExpand(municipalityId, serviceId).toUri())
-			.body(reminder);
+		final var location = fromPath("/{municipalityId}/family-care" + REMINDERS_PATH).buildAndExpand(municipalityId, serviceId).toUri();
+		return reminderService.createReminder(municipalityId, serviceId, request)
+			.map(reminder -> created(location).body(reminder))
+			.orElseGet(() -> created(location).build());
 	}
 
 	@PutMapping(path = REMINDER_PATH, consumes = APPLICATION_JSON_VALUE)

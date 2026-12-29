@@ -66,7 +66,6 @@ public class FamilyCareReminderService {
 	static final String NOT_ON_SERVICE = "The reminder is not on the service in Lifecare";
 	static final String NO_PROPOSAL = "Lifecare answered no reminder proposal for the service";
 	static final String NO_REMINDER_FOR_EDIT = "Lifecare answered reminder %s without the reminder";
-	static final String CREATED_WITHOUT_ID = "Lifecare created the reminder but answered without its id. Read the service's reminders before creating it again";
 
 	private final ProfessionalWebIntegration integration;
 	private final PartyIntegration partyIntegration;
@@ -101,9 +100,9 @@ public class FamilyCareReminderService {
 	 * Creates a reminder on the service for the person, for the service's own caseworker. A second call creates a second
 	 * reminder.
 	 *
-	 * @return the reminder's id in Lifecare, as the create answer
+	 * @return the reminder's id in Lifecare, as the create answer, or empty when Lifecare answers the create without it
 	 */
-	public CreateResponse createReminder(final String municipalityId, final long serviceId, final CreateReminderRequest request) {
+	public Optional<CreateResponse> createReminder(final String municipalityId, final long serviceId, final CreateReminderRequest request) {
 		if (isPast(request.getReminderDate())) {
 			throw Problem.valueOf(UNPROCESSABLE_CONTENT, PAST_DATE);
 		}
@@ -116,11 +115,10 @@ public class FamilyCareReminderService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 		final var personName = familyCareIntegration.getPerson(personNumber).map(PersonBasedPersonDTO::getName).orElse("");
 
-		final int reminderId = integration.createReminder(buildCreated(blank, target, personNumber, personName, request))
-			.map(LifecareCreatedReminder::reminderId)
-			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId, null, (int) serviceId));
-		return CreateResponse.create().withId(reminderId);
+		final var reminderId = integration.createReminder(buildCreated(blank, target, personNumber, personName, request))
+			.map(LifecareCreatedReminder::reminderId);
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), null, (int) serviceId));
+		return reminderId.map(id -> CreateResponse.create().withId(id));
 	}
 
 	/**

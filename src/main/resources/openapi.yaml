@@ -3030,7 +3030,7 @@ paths:
         required: true
       responses:
         "201":
-          description: Created
+          description: "Created, with the reminder's id when Lifecare answers it"
           content:
             application/json:
               schema:
@@ -3053,9 +3053,7 @@ paths:
                 $ref: "#/components/schemas/Problem"
         "502":
           description: "Lifecare could not be reached, would not give a session, answered\
-            \ with an error or answered no proposal. When the create was answered\
-            \ without an id, the detail says to read the service's reminders before\
-            \ creating it again"
+            \ with an error or answered no proposal"
           content:
             application/problem+json:
               schema:

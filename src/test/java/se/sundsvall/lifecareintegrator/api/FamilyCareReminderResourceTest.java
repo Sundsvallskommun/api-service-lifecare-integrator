@@ -3,6 +3,7 @@ package se.sundsvall.lifecareintegrator.api;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,6 +105,32 @@ class FamilyCareReminderResourceTest {
 	}
 
 	@Test
+	void createReminderAnsweredWithoutAnId() {
+		// Mock
+		final var request = CreateReminderRequest.create()
+			.withPartyId("81471222-5798-11e9-ae24-57fa13b361e1")
+			.withReminderDate(LocalDate.parse("2026-09-30"))
+			.withText("Kontrollera hyran")
+			.withPriority(2)
+			.withStatus(3);
+		when(reminderServiceMock.createReminder(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(Optional.empty());
+
+		// Call
+		webTestClient.post()
+			.uri(builder -> builder.path(REMINDERS_PATH).build(PATH_VARIABLES))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.bodyValue(request)
+			.exchange()
+			.expectStatus().isCreated()
+			.expectHeader().location("/2281/family-care/services/24/reminders")
+			.expectBody().isEmpty();
+
+		// Verification
+		verify(reminderServiceMock).createReminder(MUNICIPALITY_ID, SERVICE_ID, request);
+	}
+
+	@Test
 	void createReminder() {
 		// Mock
 		final var request = CreateReminderRequest.create()
@@ -112,7 +139,7 @@ class FamilyCareReminderResourceTest {
 			.withText("Kontrollera hyran")
 			.withPriority(2)
 			.withStatus(3);
-		when(reminderServiceMock.createReminder(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(CreateResponse.create().withId(41));
+		when(reminderServiceMock.createReminder(MUNICIPALITY_ID, SERVICE_ID, request)).thenReturn(Optional.of(CreateResponse.create().withId(41)));
 
 		// Call
 		final var result = webTestClient.post()
