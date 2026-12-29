@@ -57,8 +57,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/reminders", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "List the reminders of a service",
-		description = "Lifecare's api2/Reminders/ListRemindersByServiceId",
+	@Operation(deprecated = true,
+		summary = "List the reminders of a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/reminders instead. Lifecare's api2/Reminders/ListRemindersByServiceId",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -75,8 +76,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/reminders/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's proposal for a new reminder on a service",
-		description = "Lifecare's api2/Reminders/GetProposalForService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's proposal for a new reminder on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/reminders/options instead. Lifecare's api2/Reminders/GetProposalForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -93,8 +95,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@GetMapping(path = "/reminders/{reminderId}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a reminder",
-		description = "Lifecare's api2/Reminders/GetReminderEditComposite",
+	@Operation(deprecated = true,
+		summary = "Get a reminder",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/services/{serviceId}/reminders/{reminderId}, which reads the reminder, instead. Lifecare's api2/Reminders/GetReminderEditComposite",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -111,8 +114,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@PostMapping(path = "/reminders", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a reminder",
-		description = "Lifecare's api2/Reminders/CreateReminder. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a reminder",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/reminders instead. Lifecare's api2/Reminders/CreateReminder. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -134,8 +138,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@PutMapping(path = "/reminders/{reminderId}", consumes = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a reminder",
-		description = "Lifecare's api2/Reminders/UpdateReminder. The body is sent to Lifecare as it is, and its reminderId must be the one in the path",
+	@Operation(deprecated = true,
+		summary = "Update a reminder",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/services/{serviceId}/reminders/{reminderId} instead. Lifecare's api2/Reminders/UpdateReminder. The body is sent to Lifecare as it is, and its reminderId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -154,8 +159,9 @@ class ProfessionalWebReminderResource {
 	}
 
 	@DeleteMapping(path = "/reminders/{reminderId}")
-	@Operation(summary = "Remove a reminder",
-		description = "Lifecare's api2/Reminders/RemoveReminder",
+	@Operation(deprecated = true,
+		summary = "Remove a reminder",
+		description = "Deprecated: use DELETE /{municipalityId}/family-care/services/{serviceId}/reminders/{reminderId} instead. Lifecare's api2/Reminders/RemoveReminder",
 		responses = {
 			@ApiResponse(responseCode = "204", description = "Removed"),
 			@ApiResponse(responseCode = "503",

@@ -1,0 +1,61 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Reminders/UpdateReminder/",
+		"headers": {
+			"Content-Type": {
+				"contains": "application/json"
+			},
+			"X-LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		},
+		"bodyPatterns": [
+			{
+				"equalToJson": {
+					"flowable": true,
+					"isRecurring": false,
+					"recurringDays": 0,
+					"coCaseworkerId": "",
+					"isDateDirty": false,
+					"reminderId": 40,
+					"receiverType": 1,
+					"objectType": 7083,
+					"objectTypeName": "IFO.Insats",
+					"objectId": "2",
+					"objectPropertyId": 0,
+					"mainObjectType": 7083,
+					"mainObjectId": "2",
+					"personId": "199001122390",
+					"personName": "Jeppson, Test",
+					"caseworkerId": "TEST",
+					"caseworkerName": "Test Handläggare",
+					"reminderDate": "2026-09-23",
+					"status": 3,
+					"statusText": "Ej påbörjad",
+					"priority": 2,
+					"priorityText": "Normal",
+					"type": 3,
+					"typeText": "Manuell bevakning insats",
+					"text": "Hejsdfdsf",
+					"startComponent1": 0,
+					"startComponent2": 0,
+					"updateTimestamp": "2026-09-23",
+					"updateSignature": "lis09bre",
+					"objectId2": "",
+					"info": "",
+					"customerId": 3,
+					"personIdFormatted": "900112-2390"
+				}
+			}
+		]
+	},
+	"response": {
+		"status": 200
+	}
+}

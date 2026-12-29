@@ -1,0 +1,22 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/familycare/apifc/v1/Persons",
+		"queryParameters": {
+			"personId": {
+				"equalTo": "199001122390"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"jsonBody": {
+			"PersonId": "199001122390",
+			"CustomerNumber": 3,
+			"Name": "Jeppson, Test"
+		},
+		"status": 200
+	}
+}

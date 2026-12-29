@@ -2,12 +2,12 @@
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
 resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself, and the payment, decision and job stimulus operations read and write it through typed models. The access log reads the ids it needs out of them, see
+JSON itself, and the payment, decision, job stimulus and reminder operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and the normberäkning, payment, decision and job stimulus operations under `/family-care/`. See
+The api2 resources under `/professional-web/`, and the normberäkning, payment, decision, job stimulus and reminder operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -35,7 +35,7 @@ under Configuration in `README.md`.
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
-  - `model/`: the typed models of Lifecare's JSON the payment, decision and job stimulus operations use, as records;
+  - `model/`: the typed models of Lifecare's JSON the payment, decision, job stimulus and reminder operations use, as records;
   - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
     the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
@@ -215,5 +215,25 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     strings and no periods.
   - Lifecare gives every saved period a new `jobStimulusId`, so the answer carries the ids to use from now on. A
     period without an end has `toDate` as an empty string.
+- Creating and changing a reminder (bevakning), in `service/reminder/`, makes the calls Lifecare's web app makes:
+  1. A create reads `Reminders/GetProposalForService`. Its `reminderForAdd` is the blank reminder the web app fills in.
+  2. The reminder is put on the service itself. In `reminderTypeObjects` the object type whose `id` is the blank's
+     `mainObjectType` must be named `IFO.Insats`, its association whose `key` is the blank's `mainObjectId` must have
+     an active reminder type named `Manuell bevakning insats`, and that association's `caseworkerId` is who the
+     reminder is for, named as `options.reminderCaseworkers` names them, or by the id when it is not there. Lifecare
+     matches these by its Swedish names; when one is missing the create answers 422.
+  3. The priority and status must be active codes in the proposal's `options`, or the call answers 422.
+  4. Lifecare wants the person's `personId` and `personName` on a new reminder, and the proposal has them empty. The
+     personnummer comes from [Party](party.md) by the request's partyId, and the name from FamilyCare `Persons`,
+     sent as FamilyCare gives it. Lifecare's own lists name a person "Efternamn, Förnamn".
+  5. `Reminders/CreateReminder/`, built in `ReminderBodyBuilder`, takes the blank with the object, person,
+     caseworker, date, codes, type and text set and every other field as Lifecare sent it. The new `objectId` is a
+     number, as the web app sends it.
+  6. A change or removal first lists the service's reminders and answers 404 for one not among them. A change reads
+     the reminder with `Reminders/GetReminderEditComposite` and sends it back whole to `Reminders/UpdateReminder/` with
+     the date, codes, their texts and the text set. The web app adds `flowable` true, `isRecurring` false,
+     `recurringDays` 0 and `coCaseworkerId` empty, each taken from the reminder when it carries it, and
+     `isDateDirty`, whether the date changed. Only a changed date has to be today or later, so an overdue reminder
+     can still be marked done.
 - Request and response bodies are never logged.
 

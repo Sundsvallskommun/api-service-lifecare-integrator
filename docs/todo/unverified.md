@@ -11,6 +11,24 @@ a hand-written one without it. Lifecare's real answer may carry the service, as 
 Code: `ProfessionalWebService.getDecision`. Done when a real answer has been read and the log takes the service from
 it, or the answer is known not to carry one.
 
+## The answer of a reminder create
+
+`POST /family-care/services/{serviceId}/reminders` answers with the `reminderId` of `Reminders/CreateReminder/`'s
+answer, and 502 when there is none. The only answer seen is hand-written; Lifecare's real one may be empty, and
+every create then answers 502 though Lifecare made the reminder.
+
+Code: `FamilyCareReminderService.createReminder`. Done when a real answer has been read and the operation takes the
+id from where it is, or reads it some other way.
+
+## The name FamilyCare gives a person
+
+`POST /family-care/services/{serviceId}/reminders` sends Lifecare the person's name as FamilyCare `Persons` gives
+it, on the assumption that it is "Efternamn, Förnamn", as Lifecare's own lists name a person. The answers seen are
+hand-written.
+
+Code: `FamilyCareReminderService.createReminder`. Done when a real `Persons` answer has been read and the name is
+sent in Lifecare's format.
+
 ## One document id for FamilyCare and ProfessionalWeb
 
 `GET /documents/{documentId}/content` (FamilyCare, an id written as text) and the ProfessionalWeb document and journal

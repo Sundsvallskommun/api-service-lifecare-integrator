@@ -12,6 +12,7 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -19,6 +20,10 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -292,6 +297,26 @@ public class ProfessionalWebIntegration {
 
 	public void updateReminder(final byte[] body) {
 		client.updateReminder(body);
+	}
+
+	public Optional<LifecareReminderList> getRemindersForService(final long serviceId) {
+		return client.readRemindersByServiceId(serviceId);
+	}
+
+	public Optional<LifecareReminderProposal> getReminderProposalForService(final long serviceId) {
+		return client.readReminderProposalForService(serviceId);
+	}
+
+	public Optional<LifecareReminderForEdit> getReminderForEdit(final long reminderId) {
+		return client.readReminderEditComposite(reminderId, false);
+	}
+
+	public Optional<LifecareCreatedReminder> createReminder(final LifecareReminder reminder) {
+		return client.submitReminder(reminder);
+	}
+
+	public void updateReminder(final LifecareReminder reminder) {
+		client.submitReminderUpdate(reminder);
 	}
 
 	public void removeReminder(final long reminderId) {

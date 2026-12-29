@@ -24,6 +24,8 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePosting;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -139,6 +141,27 @@ class ProfessionalWebCodecTest {
 		final var written = write(read(captured, LifecareJobStimulus.class));
 
 		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"reminder-create.json", "reminder-update.json"
+	})
+	void capturedReminderBodyIsWrittenBackUnchanged(final String fixture) throws IOException {
+		final var captured = readFixture(fixture);
+
+		final var written = write(read(captured, LifecareReminder.class));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@Test
+	void proposedReminderIsWrittenBackUnchanged() throws IOException {
+		final var proposal = readFixture("reminder-proposal.json");
+
+		final var written = write(read(proposal, LifecareReminderProposal.class).reminderForAdd());
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(proposal).get("reminderForAdd"));
 	}
 
 	@Test

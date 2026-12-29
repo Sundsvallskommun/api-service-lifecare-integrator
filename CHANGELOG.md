@@ -4,6 +4,8 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/reminders`, `GET …/reminders/options`, and `PUT` and `DELETE …/reminders/{reminderId}`, which read a service's reminders and what a reminder can have, and create, change and remove one from the caseworker's choices.
+- Deprecate the ProfessionalWeb reminder pass-throughs that the `/family-care/` reminder operations replace.
 - Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods`, which read a service's job stimulus periods and add one for the applicant.
 - Deprecate the ProfessionalWeb job stimulus pass-throughs that the `/family-care/` job stimulus operations replace.
 - Change `GET /{municipalityId}/users` to answer an object holding the caseworkers instead of a bare list.

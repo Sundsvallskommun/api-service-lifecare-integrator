@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebApi2Configuration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -21,6 +22,10 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 
 import static org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -276,6 +281,27 @@ public interface ProfessionalWebClient {
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId", produces = APPLICATION_JSON_VALUE)
 	byte[] listRemindersByServiceId(
 		@RequestParam(value = "id") final long serviceId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareReminderList> readRemindersByServiceId(
+		@RequestParam(value = "id") final long serviceId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareReminderProposal> readReminderProposalForService(
+		@RequestParam(value = "id") final long serviceId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetReminderEditComposite", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareReminderForEdit> readReminderEditComposite(
+		@RequestParam(value = "reminderId") final long reminderId,
+		@RequestParam(value = "readOptions") final boolean readOptions);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/CreateReminder/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareCreatedReminder> submitReminder(
+		@RequestBody final LifecareReminder reminder);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/UpdateReminder/", consumes = APPLICATION_JSON_VALUE)
+	void submitReminderUpdate(
+		@RequestBody final LifecareReminder reminder);
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService", produces = APPLICATION_JSON_VALUE)
 	byte[] getReminderProposalForService(

@@ -18,6 +18,7 @@ import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -25,6 +26,10 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -51,6 +56,7 @@ class ProfessionalWebIntegrationTest {
 
 	private static final byte[] LIFECARE_JSON = "{\"id\":42,\"personnummer\":\"191212121212\",\"rows\":[{\"amount\":12.50}]}".getBytes(UTF_8);
 	private static final byte[] BODY = "{ \"id\": 7,\n \"text\": \"Påminnelse åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
+	private static final LifecareReminder REMINDER = new LifecareReminder(7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Map.of());
 	private static final byte[] PDF = "%PDF-1.4\nbinaryå".getBytes(UTF_8);
 	private static final String PARAMETER_PAGE = """
 		<html><body><form id="myForm" method="post" action="">
@@ -255,6 +261,58 @@ class ProfessionalWebIntegrationTest {
 		assertThat(integration.saveJobStimulus(body)).containsSame(saved);
 
 		verify(clientMock).submitJobStimulus(body);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getRemindersForServiceReadsTheListOfTheService() {
+		final var list = new LifecareReminderList(null);
+		when(clientMock.readRemindersByServiceId(42)).thenReturn(Optional.of(list));
+
+		assertThat(integration.getRemindersForService(42)).containsSame(list);
+
+		verify(clientMock).readRemindersByServiceId(42);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getReminderProposalForServiceReadsTheProposal() {
+		final var proposal = new LifecareReminderProposal(null, null, null);
+		when(clientMock.readReminderProposalForService(42)).thenReturn(Optional.of(proposal));
+
+		assertThat(integration.getReminderProposalForService(42)).containsSame(proposal);
+
+		verify(clientMock).readReminderProposalForService(42);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getReminderForEditReadsTheReminderWithoutOptions() {
+		final var forEdit = new LifecareReminderForEdit(null);
+		when(clientMock.readReminderEditComposite(7, false)).thenReturn(Optional.of(forEdit));
+
+		assertThat(integration.getReminderForEdit(7)).containsSame(forEdit);
+
+		verify(clientMock).readReminderEditComposite(7, false);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void createReminderSendsTheTypedBody() {
+		final var created = new LifecareCreatedReminder(7);
+		when(clientMock.submitReminder(REMINDER)).thenReturn(Optional.of(created));
+
+		assertThat(integration.createReminder(REMINDER)).containsSame(created);
+
+		verify(clientMock).submitReminder(REMINDER);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void updateReminderSendsTheTypedBody() {
+		integration.updateReminder(REMINDER);
+
+		verify(clientMock).submitReminderUpdate(REMINDER);
 		verifyNoMoreInteractions(clientMock);
 	}
 
