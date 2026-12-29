@@ -2,14 +2,6 @@
 
 Behaviour that looks wrong but needs a decision before anyone changes it.
 
-## No ownership check on documents and attachments
-
-`GET /documents/{id}/content` returns any document whose id the caller knows, and
-`POST /actualisations/{id}/attachments` attaches a file to any actualisation. Decisions answer "not found" for an id
-that belongs to someone else; these two do not check at all. Possibly a security problem.
-
-Code: `DocumentResource`, `FamilyCareService.getDocumentContent`, `FamilyCareService.addActualisationAttachment`.
-
 ## `from` and `to` mean different things per source
 
 EC decisions are filtered locally on overlap with the window. FC decisions are filtered by FamilyCare itself, on its

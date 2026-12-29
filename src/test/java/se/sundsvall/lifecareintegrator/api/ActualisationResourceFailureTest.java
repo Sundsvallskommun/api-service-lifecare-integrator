@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
@@ -177,5 +179,33 @@ class ActualisationResourceFailureTest {
 			.containsExactly(tuple("partyId", "not a valid UUID"));
 
 		verifyNoInteractions(actualisationIntakeServiceMock);
+	}
+
+	@Test
+	void addActualisationAttachmentWithInvalidPartyId() {
+		final var body = new MultipartBodyBuilder();
+		body.part("file", "%PDF-1.4".getBytes()).filename("document.pdf");
+		body.part("partyId", "not-a-valid-uuid");
+		body.part("documentType", "DOC_TYPE");
+		body.part("senderType", "SENDER_TYPE");
+
+		final var response = webTestClient.post()
+			.uri(builder -> builder.path(PATH + "/{actualisationId}/attachments").build(Map.of("municipalityId", MUNICIPALITY_ID, "actualisationId", 12345)))
+			.contentType(MULTIPART_FORM_DATA)
+			.bodyValue(body.build())
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactly(tuple("addActualisationAttachment.partyId", "not a valid UUID"));
+
+		verifyNoInteractions(familyCareServiceMock);
 	}
 }

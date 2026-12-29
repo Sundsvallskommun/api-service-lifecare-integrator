@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Require the person's `partyId` on `GET /{municipalityId}/documents/{documentId}/content` and `POST …/actualisations/{actualisationId}/attachments`, and answer 404 for a document or actualisation that is not the person's.
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which reads the latest normberäkningar on a service and whether each is final.
 - Deprecate `GET /{municipalityId}/professional-web/services/{serviceId}/calculations/latest`, which `GET …/family-care/services/{serviceId}/norm-calculations` replaces.
 - Add `GET /{municipalityId}/family-care/persons/{partyId}/records`, `GET …/journal-notes/contents` and `…/documents/contents`, `GET` and `PUT …/journal-notes/{id}` and `…/documents/{id}`, `GET …/services/{serviceId}/journal-note-types` and `…/document-types`, and `POST …/services/{serviceId}/journal-notes` and `…/documents`, which read a person's journal notes and documents in the areas asked for, and create and change one from the caseworker's choices.

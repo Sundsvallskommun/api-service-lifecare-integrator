@@ -76,11 +76,11 @@ class DocumentResourceTest {
 	void getDocumentContent() {
 		// Mock
 		final var content = "%PDF-1.4".getBytes();
-		when(familyCareServiceMock.getDocumentContent(MUNICIPALITY_ID, DOCUMENT_ID)).thenReturn(content);
+		when(familyCareServiceMock.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, DOCUMENT_ID)).thenReturn(content);
 
 		// Call
 		final var result = webTestClient.get()
-			.uri(builder -> builder.path(PATH + "/{documentId}/content").build(Map.of("municipalityId", MUNICIPALITY_ID, "documentId", DOCUMENT_ID)))
+			.uri(builder -> builder.path(PATH + "/{documentId}/content").queryParam("partyId", PARTY_ID).build(Map.of("municipalityId", MUNICIPALITY_ID, "documentId", DOCUMENT_ID)))
 			.accept(APPLICATION_PDF)
 			.header(JWT_ASSERTION_HEADER, JWT)
 			.header(X_SENT_BY, SENT_BY)
@@ -92,6 +92,6 @@ class DocumentResourceTest {
 
 		// Verification
 		assertThat(result).isEqualTo(content);
-		verify(familyCareServiceMock).getDocumentContent(MUNICIPALITY_ID, DOCUMENT_ID);
+		verify(familyCareServiceMock).getDocumentContent(MUNICIPALITY_ID, PARTY_ID, DOCUMENT_ID);
 	}
 }

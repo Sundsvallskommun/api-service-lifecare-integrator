@@ -180,6 +180,7 @@ class ActualisationResourceTest {
 
 		final var builder = new MultipartBodyBuilder();
 		builder.part("file", "%PDF-1.4".getBytes()).filename("document.pdf");
+		builder.part("partyId", PARTY_ID);
 		builder.part("documentType", "DOC_TYPE");
 		builder.part("senderType", "SENDER_TYPE");
 
@@ -194,6 +195,6 @@ class ActualisationResourceTest {
 			.expectStatus().isNoContent();
 
 		// Verification
-		verify(familyCareServiceMock).addActualisationAttachment(eq(MUNICIPALITY_ID), eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
+		verify(familyCareServiceMock).addActualisationAttachment(eq(MUNICIPALITY_ID), eq(PARTY_ID), eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
 	}
 }

@@ -4928,8 +4928,8 @@ paths:
     post:
       tags:
       - Actualisations
-      description: Upload a document and bind it to an actualisation. Type codes come
-        from the proposal endpoint's attachmentTypes
+      description: Upload a document and bind it to one of the person's actualisations.
+        Type codes come from the proposal endpoint's attachmentTypes
       operationId: addActualisationAttachment
       parameters:
       - name: municipalityId
@@ -4970,6 +4970,9 @@ paths:
             schema:
               type: object
               properties:
+                partyId:
+                  type: string
+                  description: Party id of the person the actualisation is about
                 documentType:
                   type: string
                   description: The document type code
@@ -4990,13 +4993,15 @@ paths:
               required:
               - documentType
               - file
+              - partyId
               - senderType
         required: true
       responses:
         "204":
           description: No content
         "404":
-          description: Not found
+          description: "Party has no person with the partyId, or the actualisation\
+            \ is not one of the person's"
           content:
             application/problem+json:
               schema:
@@ -9349,7 +9354,7 @@ paths:
     get:
       tags:
       - Documents
-      description: Get the content of a document as a PDF
+      description: Get the content of one of the person's documents as a PDF
       operationId: getDocumentContent
       parameters:
       - name: municipalityId
@@ -9368,6 +9373,13 @@ paths:
           maxLength: 255
           minLength: 1
         example: 12345
+      - name: partyId
+        in: query
+        description: Party id of the person the document belongs to
+        required: true
+        schema:
+          type: string
+        example: 81471222-5798-11e9-ae24-57fa13b361e1
       - name: X-Sent-By
         in: header
         description: "The user in the client system, at most 255 characters with a\
@@ -9401,7 +9413,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "404":
-          description: Not found
+          description: "Party has no person with the partyId, or the document is not\
+            \ one of the person's"
           content:
             application/problem+json:
               schema:
@@ -10237,9 +10250,9 @@ components:
         type:
           type: string
           format: uri
-        title:
-          type: string
         detail:
+          type: string
+        title:
           type: string
         status:
           type: integer

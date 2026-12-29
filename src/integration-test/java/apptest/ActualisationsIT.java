@@ -96,6 +96,7 @@ class ActualisationsIT extends AbstractAppTest {
 		}, fileHeaders);
 
 		final MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+		body.add("partyId", PARTY_ID);
 		body.add("documentType", "10");
 		body.add("senderType", "20");
 		body.add("title", "A title");

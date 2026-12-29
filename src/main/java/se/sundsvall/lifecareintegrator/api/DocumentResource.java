@@ -15,8 +15,10 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
+import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedDocumentResponse;
@@ -59,17 +61,18 @@ class DocumentResource {
 	}
 
 	@GetMapping(path = "/{documentId}/content", produces = APPLICATION_PDF_VALUE)
-	@Operation(description = "Get the content of a document as a PDF", responses = {
+	@Operation(description = "Get the content of one of the person's documents as a PDF", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "503",
 			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
 			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
-		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		@ApiResponse(responseCode = "404", description = "Party has no person with the partyId, or the document is not one of the person's", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<byte[]> getDocumentContent(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
-		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(min = 1, max = 255) @PathVariable final String documentId) {
+		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(min = 1, max = 255) @PathVariable final String documentId,
+		@Parameter(name = "partyId", description = "Party id of the person the document belongs to", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @RequestParam final String partyId) {
 
-		return ok(familyCareService.getDocumentContent(municipalityId, documentId));
+		return ok(familyCareService.getDocumentContent(municipalityId, partyId, documentId));
 	}
 }

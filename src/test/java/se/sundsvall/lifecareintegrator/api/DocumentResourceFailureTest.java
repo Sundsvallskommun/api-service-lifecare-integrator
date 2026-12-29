@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
@@ -97,6 +99,40 @@ class DocumentResourceFailureTest {
 
 		assertThat(response).isNotNull();
 		assertThat(response.getStatus()).isEqualTo(BAD_REQUEST);
+
+		verifyNoInteractions(familyCareServiceMock);
+	}
+
+	@Test
+	void getDocumentContentWithInvalidPartyId() {
+		final var response = webTestClient.get()
+			.uri(builder -> builder.path(PATH + "/{documentId}/content").queryParam("partyId", INVALID_UUID).build(Map.of("municipalityId", MUNICIPALITY_ID, "documentId", "doc-1")))
+			.accept(APPLICATION_PDF, APPLICATION_PROBLEM_JSON)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactly(tuple("getDocumentContent.partyId", "not a valid UUID"));
+
+		verifyNoInteractions(familyCareServiceMock);
+	}
+
+	@Test
+	void getDocumentContentWithMissingPartyId() {
+		webTestClient.get()
+			.uri(builder -> builder.path(PATH + "/{documentId}/content").build(Map.of("municipalityId", MUNICIPALITY_ID, "documentId", "doc-1")))
+			.accept(APPLICATION_PDF, APPLICATION_PROBLEM_JSON)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest();
 
 		verifyNoInteractions(familyCareServiceMock);
 	}

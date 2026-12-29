@@ -132,20 +132,23 @@ class ActualisationResource {
 	}
 
 	@PostMapping(path = "/{actualisationId}/attachments", consumes = MULTIPART_FORM_DATA_VALUE)
-	@Operation(description = "Upload a document and bind it to an actualisation. Type codes come from the proposal endpoint's attachmentTypes", responses = {
+	@Operation(description = "Upload a document and bind it to one of the person's actualisations. Type codes come from the proposal endpoint's attachmentTypes", responses = {
 		@ApiResponse(responseCode = "204", description = "No content"),
-		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		@ApiResponse(responseCode = "404",
+			description = "Party has no person with the partyId, or the actualisation is not one of the person's",
+			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
 	})
 	ResponseEntity<Void> addActualisationAttachment(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@Parameter(name = "actualisationId", description = "Id of the actualisation", example = "12345") @NotNull @PathVariable final Integer actualisationId,
+		@Parameter(name = "partyId", description = "Party id of the person the actualisation is about") @ValidUuid @RequestPart("partyId") final String partyId,
 		@Parameter(name = "documentType", description = "The document type code") @NotBlank @RequestPart("documentType") final String documentType,
 		@Parameter(name = "senderType", description = "The document sender type code") @NotBlank @RequestPart("senderType") final String senderType,
 		@Parameter(name = "title", description = "The document title") @RequestPart(value = "title", required = false) final String title,
 		@Parameter(name = "senderName", description = "The sender name") @RequestPart(value = "senderName", required = false) final String senderName,
 		@RequestPart("file") final MultipartFile file) {
 
-		familyCareService.addActualisationAttachment(municipalityId, actualisationId, documentType, senderType, title, senderName, file);
+		familyCareService.addActualisationAttachment(municipalityId, partyId, actualisationId, documentType, senderType, title, senderName, file);
 		return noContent().build();
 	}
 }

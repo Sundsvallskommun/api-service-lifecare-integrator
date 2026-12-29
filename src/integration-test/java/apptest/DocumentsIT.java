@@ -41,7 +41,7 @@ class DocumentsIT extends AbstractAppTest {
 		setupCall()
 			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/documents/12345/content")
+			.withServicePath("/2281/documents/12345/content?partyId=" + PARTY_ID)
 			.withHttpMethod(GET)
 			.withHeader("Accept", APPLICATION_PDF_VALUE)
 			.withExpectedResponseStatus(OK)

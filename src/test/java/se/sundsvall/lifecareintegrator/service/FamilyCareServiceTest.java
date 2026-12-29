@@ -2,6 +2,7 @@ package se.sundsvall.lifecareintegrator.service;
 
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedAktualiseringDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedCalculationDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedDocumentDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedExecutionDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedInvestigationDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedPaymentDTO;
@@ -14,6 +15,7 @@ import generated.se.sundsvall.familycare.PersonBasedCalculationHouseholdMemberDT
 import generated.se.sundsvall.familycare.PersonBasedCalculationPersonDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationProposalDTO;
 import generated.se.sundsvall.familycare.PersonBasedContactDTO;
+import generated.se.sundsvall.familycare.PersonBasedDocumentDTO;
 import generated.se.sundsvall.familycare.PersonBasedExecutionDTO;
 import generated.se.sundsvall.familycare.PersonBasedInvestigationDTO;
 import generated.se.sundsvall.familycare.PersonBasedPaymentDTO;
@@ -49,6 +51,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -203,24 +208,60 @@ class FamilyCareServiceTest {
 		};
 
 		// Mock
+		givenTheDocumentsOfThePerson("doc-1");
 		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(content);
 
 		// Act
-		final var result = familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1");
+		final var result = familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1");
 
-		// Verify: no party resolution for document content
+		// Verify
 		assertThat(result).isEqualTo(content);
-		verifyNoInteractions(partyIntegrationMock);
+		verify(familyCareIntegrationMock).getDocuments(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull());
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, "doc-1", null, null, null)));
 	}
 
 	@Test
 	void getDocumentContentLifecareAnswersEmptyLogsNothing() {
+		givenTheDocumentsOfThePerson("doc-1");
 		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(new byte[0]);
 
-		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1")).isEmpty();
+		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1")).isEmpty();
 
 		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getDocumentContentOfAnotherPersonsDocumentIsNotFound() {
+		givenTheDocumentsOfThePerson("doc-2");
+
+		assertThatThrownBy(() -> familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1"))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("The document is not one of the person's in Lifecare");
+			});
+		verify(familyCareIntegrationMock, never()).getDocumentContent(any());
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getDocumentContentOfAPersonWithoutDocumentsIsNotFound() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+
+		assertThatThrownBy(() -> familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1"))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> assertThat(problem.getStatus()).isEqualTo(NOT_FOUND));
+		verify(familyCareIntegrationMock, never()).getDocumentContent(any());
+	}
+
+	private void givenTheDocumentsOfThePerson(final String documentId) {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getDocuments(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull()))
+			.thenReturn(new ApiPaginationCompositePersonBasedDocumentDTO().result(List.of(new PersonBasedDocumentDTO().id(documentId))));
+	}
+
+	private void givenTheActualisationsOfThePerson(final int actualisationId) {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getActualisations(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull()))
+			.thenReturn(new ApiPaginationCompositePersonBasedAktualiseringDTO().result(List.of(new PersonBasedAktualiseringDTO().id(actualisationId))));
 	}
 
 	@Test
@@ -439,13 +480,31 @@ class FamilyCareServiceTest {
 			1, 2, 3
 		});
 
+		givenTheActualisationsOfThePerson(12345);
+
 		// Act
-		familyCareService.addActualisationAttachment(MUNICIPALITY_ID, 12345, "type", "sender", "title", "senderName", file);
+		familyCareService.addActualisationAttachment(MUNICIPALITY_ID, PARTY_ID, 12345, "type", "sender", "title", "senderName", file);
 
 		// Verify
+		verify(familyCareIntegrationMock).getActualisations(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull());
 		verify(familyCareIntegrationMock).addActualisationAttachment(12345, "type", "sender", "title", "senderName", file);
-		verifyNoInteractions(partyIntegrationMock);
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "12345", null, null, null));
+	}
+
+	@Test
+	void addActualisationAttachmentToAnotherPersonsActualisationIsNotFound() {
+		givenTheActualisationsOfThePerson(999);
+		final var file = new MockMultipartFile("file", "doc.pdf", "application/pdf", new byte[] {
+			1
+		});
+
+		assertThatThrownBy(() -> familyCareService.addActualisationAttachment(MUNICIPALITY_ID, PARTY_ID, 12345, "type", "sender", null, null, file))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("The actualisation is not one of the person's in Lifecare");
+			});
+		verify(familyCareIntegrationMock, never()).addActualisationAttachment(any(), any(), any(), any(), any(), any());
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
