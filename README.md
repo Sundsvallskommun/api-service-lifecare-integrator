@@ -153,7 +153,6 @@ the decision read.
 | `session-ttl`                                                                               | `20m`                                         | How long a session is used before the service signs in again.                                                                                                                                            |
 | `connect-timeout`                                                                           | `10`                                          | Seconds.                                                                                                                                                                                                 |
 | `read-timeout`                                                                              | `30`                                          | Seconds.                                                                                                                                                                                                 |
-| `session-cookie`                                                                            |                                               | Cookie header of a session the integration account signed in to elsewhere. Secret.                                                                                                                       |
 | `test-decision-maker`                                                                       |                                               | Signature named as decision maker on decisions saved through `/family-care/`, in place of the caller's `X-Sent-By` user. For test environments, whose Lifecare lacks the caseworkers as decision makers. |
 | `keep-alive-interval`                                                                       | `5m`                                          | How often a held session is kept alive.                                                                                                                                                                  |
 | `print.decision-template-id`, `print.calculation-template-id`, `print.document-template-id` | the templates api-service-caremanagement uses | The Lifecare print templates the `pdf` resources render with. Lifecare refuses a document template the document's owner lacks.                                                                           |
@@ -162,8 +161,7 @@ the decision read.
 and cookies on a browser's first visit. The service signs in with `username` and `password`, through MobilityGuard when
 `idp-method` is `saml` and on Lifecare's own login page when it is `TSS`. When
 `two-factor-enabled` is on and MobilityGuard asks for a one-time code, the service answers with a code computed from
-`totp-secret`. Where MobilityGuard cannot be reached, set `session-cookie` instead. The service then uses that session rather than signing
-in. It is a live credential, and it has to be replaced when Lifecare stops accepting it.
+`totp-secret`.
 
 ### Circuit breakers
 

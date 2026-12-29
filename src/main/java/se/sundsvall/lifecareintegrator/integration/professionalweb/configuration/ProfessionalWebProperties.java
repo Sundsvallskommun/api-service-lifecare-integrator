@@ -23,7 +23,6 @@ public record ProfessionalWebProperties(
 	@DefaultValue("20m") Duration sessionTtl,
 	@DefaultValue("10") int connectTimeout,
 	@DefaultValue("30") int readTimeout,
-	String sessionCookie,
 	boolean twoFactorEnabled,
 	String totpSecret,
 	String testDecisionMaker) {
@@ -35,15 +34,6 @@ public record ProfessionalWebProperties(
 	 */
 	public boolean isConfigured() {
 		return StringUtils.hasText(url);
-	}
-
-	/**
-	 * Whether a signed-in session is handed in rather than established by signing in.
-	 *
-	 * @return true when a session cookie is configured
-	 */
-	public boolean hasSeededSession() {
-		return StringUtils.hasText(sessionCookie);
 	}
 
 	/**
@@ -85,7 +75,7 @@ public record ProfessionalWebProperties(
 	public String toString() {
 		return "ProfessionalWebProperties[url=" + url + ", domain=" + domain + ", actor=" + actor + ", idpMethod=" + idpMethod
 			+ ", federationProfile=" + federationProfile + ", username=" + username + ", password=***, sessionTtl=" + sessionTtl
-			+ ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", sessionCookie=***, twoFactorEnabled="
+			+ ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", twoFactorEnabled="
 			+ twoFactorEnabled + ", totpSecret=***, testDecisionMaker=" + testDecisionMaker + "]";
 	}
 }

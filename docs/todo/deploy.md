@@ -24,5 +24,7 @@ What every environment needs before the changes since 2026-11-19 can start there
 - `GET /documents/{documentId}/content` needs the query parameter `partyId`, and `POST /actualisations/{id}/attachments`
   a `partyId` part. Without them both answer 400, so api-service-caremanagement and pw-drakel must send them before
   this deploys.
+- Remove `integration.lifecare-professionalweb.session-cookie` (`INTEGRATION_LIFECAREPROFESSIONALWEB_SESSIONCOOKIE`)
+  wherever it is set, and the secret behind it. The service no longer reads it and always signs in itself.
 
 Done when every environment runs the new configuration. Then delete this file.

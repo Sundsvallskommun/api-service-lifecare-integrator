@@ -55,11 +55,11 @@ class ProfessionalWebPropertiesTest {
 	@Test
 	void toStringLeavesTheSecretsOut() {
 		final var properties = new ProfessionalWebProperties("https://lifecare.sundsvall.se", "Domain", "Actor_Professional", "saml", null, "user",
-			"the-password", Duration.ofMinutes(20), 10, 30, "LEGACY-TOKEN=the-cookie", true, "THESECRET", "TEST");
+			"the-password", Duration.ofMinutes(20), 10, 30, true, "THESECRET", "TEST");
 
 		assertThat(properties.toString())
-			.contains("url=https://lifecare.sundsvall.se", "username=user", "twoFactorEnabled=true", "password=***", "sessionCookie=***", "totpSecret=***", "testDecisionMaker=TEST")
-			.doesNotContain("the-password", "the-cookie", "THESECRET");
+			.contains("url=https://lifecare.sundsvall.se", "username=user", "twoFactorEnabled=true", "password=***", "totpSecret=***", "testDecisionMaker=TEST")
+			.doesNotContain("the-password", "THESECRET");
 	}
 
 	@Test
@@ -73,6 +73,6 @@ class ProfessionalWebPropertiesTest {
 	}
 
 	private static ProfessionalWebProperties properties(final String url) {
-		return new ProfessionalWebProperties(url, null, "Actor_Professional", "saml", null, null, null, Duration.ofMinutes(20), 10, 30, null, false, null, null);
+		return new ProfessionalWebProperties(url, null, "Actor_Professional", "saml", null, null, null, Duration.ofMinutes(20), 10, 30, false, null, null);
 	}
 }

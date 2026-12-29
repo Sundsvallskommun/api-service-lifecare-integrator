@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.SESSION_TTL;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.http;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.properties;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.signedInWith;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.stubSignIn;
 
 class ProfessionalWebSessionTest {
@@ -44,7 +45,7 @@ class ProfessionalWebSessionTest {
 
 	@Test
 	void unconfigured() {
-		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, null, false, null, null);
+		final var properties = new ProfessionalWebProperties(null, null, "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, false, null, null);
 
 		assertThatThrownBy(() -> session(properties, Clock.systemUTC()).prepare()).hasMessageContaining("not configured");
 	}
@@ -53,7 +54,7 @@ class ProfessionalWebSessionTest {
 	void sessionPastItsTtlIsReplaced() {
 		final var clock = new MutableClock(Instant.parse("2026-09-25T08:00:00Z"));
 		stubSignIn(wireMock);
-		final var timed = session(properties(wireMock, "user", "pw", null), clock);
+		final var timed = session(properties(wireMock, "user", "pw"), clock);
 
 		timed.prepare();
 		clock.now = clock.now.plus(SESSION_TTL);
@@ -63,8 +64,8 @@ class ProfessionalWebSessionTest {
 	}
 
 	@Test
-	void seededSessionIsUsedWithoutSigningIn() {
-		final var headers = seededSession("ASP.NET_SessionId=s1; LEGACY-TOKEN=seeded", Clock.systemUTC()).prepare();
+	void signedInCookiesAreSentWithTheLegacyToken() {
+		final var headers = signedInSession("ASP.NET_SessionId=s1; LEGACY-TOKEN=seeded", Clock.systemUTC()).prepare();
 
 		assertThat(headers)
 			.containsEntry("X-LEGACY-TOKEN", "seeded")
@@ -74,7 +75,7 @@ class ProfessionalWebSessionTest {
 
 	@Test
 	void theConfiguredValuesAreSentOnEveryCall() {
-		final var seeded = seededSession("LEGACY-TOKEN=seeded; metadomain=Pasted", Clock.systemUTC());
+		final var seeded = signedInSession("LEGACY-TOKEN=seeded; metadomain=Pasted", Clock.systemUTC());
 
 		assertThat(seeded.prepare().get("Cookie")).contains("metadomain=Domain", "idpmethod=saml").doesNotContain("Pasted");
 
@@ -84,16 +85,9 @@ class ProfessionalWebSessionTest {
 	}
 
 	@Test
-	void seededSessionWithoutLegacyToken() {
-		final var seeded = seededSession("ASP.NET_SessionId=s1", Clock.systemUTC());
-
-		assertThatThrownBy(seeded::prepare).hasMessageContaining("not a signed-in session");
-	}
-
-	@Test
 	void keepAliveOnlyWithASession() {
 		wireMock.stubFor(get(urlPathEqualTo("/WESE.FC.ProfessionalWeb/Heartbeat")).willReturn(ok()));
-		final var seeded = seededSession("LEGACY-TOKEN=seeded", Clock.systemUTC());
+		final var seeded = signedInSession("LEGACY-TOKEN=seeded", Clock.systemUTC());
 
 		seeded.keepAlive();
 		wireMock.verify(0, getRequestedFor(urlPathEqualTo("/WESE.FC.ProfessionalWeb/Heartbeat")));
@@ -108,7 +102,7 @@ class ProfessionalWebSessionTest {
 	void keepAliveResetsAnExpiredSessionInsteadOfPingingIt() {
 		wireMock.stubFor(get(urlPathEqualTo("/WESE.FC.ProfessionalWeb/Heartbeat")).willReturn(ok()));
 		final var clock = new MutableClock(Instant.parse("2026-09-25T08:00:00Z"));
-		final var seeded = seededSession("LEGACY-TOKEN=seeded", clock);
+		final var seeded = signedInSession("LEGACY-TOKEN=seeded", clock);
 
 		seeded.prepare();
 		clock.now = clock.now.plus(SESSION_TTL);
@@ -123,16 +117,18 @@ class ProfessionalWebSessionTest {
 
 	@Test
 	void keepAliveFailureIsSwallowed() {
-		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1,
-			"LEGACY-TOKEN=x", false, null, null);
-		final var seeded = session(properties, Clock.systemUTC());
+		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, null, null, Duration.ofMinutes(1), 1, 1, false, null, null);
+		final var http = http();
+		final var seeded = new ProfessionalWebSession(properties, signedInWith("LEGACY-TOKEN=x"), http, Clock.systemUTC());
 		seeded.prepare();
 
 		assertThatNoException().isThrownBy(seeded::keepAlive);
 	}
 
-	private ProfessionalWebSession seededSession(final String sessionCookie, final Clock clock) {
-		return session(properties(wireMock, null, null, sessionCookie), clock);
+	private ProfessionalWebSession signedInSession(final String cookieHeader, final Clock clock) {
+		final var properties = properties(wireMock, null, null);
+		final var http = http();
+		return new ProfessionalWebSession(properties, signedInWith(cookieHeader), http, clock);
 	}
 
 	private static ProfessionalWebSession session(final ProfessionalWebProperties properties, final Clock clock) {

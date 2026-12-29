@@ -50,7 +50,5 @@ integration:
   lifecare-professionalweb:
     url: http://localhost:${wiremock.server.port}
     domain: it-domain
-    # A seeded session, so the ITs need no sign-in at the identity provider.
-    session-cookie: ASP.NET_SessionId=it-session; LEGACY-TOKEN=it-legacy-token
     # Longer than the IT run, so no keep-alive Heartbeat reaches WireMock unstubbed.
     keep-alive-interval: 1h

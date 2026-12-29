@@ -25,8 +25,7 @@ There is no spec. The client is written by hand, not generated.
 
 A signed-in session of an integration account, not an API key. `idp-method` picks the way in: `saml` goes through
 MobilityGuard, `TSS` through Lifecare's own login page. One session is shared by the
-whole process and kept in memory. While MobilityGuard cannot be reached, a session cookie signed in elsewhere can be
-configured instead. When two-factor sign-in is enabled, the service answers MobilityGuard's one-time code step with
+whole process and kept in memory. When two-factor sign-in is enabled, the service answers MobilityGuard's one-time code step with
 a code it computes from a configured TOTP secret
 ([ADR 0006](../adr/0006-professionalweb-totp-computed-by-the-service.md)). See `integration.lifecare-professionalweb`
 under Configuration in `README.md`.

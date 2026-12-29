@@ -42,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.signedInWith;
 
 class ProfessionalWebClientSessionTest {
 
@@ -220,9 +221,9 @@ class ProfessionalWebClientSessionTest {
 
 	@Test
 	void unreachableLifecareIsBadGateway() {
-		final var properties = properties("http://localhost:1", "ASP.NET_SessionId=s; LEGACY-TOKEN=tok");
+		final var properties = properties("http://localhost:1");
 		final var http = http();
-		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), "http://localhost:1");
+		final var unreachable = client(properties, new ProfessionalWebSession(properties, signedInWith("ASP.NET_SessionId=s; LEGACY-TOKEN=tok"), http, Clock.systemUTC()), "http://localhost:1");
 
 		assertThatThrownBy(() -> unreachable.listRemindersByServiceId(42))
 			.asInstanceOf(type(ThrowableProblem.class))
@@ -296,12 +297,8 @@ class ProfessionalWebClientSessionTest {
 	}
 
 	private static ProfessionalWebProperties properties(final String url) {
-		return properties(url, null);
-	}
-
-	private static ProfessionalWebProperties properties(final String url, final String sessionCookie) {
 		return new ProfessionalWebProperties(url, "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie, false, null, null);
+			"user", "pw", Duration.ofMinutes(20), 1, 5, false, null, null);
 	}
 
 	private static ProfessionalWebClient client(final ProfessionalWebProperties properties, final ProfessionalWebSession session, final String target) {
