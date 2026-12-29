@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -62,6 +64,7 @@ class CalculationResource {
 	})
 	ResponseEntity<PagedCalculationResponse> getCalculations(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Valid final PeriodParameters parameters) {
 
 		return ok(familyCareService.getCalculations(municipalityId, parameters));
@@ -80,6 +83,7 @@ class CalculationResource {
 	})
 	ResponseEntity<CalculationProposal> getCalculationProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @NotNull @RequestParam final String partyId) {
 
 		return ok(familyCareService.getCalculationProposal(municipalityId, partyId));
@@ -92,6 +96,7 @@ class CalculationResource {
 	})
 	ResponseEntity<CreateResponse> createCalculation(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Valid @RequestBody final CreateCalculationRequest request) {
 
 		final var response = familyCareService.createCalculation(municipalityId, request);

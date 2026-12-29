@@ -15,11 +15,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PaymentOptions;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RegisterPaymentRequest;
@@ -70,6 +72,7 @@ class FamilyCarePaymentResource {
 		})
 	ResponseEntity<PaymentOptions> getPaymentOptions(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
 		return ok(paymentService.getPaymentOptions(municipalityId, serviceId));
@@ -98,6 +101,7 @@ class FamilyCarePaymentResource {
 		})
 	ResponseEntity<RegisteredPaymentsResponse> getRegisteredPayments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
 		return ok(paymentService.getRegisteredPayments(municipalityId, serviceId));
@@ -129,6 +133,7 @@ class FamilyCarePaymentResource {
 		})
 	ResponseEntity<CreateResponse> registerPayment(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final RegisterPaymentRequest request) {
 

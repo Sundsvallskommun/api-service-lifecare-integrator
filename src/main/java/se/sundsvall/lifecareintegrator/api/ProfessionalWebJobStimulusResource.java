@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
@@ -70,6 +72,7 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> getJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getJobStimulus(municipalityId, serviceId));
@@ -89,6 +92,7 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> getJobStimulusEndDate(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "fromDate", description = "The first day of the period", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate fromDate) {
 
 		return ok(service.getJobStimulusEndDate(fromDate));
@@ -111,6 +115,7 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> saveJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.saveJobStimulus(municipalityId, body)

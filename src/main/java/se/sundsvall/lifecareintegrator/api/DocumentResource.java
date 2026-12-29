@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +22,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedDocumentResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
@@ -55,6 +57,7 @@ class DocumentResource {
 	})
 	ResponseEntity<PagedDocumentResponse> getDocuments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Valid final PeriodParameters parameters) {
 
 		return ok(familyCareService.getDocuments(municipalityId, parameters));
@@ -70,6 +73,7 @@ class DocumentResource {
 	})
 	ResponseEntity<byte[]> getDocumentContent(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "documentId", description = "The document id", example = "12345") @NotBlank @Size(min = 1, max = 255) @PathVariable final String documentId,
 		@Parameter(name = "partyId", description = "Party id of the person the document belongs to", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @RequestParam final String partyId) {
 

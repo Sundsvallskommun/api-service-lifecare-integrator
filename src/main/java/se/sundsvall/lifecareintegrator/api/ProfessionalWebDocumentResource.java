@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.http.HttpStatus.CREATED;
@@ -70,6 +72,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocuments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId) {
 
 		return ok(service.getDocuments(municipalityId, partyId));
@@ -89,6 +92,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getJournalNote(municipalityId, id));
@@ -108,6 +112,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNoteForEdit(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getJournalNoteForEdit(municipalityId, id));
@@ -127,6 +132,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getDocument(municipalityId, id));
@@ -146,6 +152,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocumentForEdit(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getDocumentForEdit(municipalityId, id));
@@ -165,6 +172,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNoteProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getJournalNoteProposal(municipalityId, serviceId));
@@ -184,6 +192,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocumentProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getDocumentProposal(municipalityId, serviceId));
@@ -206,6 +215,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> createJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createJournalNote(municipalityId, body)
@@ -230,6 +240,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> updateJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 
@@ -255,6 +266,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> createDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createDocument(municipalityId, body)
@@ -279,6 +291,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> updateDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 

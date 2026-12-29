@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
@@ -72,6 +74,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> getPaymentProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getPaymentProposal(municipalityId, serviceId));
@@ -91,6 +94,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> getLatestPayments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getLatestPayments(municipalityId, serviceId));
@@ -110,6 +114,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> hasHousehold(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "date", description = "The date", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate date) {
 
@@ -133,6 +138,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> createPayment(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
@@ -158,6 +164,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> createPayee(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createPayee(municipalityId, body)

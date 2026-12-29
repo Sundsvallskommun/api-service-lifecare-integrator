@@ -16,12 +16,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionReasonsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DecisionRequest;
@@ -74,6 +76,7 @@ class FamilyCareDecisionResource {
 		})
 	ResponseEntity<DecisionTypesResponse> getDecisionTypes(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
 		return ok(decisionService.getDecisionTypes(municipalityId, serviceId));
@@ -102,6 +105,7 @@ class FamilyCareDecisionResource {
 		})
 	ResponseEntity<DecisionReasonsResponse> getDecisionTypeReasons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "code", description = "The decision type's code in Lifecare", example = "153") @Positive @PathVariable final Long code) {
 
 		return ok(decisionService.getDecisionReasons(code));
@@ -130,6 +134,7 @@ class FamilyCareDecisionResource {
 		})
 	ResponseEntity<CreateResponse> registerDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "calculationId", description = "The normberäkning the decision is made from", example = "25") @Positive @RequestParam(required = false) final Long calculationId,
 		@Valid @NotNull @RequestBody final DecisionRequest request) {
@@ -162,6 +167,7 @@ class FamilyCareDecisionResource {
 		})
 	ResponseEntity<SavedDecision> getSavedDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionId", description = "The decision's id in Lifecare", example = "98") @Positive @PathVariable final Long decisionId) {
 
 		return ok(decisionService.getDecision(municipalityId, decisionId));
@@ -190,6 +196,7 @@ class FamilyCareDecisionResource {
 		})
 	ResponseEntity<Void> changeDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionId", description = "The decision's id in Lifecare", example = "98") @Positive @PathVariable final Long decisionId,
 		@Valid @NotNull @RequestBody final DecisionRequest request) {
 

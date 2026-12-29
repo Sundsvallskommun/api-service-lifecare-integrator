@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,6 +26,7 @@ import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ChangeRecordRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateDocumentRequest;
@@ -80,6 +82,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordsResponse> getRecords(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
 
@@ -103,6 +106,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContentsResponse> getJournalNoteContents(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
 
@@ -126,6 +130,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContent> getJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "id", description = "The Lifecare id of the journal note", example = "27") @Positive @PathVariable final Long id,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
@@ -156,6 +161,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContent> changeJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "id", description = "The Lifecare id of the journal note", example = "27") @Positive @PathVariable final Long id,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas,
@@ -181,6 +187,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContentsResponse> getDocumentContents(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
 
@@ -204,6 +211,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContent> getDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "id", description = "The Lifecare id of the document", example = "27") @Positive @PathVariable final Long id,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
@@ -234,6 +242,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<RecordContent> changeDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
 		@Parameter(name = "id", description = "The Lifecare id of the document", example = "27") @Positive @PathVariable final Long id,
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas,
@@ -262,6 +271,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<JournalNoteTypesResponse> getJournalNoteTypes(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
 		return ok(recordService.getJournalNoteTypes(municipalityId, serviceId));
@@ -287,6 +297,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<DocumentTypesResponse> getDocumentTypes(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
 
 		return ok(recordService.getDocumentTypes(municipalityId, serviceId));
@@ -312,6 +323,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<CreateResponse> createJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final CreateJournalNoteRequest request) {
 
@@ -341,6 +353,7 @@ class FamilyCareRecordResource {
 		})
 	ResponseEntity<CreateResponse> createDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId,
 		@Valid @NotNull @RequestBody final CreateDocumentRequest request) {
 
