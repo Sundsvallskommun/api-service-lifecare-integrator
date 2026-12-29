@@ -11,7 +11,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposa
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Caseworker;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CaseworkersResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Contact;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -179,9 +179,9 @@ public class FamilyCareService {
 		return content;
 	}
 
-	public List<Caseworker> getUsers(final Integer limit, final Integer offset,
+	public CaseworkersResponse getUsers(final Integer limit, final Integer offset,
 		final OffsetDateTime modifiedAfter, final OffsetDateTime modifiedBefore) {
-		return UserMapper.toCaseworkers(familyCareIntegration.getUsers(limit, offset, modifiedAfter, modifiedBefore));
+		return CaseworkersResponse.create().withCaseworkers(UserMapper.toCaseworkers(familyCareIntegration.getUsers(limit, offset, modifiedAfter, modifiedBefore)));
 	}
 
 	public ActualisationProposal getActualisationProposal(final String municipalityId, final String partyId) {

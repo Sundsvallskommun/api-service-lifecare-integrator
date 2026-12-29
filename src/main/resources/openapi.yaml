@@ -4189,9 +4189,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Caseworker"
+                $ref: "#/components/schemas/CaseworkersResponse"
         "400":
           description: Bad request
           content:
@@ -9873,6 +9871,15 @@ components:
           - 12
       required:
       - rowId
+    CaseworkersResponse:
+      type: object
+      description: The caseworker user accounts in the Lifecare family care system
+      properties:
+        caseworkers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Caseworker"
+            description: The caseworkers
     CaseService:
       type: object
       description: A service (insats) from the Lifecare family care system

@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Caseworker;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CaseworkersResponse;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,7 +41,7 @@ class UserResourceTest {
 	@Test
 	void getUsers() {
 		// Mock
-		final var users = List.of(Caseworker.create());
+		final var users = CaseworkersResponse.create().withCaseworkers(List.of(Caseworker.create()));
 		when(familyCareServiceMock.getUsers(100, null, null, null)).thenReturn(users);
 
 		// Call
@@ -51,7 +51,7 @@ class UserResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<Caseworker>>() {})
+			.expectBody(CaseworkersResponse.class)
 			.returnResult()
 			.getResponseBody();
 
@@ -68,7 +68,7 @@ class UserResourceTest {
 		final var modifiedBefore = OffsetDateTime.parse("2026-06-30T00:00:00Z");
 
 		// Mock
-		final var users = List.of(Caseworker.create());
+		final var users = CaseworkersResponse.create().withCaseworkers(List.of(Caseworker.create()));
 		when(familyCareServiceMock.getUsers(100, offset, modifiedAfter, modifiedBefore)).thenReturn(users);
 
 		// Call
@@ -83,7 +83,7 @@ class UserResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isOk()
-			.expectBody(new ParameterizedTypeReference<List<Caseworker>>() {})
+			.expectBody(CaseworkersResponse.class)
 			.returnResult()
 			.getResponseBody();
 

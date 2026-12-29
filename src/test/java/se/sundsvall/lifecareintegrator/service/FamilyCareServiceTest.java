@@ -234,7 +234,7 @@ class FamilyCareServiceTest {
 		final var result = familyCareService.getUsers(100, 0, modifiedAfter, null);
 
 		// Verify
-		assertThat(result).isEmpty();
+		assertThat(result.getCaseworkers()).isEmpty();
 		verify(familyCareIntegrationMock).getUsers(100, 0, modifiedAfter, null);
 		verifyNoInteractions(partyIntegrationMock);
 		verifyNoInteractions(accessLogServiceMock);
