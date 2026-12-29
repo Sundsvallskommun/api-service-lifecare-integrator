@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import se.sundsvall.lifecareintegrator.integration.employee.configuration.EmployeeProperties;
 
 import static java.util.function.Predicate.not;
-import static se.sundsvall.lifecareintegrator.util.LogSanitizer.describe;
+import static se.sundsvall.lifecareintegrator.configuration.Redactor.describeRedacted;
 
 /**
  * Wrapper around {@link EmployeeClient} that turns a Lifecare caseworker id into a display name.
@@ -44,7 +44,7 @@ public class EmployeeIntegration {
 				.map(PortalPersonData::getFullname)
 				.filter(not(String::isBlank));
 		} catch (final Exception e) {
-			LOG.warn("Could not resolve caseworker '{}': {}", loginName, describe(e));
+			LOG.warn("Could not resolve caseworker '{}': {}", loginName, describeRedacted(e));
 			return Optional.empty();
 		}
 	}

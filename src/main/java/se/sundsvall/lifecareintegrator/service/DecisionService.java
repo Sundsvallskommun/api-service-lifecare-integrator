@@ -34,7 +34,7 @@ import static se.sundsvall.lifecareintegrator.api.model.common.DecisionConstants
 import static se.sundsvall.lifecareintegrator.api.model.common.DecisionConstants.SOURCE_FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.api.model.common.SourceStatus.STATUS_OK;
 import static se.sundsvall.lifecareintegrator.api.model.common.SourceStatus.STATUS_UNAVAILABLE;
-import static se.sundsvall.lifecareintegrator.util.LogSanitizer.describe;
+import static se.sundsvall.lifecareintegrator.configuration.Redactor.describeRedacted;
 
 /**
  * The unified decision read: gathers decisions from the three Lifecare decision sources (EC SoL, EC LSS and FC) and
@@ -229,9 +229,9 @@ public class DecisionService {
 			answer = lifecareRead.get();
 		} catch (final RuntimeException e) {
 			// Described rather than logged as a throwable: a Feign failure carries the request URL in its message, and
-			// that URL holds the API key and the personnummer. See LogSanitizer. The stack trace is dropped with it —
+			// that URL holds the API key and the personnummer. See Redactor. The stack trace is dropped with it —
 			// it is Feign plumbing, and the cause chain in the description is what identifies the failure.
-			LOG.warn("Decision source {} ({}) is unavailable: {}", source, law, describe(e));
+			LOG.warn("Decision source {} ({}) is unavailable: {}", source, law, describeRedacted(e));
 			return new SourceResult(List.of(), toSourceStatus(source, law, STATUS_UNAVAILABLE));
 		}
 		return new SourceResult(toDecisions.apply(answer), toSourceStatus(source, law, STATUS_OK));

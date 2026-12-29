@@ -1,4 +1,4 @@
-package se.sundsvall.lifecareintegrator.util;
+package se.sundsvall.lifecareintegrator.configuration;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -15,35 +15,35 @@ import static se.sundsvall.dept44.util.PiiMasker.Category.PHONE_NUMBER;
  * Removes the API key and personal data from Lifecare URLs, messages and exceptions before they are logged or returned.
  * Adds to dept44's {@link PiiMasker} only what it misses here.
  */
-public final class LogSanitizer {
+public final class Redactor {
 
-	private static final Pattern API_KEY_PARAMETER = Pattern.compile("(?i)([?&]key=)[^&\\s]*");
-	private static final String REDACTED_API_KEY = "$1[REDACTED]";
+	private static final Pattern API_KEY_QUERY_PARAMETER = Pattern.compile("(?i)([?&]key=)[^&\\s]*");
+	private static final String API_KEY_REPLACEMENT = "$1[REDACTED]";
 
-	// Covers what dept44 misses: a number right after a percent-escape, whose hex digits defeat a word boundary, and
-	// the letter suffix of test personnummer (19900101TF03). A digit on either side, or a UUID group (four hex digits
-	// and a hyphen) next to it, means a longer id, unless the digit ends a percent-escape
-	private static final String NOT_JOINED_BEFORE = "(?:(?<=%[0-9A-Fa-f]{2})|(?<!\\d)(?<![0-9A-Fa-f]{4}-))";
-	private static final String NOT_JOINED_AFTER = "(?!\\d)(?!-[0-9A-Fa-f]{4}-)";
-	private static final Pattern TWELVE_DIGIT_PERSON_NUMBER = Pattern.compile(
-		NOT_JOINED_BEFORE + "(?:19|20)\\d{6}(?:%2[Dd]|[-+])?[0-9A-Za-z]{4}" + NOT_JOINED_AFTER);
-	private static final String REDACTED_PERSON_NUMBER = "[REDACTED-PNR]";
+	// What PiiMasker misses: a personnummer right after a percent-escape (%3D199001011234), whose hex digits defeat its
+	// boundary check, and a test personnummer's letters (19900101TF03). A digit or a UUID group next to the number makes
+	// it part of a longer id; the digit that ends a percent-escape does not count
+	private static final String PERSON_NUMBER_START = "(?:(?<=%[0-9A-Fa-f]{2})|(?<!\\d)(?<![0-9A-Fa-f]{4}-))";
+	private static final String PERSON_NUMBER_END = "(?!\\d)(?!-[0-9A-Fa-f]{4}-)";
+	private static final Pattern LONG_FORM_PERSON_NUMBER = Pattern.compile(
+		PERSON_NUMBER_START + "(?:19|20)\\d{6}(?:%2[Dd]|[-+])?[0-9A-Za-z]{4}" + PERSON_NUMBER_END);
+	private static final String PERSON_NUMBER_REPLACEMENT = "[REDACTED-PNR]";
 
 	// A partyId stays readable: it is opaque, and incidents are traced by it
-	private static final Set<Category> PII_EXCEPT_UUID = EnumSet.of(PERSONAL_NUMBER, PHONE_NUMBER, EMAIL);
+	private static final Set<Category> PII_CATEGORIES_EXCEPT_UUID = EnumSet.of(PERSONAL_NUMBER, PHONE_NUMBER, EMAIL);
 
-	// NEL and the Unicode line separators break lines too. Not LogUtils.sanitizeForLogging: it strips å, ä, ö and %
+	// Not LogUtils.sanitizeForLogging: it strips å, ä, ö and % too
 	private static final Pattern LINE_BREAKING_CHARACTER = Pattern.compile("[\\x00-\\x1F\\x7F\\u0085\\u2028\\u2029]");
 
 	private static final String CAUSE_SEPARATOR = " | caused by: ";
 
-	private LogSanitizer() {}
+	private Redactor() {}
 
 	public static String redact(final String text) {
 		return ofNullable(text)
-			.map(LogSanitizer::removeLineBreakingCharacters)
-			.map(LogSanitizer::redactApiKey)
-			.map(LogSanitizer::maskPersonalData)
+			.map(Redactor::replaceLineBreakingCharacters)
+			.map(Redactor::redactApiKey)
+			.map(Redactor::maskPersonalData)
 			.orElse(null);
 	}
 
@@ -51,7 +51,7 @@ public final class LogSanitizer {
 	 * One redacted line for a throwable and its causes. Log this instead of the throwable, whose stack trace is not
 	 * redacted.
 	 */
-	public static String describe(final Throwable throwable) {
+	public static String describeRedacted(final Throwable throwable) {
 		final var description = new StringBuilder();
 
 		var current = throwable;
@@ -73,16 +73,16 @@ public final class LogSanitizer {
 		return description.toString();
 	}
 
-	private static String removeLineBreakingCharacters(final String text) {
+	private static String replaceLineBreakingCharacters(final String text) {
 		return LINE_BREAKING_CHARACTER.matcher(text).replaceAll(" ");
 	}
 
 	private static String redactApiKey(final String text) {
-		return API_KEY_PARAMETER.matcher(text).replaceAll(REDACTED_API_KEY);
+		return API_KEY_QUERY_PARAMETER.matcher(text).replaceAll(API_KEY_REPLACEMENT);
 	}
 
 	private static String maskPersonalData(final String text) {
-		final var withoutPersonNumbers = TWELVE_DIGIT_PERSON_NUMBER.matcher(text).replaceAll(REDACTED_PERSON_NUMBER);
-		return PiiMasker.maskPii(withoutPersonNumbers, PII_EXCEPT_UUID);
+		final var withoutLongFormPersonNumbers = LONG_FORM_PERSON_NUMBER.matcher(text).replaceAll(PERSON_NUMBER_REPLACEMENT);
+		return PiiMasker.maskPii(withoutLongFormPersonNumbers, PII_CATEGORIES_EXCEPT_UUID);
 	}
 }

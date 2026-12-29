@@ -1,4 +1,4 @@
-package se.sundsvall.lifecareintegrator.util;
+package se.sundsvall.lifecareintegrator.configuration;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -7,10 +7,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static se.sundsvall.lifecareintegrator.util.LogSanitizer.describe;
-import static se.sundsvall.lifecareintegrator.util.LogSanitizer.redact;
+import static se.sundsvall.lifecareintegrator.configuration.Redactor.describeRedacted;
+import static se.sundsvall.lifecareintegrator.configuration.Redactor.redact;
 
-class LogSanitizerTest {
+class RedactorTest {
 
 	private static final String FEIGN_MESSAGE = """
 		stream was reset: HTTP_1_1_REQUIRED executing GET \
@@ -62,14 +62,14 @@ class LogSanitizerTest {
 	void describeIncludesTheWholeCauseChainRedacted() {
 		final var throwable = new IllegalStateException("outer ?key=secret", new IOException(FEIGN_MESSAGE));
 
-		assertThat(describe(throwable))
+		assertThat(describeRedacted(throwable))
 			.isEqualTo("IllegalStateException: outer ?key=[REDACTED] | caused by: IOException: "
 				+ redact(FEIGN_MESSAGE));
 	}
 
 	@Test
 	void describeHandlesMessagelessAndSelfReferencingThrowables() {
-		assertThat(describe(new SelfCausedException())).isEqualTo("SelfCausedException: null");
+		assertThat(describeRedacted(new SelfCausedException())).isEqualTo("SelfCausedException: null");
 	}
 
 	/** A throwable that is its own cause — the loop in {@code describe} must not spin on it. */
