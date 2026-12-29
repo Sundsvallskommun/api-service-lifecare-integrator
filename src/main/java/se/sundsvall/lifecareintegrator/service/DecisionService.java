@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,8 +38,8 @@ import static se.sundsvall.lifecareintegrator.util.LogSanitizer.describe;
 
 /**
  * The unified decision read: gathers decisions from the three Lifecare decision sources (EC SoL, EC LSS and FC) and
- * merges them. A failing source does not fail the request — its decisions are omitted and the source is reported as
- * UNAVAILABLE in the response.
+ * merges them. A source Lifecare cannot answer does not fail the request — its decisions are omitted and the source is
+ * reported as UNAVAILABLE in the response. A failure after Lifecare has answered, such as Party's, fails the request.
  *
  * <p>
  * The single-decision read addresses one source: a decision id is only unique within its source system, so the caller
@@ -80,9 +81,12 @@ public class DecisionService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
 
 		final var results = List.of(
-			fetchSource(SOURCE_ELDERLY_CARE, LAW_SOL, () -> getSolDecisions(municipalityId, personNumber, from, to)),
-			fetchSource(SOURCE_ELDERLY_CARE, LAW_LSS, () -> getLssDecisions(municipalityId, personNumber, from, to)),
-			fetchSource(SOURCE_FAMILY_CARE, null, () -> getFamilyCareDecisions(municipalityId, personNumber, window)));
+			readSource(SOURCE_ELDERLY_CARE, LAW_SOL, () -> elderlyCareIntegration.getSolDecisions(personNumber),
+				solDecisions -> toSolDecisions(municipalityId, solDecisions, from, to)),
+			readSource(SOURCE_ELDERLY_CARE, LAW_LSS, () -> elderlyCareIntegration.getLssDecisions(personNumber),
+				lssDecisions -> toLssDecisions(municipalityId, lssDecisions, from, to)),
+			readSource(SOURCE_FAMILY_CARE, null, () -> familyCareIntegration.getAllDecisions(personNumber, window.start(), window.end()),
+				familyCareDecisions -> toFamilyCareDecisions(municipalityId, familyCareDecisions)));
 
 		final var response = DecisionsResponse.create()
 			.withDecisions(results.stream()
@@ -99,8 +103,7 @@ public class DecisionService {
 	/**
 	 * EC has no decision-date filter (its gt/lt track modification time), so decisions are filtered on validity overlap.
 	 */
-	private List<Decision> getSolDecisions(final String municipalityId, final String personNumber, final LocalDate from, final LocalDate to) {
-		final var solDecisions = elderlyCareIntegration.getSolDecisions(personNumber);
+	private List<Decision> toSolDecisions(final String municipalityId, final List<WEECIntegrationContractsDecisionV1Decision> solDecisions, final LocalDate from, final LocalDate to) {
 		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedSolCaseworkerIds(solDecisions));
 		return solDecisions.stream()
 			.map(decision -> ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames))
@@ -108,9 +111,8 @@ public class DecisionService {
 			.toList();
 	}
 
-	/** Filtered on validity overlap, as {@link #getSolDecisions}. */
-	private List<Decision> getLssDecisions(final String municipalityId, final String personNumber, final LocalDate from, final LocalDate to) {
-		final var lssDecisions = elderlyCareIntegration.getLssDecisions(personNumber);
+	/** Filtered on validity overlap, as {@link #toSolDecisions}. */
+	private List<Decision> toLssDecisions(final String municipalityId, final List<WEECIntegrationContractsDecisionV1LssDecision> lssDecisions, final LocalDate from, final LocalDate to) {
 		final var caseworkerNames = getCaseworkerNames(municipalityId, ElderlyCareDecisionMapper.collectUnnamedLssCaseworkerIds(lssDecisions));
 		return lssDecisions.stream()
 			.map(decision -> ElderlyCareDecisionMapper.toDecision(decision, caseworkerNames))
@@ -119,8 +121,7 @@ public class DecisionService {
 	}
 
 	/** FC filters on the date window itself, and requires one: a bound left open reads everything on that side. */
-	private List<Decision> getFamilyCareDecisions(final String municipalityId, final String personNumber, final DateWindow window) {
-		final var familyCareDecisions = familyCareIntegration.getAllDecisions(personNumber, window.start(), window.end());
+	private List<Decision> toFamilyCareDecisions(final String municipalityId, final List<PersonBasedDecisionDTO> familyCareDecisions) {
 		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, FamilyCareDecisionMapper.collectPersonNumbers(familyCareDecisions));
 		return familyCareDecisions.stream()
 			.map(decision -> FamilyCareDecisionMapper.toDecision(decision, partyIdsByPersonNumber))
@@ -210,16 +211,19 @@ public class DecisionService {
 		return names;
 	}
 
-	private SourceResult fetchSource(final String source, final String law, final Supplier<List<Decision>> fetcher) {
+	/** Only Lifecare's read can make the source UNAVAILABLE; turning its answer into decisions is outside the catch. */
+	private <T> SourceResult readSource(final String source, final String law, final Supplier<List<T>> lifecareRead, final Function<List<T>, List<Decision>> toDecisions) {
+		final List<T> answer;
 		try {
-			return new SourceResult(fetcher.get(), toSourceStatus(source, law, STATUS_OK));
-		} catch (final Exception e) {
+			answer = lifecareRead.get();
+		} catch (final RuntimeException e) {
 			// Described rather than logged as a throwable: a Feign failure carries the request URL in its message, and
 			// that URL holds the API key and the personnummer. See LogSanitizer. The stack trace is dropped with it —
 			// it is Feign plumbing, and the cause chain in the description is what identifies the failure.
 			LOG.warn("Decision source {} ({}) is unavailable: {}", source, law, describe(e));
 			return new SourceResult(List.of(), toSourceStatus(source, law, STATUS_UNAVAILABLE));
 		}
+		return new SourceResult(toDecisions.apply(answer), toSourceStatus(source, law, STATUS_OK));
 	}
 
 	private static SourceStatus toSourceStatus(final String source, final String law, final String status) {

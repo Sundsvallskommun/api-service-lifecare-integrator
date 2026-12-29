@@ -29,11 +29,10 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.PagedCalculationResp
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
-import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.ok;
-import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 
 @RestController
 @Validated
@@ -96,7 +95,6 @@ class CalculationResource {
 		@Valid @RequestBody final CreateCalculationRequest request) {
 
 		final var response = familyCareService.createCalculation(municipalityId, request);
-		return created(fromPath("/{municipalityId}/calculations/{id}").buildAndExpand(municipalityId, response.getId()).toUri())
-			.body(response);
+		return ResponseEntity.status(CREATED).body(response);
 	}
 }

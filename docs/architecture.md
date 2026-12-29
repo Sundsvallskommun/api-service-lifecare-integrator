@@ -39,8 +39,9 @@ dedicated ProfessionalWeb resources.
 - **Persons are identified by partyId.** A person named in our path or query is named by partyId, and the service resolves partyId → personnummer through
   [Party](integrations/party.md) before it calls Lifecare. Outside ProfessionalWeb, the personnummer never appears in
   the public API.
-- **One failing source does not fail the decision list.** The other sources' decisions are returned, and the failing
-  source is reported as `UNAVAILABLE`. See `DecisionService`.
+- **A source Lifecare cannot answer does not fail the decision list.** The other sources' decisions are returned, and
+  that source is reported as `UNAVAILABLE`. A failure after Lifecare has answered, such as Party's, fails the list.
+  See `DecisionService`.
 - **A decision belonging to another person is reported as not found**, never as forbidden, since a forbidden answer
   would confirm that the id exists. See `DecisionService`.
 - **Lifecare's error messages are kept.** Lifecare answers in ASP.NET's `{"Message": "…"}`, not RFC 9457.

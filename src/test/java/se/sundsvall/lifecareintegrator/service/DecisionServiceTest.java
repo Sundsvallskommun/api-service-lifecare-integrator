@@ -29,11 +29,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
@@ -259,6 +261,24 @@ class DecisionServiceTest {
 		assertThat(result.getSources())
 			.extracting(SourceStatus::getStatus)
 			.containsOnly("UNAVAILABLE");
+	}
+
+	@Test
+	void getDecisionsFailsWhenPartyFailsAfterLifecareAnswered() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(elderlyCareIntegrationMock.getSolDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of(new PersonBasedDecisionDTO().id(7)));
+		when(partyIntegrationMock.getPartyIds(eq(MUNICIPALITY_ID), any())).thenThrow(Problem.valueOf(BAD_GATEWAY, "Party is down"));
+
+		// Act
+		final var exception = assertThrows(ThrowableProblem.class,
+			() -> decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, null, null));
+
+		// Verify: not hidden as an unavailable source
+		assertThat(exception.getStatus()).isEqualTo(BAD_GATEWAY);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test

@@ -4,6 +4,8 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Answer `POST /{municipalityId}/calculations`, `POST …/actualisations` and `POST …/actualisations/intake` without a `Location`, which pointed at paths that do not exist.
+- Fail `GET /{municipalityId}/decisions` when Party fails after Lifecare has answered, instead of reporting the source as unavailable.
 - Answer a saved decision without a date with `date` null, like its other missing fields.
 - Require the person's `partyId` on `GET /{municipalityId}/documents/{documentId}/content` and `POST …/actualisations/{actualisationId}/attachments`, and answer 404 for a document or actualisation that is not the person's.
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which reads the latest normberäkningar on a service and whether each is final.

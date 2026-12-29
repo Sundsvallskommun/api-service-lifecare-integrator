@@ -9,26 +9,12 @@ own reading of the dates.
 
 Code: `DecisionService`, `DateWindow`.
 
-## `fetchSource` catches every exception
-
-The decision list catches `Exception` around both the Lifecare call and the mapping. A bug in a mapper, or a Party
-error, is reported as the source being `UNAVAILABLE`. The same Party error in the calculation flow answers 502.
-
-Code: `DecisionService.fetchSource`.
-
 ## Page numbers are translated one way only
 
 The page number goes down to FC 0-based (`toFcPageNr`), but the page in FC's answer is passed back as it is. If FC
 answers 0-based, the client gets `page=0`. Needs checking against a real FC first.
 
 Code: `FamilyCareIntegration.toFcPageNr`, `MapperUtil.toPagingMetaData`.
-
-## `Location` points at resources that do not exist
-
-`POST /calculations`, `POST /actualisations` and `POST /actualisations/intake` answer 201 with a `Location` of
-`/{municipalityId}/calculations/{id}` and `/{municipalityId}/actualisations/{id}`. Neither path has a GET.
-
-Code: `CalculationResource`, `ActualisationResource`.
 
 ## A handed-in ProfessionalWeb session stops being kept alive
 

@@ -32,6 +32,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
@@ -126,7 +127,7 @@ class ActualisationResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/" + MUNICIPALITY_ID + "/actualisations/12345")
+			.expectHeader().doesNotExist(LOCATION)
 			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();
@@ -162,7 +163,7 @@ class ActualisationResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/" + MUNICIPALITY_ID + "/actualisations/98765")
+			.expectHeader().doesNotExist(LOCATION)
 			.expectBody(ActualisationIntakeResponse.class)
 			.returnResult()
 			.getResponseBody();

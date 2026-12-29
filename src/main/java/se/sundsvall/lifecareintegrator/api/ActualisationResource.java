@@ -35,13 +35,12 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.service.ActualisationIntakeService;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
-import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.noContent;
 import static org.springframework.http.ResponseEntity.ok;
-import static org.springframework.web.util.UriComponentsBuilder.fromPath;
 
 @RestController
 @Validated
@@ -103,8 +102,7 @@ class ActualisationResource {
 		@Valid @RequestBody final CreateActualisationRequest request) {
 
 		final var response = familyCareService.createActualisation(municipalityId, request);
-		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, response.getId()).toUri())
-			.body(response);
+		return ResponseEntity.status(CREATED).body(response);
 	}
 
 	@PostMapping(path = "/intake", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
@@ -127,8 +125,7 @@ class ActualisationResource {
 		@Valid @RequestBody final CreateActualisationIntakeRequest request) {
 
 		final var response = actualisationIntakeService.createActualisation(municipalityId, request);
-		return created(fromPath("/{municipalityId}/actualisations/{id}").buildAndExpand(municipalityId, response.getActualisationId()).toUri())
-			.body(response);
+		return ResponseEntity.status(CREATED).body(response);
 	}
 
 	@PostMapping(path = "/{actualisationId}/attachments", consumes = MULTIPART_FORM_DATA_VALUE)
