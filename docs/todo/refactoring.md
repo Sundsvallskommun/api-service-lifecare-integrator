@@ -35,9 +35,9 @@ Endpoints marked deprecated in OpenAPI wait to be removed:
 - Nine ProfessionalWeb payment and decision pass-throughs: the payment proposal, latest payments, household, payment
   create, decision proposal, decision reasons, decision get, create and update. The `/family-care/` payment and
   decision operations replace them. caremanagement calls them.
-- Nine ProfessionalWeb calculation pass-throughs: the calculation proposal, get, edit, place-persons, amount,
+- Ten ProfessionalWeb calculation pass-throughs: the calculation proposal, latest, get, edit, place-persons, amount,
   shared-cost, job-stimuli, create and update. The `/family-care/` norm-calculation operations replace them.
-  caremanagement's own normberäkning calls them.
+  caremanagement's own normberäkning and its section status call them.
 - Three ProfessionalWeb job stimulus pass-throughs: the periods get, the end date and the save. The `/family-care/`
   job stimulus operations replace them. caremanagement calls them.
 - Six ProfessionalWeb reminder pass-throughs: the list, the proposal, the get, create, update and remove. The

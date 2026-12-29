@@ -21,6 +21,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -63,6 +64,14 @@ public interface ProfessionalWebClient {
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/ListCalculations", produces = APPLICATION_JSON_VALUE)
 	byte[] listCalculations(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId,
+		@RequestParam(value = "investigationId") final long investigationId,
+		@RequestParam(value = "serviceId") final long serviceId,
+		@RequestParam(value = "onlylatest") final boolean onlyLatest);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/ListCalculations", produces = APPLICATION_JSON_VALUE)
+	List<LifecareListedCalculation> readCalculations(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId,
 		@RequestParam(value = "investigationId") final long investigationId,

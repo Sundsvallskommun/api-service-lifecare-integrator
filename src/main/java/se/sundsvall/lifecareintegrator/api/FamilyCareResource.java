@@ -27,6 +27,7 @@ import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.LatestNormCalculationsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
@@ -106,6 +107,22 @@ class FamilyCareResource {
 		final var calculation = normCalculationService.createCalculation(municipalityId, serviceId, request);
 		return created(fromPath("/{municipalityId}/family-care/norm-calculations/{calculationId}").buildAndExpand(municipalityId, calculation.getCalculationId()).toUri())
 			.body(calculation);
+	}
+
+	@GetMapping(path = "/services/{serviceId}/norm-calculations", produces = APPLICATION_JSON_VALUE)
+	@Operation(summary = "Get the latest normberäkningar on a service",
+		description = "The calculations Lifecare lists as the latest on the service, each with whether it is saved as final",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the request",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
+	ResponseEntity<LatestNormCalculationsResponse> getLatestNormCalculations(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "24") @Positive @PathVariable final Long serviceId) {
+
+		return ok(normCalculationService.getLatestCalculations(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/norm-calculations/catalogue", produces = APPLICATION_JSON_VALUE)

@@ -19,6 +19,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -75,6 +76,10 @@ public class ProfessionalWebIntegration {
 
 	public byte[] getLatestCalculation(final long serviceId) {
 		return client.listCalculations(SERVICE, serviceId, NO_INVESTIGATION, serviceId, true);
+	}
+
+	public List<LifecareListedCalculation> getLatestCalculationList(final long serviceId) {
+		return client.readCalculations(SERVICE, serviceId, NO_INVESTIGATION, serviceId, true);
 	}
 
 	public byte[] getCalculation(final long calculationId) {

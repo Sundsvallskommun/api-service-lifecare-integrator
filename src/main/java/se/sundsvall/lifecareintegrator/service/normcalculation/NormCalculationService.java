@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateNormCalculationRequest;
+import se.sundsvall.lifecareintegrator.api.model.familycare.LatestNormCalculationsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
@@ -60,6 +61,7 @@ import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJs
 import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.toBytes;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.LifecareJson.truthy;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toCatalogue;
+import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toLatestNormCalculations;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toNormCalculation;
 import static se.sundsvall.lifecareintegrator.service.normcalculation.NormCalculationViewMapper.toPersonNumbers;
 
@@ -138,6 +140,14 @@ public class NormCalculationService {
 		final var catalogue = toCatalogue(read(integration.getCalculationProposal(serviceId)));
 		accessLogService.logReads(municipalityId, List.of(toServiceObject(serviceId, CALCULATION_PROPOSAL)));
 		return catalogue;
+	}
+
+	public LatestNormCalculationsResponse getLatestCalculations(final String municipalityId, final long serviceId) {
+		final var calculations = toLatestNormCalculations(integration.getLatestCalculationList(serviceId));
+		accessLogService.logReads(municipalityId, calculations.stream()
+			.map(calculation -> toFamilyCareObject(CALCULATION, calculation.getCalculationId(), null, (int) serviceId))
+			.toList());
+		return LatestNormCalculationsResponse.create().withCalculations(calculations);
 	}
 
 	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {

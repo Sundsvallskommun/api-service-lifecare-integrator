@@ -4,6 +4,8 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-29
 
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which reads the latest normberäkningar on a service and whether each is final.
+- Deprecate `GET /{municipalityId}/professional-web/services/{serviceId}/calculations/latest`, which `GET …/family-care/services/{serviceId}/norm-calculations` replaces.
 - Add `GET /{municipalityId}/family-care/persons/{partyId}/records`, `GET …/journal-notes/contents` and `…/documents/contents`, `GET` and `PUT …/journal-notes/{id}` and `…/documents/{id}`, `GET …/services/{serviceId}/journal-note-types` and `…/document-types`, and `POST …/services/{serviceId}/journal-notes` and `…/documents`, which read a person's journal notes and documents in the areas asked for, and create and change one from the caseworker's choices.
 - Deprecate the ProfessionalWeb document pass-throughs that the `/family-care/` record operations replace.
 - Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/reminders`, `GET …/reminders/options`, and `PUT` and `DELETE …/reminders/{reminderId}`, which read a service's reminders and what a reminder can have, and create, change and remove one from the caseworker's choices.

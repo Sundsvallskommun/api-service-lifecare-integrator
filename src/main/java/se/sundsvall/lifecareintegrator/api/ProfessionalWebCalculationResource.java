@@ -76,8 +76,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/calculations/latest", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the latest calculation on a service",
-		description = "Lifecare's api2/Calculation/ListCalculations, only the latest",
+	@Operation(deprecated = true,
+		summary = "Get the latest calculation on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations instead. Lifecare's api2/Calculation/ListCalculations, only the latest",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",

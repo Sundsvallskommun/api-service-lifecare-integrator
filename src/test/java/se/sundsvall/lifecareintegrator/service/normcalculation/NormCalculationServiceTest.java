@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.familycare.LatestNormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationChange;
@@ -26,6 +27,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncom
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMemberChange;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
 import tools.jackson.databind.node.ObjectNode;
@@ -127,6 +129,20 @@ class NormCalculationServiceTest {
 	private ObjectNode sentUpdate() {
 		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), bodyCaptor.capture());
 		return (ObjectNode) JSON.readTree(bodyCaptor.getValue());
+	}
+
+	@Test
+	void readsTheLatestCalculationsAndLogsEach() {
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, true), new LifecareListedCalculation(30, null)));
+
+		final var latest = service.getLatestCalculations(MUNICIPALITY_ID, SERVICE_ID);
+
+		assertThat(latest.getCalculations()).containsExactly(
+			LatestNormCalculation.create().withCalculationId(26).withFinalized(true),
+			LatestNormCalculation.create().withCalculationId(30).withFinalized(false));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			toFamilyCareObject(CALCULATION, 26, null, 1),
+			toFamilyCareObject(CALCULATION, 30, null, 1)));
 	}
 
 	@Test

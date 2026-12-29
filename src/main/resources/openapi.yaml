@@ -3782,6 +3782,101 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
   /{municipalityId}/family-care/services/{serviceId}/norm-calculations:
+    get:
+      tags:
+      - Family care
+      summary: Get the latest normberäkningar on a service
+      description: "The calculations Lifecare lists as the latest on the service,\
+        \ each with whether it is saved as final"
+      operationId: getLatestNormCalculations
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: serviceId
+        in: path
+        description: The Lifecare service (insats) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 24
+      - name: X-Sent-By
+        in: header
+        description: "The user in the client system, at most 255 characters with a\
+          \ type of at most 64"
+        required: true
+        schema:
+          type: string
+        example: joe01doe; type=adAccount
+      - name: X-Reference
+        in: header
+        description: "The client's own reference for the call, such as an errand id,\
+          \ stored with every access it logs"
+        required: false
+        schema:
+          type: string
+          maxLength: 255
+        example: ERRAND-42
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LatestNormCalculationsResponse"
+        "422":
+          description: Lifecare refused the request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare or Party has no such object
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: A JWT naming the calling system in 'sub' is required in the
+            X-JWT-Assertion header
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     post:
       tags:
       - Family care
@@ -6596,7 +6691,8 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Get the latest calculation on a service
-      description: "Lifecare's api2/Calculation/ListCalculations, only the latest"
+      description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations\
+        \ instead. Lifecare's api2/Calculation/ListCalculations, only the latest"
       operationId: getLatestCalculation
       parameters:
       - name: municipalityId
@@ -6686,6 +6782,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/persons/{partyId}/documents:
     get:
       tags:
@@ -12641,6 +12738,31 @@ components:
             that stands was paid to
           examples:
           - 2
+    LatestNormCalculation:
+      type: object
+      description: One of the latest normberäkningar on a service in Lifecare
+      properties:
+        calculationId:
+          type: integer
+          format: int32
+          description: The calculation's id in Lifecare
+          examples:
+          - 30
+        finalized:
+          type: boolean
+          description: "Whether the calculation is saved as final, after which Lifecare\
+            \ allows no change"
+          examples:
+          - true
+    LatestNormCalculationsResponse:
+      type: object
+      description: The latest normberäkningar on a service in Lifecare
+      properties:
+        calculations:
+          type: array
+          items:
+            $ref: "#/components/schemas/LatestNormCalculation"
+            description: "The calculations, in the order Lifecare gives them"
     JournalNoteType:
       type: object
       description: A type a new journal note on a service can have in Lifecare

@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import se.sundsvall.lifecareintegrator.api.model.familycare.LatestNormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogue;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationCatalogueEntry;
@@ -16,6 +17,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationExpen
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationIncome;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMember;
 import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationSummary;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -128,6 +130,14 @@ final class NormCalculationViewMapper {
 			.withIncomeTypes(toEntries(answer.path("incomeTypes")))
 			.withExpenseTypes(toEntries(answer.path("expenseTypes")))
 			.withSpecialExpenseTypes(toEntries(answer.path("specialExpenseTypes")));
+	}
+
+	static List<LatestNormCalculation> toLatestNormCalculations(final List<LifecareListedCalculation> listed) {
+		return listed.stream()
+			.map(calculation -> LatestNormCalculation.create()
+				.withCalculationId(calculation.calculationId())
+				.withFinalized(Boolean.TRUE.equals(calculation.isFinalized())))
+			.toList();
 	}
 
 	/** Lifecare signs what reduces the result negative; the view carries those as amounts. */

@@ -25,6 +25,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -116,6 +117,17 @@ class ProfessionalWebIntegrationTest {
 		assertThat(integration.getLatestCalculation(42)).isEqualTo(LIFECARE_JSON);
 
 		verify(clientMock).listCalculations(8, 42, 0, 42, true);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getLatestCalculationListReadsOnlyTheLatestOfTheService() {
+		final var calculation = new LifecareListedCalculation(6, true);
+		when(clientMock.readCalculations(8, 42, 0, 42, true)).thenReturn(List.of(calculation));
+
+		assertThat(integration.getLatestCalculationList(42)).containsExactly(calculation);
+
+		verify(clientMock).readCalculations(8, 42, 0, 42, true);
 		verifyNoMoreInteractions(clientMock);
 	}
 

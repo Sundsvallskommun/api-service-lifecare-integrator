@@ -11,6 +11,7 @@ import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebClient;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -158,6 +159,14 @@ class ProfessionalWebClientTest {
 		assertThat(new String(client.listCalculations(8, 42, 0, 42, true), UTF_8)).isEqualTo("[]");
 
 		wireMock.verify(1, getRequestedFor(urlEqualTo(url)));
+	}
+
+	@Test
+	void readCalculationsIsReadAsTheModel() {
+		final var url = CALCULATION + "ListCalculations?businessType=8&businessId=42&investigationId=0&serviceId=42&onlylatest=true";
+		wireMock.stubFor(get(urlEqualTo(url)).willReturn(okJson("[{\"calculationId\":6,\"isFinalized\":true,\"totalSum\":1200.0}]")));
+
+		assertThat(client.readCalculations(8, 42, 0, 42, true)).containsExactly(new LifecareListedCalculation(6, true));
 	}
 
 	@Test

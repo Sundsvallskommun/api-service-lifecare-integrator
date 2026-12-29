@@ -128,4 +128,21 @@ class FamilyCareIT extends AbstractAppTest {
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getView)
 			.containsExactly(tuple(READ, SERVICE, "42", CALCULATION_PROPOSAL));
 	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test06_getLatestNormCalculations() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/services/42/norm-calculations")
+			.withHttpMethod(GET)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(tuple(READ, CALCULATION, "30", "42"));
+	}
 }
