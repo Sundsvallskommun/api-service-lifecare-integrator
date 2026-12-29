@@ -45,7 +45,7 @@ Endpoints marked deprecated in OpenAPI wait to be removed:
 - `POST /actualisations`, replaced by `POST /actualisations/intake`. caremanagement's older actualisation create calls
   it, reached only from an older api-service-operaton worker.
 - No client: `GET /executions`, `GET /investigations`, `GET /resource-allocations`, `GET /contacts`,
-  `GET /decisions/{decisionId}` and `POST /professional-web/payees`.
+  `GET /decisions/{decisionId}`, `POST /professional-web/payees` and `GET /users`.
 
 Done when every client calls the replacements in production and the deprecated endpoints are removed, with the
 service, integration and client methods nothing else uses.

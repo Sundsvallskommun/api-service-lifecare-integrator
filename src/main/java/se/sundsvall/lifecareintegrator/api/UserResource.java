@@ -50,7 +50,7 @@ class UserResource {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	@Operation(description = "Get the family care caseworkers (users)", responses = {
+	@Operation(deprecated = true, description = "Deprecated: no client uses it, and it goes in a coming release. Get the family care caseworkers (users)", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true)
 	})
 	ResponseEntity<CaseworkersResponse> getUsers(

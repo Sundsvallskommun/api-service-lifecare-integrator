@@ -4538,7 +4538,8 @@ paths:
     get:
       tags:
       - Users
-      description: Get the family care caseworkers (users)
+      description: "Deprecated: no client uses it, and it goes in a coming release.\
+        \ Get the family care caseworkers (users)"
       operationId: getUsers
       parameters:
       - name: municipalityId
@@ -4626,6 +4627,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/services:
     get:
       tags:

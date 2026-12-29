@@ -8,7 +8,7 @@ Every change to the service, newest date first. One short line per change.
 - Deprecate the ProfessionalWeb reminder pass-throughs that the `/family-care/` reminder operations replace.
 - Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods`, which read a service's job stimulus periods and add one for the applicant.
 - Deprecate the ProfessionalWeb job stimulus pass-throughs that the `/family-care/` job stimulus operations replace.
-- Change `GET /{municipalityId}/users` to answer an object holding the caseworkers instead of a bare list.
+- Deprecate `GET /{municipalityId}/users`, which no client uses, and answer it with an object holding the caseworkers.
 - Move the building of the create answers out of the resources into the services.
 
 ## 2026-12-28
