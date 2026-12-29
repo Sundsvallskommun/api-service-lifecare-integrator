@@ -27,8 +27,8 @@ class RecordsResponseTest {
 	@Test
 	void testBuilderMethods() {
 		// Arrange
-		final var journalNotes = List.of(Record.create());
-		final var documents = List.of(Record.create());
+		final var journalNotes = List.of(RecordSummary.create());
+		final var documents = List.of(RecordSummary.create());
 
 		// Act
 		final var result = RecordsResponse.create()

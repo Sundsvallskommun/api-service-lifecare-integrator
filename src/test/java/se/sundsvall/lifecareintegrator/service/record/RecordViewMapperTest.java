@@ -10,8 +10,8 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteType;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Record;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContent;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RecordSummary;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
@@ -78,15 +78,15 @@ class RecordViewMapperTest {
 
 		// 7 is a journal note of note type 1, which is Inkommen handling on a document; 9 and 10 carry a code only the other
 		// group shows, 6 none; 5, 8, 11 and 12 are not written under EK.
-		assertThat(response.getJournalNotes()).extracting(Record::getId).containsExactly(1, 7);
-		assertThat(response.getDocuments()).extracting(Record::getId).containsExactly(2, 3, 4);
+		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 7);
+		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4);
 	}
 
 	@Test
 	void toRecordJoinsDateAndTimeAndSignature() {
 		final var rows = listInEk();
 
-		assertThat(RecordViewMapper.toRecord(rows.getFirst())).isEqualTo(Record.create()
+		assertThat(RecordViewMapper.toRecord(rows.getFirst())).isEqualTo(RecordSummary.create()
 			.withId(1)
 			.withTitle("Journalanteckning")
 			.withDateTime("2026-09-22T17:01")

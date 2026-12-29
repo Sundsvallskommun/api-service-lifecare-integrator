@@ -12,8 +12,8 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentTypesResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteTypesResponse;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Record;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContent;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RecordSummary;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordsResponse;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentType;
@@ -95,14 +95,14 @@ final class RecordViewMapper {
 			.withDocuments(toRecords(rows, DOCUMENT));
 	}
 
-	private static List<Record> toRecords(final List<LifecareListedRecord> rows, final RecordCategory category) {
+	private static List<RecordSummary> toRecords(final List<LifecareListedRecord> rows, final RecordCategory category) {
 		return rows.stream()
 			.filter(row -> isInCategory(row, category))
 			.map(RecordViewMapper::toRecord)
 			.toList();
 	}
 
-	static Record toRecord(final LifecareListedRecord row) {
+	static RecordSummary toRecord(final LifecareListedRecord row) {
 		final var dateTime = Optional.ofNullable(row.time())
 			.filter(StringUtils::hasLength)
 			.map(time -> row.date() + "T" + time)
@@ -111,7 +111,7 @@ final class RecordViewMapper {
 			.filter(StringUtils::hasLength)
 			.map(signature -> signature + " " + row.updateDate())
 			.orElse(row.updateDate());
-		return Record.create()
+		return RecordSummary.create()
 			.withId(row.id())
 			.withTitle(row.title())
 			.withDateTime(dateTime)

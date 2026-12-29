@@ -12738,7 +12738,7 @@ components:
           items:
             $ref: "#/components/schemas/DecisionType"
             description: "The decision types, in Lifecare's order"
-    Record:
+    RecordSummary:
       type: object
       description: "A journal note or document on a person in Lifecare, as the person's\
         \ list shows it"
@@ -12805,12 +12805,12 @@ components:
         journalNotes:
           type: array
           items:
-            $ref: "#/components/schemas/Record"
+            $ref: "#/components/schemas/RecordSummary"
             description: "The journal notes, in Lifecare's order"
         documents:
           type: array
           items:
-            $ref: "#/components/schemas/Record"
+            $ref: "#/components/schemas/RecordSummary"
             description: "The documents, in Lifecare's order"
     RecordBody:
       type: object

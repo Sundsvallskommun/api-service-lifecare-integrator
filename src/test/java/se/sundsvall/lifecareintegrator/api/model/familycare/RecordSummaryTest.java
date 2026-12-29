@@ -11,11 +11,11 @@ import static com.google.code.beanmatchers.BeanMatchers.hasValidGettersAndSetter
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.CoreMatchers.allOf;
 
-class RecordTest {
+class RecordSummaryTest {
 
 	@Test
 	void testBean() {
-		MatcherAssert.assertThat(Record.class, allOf(
+		MatcherAssert.assertThat(RecordSummary.class, allOf(
 			hasValidBeanConstructor(),
 			hasValidGettersAndSetters(),
 			hasValidBeanHashCode(),
@@ -38,7 +38,7 @@ class RecordTest {
 		final var documentKind = "value";
 
 		// Act
-		final var result = Record.create()
+		final var result = RecordSummary.create()
 			.withId(id)
 			.withTitle(title)
 			.withDateTime(dateTime)
@@ -66,6 +66,6 @@ class RecordTest {
 
 	@Test
 	void testNoDirtOnCreatedBean() {
-		assertThat(Record.create()).hasAllNullFieldsOrProperties();
+		assertThat(RecordSummary.create()).hasAllNullFieldsOrProperties();
 	}
 }

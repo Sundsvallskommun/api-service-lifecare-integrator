@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Objects;
 
 @Schema(description = "A journal note or document on a person in Lifecare, as the person's list shows it")
-public class Record {
+public class RecordSummary {
 
 	@Schema(description = "The record's id in Lifecare", examples = "27")
 	private Integer id;
@@ -36,8 +36,8 @@ public class Record {
 	@Schema(description = "Lifecare's kind of record: JournalNote, Regular, Form or Pdf", examples = "JournalNote")
 	private String documentKind;
 
-	public static Record create() {
-		return new Record();
+	public static RecordSummary create() {
+		return new RecordSummary();
 	}
 
 	public Integer getId() {
@@ -48,7 +48,7 @@ public class Record {
 		this.id = id;
 	}
 
-	public Record withId(final Integer id) {
+	public RecordSummary withId(final Integer id) {
 		this.id = id;
 		return this;
 	}
@@ -61,7 +61,7 @@ public class Record {
 		this.title = title;
 	}
 
-	public Record withTitle(final String title) {
+	public RecordSummary withTitle(final String title) {
 		this.title = title;
 		return this;
 	}
@@ -74,7 +74,7 @@ public class Record {
 		this.dateTime = dateTime;
 	}
 
-	public Record withDateTime(final String dateTime) {
+	public RecordSummary withDateTime(final String dateTime) {
 		this.dateTime = dateTime;
 		return this;
 	}
@@ -87,7 +87,7 @@ public class Record {
 		this.type = type;
 	}
 
-	public Record withType(final String type) {
+	public RecordSummary withType(final String type) {
 		this.type = type;
 		return this;
 	}
@@ -100,7 +100,7 @@ public class Record {
 		this.ownerType = ownerType;
 	}
 
-	public Record withOwnerType(final String ownerType) {
+	public RecordSummary withOwnerType(final String ownerType) {
 		this.ownerType = ownerType;
 		return this;
 	}
@@ -113,7 +113,7 @@ public class Record {
 		this.responsibleCaseworker = responsibleCaseworker;
 	}
 
-	public Record withResponsibleCaseworker(final String responsibleCaseworker) {
+	public RecordSummary withResponsibleCaseworker(final String responsibleCaseworker) {
 		this.responsibleCaseworker = responsibleCaseworker;
 		return this;
 	}
@@ -126,7 +126,7 @@ public class Record {
 		this.modifiedBy = modifiedBy;
 	}
 
-	public Record withModifiedBy(final String modifiedBy) {
+	public RecordSummary withModifiedBy(final String modifiedBy) {
 		this.modifiedBy = modifiedBy;
 		return this;
 	}
@@ -139,7 +139,7 @@ public class Record {
 		this.locked = locked;
 	}
 
-	public Record withLocked(final Boolean locked) {
+	public RecordSummary withLocked(final Boolean locked) {
 		this.locked = locked;
 		return this;
 	}
@@ -152,7 +152,7 @@ public class Record {
 		this.writeProtected = writeProtected;
 	}
 
-	public Record withWriteProtected(final Boolean writeProtected) {
+	public RecordSummary withWriteProtected(final Boolean writeProtected) {
 		this.writeProtected = writeProtected;
 		return this;
 	}
@@ -165,7 +165,7 @@ public class Record {
 		this.documentKind = documentKind;
 	}
 
-	public Record withDocumentKind(final String documentKind) {
+	public RecordSummary withDocumentKind(final String documentKind) {
 		this.documentKind = documentKind;
 		return this;
 	}
@@ -175,7 +175,7 @@ public class Record {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final Record that = (Record) o;
+		final RecordSummary that = (RecordSummary) o;
 		return Objects.equals(id, that.id)
 			&& Objects.equals(title, that.title)
 			&& Objects.equals(dateTime, that.dateTime)
@@ -195,7 +195,7 @@ public class Record {
 
 	@Override
 	public String toString() {
-		return "Record{" +
+		return "RecordSummary{" +
 			"id=" + id +
 			", title='" + title + '\'' +
 			", dateTime='" + dateTime + '\'' +

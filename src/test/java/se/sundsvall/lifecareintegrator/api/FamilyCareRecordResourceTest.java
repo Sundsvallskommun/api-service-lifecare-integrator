@@ -21,10 +21,10 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentTypesResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteTypesResponse;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Record;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordBody;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContent;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContentsResponse;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RecordSummary;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordsResponse;
 import se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService;
 
@@ -84,8 +84,8 @@ class FamilyCareRecordResourceTest {
 	@Test
 	void getRecords() {
 		final var records = RecordsResponse.create()
-			.withJournalNotes(List.of(Record.create().withId(1).withTitle("Journalanteckning").withWriteProtected(true)))
-			.withDocuments(List.of(Record.create().withId(3).withDocumentKind("Regular")));
+			.withJournalNotes(List.of(RecordSummary.create().withId(1).withTitle("Journalanteckning").withWriteProtected(true)))
+			.withDocuments(List.of(RecordSummary.create().withId(3).withDocumentKind("Regular")));
 		when(recordServiceMock.getRecords(MUNICIPALITY_ID, PARTY_ID, AREAS)).thenReturn(records);
 
 		assertThat(get(PERSON_PATH + "/records", PERSON, RecordsResponse.class)).isEqualTo(records);

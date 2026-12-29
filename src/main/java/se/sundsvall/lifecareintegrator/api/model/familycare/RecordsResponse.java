@@ -9,37 +9,37 @@ import java.util.Objects;
 public class RecordsResponse {
 
 	@ArraySchema(schema = @Schema(description = "The journal notes, in Lifecare's order"))
-	private List<Record> journalNotes;
+	private List<RecordSummary> journalNotes;
 
 	@ArraySchema(schema = @Schema(description = "The documents, in Lifecare's order"))
-	private List<Record> documents;
+	private List<RecordSummary> documents;
 
 	public static RecordsResponse create() {
 		return new RecordsResponse();
 	}
 
-	public List<Record> getJournalNotes() {
+	public List<RecordSummary> getJournalNotes() {
 		return journalNotes;
 	}
 
-	public void setJournalNotes(final List<Record> journalNotes) {
+	public void setJournalNotes(final List<RecordSummary> journalNotes) {
 		this.journalNotes = journalNotes;
 	}
 
-	public RecordsResponse withJournalNotes(final List<Record> journalNotes) {
+	public RecordsResponse withJournalNotes(final List<RecordSummary> journalNotes) {
 		this.journalNotes = journalNotes;
 		return this;
 	}
 
-	public List<Record> getDocuments() {
+	public List<RecordSummary> getDocuments() {
 		return documents;
 	}
 
-	public void setDocuments(final List<Record> documents) {
+	public void setDocuments(final List<RecordSummary> documents) {
 		this.documents = documents;
 	}
 
-	public RecordsResponse withDocuments(final List<Record> documents) {
+	public RecordsResponse withDocuments(final List<RecordSummary> documents) {
 		this.documents = documents;
 		return this;
 	}

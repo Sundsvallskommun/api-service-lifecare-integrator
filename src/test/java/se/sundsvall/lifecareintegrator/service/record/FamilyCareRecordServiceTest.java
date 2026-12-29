@@ -21,9 +21,9 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.CreateDocumentReques
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateJournalNoteRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.DocumentType;
 import se.sundsvall.lifecareintegrator.api.model.familycare.JournalNoteType;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Record;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordBody;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContent;
+import se.sundsvall.lifecareintegrator.api.model.familycare.RecordSummary;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
@@ -130,8 +130,8 @@ class FamilyCareRecordServiceTest {
 
 		final var response = service.getRecords(MUNICIPALITY_ID, PARTY_ID, EK);
 
-		assertThat(response.getJournalNotes()).extracting(Record::getId).containsExactly(1, 7);
-		assertThat(response.getDocuments()).extracting(Record::getId).containsExactly(2, 3, 4);
+		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 7);
+		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4);
 		verifyList();
 	}
 
@@ -154,7 +154,7 @@ class FamilyCareRecordServiceTest {
 		final var response = service.getRecords(MUNICIPALITY_ID, PARTY_ID, List.of("Vux"));
 
 		assertThat(response.getJournalNotes()).isEmpty();
-		assertThat(response.getDocuments()).extracting(Record::getId).containsExactly(5);
+		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(5);
 		verifyList();
 	}
 
