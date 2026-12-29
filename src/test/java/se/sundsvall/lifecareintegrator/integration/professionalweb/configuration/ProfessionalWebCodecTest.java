@@ -18,6 +18,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.ResolvableType;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayee;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
@@ -43,6 +44,7 @@ class ProfessionalWebCodecTest {
 	private static final Type OPTIONAL_PAYEE = ResolvableType.forClassWithGenerics(Optional.class, LifecarePayee.class).getType();
 	private static final Type LATEST_PAYMENTS = ResolvableType.forClassWithGenerics(List.class, LifecareLatestPayment.class).getType();
 	private static final Type OPTIONAL_BOOLEAN = ResolvableType.forClassWithGenerics(Optional.class, Boolean.class).getType();
+	private static final Type OPTIONAL_STRING = ResolvableType.forClassWithGenerics(Optional.class, String.class).getType();
 
 	private static byte[] readFixture(final String name) throws IOException {
 		try (InputStream stream = ProfessionalWebCodecTest.class.getResourceAsStream("/professionalweb/" + name)) {
@@ -125,6 +127,23 @@ class ProfessionalWebCodecTest {
 		final var written = write(read(captured, LifecareDecision.class));
 
 		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"job-stimulus-save.json", "job-stimulus-save-co-applicant.json"
+	})
+	void capturedJobStimulusSaveBodyIsWrittenBackUnchanged(final String fixture) throws IOException {
+		final var captured = readFixture(fixture);
+
+		final var written = write(read(captured, LifecareJobStimulus.class));
+
+		assertThat(TREES.readTree(written)).isEqualTo(TREES.readTree(captured));
+	}
+
+	@Test
+	void readsABareJsonString() throws IOException {
+		assertThat(decode(200, "\"2030-01-14\"".getBytes(UTF_8), OPTIONAL_STRING)).isEqualTo(Optional.of("2030-01-14"));
 	}
 
 	@Test

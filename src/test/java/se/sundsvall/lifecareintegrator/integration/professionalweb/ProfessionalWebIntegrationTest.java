@@ -21,6 +21,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
@@ -221,6 +222,39 @@ class ProfessionalWebIntegrationTest {
 		assertThat(new String(integration.saveJobStimulus(BODY), UTF_8)).isEqualTo("{\"saved\":true}");
 
 		verify(clientMock).saveJobStimulus(BODY);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getJobStimulusForServiceReadsThePeriodsOfTheServiceAsAnInsats() {
+		final var jobStimulus = new LifecareJobStimulus(null, null);
+		when(clientMock.readJobStimulusForService(8, 42)).thenReturn(Optional.of(jobStimulus));
+
+		assertThat(integration.getJobStimulusForService(42)).containsSame(jobStimulus);
+
+		verify(clientMock).readJobStimulusForService(8, 42);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getJobStimulusToDateAsksWithTheIsoDate() {
+		when(clientMock.readJobStimulusToDate("2026-01-05")).thenReturn(Optional.of("2028-01-04"));
+
+		assertThat(integration.getJobStimulusToDate(LocalDate.of(2026, JANUARY, 5))).hasValue("2028-01-04");
+
+		verify(clientMock).readJobStimulusToDate("2026-01-05");
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void saveJobStimulusSendsTheTypedBody() {
+		final var body = new LifecareJobStimulus(null, null);
+		final var saved = new LifecareJobStimulus(null, null);
+		when(clientMock.submitJobStimulus(body)).thenReturn(Optional.of(saved));
+
+		assertThat(integration.saveJobStimulus(body)).containsSame(saved);
+
+		verify(clientMock).submitJobStimulus(body);
 		verifyNoMoreInteractions(clientMock);
 	}
 

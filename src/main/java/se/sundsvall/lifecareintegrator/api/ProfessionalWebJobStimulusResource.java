@@ -57,8 +57,9 @@ class ProfessionalWebJobStimulusResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/job-stimulus", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the job stimulus periods on a service",
-		description = "Lifecare's api2/Calculation/GetJobStimulusForService",
+	@Operation(deprecated = true,
+		summary = "Get the job stimulus periods on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods instead. Lifecare's api2/Calculation/GetJobStimulusForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -75,8 +76,9 @@ class ProfessionalWebJobStimulusResource {
 	}
 
 	@GetMapping(path = "/job-stimulus/end-date", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the end Lifecare gives a job stimulus period starting on a date",
-		description = "Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
+	@Operation(deprecated = true,
+		summary = "Get the end Lifecare gives a job stimulus period starting on a date",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods, which asks for the end, instead. Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -93,8 +95,9 @@ class ProfessionalWebJobStimulusResource {
 	}
 
 	@PostMapping(path = "/job-stimulus", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Save a person's job stimulus periods",
-		description = "Lifecare's api2/Calculation/SaveJobStimulus, which replaces all of the person's periods. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Save a person's job stimulus periods",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods instead. Lifecare's api2/Calculation/SaveJobStimulus, which replaces all of the person's periods. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {

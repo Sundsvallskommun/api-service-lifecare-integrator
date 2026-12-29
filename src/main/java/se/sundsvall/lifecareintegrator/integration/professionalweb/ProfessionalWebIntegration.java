@@ -15,6 +15,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
@@ -112,6 +113,18 @@ public class ProfessionalWebIntegration {
 
 	public byte[] saveJobStimulus(final byte[] body) {
 		return client.saveJobStimulus(body);
+	}
+
+	public Optional<LifecareJobStimulus> getJobStimulusForService(final long serviceId) {
+		return client.readJobStimulusForService(SERVICE, serviceId);
+	}
+
+	public Optional<String> getJobStimulusToDate(final LocalDate fromDate) {
+		return client.readJobStimulusToDate(fromDate.toString());
+	}
+
+	public Optional<LifecareJobStimulus> saveJobStimulus(final LifecareJobStimulus jobStimulus) {
+		return client.submitJobStimulus(jobStimulus);
 	}
 
 	public byte[] getDecisionProposal(final long serviceId, final String amountType, final long calculationId) {

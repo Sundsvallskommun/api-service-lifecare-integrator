@@ -1,0 +1,36 @@
+{
+	"applicant": {
+		"periods": [
+			{
+				"jobStimulusId": 104,
+				"personId": "19790101T030",
+				"fromDate": "2026-01-01",
+				"toDate": "2027-12-31",
+				"updateTimestamp": "2026-09-23",
+				"updateSignature": "ebb14eri",
+				"markedForRemoval": false,
+				"personIdFormatted": "790101-T030"
+			},
+			{
+				"jobStimulusId": 105,
+				"personId": "19790101T030",
+				"fromDate": "2028-01-01",
+				"toDate": "2029-12-31",
+				"updateTimestamp": "2026-09-23",
+				"updateSignature": "ebb14eri",
+				"markedForRemoval": false,
+				"personIdFormatted": "790101-T030"
+			}
+		],
+		"personId": "19790101T030",
+		"name": "Jeppson, Test",
+		"personIdFormatted": "790101-T030"
+	},
+	"coApplicant": {
+		"periods": [],
+		"personId": "20120505T020",
+		"name": "Jeppson, Medsökande",
+		"personIdFormatted": "120505-T020"
+	},
+	"hasCoApplicant": true
+}

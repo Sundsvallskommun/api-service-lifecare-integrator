@@ -2,6 +2,11 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-29
+
+- Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods`, which read a service's job stimulus periods and add one for the applicant.
+- Deprecate the ProfessionalWeb job stimulus pass-throughs that the `/family-care/` job stimulus operations replace.
+
 ## 2026-12-28
 
 - Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue`, which reads the norms and types a new normberäkning on a service may name.

@@ -38,6 +38,8 @@ Endpoints marked deprecated in OpenAPI wait to be removed:
 - Nine ProfessionalWeb calculation pass-throughs: the calculation proposal, get, edit, place-persons, amount,
   shared-cost, job-stimuli, create and update. The `/family-care/` norm-calculation operations replace them.
   caremanagement's own normberäkning calls them.
+- Three ProfessionalWeb job stimulus pass-throughs: the periods get, the end date and the save. The `/family-care/`
+  job stimulus operations replace them. caremanagement calls them.
 - `POST /actualisations`, replaced by `POST /actualisations/intake`. caremanagement's older actualisation create calls
   it, reached only from an older api-service-operaton worker.
 - No client: `GET /executions`, `GET /investigations`, `GET /resource-allocations`, `GET /contacts`,

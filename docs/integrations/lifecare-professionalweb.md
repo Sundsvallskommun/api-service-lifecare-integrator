@@ -2,12 +2,12 @@
 
 The internal api2 surface that Lifecare's own web client uses, reached for api-service-caremanagement. The 1:1
 resources pass the answers on as Lifecare's JSON, not interpreted. The normberäkning operation reads and builds that
-JSON itself, and the payment and decision operations read and write it through typed models. The access log reads the ids it needs out of them, see
+JSON itself, and the payment, decision and job stimulus operations read and write it through typed models. The access log reads the ids it needs out of them, see
 [architecture.md](../architecture.md).
 
 ## Used by
 
-The api2 resources under `/professional-web/`, and the normberäkning, payment and decision operations under `/family-care/`. See
+The api2 resources under `/professional-web/`, and the normberäkning, payment, decision and job stimulus operations under `/family-care/`. See
 [architecture.md](../architecture.md).
 
 ## Calls
@@ -35,7 +35,7 @@ under Configuration in `README.md`.
 
 - Code, under `src/main/java/se/sundsvall/lifecareintegrator/integration/professionalweb/`:
   - the package itself: `ProfessionalWebClient`, `ProfessionalWebIntegration` and the print's parameter form;
-  - `model/`: the typed models of Lifecare's JSON the payment and decision operations use, as records;
+  - `model/`: the typed models of Lifecare's JSON the payment, decision and job stimulus operations use, as records;
   - `configuration/`: the client's Feign configuration (encoder, decoder, interceptors, retryer, error decoder) and
     the properties;
   - `session/`: sign-in and its one-time code (`TotpGenerator`), the session and its cookies, keep-alive, the health
@@ -197,5 +197,23 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   - `aktualiseringId`, `whereDidChildGoType` and `guardianType` are taken out, and `sharedCustody` too on a new
     decision. Every other field goes back as Lifecare sent it, since `Decision/Create` and `Decision/Update` take
     the whole object.
+- Adding a job stimulus (jobbstimulans) period, in `service/jobstimulus/`, makes the calls Lifecare's web app makes:
+  1. `Calculation/GetJobStimulusForService` for the service. Without an applicant it answers 422.
+  2. `Calculation/GetJobStimulusToDate` with the period's start, unless the request gives an end. Lifecare answers a
+     bare JSON string. An empty answer is 502.
+  3. `Calculation/SaveJobStimulus`, built in `JobStimulusBodyBuilder`. A save answered without the periods answers 502
+     and says to read them before adding the period again.
+
+  What Lifecare's save does, and the body the web app sends for it:
+
+  - It replaces both persons' whole sets of periods, so every period Lifecare holds goes back in its order, the
+    co-applicant's too. Lifecare has no call that removes a period: the web app saves the set without it.
+  - Each period sent back is copied whole with `isValid` true and `minDate`, the end of the person's period before
+    it, or the number 0 for the first. The new period goes last among the applicant's with only `personId`,
+    `personIdFormatted`, `fromDate`, `toDate` and `markedForRemoval` false.
+  - Without a co-applicant the web app sends an empty one: `personId`, `personIdFormatted` and `name` as empty
+    strings and no periods.
+  - Lifecare gives every saved period a new `jobStimulusId`, so the answer carries the ids to use from now on. A
+    period without an end has `toDate` as an empty string.
 - Request and response bodies are never logged.
 

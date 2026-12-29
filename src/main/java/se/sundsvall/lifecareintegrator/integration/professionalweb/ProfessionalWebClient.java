@@ -17,6 +17,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
@@ -33,9 +34,17 @@ public interface ProfessionalWebClient {
 	byte[] getJobStimulusToDate(
 		@RequestParam(value = "id") final String fromDate);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetJobStimulusToDate", produces = APPLICATION_JSON_VALUE)
+	Optional<String> readJobStimulusToDate(
+		@RequestParam(value = "id") final String fromDate);
+
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/SaveJobStimulus", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] saveJobStimulus(
 		@RequestBody final byte[] body);
+
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/SaveJobStimulus", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareJobStimulus> submitJobStimulus(
+		@RequestBody final LifecareJobStimulus jobStimulus);
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetProposalService", produces = APPLICATION_JSON_VALUE)
 	byte[] getCalculationProposalForService(
@@ -62,6 +71,11 @@ public interface ProfessionalWebClient {
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetJobStimulusForService", produces = APPLICATION_JSON_VALUE)
 	byte[] getJobStimulusForService(
+		@RequestParam(value = "businessType") final int businessType,
+		@RequestParam(value = "businessId") final long businessId);
+
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Calculation/GetJobStimulusForService", produces = APPLICATION_JSON_VALUE)
+	Optional<LifecareJobStimulus> readJobStimulusForService(
 		@RequestParam(value = "businessType") final int businessType,
 		@RequestParam(value = "businessId") final long businessId);
 
