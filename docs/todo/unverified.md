@@ -9,8 +9,11 @@ note resources and the FamilyCare record operations (`documentId`, a number) log
 name the same Lifecare document. If they do not, reads of two different documents end up under one key.
 
 On Lifecare test, FamilyCare `Documents` answers no documents for a person whom ProfessionalWeb lists with eight
-documents and ten journal notes, so no id could be compared there. ProfessionalWeb's own ids are not one series
-either: its `Pdf` rows are numbered 18 to 28, its `Regular` and `JournalNote` rows 148 to 584, so a `Pdf` row and
+documents and ten journal notes, from 2020 to 2027, so no id could be compared there. FamilyCare answers the same
+person's actualisations, calculations and decisions. A file attached to an actualisation through FamilyCare
+(`POST /actualisations/{actualisationId}/attachments`) is listed by ProfessionalWeb as a `Pdf` row and is not
+listed by FamilyCare `Documents` either. ProfessionalWeb's own ids are not one series
+either: its `Pdf` rows are numbered 18 to 39, its `Regular` and `JournalNote` rows 148 to 584, so a `Pdf` row and
 a `Regular` row may share an id under the same key.
 
 Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`, `FamilyCareRecordService`. Done when a document has been looked up
