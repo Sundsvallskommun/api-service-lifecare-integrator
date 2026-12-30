@@ -20,15 +20,6 @@ through `GET /family-care/persons/{partyId}/documents/{id}` still logs it as `DO
 Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`, `FamilyCareRecordService`. Done when a document has been looked up
 through both and the ids compared.
 
-## The service in a ProfessionalWeb calculation update
-
-`PUT /professional-web/calculations/{calculationId}` logs the `serviceId` at the top of the body. The edit answer it
-is built from nests the calculation under `calculation`, so a real body may do the same, and the update is then logged
-without a service. The body seen is hand-written.
-
-Code: `ProfessionalWebService.updateCalculation`. Done when a real body has been read and the log takes the service
-from where it is.
-
 ## The open months and the balance of a payment
 
 `POST /family-care/services/{serviceId}/payments` refuses a month that is not in `GetPaymentForCreate`'s
