@@ -167,7 +167,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     records rather than change the ones read. Jackson reads the untyped fields of a record last first, so they are
     written back after the typed fields in reverse order.
 - Saving a decision, in `service/decision/`, makes the calls Lifecare's web app makes:
-  1. `Decision/GetProposalForService` for the service. A new decision made from a normberäkning asks with
+  1. `Decision/GetProposalForService` for the service, always with `proposalId=0`: without it Lifecare answers 404.
+     A new decision made from a normberäkning asks with
      `amountType=TotalSum` and its `calculationId`, as Lifecare's calculation view does, and otherwise with
      `amountType=` and `calculationId=0`. A change first reads the decision with `Decision/GetDecision`, then asks
      without a normberäkning for the decision's `serviceId`. Only the proposal's decision types and decision makers
