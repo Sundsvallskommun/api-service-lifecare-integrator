@@ -36,12 +36,6 @@ final class RecordViewMapper {
 
 	private static final String KIND_JOURNAL_NOTE = "JournalNote";
 
-	// Lifecare's type codes are undocumented. These are the ones Lifecare's own list shows under Journal (1
-	// Journalanteckning, 3 Beslut) and under Dokument (1 Inkommen handling, 13 brev, 14 and 15 dokument och blanketter);
-	// a row of any other code is shown under neither.
-	private static final Set<Integer> JOURNAL_NOTE_TYPE_CODES = Set.of(1, 3);
-	private static final Set<Integer> DOCUMENT_TYPE_CODES = Set.of(1, 13, 14, 15);
-
 	private static final Set<String> KINDS_WITHOUT_TEXT = Set.of("Form", "Pdf");
 
 	private RecordViewMapper() {}
@@ -66,23 +60,16 @@ final class RecordViewMapper {
 		return !ownerType.isEmpty() && areas.contains(ownerType.split("\\s+", 2)[0].toUpperCase(Locale.ROOT));
 	}
 
-	/**
-	 * The group a row is shown under. Journal notes and documents have type code lists of their own, so the row's kind
-	 * decides the group and the code whether it is shown.
-	 */
-	static Optional<RecordCategory> toCategory(final LifecareListedRecord row) {
-		final var typeCode = row.typeCode();
-		if (typeCode == null) {
-			return Optional.empty();
-		}
+	/** The group a row is shown under: a JournalNote row is a journal note, a row of any other kind a document. */
+	static RecordCategory toCategory(final LifecareListedRecord row) {
 		if (KIND_JOURNAL_NOTE.equals(row.documentTypeName())) {
-			return Optional.of(JOURNAL_NOTE).filter(category -> JOURNAL_NOTE_TYPE_CODES.contains(typeCode));
+			return JOURNAL_NOTE;
 		}
-		return Optional.of(DOCUMENT).filter(category -> DOCUMENT_TYPE_CODES.contains(typeCode));
+		return DOCUMENT;
 	}
 
 	static boolean isInCategory(final LifecareListedRecord row, final RecordCategory category) {
-		return toCategory(row).filter(category::equals).isPresent();
+		return toCategory(row) == category;
 	}
 
 	static boolean hasText(final LifecareListedRecord row) {

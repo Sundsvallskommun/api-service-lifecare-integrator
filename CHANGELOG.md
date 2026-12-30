@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Show every journal note and document written under the areas in `GET …/family-care/persons/{partyId}/records`, whatever its type code, so a document of any type created through the service is listed.
 - Answer a reminder create with the new reminder's id, found among the service's reminders since Lifecare's create answers none.
 - Fix the list, change and removal of a service's reminders, which called a Lifecare endpoint Lifecare's test environment does not have.
 - Log listed norm calculations, decisions, calculations and changed records under the service Lifecare names for them, and an investigation's calculation under none.

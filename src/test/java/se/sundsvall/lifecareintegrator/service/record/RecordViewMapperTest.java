@@ -73,13 +73,12 @@ class RecordViewMapperTest {
 	}
 
 	@Test
-	void toRecordsResponseSplitsByKindThenTypeCode() {
+	void toRecordsResponseSplitsByKindWhateverTheTypeCode() {
 		final var response = RecordViewMapper.toRecordsResponse(listInEk());
 
-		// 7 is a journal note of note type 1, which is Inkommen handling on a document; 9 and 10 carry a code only the other
-		// group shows, 6 none; 5, 8, 11 and 12 are not written under EK.
-		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 7);
-		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4);
+		// 5, 8, 11 and 12 are not written under EK.
+		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 6, 7, 9);
+		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4, 10);
 	}
 
 	@Test
@@ -117,9 +116,9 @@ class RecordViewMapperTest {
 		final var rows = listInEk();
 
 		assertThat(rows.stream().filter(row -> RecordViewMapper.isInCategory(row, DOCUMENT)).filter(RecordViewMapper::hasText))
-			.extracting(LifecareListedRecord::id).containsExactly(3);
+			.extracting(LifecareListedRecord::id).containsExactly(3, 10);
 		assertThat(rows.stream().filter(row -> RecordViewMapper.isInCategory(row, JOURNAL_NOTE)).filter(RecordViewMapper::hasText))
-			.extracting(LifecareListedRecord::id).containsExactly(1, 7);
+			.extracting(LifecareListedRecord::id).containsExactly(1, 6, 7, 9);
 	}
 
 	@ParameterizedTest

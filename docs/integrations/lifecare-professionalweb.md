@@ -252,10 +252,10 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      under, starts with one of the areas the caller names, such as `EK` in "EK Ekonomiskt bistånd", whatever its
      letter case. A row without an owner type is left out, so a mistake hides a row rather than showing another
      area's.
-  2. A row whose `documentType_Name` is `JournalNote` is a journal note when its `typeCode` is 1 or 3. A row of any
-     other kind is a document when its code is 1, 13, 14 or 15. Any other row is shown under neither. Lifecare's codes
-     are undocumented; these are the ones its own list shows under Journal and Dokument. Notes and documents have code
-     lists of their own, so 1 is Journalanteckning on a note and Inkommen handling on a document.
+  2. A row whose `documentType_Name` is `JournalNote` is a journal note, and a row of any other kind (`Regular`,
+     `Form`, `Pdf`) is a document, whatever its `typeCode`. The `typeCode` is the code of the row's note type or
+     document type, and those codes differ between environments: on Lifecare test a service's document types are 1, 2
+     and 135, and a document created with code 2 lists with `typeCode` 2.
   3. The contents are read one row at a time with `GetJournalNoteWithContent/` or `GetDocumentWithContent/` and
      `hideRevisions=true&inEdit=false`, to show, so a bulk read does not look like the records were opened for
      editing. `Form` and `Pdf` rows have no written content and are not read. A read that fails goes to the

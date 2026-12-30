@@ -130,8 +130,8 @@ class FamilyCareRecordServiceTest {
 
 		final var response = service.getRecords(MUNICIPALITY_ID, PARTY_ID, EK);
 
-		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 7);
-		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4);
+		assertThat(response.getJournalNotes()).extracting(RecordSummary::getId).containsExactly(1, 6, 7, 9);
+		assertThat(response.getDocuments()).extracting(RecordSummary::getId).containsExactly(2, 3, 4, 10);
 		verifyList();
 	}
 
@@ -168,10 +168,14 @@ class FamilyCareRecordServiceTest {
 
 		assertThat(response.getContents()).containsExactly(
 			RecordBody.create().withId(1).withContent("<p>Hej</p>"),
-			RecordBody.create().withId(7));
+			RecordBody.create().withId(6),
+			RecordBody.create().withId(7),
+			RecordBody.create().withId(9));
 		verifyList();
 		verify(integrationMock).getJournalNoteToShow(1);
+		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
+		verify(integrationMock).getJournalNoteToShow(9);
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
 	}
 
@@ -185,10 +189,14 @@ class FamilyCareRecordServiceTest {
 
 		assertThat(response.getContents()).containsExactly(
 			RecordBody.create().withId(1).withContent(""),
-			RecordBody.create().withId(7));
+			RecordBody.create().withId(6),
+			RecordBody.create().withId(7),
+			RecordBody.create().withId(9));
 		verifyList();
 		verify(integrationMock).getJournalNoteToShow(1);
+		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
+		verify(integrationMock).getJournalNoteToShow(9);
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
 	}
 
@@ -199,9 +207,10 @@ class FamilyCareRecordServiceTest {
 
 		final var response = service.getDocumentContents(MUNICIPALITY_ID, PARTY_ID, EK);
 
-		assertThat(response.getContents()).containsExactly(RecordBody.create().withId(3).withContent("<p>Brev</p>"));
+		assertThat(response.getContents()).containsExactly(RecordBody.create().withId(3).withContent("<p>Brev</p>"), RecordBody.create().withId(10));
 		verifyList();
 		verify(integrationMock).getDocumentToShow(3);
+		verify(integrationMock).getDocumentToShow(10);
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
 	}
 
@@ -233,7 +242,7 @@ class FamilyCareRecordServiceTest {
 
 	@ParameterizedTest
 	@ValueSource(longs = {
-		3, 5, 9, 11, 99
+		3, 5, 11, 99
 	})
 	void getJournalNoteRefusesWhatIsNotOneOfThePersonsNotesInTheAreas(final long id) {
 		givenList();
