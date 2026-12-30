@@ -182,6 +182,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   3. `Decision/Create`, never sent again, or `Decision/Update`. When Lifecare does not confirm a create, or answers
      without a `decisionId` above 0, the service answers 502 and says to check the service's decisions in Lifecare
      first. It does not look itself. An update Lifecare does not confirm answers 502 too, and can be sent again.
+     Both answer 200 with the saved decision. Lifecare sets the reason's name from `reasonCode`, so the name the
+     saved decision carries is sent back unchanged.
 
   The body is the decision as the web app sends it:
 
