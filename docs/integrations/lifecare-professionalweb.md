@@ -258,7 +258,9 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      application log with only its exception's class, and its content is left out.
   4. Reading or changing one record first finds it among the person's rows of that kind in the areas, then reads it
      with `hideRevisions=false&inEdit=true`, to edit. It can be changed unless `protected` or `locked` is true or
-     `lockedSignature` or `lockedDate` has text.
+     `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a change is logged under
+     the service its row is written under: `ownerId` when `owner_Name` is `Service`, and none when it is an
+     `Application` or `Investigation`.
   5. A change sends the record back whole to `UpdateJournalNote/` or `UpdateDocument/` with `content`, the
      `occurenceDate` when given, and a time written to both `time` and `occurenceTime`, which Lifecare carries side
      by side. `protected` is only ever set to true, so write protection is never taken off.
@@ -269,6 +271,6 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      note takes the request's `occurenceDate` and `occurenceTime`; a document its `occurenceDate`, and only when its
      type `canChangeOccurenceDate`. Lifecare answers a row of the list, whose `id` is the new record's id.
   7. The models keep the fields they do not type in `other`, since Lifecare's create and update take the whole
-     object. `serviceId`, `time` and `locked`, which a blank lacks, are sent only when the record carries them.
+     object. `time` and `locked`, which a blank lacks, are sent only when the record carries them.
 - Request and response bodies are never logged.
 

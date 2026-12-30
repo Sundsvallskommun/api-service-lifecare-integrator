@@ -139,11 +139,11 @@ public class NormCalculationService {
 	}
 
 	public LatestNormCalculationsResponse getLatestCalculations(final String municipalityId, final long serviceId) {
-		final var calculations = toLatestNormCalculations(integration.getLatestCalculationList(serviceId));
-		accessLogService.logReads(municipalityId, calculations.stream()
-			.map(calculation -> toFamilyCareObject(CALCULATION, calculation.getCalculationId(), null, (int) serviceId))
+		final var listed = integration.getLatestCalculationList(serviceId);
+		accessLogService.logReads(municipalityId, listed.stream()
+			.map(calculation -> toFamilyCareObject(CALCULATION, calculation.calculationId(), null, toServiceId(calculation)))
 			.toList());
-		return LatestNormCalculationsResponse.create().withCalculations(calculations);
+		return LatestNormCalculationsResponse.create().withCalculations(toLatestNormCalculations(listed));
 	}
 
 	public void deleteCalculation(final String municipalityId, final long calculationId) {
@@ -263,4 +263,8 @@ public class NormCalculationService {
 			.orElse(null);
 	}
 
+	/** The list also gives the person's calculations of an investigation, with service 0. */
+	private static Integer toServiceId(final LifecareListedCalculation calculation) {
+		return Optional.ofNullable(calculation.serviceId()).filter(id -> id > 0).orElse(null);
+	}
 }

@@ -51,7 +51,9 @@
 			"time": "08:00",
 			"type": "Avgifter Brev",
 			"typeCode": 13,
+			"ownerId": 61,
 			"ownerTypeText": "EK Återansökan Digital Ekonomiskt bistånd",
+			"owner_Name": "Application",
 			"updateSignature": "X",
 			"updateDate": "2026-09-20",
 			"protected": false,
@@ -86,7 +88,9 @@
 			"title": "Anteckning",
 			"date": "2026-09-19",
 			"typeCode": 1,
+			"ownerId": 2,
 			"ownerTypeText": "ek Ekonomiskt bistånd",
+			"owner_Name": "Service",
 			"documentType_Name": "JournalNote"
 		},
 		{

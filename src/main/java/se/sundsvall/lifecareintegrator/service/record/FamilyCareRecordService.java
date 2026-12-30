@@ -212,24 +212,33 @@ public class FamilyCareRecordService {
 	 */
 	private RecordContent changeRecord(final String municipalityId, final String partyId, final long id, final List<String> areas, final ChangeRecordRequest request,
 		final Kind kind) {
-		requireThePersons(municipalityId, partyId, id, areas, kind);
+		final var row = requireThePersons(municipalityId, partyId, id, areas, kind);
 		final var current = readToEdit(id, kind);
 		if (!isEditable(current)) {
 			throw Problem.valueOf(CONFLICT, NOT_EDITABLE);
 		}
 		final var changed = buildChanged(current, request);
 		kind.update().accept(changed);
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DOCUMENT, id, Optional.ofNullable(current.serviceId()).map(String::valueOf).orElse(null)));
+		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DOCUMENT, id, toServiceId(row)));
 		return toRecordContent(changed);
 	}
 
-	private void requireThePersons(final String municipalityId, final String partyId, final long id, final List<String> areas, final Kind kind) {
-		final var isThePersons = readRows(municipalityId, partyId, areas).stream()
+	private LifecareListedRecord requireThePersons(final String municipalityId, final String partyId, final long id, final List<String> areas, final Kind kind) {
+		return readRows(municipalityId, partyId, areas).stream()
 			.filter(row -> isInCategory(row, kind.category()))
-			.anyMatch(row -> row.id() != null && row.id() == id);
-		if (!isThePersons) {
-			throw Problem.valueOf(NOT_FOUND, kind.notThePersons());
-		}
+			.filter(row -> row.id() != null && row.id() == id)
+			.findFirst()
+			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, kind.notThePersons()));
+	}
+
+	/**
+	 * The service the record is written under, when it is written under one rather than an application or investigation.
+	 */
+	private static String toServiceId(final LifecareListedRecord row) {
+		return Optional.ofNullable(row.ownerId())
+			.filter(_ -> "Service".equals(row.ownerName()))
+			.map(String::valueOf)
+			.orElse(null);
 	}
 
 	private List<LifecareListedRecord> readRows(final String municipalityId, final String partyId, final List<String> areas) {

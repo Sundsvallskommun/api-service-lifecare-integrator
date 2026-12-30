@@ -101,36 +101,40 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void getLatestCalculation() {
-		final var answer = "[{\"calculationId\":6,\"totalSum\":1200.0}]".getBytes(UTF_8);
+		final var answer = "[{\"calculationId\":6,\"serviceId\":42,\"totalSum\":1200.0},{\"calculationId\":40,\"serviceId\":0}]".getBytes(UTF_8);
 		when(integrationMock.getLatestCalculation(42)).thenReturn(answer);
 
 		assertThat(service.getLatestCalculation(MUNICIPALITY_ID, 42)).isEqualTo(answer);
 
 		verify(integrationMock).getLatestCalculation(42);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
+			new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null),
+			new AccessedObject(FAMILY_CARE, CALCULATION, "40", null, null, null)));
 	}
 
 	@Test
 	void getCalculation() {
-		when(integrationMock.getCalculation(7)).thenReturn(CALCULATION_JSON);
+		final var answer = "{\"calculationId\":7,\"serviceId\":42}".getBytes(UTF_8);
+		when(integrationMock.getCalculation(7)).thenReturn(answer);
 
-		assertThat(service.getCalculation(MUNICIPALITY_ID, 7)).isEqualTo(CALCULATION_JSON);
+		assertThat(service.getCalculation(MUNICIPALITY_ID, 7)).isEqualTo(answer);
 
 		verify(integrationMock).getCalculation(7);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, "42", null)));
 	}
 
 	@Test
 	void getCalculationForEdit() {
-		when(integrationMock.getCalculationForEdit(7)).thenReturn(CALCULATION_JSON);
+		final var answer = "{\"calculation\":{\"calculationId\":7,\"serviceId\":42}}".getBytes(UTF_8);
+		when(integrationMock.getCalculationForEdit(7)).thenReturn(answer);
 
-		assertThat(service.getCalculationForEdit(MUNICIPALITY_ID, 7)).isEqualTo(CALCULATION_JSON);
+		assertThat(service.getCalculationForEdit(MUNICIPALITY_ID, 7)).isEqualTo(answer);
 
 		verify(integrationMock).getCalculationForEdit(7);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, "42", null)));
 	}
 
 	@Test
@@ -275,13 +279,14 @@ class ProfessionalWebServiceTest {
 
 	@Test
 	void getDecision() {
-		when(integrationMock.getDecision(9)).thenReturn(DECISION_JSON);
+		final var answer = "{\"decisionId\":9,\"serviceId\":42}".getBytes(UTF_8);
+		when(integrationMock.getDecision(9)).thenReturn(answer);
 
-		assertThat(service.getDecision(MUNICIPALITY_ID, 9)).isEqualTo(DECISION_JSON);
+		assertThat(service.getDecision(MUNICIPALITY_ID, 9)).isEqualTo(answer);
 
 		verify(integrationMock).getDecision(9);
 		verifyNoMoreInteractions(integrationMock);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "9", null, null, null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DECISION, "9", null, "42", null)));
 	}
 
 	@Test

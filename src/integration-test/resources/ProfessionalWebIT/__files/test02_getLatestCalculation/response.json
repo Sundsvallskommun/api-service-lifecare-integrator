@@ -1,6 +1,7 @@
 [
 	{
 		"calculationId": 6,
+		"serviceId": 42,
 		"totalSum": 1200.0
 	}
 ]

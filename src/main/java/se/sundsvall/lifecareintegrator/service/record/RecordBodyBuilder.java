@@ -20,7 +20,7 @@ final class RecordBodyBuilder {
 
 	/** The proposal's blank note, filled in. Write protection is always sent: the request's, else the note type's. */
 	static LifecareRecord buildJournalNote(final LifecareRecord blank, final LifecareNoteType noteType, final CreateJournalNoteRequest request) {
-		return new LifecareRecord(blank.documentId(), blank.serviceId(), toTitle(request.getTitle(), noteType.name()), request.getContent(), noteType.id(),
+		return new LifecareRecord(blank.documentId(), toTitle(request.getTitle(), noteType.name()), request.getContent(), noteType.id(),
 			blank.documentTypeCode(),
 			Optional.ofNullable(request.getOccurenceDate()).map(LocalDate::toString).orElse(blank.occurenceDate()),
 			Optional.ofNullable(request.getOccurenceTime()).orElse(blank.occurenceTime()),
@@ -35,7 +35,7 @@ final class RecordBodyBuilder {
 			.filter(date -> Boolean.TRUE.equals(documentType.canChangeOccurenceDate()))
 			.map(LocalDate::toString)
 			.orElse(blank.occurenceDate());
-		return new LifecareRecord(blank.documentId(), blank.serviceId(), toTitle(request.getTitle(), documentType.name()), request.getContent(), blank.noteTypeCode(),
+		return new LifecareRecord(blank.documentId(), toTitle(request.getTitle(), documentType.name()), request.getContent(), blank.noteTypeCode(),
 			documentType.documentCode(), occurenceDate, blank.occurenceTime(), blank.time(),
 			Optional.ofNullable(request.getWriteProtected()).orElse(Boolean.TRUE.equals(documentType.writeProtectAuto())),
 			blank.locked(), blank.lockedSignature(), blank.lockedDate(), blank.other());
@@ -50,7 +50,7 @@ final class RecordBodyBuilder {
 		final var isProtected = Optional.ofNullable(request.getWriteProtected())
 			.filter(Boolean.TRUE::equals)
 			.orElse(current.isProtected());
-		return new LifecareRecord(current.documentId(), current.serviceId(), current.title(), request.getContent(), current.noteTypeCode(),
+		return new LifecareRecord(current.documentId(), current.title(), request.getContent(), current.noteTypeCode(),
 			current.documentTypeCode(),
 			Optional.ofNullable(request.getOccurenceDate()).map(LocalDate::toString).orElse(current.occurenceDate()),
 			time.orElse(current.occurenceTime()), time.orElse(current.time()), isProtected,

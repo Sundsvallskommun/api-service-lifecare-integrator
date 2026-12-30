@@ -130,7 +130,7 @@ class NormCalculationServiceTest {
 		when(partyIntegrationMock.getPartyIds(eq(MUNICIPALITY_ID), any())).thenReturn(Map.of("19880209T050", APPLICANT_PARTY_ID));
 		when(integrationMock.getCalculationProposalForService(SERVICE_ID)).thenReturn(answer(proposal, LifecareCalculationForEdit.class));
 		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(answer("{\"applicant\":null,\"coApplicant\":null,\"hasCoApplicant\":false}", LifecareJobStimulus.class));
-		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, "2026-08-01", true)));
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, 1, "2026-08-01", true)));
 		when(integrationMock.getSavedCalculation(26)).thenReturn(Optional.of(calculation(PREVIOUS)));
 		when(integrationMock.getPlacement(any())).thenReturn(answer("""
 			{"calculationPersons":[{"personId":"19880209T050","normRowId":2,"normRow":null,"amount":3940},{"personId":"20141201T010","normRowId":3,"normRow":null,"amount":1034}],
@@ -173,8 +173,9 @@ class NormCalculationServiceTest {
 	}
 
 	@Test
-	void readsTheLatestCalculationsAndLogsEach() {
-		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, "2026-08-01", true), new LifecareListedCalculation(30, "2026-09-01", null)));
+	void readsTheLatestCalculationsAndLogsEachUnderItsOwnService() {
+		// Lifecare's list also gives the person's calculation of an investigation, with service 0.
+		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, 1, "2026-08-01", true), new LifecareListedCalculation(30, 0, "2026-09-01", null)));
 
 		final var latest = service.getLatestCalculations(MUNICIPALITY_ID, SERVICE_ID);
 
@@ -183,7 +184,7 @@ class NormCalculationServiceTest {
 			LatestNormCalculation.create().withCalculationId(30).withFinalized(false));
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(
 			toFamilyCareObject(CALCULATION, 26, null, 1),
-			toFamilyCareObject(CALCULATION, 30, null, 1)));
+			toFamilyCareObject(CALCULATION, 30, null, null)));
 	}
 
 	@Test

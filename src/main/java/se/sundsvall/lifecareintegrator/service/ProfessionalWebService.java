@@ -32,6 +32,7 @@ import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObje
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toJsonNode;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toLatestCalculationObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toLatestPaymentObjects;
+import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toReadObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toReminderObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toReminderObjects;
 import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObjectMapper.toServiceId;
@@ -65,19 +66,19 @@ public class ProfessionalWebService {
 
 	public byte[] getLatestCalculation(final String municipalityId, final long serviceId) {
 		final var answer = integration.getLatestCalculation(serviceId);
-		logReadsOfAnswer(municipalityId, answer, toLatestCalculationObjects(answer, serviceId));
+		logReadsOfAnswer(municipalityId, answer, toLatestCalculationObjects(answer));
 		return answer;
 	}
 
 	public byte[] getCalculation(final String municipalityId, final long calculationId) {
 		final var answer = integration.getCalculation(calculationId);
-		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toReadObject(CALCULATION, calculationId, answer, node -> node.path("serviceId"))));
 		return answer;
 	}
 
 	public byte[] getCalculationForEdit(final String municipalityId, final long calculationId) {
 		final var answer = integration.getCalculationForEdit(calculationId);
-		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(CALCULATION, calculationId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toReadObject(CALCULATION, calculationId, answer, node -> node.path("calculation").path("serviceId"))));
 		return answer;
 	}
 
@@ -149,7 +150,7 @@ public class ProfessionalWebService {
 
 	public byte[] getDecision(final String municipalityId, final long decisionId) {
 		final var answer = integration.getDecision(decisionId);
-		logReadsOfAnswer(municipalityId, answer, List.of(toFamilyCareObject(DECISION, decisionId, null)));
+		logReadsOfAnswer(municipalityId, answer, List.of(toReadObject(DECISION, decisionId, answer, node -> node.path("serviceId"))));
 		return answer;
 	}
 

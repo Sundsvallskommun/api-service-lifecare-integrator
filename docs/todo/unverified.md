@@ -2,15 +2,6 @@
 
 What the code assumes about Lifecare but has only been checked against hand-written test answers.
 
-## The service of a ProfessionalWeb decision
-
-`GET /professional-web/decisions/{decisionId}` logs the decision without a service id, since the only answer seen is
-a hand-written one without it. Lifecare's real answer may carry the service, as the decision proposal does in
-`decision.serviceId`.
-
-Code: `ProfessionalWebService.getDecision`. Done when a real answer has been read and the log takes the service from
-it, or the answer is known not to carry one.
-
 ## The answer of a reminder create
 
 `POST /family-care/services/{serviceId}/reminders` answers with the `reminderId` of `Reminders/CreateReminder/`'s
@@ -38,28 +29,6 @@ name the same Lifecare document. If they do not, reads of two different document
 Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`, `FamilyCareRecordService`. Done when a document has been looked up
 through both and the ids compared.
 
-## The service of a ProfessionalWeb journal note, document or calculation
-
-`GET /professional-web/journal-notes/{id}` and `GET …/documents/{id}`, with their `/edit` variants, and
-`GET …/calculations/{calculationId}` log without a service id. The answers seen are hand-written, and only the
-proposals are known to carry `serviceId`. The edit answer of a calculation is known not to carry it. The FamilyCare
-record reads log without one too, and a record change logs the service only when the record read to edit carries
-`serviceId`.
-
-Code: `ProfessionalWebService`, `FamilyCareRecordService`. Done when real answers have been read and the log takes
-the service from them, or they are known not to carry one.
-
-## A person's record list and a record read with its content
-
-`Document/GetDocumentsListForClient/`, `GetJournalNoteWithContent/` and `GetDocumentWithContent/` have not been
-captured. A row of the list is assumed to look like the captured answer of `CreateJournalNote/`, and a record read
-with its content like the proposal's captured blank note, with `time`, `locked`, `lockedSignature` and `lockedDate`
-as caremanagement reads them. A row whose owner type does not start with its area is left out of every record
-operation.
-
-Code: `LifecareListedRecord`, `LifecareRecord`, `RecordViewMapper`. Done when real answers have been read and the
-models match them.
-
 ## The service in a ProfessionalWeb calculation update
 
 `PUT /professional-web/calculations/{calculationId}` logs the `serviceId` at the top of the body. The edit answer it
@@ -77,3 +46,14 @@ caremanagement does the same. Whether Lifecare takes the category from `decision
 
 Code: `DecisionBodyBuilder.fill`. Done when an avslag saved from Lifecare's web app has been recorded, shows which
 category it sends, and the builder sends the same.
+
+## The open months and the balance of a payment
+
+`POST /family-care/services/{serviceId}/payments` refuses a month that is not in `GetPaymentForCreate`'s
+`paymentConcernMonths`, and sends the balance back with its `ownerId` as `id` and as `balanceId`. The one real
+answer read came from a test service with no open months and no household on the day it was read, and its balance had
+no `id` and its `payment.balanceId` was 0. Whether a service open for payment lists its months there, and which
+balance id Lifecare wants, is not known.
+
+Code: `PaymentBodyBuilder`. Done when a payment saved from Lifecare's web app has been recorded, shows the months
+offered and the balance it sends, and the builder sends the same.

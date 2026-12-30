@@ -2,6 +2,7 @@ package se.sundsvall.lifecareintegrator.service.mapper;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,16 +59,23 @@ public final class ProfessionalWebObjectMapper {
 		return new AccessedObject(FAMILY_CARE, REMINDER, String.valueOf(reminderId), null, serviceId, null);
 	}
 
-	public static List<AccessedObject> toReminderObjects(final byte[] answer, final long serviceId) {
-		return toObjects(answer, node -> node.path("reminders"), "reminderId", REMINDER, serviceId);
+	/** The object a read names by its id, under the service the answer names in {@code toServiceId}. */
+	public static AccessedObject toReadObject(final AccessObjectType type, final long id, final byte[] answer, final UnaryOperator<JsonNode> toServiceId) {
+		final var serviceId = toJsonNode(answer).map(toServiceId).flatMap(ProfessionalWebObjectMapper::toOwnServiceId).orElse(null);
+		return new AccessedObject(FAMILY_CARE, type, String.valueOf(id), null, serviceId, null);
 	}
 
-	public static List<AccessedObject> toLatestCalculationObjects(final byte[] answer, final long serviceId) {
-		return toObjects(answer, node -> node, "calculationId", CALCULATION, serviceId);
+	public static List<AccessedObject> toReminderObjects(final byte[] answer, final long serviceId) {
+		return toObjects(answer, node -> node.path("reminders"), "reminderId", REMINDER, _ -> String.valueOf(serviceId));
+	}
+
+	/** The list also gives the person's calculations of an investigation, each under the service it names. */
+	public static List<AccessedObject> toLatestCalculationObjects(final byte[] answer) {
+		return toObjects(answer, node -> node, "calculationId", CALCULATION, item -> toOwnServiceId(item.path("serviceId")).orElse(null));
 	}
 
 	public static List<AccessedObject> toLatestPaymentObjects(final byte[] answer, final long serviceId) {
-		return toObjects(answer, node -> node, "paymentId", PAYMENT, serviceId);
+		return toObjects(answer, node -> node, "paymentId", PAYMENT, _ -> String.valueOf(serviceId));
 	}
 
 	/** The {@code serviceId} a request body names, or {@code null} when it names none. */
@@ -80,7 +88,7 @@ public final class ProfessionalWebObjectMapper {
 	 * cannot be.
 	 */
 	private static List<AccessedObject> toObjects(final byte[] answer, final UnaryOperator<JsonNode> toList, final String idField,
-		final AccessObjectType type, final long serviceId) {
+		final AccessObjectType type, final Function<JsonNode, String> toServiceId) {
 		if (answer == null || answer.length == 0) {
 			return List.of();
 		}
@@ -90,8 +98,13 @@ public final class ProfessionalWebObjectMapper {
 			return List.of();
 		}
 		return items.get().values().stream()
-			.map(item -> new AccessedObject(FAMILY_CARE, type, toId(item.path(idField)).orElse(null), null, String.valueOf(serviceId), null))
+			.map(item -> new AccessedObject(FAMILY_CARE, type, toId(item.path(idField)).orElse(null), null, toServiceId.apply(item), null))
 			.toList();
+	}
+
+	/** Lifecare names no service with 0, as on a calculation of an investigation. */
+	private static Optional<String> toOwnServiceId(final JsonNode node) {
+		return toId(node).filter(id -> !"0".equals(id));
 	}
 
 	private static Optional<String> toId(final JsonNode node) {

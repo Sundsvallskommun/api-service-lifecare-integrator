@@ -19,7 +19,6 @@
 			{
 				"equalToJson": {
 					"documentId": 1,
-					"serviceId": 2,
 					"title": "Anteckning",
 					"content": "<p>new</p>",
 					"ownerId": 2,

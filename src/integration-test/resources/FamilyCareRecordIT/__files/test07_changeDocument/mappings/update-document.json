@@ -19,7 +19,6 @@
 			{
 				"equalToJson": {
 					"documentId": 3,
-					"serviceId": 2,
 					"title": "Brev",
 					"content": "<p>new</p>",
 					"ownerId": 2,

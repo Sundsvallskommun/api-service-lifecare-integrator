@@ -111,7 +111,7 @@ class FamilyCareRecordServiceTest {
 	}
 
 	private static LifecareRecord content(final String content) {
-		return new LifecareRecord(null, null, null, content, null, null, null, null, null, null, null, null, null, null);
+		return new LifecareRecord(null, null, content, null, null, null, null, null, null, null, null, null, null);
 	}
 
 	private void givenList() {
@@ -282,9 +282,9 @@ class FamilyCareRecordServiceTest {
 	}
 
 	@Test
-	void changeDocumentWithoutAServiceOnTheRecord() {
+	void changeDocumentWrittenUnderAnApplicationLogsNoService() {
 		givenList();
-		when(integrationMock.getDocumentToEdit(3)).thenReturn(Optional.of(read(FOR_EDIT, LifecareRecord.class, json -> json.put("documentId", 3).remove("serviceId"))));
+		when(integrationMock.getDocumentToEdit(3)).thenReturn(Optional.of(read(FOR_EDIT, LifecareRecord.class, json -> json.put("documentId", 3))));
 
 		final var content = service.changeDocument(MUNICIPALITY_ID, PARTY_ID, 3, EK, ChangeRecordRequest.create().withContent("<p>new</p>").withWriteProtected(true));
 

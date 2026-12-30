@@ -30,7 +30,6 @@
 		},
 		"jsonBody": {
 			"documentId": 1,
-			"serviceId": 2,
 			"title": "Anteckning",
 			"content": "<p>old</p>",
 			"ownerId": 2,

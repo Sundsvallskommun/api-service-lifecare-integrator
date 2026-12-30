@@ -75,7 +75,7 @@ class ProfessionalWebIntegrationTest {
 	private static final byte[] LIFECARE_JSON = "{\"id\":42,\"personnummer\":\"191212121212\",\"rows\":[{\"amount\":12.50}]}".getBytes(UTF_8);
 	private static final byte[] BODY = "{ \"id\": 7,\n \"text\": \"Påminnelse åäö\", \"unknown\": {\"a\": [1, 2.50]} }".getBytes(UTF_8);
 	private static final LifecareReminder REMINDER = new LifecareReminder(7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Map.of());
-	private static final LifecareRecord RECORD = new LifecareRecord(7, null, null, null, null, null, null, null, null, null, null, null, null, Map.of());
+	private static final LifecareRecord RECORD = new LifecareRecord(7, null, null, null, null, null, null, null, null, null, null, null, Map.of());
 	private static final byte[] PDF = "%PDF-1.4\nbinaryå".getBytes(UTF_8);
 	private static final String PARAMETER_PAGE = """
 		<html><body><form id="myForm" method="post" action="">
@@ -134,7 +134,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getLatestCalculationListReadsOnlyTheLatestOfTheService() {
-		final var calculation = new LifecareListedCalculation(6, "2026-09-01", true);
+		final var calculation = new LifecareListedCalculation(6, 42, "2026-09-01", true);
 		when(clientMock.readCalculations(8, 42, 0, 42, true)).thenReturn(List.of(calculation));
 
 		assertThat(integration.getLatestCalculationList(42)).containsExactly(calculation);
@@ -475,7 +475,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void createAndUpdateRecordsSendTheTypedBody() {
-		final var created = new LifecareListedRecord(27, null, null, null, null, null, null, null, null, null, null, null, null);
+		final var created = new LifecareListedRecord(27, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 		when(clientMock.submitJournalNote(RECORD)).thenReturn(Optional.of(created));
 		when(clientMock.submitDocument(RECORD)).thenReturn(Optional.empty());
 

@@ -35,7 +35,7 @@ class RecordViewMapperTest {
 	}
 
 	private static LifecareListedRecord row(final String ownerTypeText) {
-		return new LifecareListedRecord(1, null, null, null, null, 1, ownerTypeText, null, null, null, null, null, "JournalNote");
+		return new LifecareListedRecord(1, null, null, null, null, 1, null, null, ownerTypeText, null, null, null, null, null, "JournalNote");
 	}
 
 	private static LifecareRecord record(final String json) {
