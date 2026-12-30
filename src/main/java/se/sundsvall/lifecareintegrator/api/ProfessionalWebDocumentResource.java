@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.common.validators.annotation.ValidUuid;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.http.HttpStatus.CREATED;
@@ -57,8 +59,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@GetMapping(path = "/persons/{partyId}/documents", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "List a person's journal notes and documents",
-		description = "Lifecare's api2/Document/GetDocumentsListForClient/",
+	@Operation(deprecated = true,
+		summary = "List a person's journal notes and documents",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/records instead. Lifecare's api2/Document/GetDocumentsListForClient/",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -69,14 +72,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocuments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId) {
 
 		return ok(service.getDocuments(municipalityId, partyId));
 	}
 
 	@GetMapping(path = "/journal-notes/{id}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a journal note to show",
-		description = "Lifecare's api2/Document/GetJournalNoteWithContent/, without revisions",
+	@Operation(deprecated = true,
+		summary = "Get a journal note to show",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/journal-notes/contents instead. Lifecare's api2/Document/GetJournalNoteWithContent/, without revisions",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -87,14 +92,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getJournalNote(municipalityId, id));
 	}
 
 	@GetMapping(path = "/journal-notes/{id}/edit", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a journal note to edit",
-		description = "Lifecare's api2/Document/GetJournalNoteWithContent/, with revisions, as the object an update takes back",
+	@Operation(deprecated = true,
+		summary = "Get a journal note to edit",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/journal-notes/{id} instead. Lifecare's api2/Document/GetJournalNoteWithContent/, with revisions, as the object an update takes back",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -105,14 +112,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNoteForEdit(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getJournalNoteForEdit(municipalityId, id));
 	}
 
 	@GetMapping(path = "/documents/{id}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a document to show",
-		description = "Lifecare's api2/Document/GetDocumentWithContent/, without revisions",
+	@Operation(deprecated = true,
+		summary = "Get a document to show",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/documents/contents instead. Lifecare's api2/Document/GetDocumentWithContent/, without revisions",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -123,14 +132,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getDocument(municipalityId, id));
 	}
 
 	@GetMapping(path = "/documents/{id}/edit", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a document to edit",
-		description = "Lifecare's api2/Document/GetDocumentWithContent/, with revisions, as the object an update takes back",
+	@Operation(deprecated = true,
+		summary = "Get a document to edit",
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/documents/{id} instead. Lifecare's api2/Document/GetDocumentWithContent/, with revisions, as the object an update takes back",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -141,14 +152,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocumentForEdit(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok(service.getDocumentForEdit(municipalityId, id));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/journal-notes/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's proposal for a new journal note on a service",
-		description = "Lifecare's api2/Document/GetNoteProposalForService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's proposal for a new journal note on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/journal-note-types instead. Lifecare's api2/Document/GetNoteProposalForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -159,14 +172,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getJournalNoteProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getJournalNoteProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/documents/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's proposal for a new document on a service",
-		description = "Lifecare's api2/Document/GetDocumentProposalForService",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's proposal for a new document on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/document-types instead. Lifecare's api2/Document/GetDocumentProposalForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -177,14 +192,16 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> getDocumentProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getDocumentProposal(municipalityId, serviceId));
 	}
 
 	@PostMapping(path = "/journal-notes", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a journal note",
-		description = "Lifecare's api2/Document/CreateJournalNote/. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a journal note",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/journal-notes instead. Lifecare's api2/Document/CreateJournalNote/. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -198,6 +215,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> createJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createJournalNote(municipalityId, body)
@@ -206,8 +224,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PutMapping(path = "/journal-notes/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a journal note",
-		description = "Lifecare's api2/Document/UpdateJournalNote/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
+	@Operation(deprecated = true,
+		summary = "Update a journal note",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/persons/{partyId}/journal-notes/{id} instead. Lifecare's api2/Document/UpdateJournalNote/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -221,6 +240,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> updateJournalNote(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id of the journal note", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 
@@ -230,8 +250,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PostMapping(path = "/documents", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a document",
-		description = "Lifecare's api2/Document/CreateDocument/. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a document",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/documents instead. Lifecare's api2/Document/CreateDocument/. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -245,6 +266,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> createDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createDocument(municipalityId, body)
@@ -253,8 +275,9 @@ class ProfessionalWebDocumentResource {
 	}
 
 	@PutMapping(path = "/documents/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a document",
-		description = "Lifecare's api2/Document/UpdateDocument/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
+	@Operation(deprecated = true,
+		summary = "Update a document",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/persons/{partyId}/documents/{id} instead. Lifecare's api2/Document/UpdateDocument/. The body is sent to Lifecare as it is, and its documentId must be the one in the path",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -268,6 +291,7 @@ class ProfessionalWebDocumentResource {
 		})
 	ResponseEntity<byte[]> updateDocument(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id,
 		@RequestBody final byte[] body) {
 

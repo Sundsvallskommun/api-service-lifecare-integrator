@@ -7,7 +7,9 @@ import org.springframework.util.StringUtils;
 
 /**
  * Configuration for Lifecare ProfessionalWeb. Nothing is required: without a {@code url} the integration is off and
- * every call answers 502, so environments that never talk to ProfessionalWeb start without any of it.
+ * every call answers 502, so environments that never talk to ProfessionalWeb start without any of it. A decision saved
+ * through the family care operations names {@code testDecisionMaker} as its decision maker, or the caller's user when
+ * it is unset.
  */
 @ConfigurationProperties("integration.lifecare-professionalweb")
 public record ProfessionalWebProperties(
@@ -21,9 +23,9 @@ public record ProfessionalWebProperties(
 	@DefaultValue("20m") Duration sessionTtl,
 	@DefaultValue("10") int connectTimeout,
 	@DefaultValue("30") int readTimeout,
-	String sessionCookie,
 	boolean twoFactorEnabled,
-	String totpSecret) {
+	String totpSecret,
+	String testDecisionMaker) {
 
 	/**
 	 * Whether this environment talks to ProfessionalWeb at all.
@@ -32,15 +34,6 @@ public record ProfessionalWebProperties(
 	 */
 	public boolean isConfigured() {
 		return StringUtils.hasText(url);
-	}
-
-	/**
-	 * Whether a signed-in session is handed in rather than established by signing in.
-	 *
-	 * @return true when a session cookie is configured
-	 */
-	public boolean hasSeededSession() {
-		return StringUtils.hasText(sessionCookie);
 	}
 
 	/**
@@ -82,7 +75,7 @@ public record ProfessionalWebProperties(
 	public String toString() {
 		return "ProfessionalWebProperties[url=" + url + ", domain=" + domain + ", actor=" + actor + ", idpMethod=" + idpMethod
 			+ ", federationProfile=" + federationProfile + ", username=" + username + ", password=***, sessionTtl=" + sessionTtl
-			+ ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", sessionCookie=***, twoFactorEnabled="
-			+ twoFactorEnabled + ", totpSecret=***]";
+			+ ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", twoFactorEnabled="
+			+ twoFactorEnabled + ", totpSecret=***, testDecisionMaker=" + testDecisionMaker + "]";
 	}
 }

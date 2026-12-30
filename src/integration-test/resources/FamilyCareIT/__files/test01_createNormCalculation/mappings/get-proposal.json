@@ -1,0 +1,108 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Calculation/GetProposalService",
+		"queryParameters": {
+			"businessId": {
+				"equalTo": "42"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"calculation": {
+				"calculationId": 0,
+				"serviceId": 42,
+				"investigationId": 0,
+				"aktualiseringId": 0,
+				"normId": 1,
+				"normText": null,
+				"date": "",
+				"startDate": "",
+				"endDate": "",
+				"calculationSummary": null,
+				"calculationPersons": [
+					{
+						"calculationId": 0,
+						"personId": "19880209T050",
+						"personKey": 0,
+						"name": "Testsson, Test",
+						"normRowId": 0,
+						"normRow": null,
+						"amount": 0,
+						"deviationFromDate": "",
+						"deviationToDate": "",
+						"deviationDays": null,
+						"lunchDeduction": 0,
+						"included": false,
+						"birthDate": "",
+						"relationType": 0,
+						"isBonusChild": "",
+						"personIdFormatted": "880209-T050"
+					}
+				],
+				"calculationIncomes": [
+					{
+						"calculationId": 0,
+						"serialNumber": 0,
+						"incomeType": "Lön efter skatt",
+						"amountApplicant": 0,
+						"amountCoApplicant": 0,
+						"incomeCode": 1,
+						"changeable": false
+					}
+				],
+				"calculationExpenses": [],
+				"calculationSpecialExpenses": [],
+				"householdSize": 0,
+				"hasCustomHouseholdSize": false,
+				"isFinalized": false,
+				"numberOfFamilyMembers": 0,
+				"updateTimestamp": ""
+			},
+			"norms": [
+				{
+					"normId": 1,
+					"name": "Riksnorm 2026"
+				}
+			],
+			"incomeTypes": [
+				{
+					"id": 1,
+					"text": "Lön efter skatt",
+					"isActive": true,
+					"isJobStimulus": true,
+					"jobStimulusPercent": 25
+				},
+				{
+					"id": 27,
+					"text": "Efterlevandestöd",
+					"isActive": true
+				}
+			],
+			"expenseTypes": [
+				{
+					"id": 3,
+					"text": "Boendekostnad",
+					"isActive": true
+				}
+			],
+			"specialExpenseTypes": [
+				{
+					"id": 7,
+					"text": "Tandvård",
+					"isActive": true
+				}
+			]
+		},
+		"status": 200
+	}
+}

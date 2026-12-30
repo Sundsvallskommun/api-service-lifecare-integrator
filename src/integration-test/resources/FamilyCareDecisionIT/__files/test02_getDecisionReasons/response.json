@@ -1,0 +1,19 @@
+{
+	"reasons": [
+		{
+			"code": 19,
+			"name": "Arbetar deltid ofrivilligt, otillräcklig inkomst",
+			"header": "Arbetar deltid, ofrivilligt"
+		},
+		{
+			"code": 22,
+			"name": "Orsak med egen header",
+			"header": "Egen"
+		},
+		{
+			"code": 23,
+			"name": "Barn",
+			"header": "Egen"
+		}
+	]
+}

@@ -1,6 +1,5 @@
 package apptest;
 
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.jdbc.Sql;
@@ -11,12 +10,11 @@ import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
@@ -70,7 +68,6 @@ class CalculationsIT extends AbstractAppTest {
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(CREATED)
-			.withExpectedResponseHeader(LOCATION, List.of("^/2281/calculations/54321$"))
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
 

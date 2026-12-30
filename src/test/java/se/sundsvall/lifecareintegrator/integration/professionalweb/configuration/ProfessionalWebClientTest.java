@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.configuration;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -8,6 +9,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.sundsvall.dept44.problem.ThrowableProblem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebClient;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.absent;
@@ -17,6 +25,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.binaryEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
@@ -153,6 +162,24 @@ class ProfessionalWebClientTest {
 		assertThat(new String(client.listCalculations(8, 42, 0, 42, true), UTF_8)).isEqualTo("[]");
 
 		wireMock.verify(1, getRequestedFor(urlEqualTo(url)));
+	}
+
+	@Test
+	void readCalculationsIsReadAsTheModel() {
+		final var url = CALCULATION + "ListCalculations?businessType=8&businessId=42&investigationId=0&serviceId=42&onlylatest=true";
+		wireMock.stubFor(get(urlEqualTo(url)).willReturn(okJson("[{\"calculationId\":6,\"serviceId\":42,\"startDate\":\"2026-09-01\",\"isFinalized\":true,\"totalSum\":1200.0}]")));
+
+		assertThat(client.readCalculations(8, 42, 0, 42, true)).containsExactly(new LifecareListedCalculation(6, 42, "2026-09-01", true));
+	}
+
+	@Test
+	void readRemindersByServiceIdPostsTheServiceForEveryCaseworker() {
+		final var url = API2 + "Reminders/ListRemindersByServiceIdAndCaseworkerIds/";
+		wireMock.stubFor(post(urlEqualTo(url)).willReturn(okJson("{\"reminders\":[{\"reminderId\":46,\"objectType\":7083}],\"caseworkerId\":\"X\"}")));
+
+		assertThat(client.readRemindersByServiceId(LifecareReminderListRequest.toEveryCaseworkersReminders(25)))
+			.hasValueSatisfying(list -> assertThat(list.reminders()).extracting(LifecareListedReminder::reminderId).containsExactly(46));
+		wireMock.verify(1, postRequestedFor(urlEqualTo(url)).withRequestBody(equalToJson("{\"Id\":25,\"CaseworkerIds\":[]}")));
 	}
 
 	@Test
@@ -474,6 +501,56 @@ class ProfessionalWebClientTest {
 	}
 
 	@Test
+	void typedReadsAreReadAsTheModels() {
+		wireMock.stubFor(get(urlEqualTo(API2 + "Payment/GetPaymentForCreate?businessType=8&businessId=42")).willReturn(okJson(PAYMENT_JSON)));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Payment/GetLatestPayments?businessType=8&businessId=42")).willReturn(okJson("[{\"paymentId\":4}]")));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Household/HasHouseholdThisDate/?personId=191212121212&date=2026-11-01")).willReturn(okJson("true")));
+
+		assertThat(client.readPaymentForCreate(8, 42)).map(proposal -> proposal.payment().amount()).hasValue(new BigDecimal("1250.50"));
+		assertThat(client.readLatestPayments(8, 42)).singleElement().extracting("paymentId").isEqualTo(4);
+		assertThat(client.readHasHouseholdThisDate("191212121212", "2026-11-01")).hasValue(true);
+	}
+
+	@Test
+	void typedReadsWithoutAnAnswerAreNothingAnEmptyListOrFalse() {
+		wireMock.stubFor(get(urlEqualTo(DECISION + "GetDecision?businessType=4&businessId=9")).willReturn(aResponse().withStatus(204)));
+		wireMock.stubFor(get(urlEqualTo(DECISION + "GetMappedDecisionReasons?id=5")).willReturn(ok()));
+		wireMock.stubFor(get(urlEqualTo(API2 + "Household/HasHouseholdThisDate/?personId=191212121212&date=2026-11-01")).willReturn(ok()));
+
+		assertThat(client.readDecision(4, 9)).isEmpty();
+		assertThat(client.readMappedDecisionReasons(5)).isEmpty();
+		assertThat(client.readHasHouseholdThisDate("191212121212", "2026-11-01")).hasValue(false);
+	}
+
+	@Test
+	void submitPaymentPostsThePaymentAsJsonAndSendsItAgainOnceTheSessionIsBack() {
+		wireMock.stubFor(post(urlEqualTo(CREATE_PAYMENT)).inScenario("s").whenScenarioStateIs(STARTED)
+			.willReturn(aResponse().withStatus(360)).willSetStateTo("bootstrapped"));
+		wireMock.stubFor(post(urlEqualTo(CREATE_PAYMENT)).inScenario("s").whenScenarioStateIs("bootstrapped")
+			.willReturn(okJson("{\"paymentId\":5}")));
+		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
+		final var payment = ProfessionalWebApi2Configuration.createJsonMapper().readValue("{\"amount\":1E+2}", LifecarePayment.class);
+
+		assertThat(client.submitPayment(8, 42, payment)).map(LifecareCreatedPayment::paymentId).hasValue(5);
+
+		wireMock.verify(2, postRequestedFor(urlEqualTo(CREATE_PAYMENT))
+			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))
+			.withRequestBody(equalToJson("{\"amount\":100}", true, true)));
+	}
+
+	@Test
+	void submitDecisionUpdatePostsTheDecisionAsJson() {
+		wireMock.stubFor(post(urlEqualTo(DECISION + "Update?businessType=4&businessId=9")).willReturn(aResponse().withStatus(204)));
+		final var decision = ProfessionalWebApi2Configuration.createJsonMapper().readValue("{\"decisionId\":9}", LifecareDecision.class);
+
+		client.submitDecisionUpdate(4, 9, decision);
+
+		wireMock.verify(1, postRequestedFor(urlEqualTo(DECISION + "Update?businessType=4&businessId=9"))
+			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))
+			.withRequestBody(equalToJson("{\"decisionId\":9}", true, true)));
+	}
+
+	@Test
 	void createPayeePostsTheBodyByteForByteWithoutATrailingSlash() {
 		wireMock.stubFor(post(urlEqualTo(API2 + "Payee/Create")).willReturn(okJson("{\"payeeId\":3}")));
 
@@ -555,7 +632,7 @@ class ProfessionalWebClientTest {
 	void removeReminderSendsADeleteWithTheBody() {
 		wireMock.stubFor(delete(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Reminders/RemoveReminder/")).willReturn(ok()));
 
-		client.removeReminder("{\"id\":7}".getBytes(UTF_8));
+		client.removeReminder(new LifecareReminderRemoval(7));
 
 		wireMock.verify(1, deleteRequestedFor(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Reminders/RemoveReminder/"))
 			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))

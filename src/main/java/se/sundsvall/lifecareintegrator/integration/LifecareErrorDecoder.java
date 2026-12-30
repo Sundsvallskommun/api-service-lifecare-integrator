@@ -12,14 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import se.sundsvall.dept44.configuration.feign.decoder.ProblemErrorDecoder;
-import se.sundsvall.lifecareintegrator.util.LogSanitizer;
+import se.sundsvall.lifecareintegrator.configuration.Redactor;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.util.Optional.empty;
 import static java.util.Optional.ofNullable;
-import static se.sundsvall.lifecareintegrator.util.LogSanitizer.redact;
+import static se.sundsvall.lifecareintegrator.configuration.Redactor.redact;
 
 /**
  * dept44's {@link ProblemErrorDecoder} for Lifecare, whose errors are ASP.NET {@code {"Message": "…"}} rather than
@@ -92,7 +92,7 @@ public class LifecareErrorDecoder extends ProblemErrorDecoder {
 		errorInfo.put(KEY_STATUS, status + " " + reasonPhrase);
 		errorInfo.put(KEY_TITLE, reasonPhrase);
 		extractLifecareMessage(body)
-			.map(LogSanitizer::redact)
+			.map(Redactor::redact)
 			.map(message -> cap(message, MAX_MESSAGE_CHARACTERS))
 			.ifPresent(message -> errorInfo.put(KEY_DETAIL, message));
 

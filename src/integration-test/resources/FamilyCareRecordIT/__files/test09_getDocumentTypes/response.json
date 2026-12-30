@@ -1,0 +1,16 @@
+{
+	"documentTypes": [
+		{
+			"code": 13,
+			"name": "BE Brev",
+			"canChangeOccurenceDate": true,
+			"protectedByDefault": false
+		},
+		{
+			"code": 14,
+			"name": "BE Dokument",
+			"canChangeOccurenceDate": false,
+			"protectedByDefault": true
+		}
+	]
+}

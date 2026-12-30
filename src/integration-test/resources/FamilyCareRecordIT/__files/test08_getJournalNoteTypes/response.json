@@ -1,0 +1,14 @@
+{
+	"noteTypes": [
+		{
+			"code": 3,
+			"name": "Beslut",
+			"protectedByDefault": true
+		},
+		{
+			"code": 1,
+			"name": "Journalanteckning",
+			"protectedByDefault": false
+		}
+	]
+}

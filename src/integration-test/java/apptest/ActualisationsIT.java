@@ -1,25 +1,31 @@
 package apptest;
 
-import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import se.sundsvall.dept44.test.AbstractAppTest;
 import se.sundsvall.dept44.test.annotation.wiremock.WireMockAppTestSuite;
 import se.sundsvall.lifecareintegrator.Application;
+import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
-import static org.springframework.http.HttpHeaders.LOCATION;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 
 @WireMockAppTestSuite(files = "classpath:/ActualisationsIT/", classes = Application.class)
 class ActualisationsIT extends AbstractAppTest {
@@ -30,8 +36,12 @@ class ActualisationsIT extends AbstractAppTest {
 	private static final String SENT_BY = "joe01doe; type=adAccount";
 
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
+
 	private static final String REQUEST_FILE = "request.json";
 	private static final String RESPONSE_FILE = "response.json";
+
+	@Autowired
+	private AccessLogRepository accessLogRepository;
 
 	@Test
 	void test01_getActualisations() {
@@ -66,7 +76,6 @@ class ActualisationsIT extends AbstractAppTest {
 			.withHttpMethod(POST)
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(CREATED)
-			.withExpectedResponseHeader(LOCATION, List.of("^/2281/actualisations/98765$"))
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
 	}
@@ -84,6 +93,7 @@ class ActualisationsIT extends AbstractAppTest {
 		}, fileHeaders);
 
 		final MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+		body.add("partyId", PARTY_ID);
 		body.add("documentType", "10");
 		body.add("senderType", "20");
 		body.add("title", "A title");
@@ -100,5 +110,24 @@ class ActualisationsIT extends AbstractAppTest {
 			.withExpectedResponseStatus(NO_CONTENT)
 			.withExpectedResponseBodyIsNull()
 			.sendRequestAndVerifyResponse();
+	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test05_createActualisationIntake() {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/actualisations/intake")
+			.withHttpMethod(POST)
+			.withRequest(REQUEST_FILE)
+			.withExpectedResponseStatus(CREATED)
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.singleElement()
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getSource, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getPartyId)
+			.containsExactly(CREATE, FAMILY_CARE, ACTUALISATION, "98765", PARTY_ID);
 	}
 }

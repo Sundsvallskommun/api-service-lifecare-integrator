@@ -11,6 +11,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 /**
  * A fake Lifecare and MobilityGuard for the tests that sign in: the flow a browser walks, ending in LEGACY-TOKEN=tok.
@@ -84,9 +87,19 @@ public final class SignInStubs {
 			""";
 	}
 
-	public static ProfessionalWebProperties properties(final WireMockServer wireMock, final String username, final String password, final String sessionCookie) {
+	public static ProfessionalWebProperties properties(final WireMockServer wireMock, final String username, final String password) {
 		return new ProfessionalWebProperties(wireMock.baseUrl() + "/", "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			username, password, SESSION_TTL, 1, 5, sessionCookie, false, null);
+			username, password, SESSION_TTL, 1, 5, false, null, null);
+	}
+
+	/** A sign-in that hands the session these cookies instead of walking the flow. */
+	public static ProfessionalWebSignIn signedInWith(final String cookieHeader) {
+		final var signIn = mock(ProfessionalWebSignIn.class);
+		doAnswer(invocation -> {
+			invocation.<ProfessionalWebCookies>getArgument(0).absorbCookieHeader(cookieHeader);
+			return null;
+		}).when(signIn).signIn(any());
+		return signIn;
 	}
 
 	public static ProfessionalWebHttp http() {

@@ -2,6 +2,7 @@ package se.sundsvall.lifecareintegrator.service;
 
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedAktualiseringDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedCalculationDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedDocumentDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedExecutionDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedInvestigationDTO;
 import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedPaymentDTO;
@@ -14,6 +15,7 @@ import generated.se.sundsvall.familycare.PersonBasedCalculationHouseholdMemberDT
 import generated.se.sundsvall.familycare.PersonBasedCalculationPersonDTO;
 import generated.se.sundsvall.familycare.PersonBasedCalculationProposalDTO;
 import generated.se.sundsvall.familycare.PersonBasedContactDTO;
+import generated.se.sundsvall.familycare.PersonBasedDocumentDTO;
 import generated.se.sundsvall.familycare.PersonBasedExecutionDTO;
 import generated.se.sundsvall.familycare.PersonBasedInvestigationDTO;
 import generated.se.sundsvall.familycare.PersonBasedPaymentDTO;
@@ -24,8 +26,10 @@ import generated.se.sundsvall.familycare.PostAktualiseringsBodyRequest;
 import generated.se.sundsvall.familycare.PostCalculationBodyRequest;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -35,6 +39,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -46,10 +51,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
@@ -91,7 +100,7 @@ class FamilyCareServiceTest {
 	void getPerson() {
 		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
-		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(new PersonBasedPersonDTO().name("Test Person"));
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.of(new PersonBasedPersonDTO().name("Test Person")));
 
 		// Act
 		final var result = familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID);
@@ -104,11 +113,17 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
-	void getPersonLifecareDoesNotKnowLogsNothing() {
+	void getPersonLifecareDoesNotKnowIsNotFoundAndLogsNothing() {
+		// Mock
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.empty());
 
-		assertThat(familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID)).isNull();
-
+		// Act and verify
+		assertThatThrownBy(() -> familyCareService.getPerson(MUNICIPALITY_ID, PARTY_ID))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("No person found for partyId '" + PARTY_ID + "'");
+			});
 		verifyNoInteractions(accessLogServiceMock);
 	}
 
@@ -193,24 +208,60 @@ class FamilyCareServiceTest {
 		};
 
 		// Mock
+		givenTheDocumentsOfThePerson("doc-1");
 		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(content);
 
 		// Act
-		final var result = familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1");
+		final var result = familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1");
 
-		// Verify: no party resolution for document content
+		// Verify
 		assertThat(result).isEqualTo(content);
-		verifyNoInteractions(partyIntegrationMock);
+		verify(familyCareIntegrationMock).getDocuments(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull());
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, DOCUMENT, "doc-1", null, null, null)));
 	}
 
 	@Test
 	void getDocumentContentLifecareAnswersEmptyLogsNothing() {
+		givenTheDocumentsOfThePerson("doc-1");
 		when(familyCareIntegrationMock.getDocumentContent("doc-1")).thenReturn(new byte[0]);
 
-		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, "doc-1")).isEmpty();
+		assertThat(familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1")).isEmpty();
 
 		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getDocumentContentOfAnotherPersonsDocumentIsNotFound() {
+		givenTheDocumentsOfThePerson("doc-2");
+
+		assertThatThrownBy(() -> familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1"))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("The document is not one of the person's in Lifecare");
+			});
+		verify(familyCareIntegrationMock, never()).getDocumentContent(any());
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
+	void getDocumentContentOfAPersonWithoutDocumentsIsNotFound() {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+
+		assertThatThrownBy(() -> familyCareService.getDocumentContent(MUNICIPALITY_ID, PARTY_ID, "doc-1"))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> assertThat(problem.getStatus()).isEqualTo(NOT_FOUND));
+		verify(familyCareIntegrationMock, never()).getDocumentContent(any());
+	}
+
+	private void givenTheDocumentsOfThePerson(final String documentId) {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getDocuments(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull()))
+			.thenReturn(new ApiPaginationCompositePersonBasedDocumentDTO().result(List.of(new PersonBasedDocumentDTO().id(documentId))));
+	}
+
+	private void givenTheActualisationsOfThePerson(final int actualisationId) {
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getActualisations(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull()))
+			.thenReturn(new ApiPaginationCompositePersonBasedAktualiseringDTO().result(List.of(new PersonBasedAktualiseringDTO().id(actualisationId))));
 	}
 
 	@Test
@@ -225,7 +276,7 @@ class FamilyCareServiceTest {
 		final var result = familyCareService.getUsers(100, 0, modifiedAfter, null);
 
 		// Verify
-		assertThat(result).isEmpty();
+		assertThat(result.getCaseworkers()).isEmpty();
 		verify(familyCareIntegrationMock).getUsers(100, 0, modifiedAfter, null);
 		verifyNoInteractions(partyIntegrationMock);
 		verifyNoInteractions(accessLogServiceMock);
@@ -251,7 +302,7 @@ class FamilyCareServiceTest {
 		final var captor = ArgumentCaptor.forClass(PostAktualiseringsBodyRequest.class);
 		verify(familyCareIntegrationMock).createActualisation(captor.capture());
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
-		assertThat(result).isEqualTo(42);
+		assertThat(result).isEqualTo(CreateResponse.create().withId(42));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "42", PARTY_ID, "7", null));
 	}
 
@@ -325,6 +376,76 @@ class FamilyCareServiceTest {
 	}
 
 	@Test
+	void getPreviousCalculationTakesTheLatestPeriodBeforeTheMonth() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(1).serviceId(42).fromDate("2026-03-01").toDate("2026-03-31"),
+				new PersonBasedCalculationDTO().id(2).serviceId(42).fromDate("2026-04-01").toDate("2026-04-30"),
+				new PersonBasedCalculationDTO().id(3).serviceId(42).fromDate("2026-05-01").toDate("2026-05-31"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify: the month itself is not before it; the 13 months up to the month are read
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(2));
+		verify(familyCareIntegrationMock).getCalculations(PERSON_NUMBER, LocalDate.of(2025, 4, 1), LocalDate.of(2026, 5, 1), 100, 1, null);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, CALCULATION, "2", PARTY_ID, "42", null)));
+	}
+
+	@Test
+	void getPreviousCalculationTakesTheFromDateWhenThereIsNoToDate() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(1).fromDate("2026-02-01"),
+				new PersonBasedCalculationDTO().id(2).fromDate("2026-03-01"),
+				new PersonBasedCalculationDTO().id(3).fromDate("2026-06-01"),
+				new PersonBasedCalculationDTO().id(4))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(2));
+	}
+
+	@Test
+	void getPreviousCalculationTakesTheFinalThenTheHighestIdOfTheSamePeriod() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(
+				new PersonBasedCalculationDTO().id(7).fromDate("2026-04-01")._final(true),
+				new PersonBasedCalculationDTO().id(9).fromDate("2026-04-01")._final(false),
+				new PersonBasedCalculationDTO().id(8).fromDate("2026-04-01")._final(true),
+				new PersonBasedCalculationDTO().fromDate("2026-04-01"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).hasValueSatisfying(calculation -> assertThat(calculation.getId()).isEqualTo(8));
+	}
+
+	@Test
+	void getPreviousCalculationIsEmptyWithoutAnEarlierCalculation() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(familyCareIntegrationMock.getCalculations(any(), any(), any(), any(), anyInt(), any())).thenReturn(new ApiPaginationCompositePersonBasedCalculationDTO()
+			.result(List.of(new PersonBasedCalculationDTO().id(1).fromDate("2026-05-01").toDate("2026-05-31"))));
+
+		// Act
+		final var result = familyCareService.getPreviousCalculation(MUNICIPALITY_ID, PARTY_ID, YearMonth.of(2026, 5));
+
+		// Verify
+		assertThat(result).isEmpty();
+		verifyNoInteractions(accessLogServiceMock);
+	}
+
+	@Test
 	void createCalculationBatchResolvesMemberPartyIds() {
 		// Arrange
 		final var request = CreateCalculationRequest.create()
@@ -348,7 +469,7 @@ class FamilyCareServiceTest {
 		verify(familyCareIntegrationMock).createCalculation(captor.capture());
 		assertThat(captor.getValue().getPersonId()).isEqualTo(PERSON_NUMBER);
 		assertThat(captor.getValue().getCalculationPersons().getFirst().getPersonId()).isEqualTo(MEMBER_PERSON_NUMBER);
-		assertThat(result).isEqualTo(99);
+		assertThat(result).isEqualTo(CreateResponse.create().withId(99));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, CALCULATION, "99", PARTY_ID, null, null));
 	}
 
@@ -359,13 +480,31 @@ class FamilyCareServiceTest {
 			1, 2, 3
 		});
 
+		givenTheActualisationsOfThePerson(12345);
+
 		// Act
-		familyCareService.addActualisationAttachment(MUNICIPALITY_ID, 12345, "type", "sender", "title", "senderName", file);
+		familyCareService.addActualisationAttachment(MUNICIPALITY_ID, PARTY_ID, 12345, "type", "sender", "title", "senderName", file);
 
 		// Verify
+		verify(familyCareIntegrationMock).getActualisations(eq(PERSON_NUMBER), any(), any(), isNull(), eq(1), isNull());
 		verify(familyCareIntegrationMock).addActualisationAttachment(12345, "type", "sender", "title", "senderName", file);
-		verifyNoInteractions(partyIntegrationMock);
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, new AccessedObject(FAMILY_CARE, ACTUALISATION, "12345", null, null, null));
+	}
+
+	@Test
+	void addActualisationAttachmentToAnotherPersonsActualisationIsNotFound() {
+		givenTheActualisationsOfThePerson(999);
+		final var file = new MockMultipartFile("file", "doc.pdf", "application/pdf", new byte[] {
+			1
+		});
+
+		assertThatThrownBy(() -> familyCareService.addActualisationAttachment(MUNICIPALITY_ID, PARTY_ID, 12345, "type", "sender", null, null, file))
+			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> {
+				assertThat(problem.getStatus()).isEqualTo(NOT_FOUND);
+				assertThat(problem.getDetail()).isEqualTo("The actualisation is not one of the person's in Lifecare");
+			});
+		verify(familyCareIntegrationMock, never()).addActualisationAttachment(any(), any(), any(), any(), any(), any());
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test

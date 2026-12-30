@@ -60,8 +60,7 @@ public class ProfessionalWebSession {
 			reset();
 		}
 		authenticate();
-		// After authenticate, so the configured values win over a pasted session cookie and come back if Lifecare drops
-		// one
+		// After authenticate, so the configured values come back if Lifecare drops one
 		seedConfiguration();
 
 		final var headers = new LinkedHashMap<String, String>();
@@ -112,18 +111,6 @@ public class ProfessionalWebSession {
 	}
 
 	/**
-	 * Takes the configured session instead of signing in. Once Lifecare stops accepting it, every reset lands here with
-	 * the same dead session, and only a new configured session helps.
-	 */
-	private void useSeededSession() {
-		cookies.absorbCookieHeader(properties.sessionCookie());
-		if (!cookies.has(SIGNED_IN_COOKIE)) {
-			throw Problem.valueOf(BAD_GATEWAY, "The configured Lifecare session cookie has no " + SIGNED_IN_COOKIE + ", so it is not a signed-in session");
-		}
-		LOG.warn("Lifecare is running on a configured session instead of signing in - replace it when Lifecare stops accepting it");
-	}
-
-	/**
 	 * Pings Heartbeat so a held session does not time out on idle; never signs in. A session past its TTL is reset
 	 * instead, so the ping cannot stretch the TTL. A failure is only logged: the next real call handles it.
 	 */
@@ -169,11 +156,7 @@ public class ProfessionalWebSession {
 			cookies.clear();
 			bootstrappedModules.clear();
 			seedConfiguration();
-			if (properties.hasSeededSession()) {
-				useSeededSession();
-			} else {
-				signIn.signIn(cookies);
-			}
+			signIn.signIn(cookies);
 			establishedAt = clock.instant();
 			// Names only, never values.
 			LOG.atInfo().addArgument(() -> String.join(", ", cookies.getNames())).log("Lifecare session holds: {}");

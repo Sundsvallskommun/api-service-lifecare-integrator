@@ -13,6 +13,8 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.Contact;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Execution;
 import se.sundsvall.lifecareintegrator.api.model.familycare.FamilyCareDecisionDetails;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Investigation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculation;
+import se.sundsvall.lifecareintegrator.api.model.familycare.NormCalculationMember;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Payment;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RelatedPerson;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ResourceAllocation;
@@ -43,10 +45,11 @@ import static se.sundsvall.lifecareintegrator.service.mapper.MapperUtil.toString
 /**
  * Turns what a call gives out or changes into the objects the access log records. The family care and elderly care
  * objects carry the partyId of the person the read asked for. The objects a ProfessionalWeb call names by id carry
- * none,
- * and their ids are read by {@link ProfessionalWebObjectMapper}.
+ * none, and their ids are read by {@link ProfessionalWebObjectMapper}.
  */
 public final class AccessedObjectMapper {
+
+	private static final String ROLE_APPLICANT = "applicant";
 
 	private AccessedObjectMapper() {}
 
@@ -71,6 +74,30 @@ public final class AccessedObjectMapper {
 					.filter(Objects::nonNull)
 					.map(personPartyId -> toPersonObject(personPartyId, partyId, null))))
 			.toList();
+	}
+
+	/** A normberäkning, logged on its applicant: the member with the role applicant. */
+	public static AccessedObject toNormCalculationObject(final NormCalculation calculation) {
+		return toFamilyCareObject(CALCULATION, calculation.getCalculationId(), findApplicantPartyId(calculation), calculation.getServiceId());
+	}
+
+	/** The normberäkning's members its answer names by partyId. */
+	public static List<AccessedObject> toNormCalculationMemberObjects(final NormCalculation calculation) {
+		final var applicantPartyId = findApplicantPartyId(calculation);
+		return Optional.ofNullable(calculation.getMembers()).orElse(emptyList()).stream()
+			.map(NormCalculationMember::getPartyId)
+			.filter(Objects::nonNull)
+			.map(personPartyId -> toPersonObject(personPartyId, applicantPartyId, null))
+			.toList();
+	}
+
+	private static String findApplicantPartyId(final NormCalculation calculation) {
+		return Optional.ofNullable(calculation.getMembers()).orElse(emptyList()).stream()
+			.filter(member -> ROLE_APPLICANT.equals(member.getRole()))
+			.map(NormCalculationMember::getPartyId)
+			.filter(Objects::nonNull)
+			.findFirst()
+			.orElse(null);
 	}
 
 	public static List<AccessedObject> toPaymentObjects(final List<Payment> payments, final String partyId) {

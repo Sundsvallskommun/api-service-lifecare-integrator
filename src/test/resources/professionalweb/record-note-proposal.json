@@ -1,0 +1,53 @@
+{
+	"documentNoteTypes": [
+		{
+			"id": 1,
+			"name": "Journalanteckning",
+			"sortOrder": 240,
+			"isActive": true
+		},
+		{
+			"id": 3,
+			"name": "Beslut",
+			"sortOrder": 0,
+			"isActive": true,
+			"writeProtectAuto": true
+		},
+		{
+			"id": 9,
+			"name": "Utgången typ",
+			"sortOrder": 100,
+			"isActive": false
+		}
+	],
+	"documentJournalNote": {
+		"personNamn": null,
+		"occurenceTime": null,
+		"canChangeOccurenceDate": false,
+		"content": null,
+		"contentIsRevised": false,
+		"documentNoteType": null,
+		"textFont": null,
+		"documentId": 0,
+		"ownerId": 1,
+		"ownerType": 53,
+		"createdDate": "",
+		"title": "Journalanteckning",
+		"documentTypeCode": 0,
+		"noteTypeCode": 1,
+		"formId": 0,
+		"occurenceDate": "2026-08-05",
+		"protected": false,
+		"lockedSignature": null,
+		"lockedDate": "",
+		"responsibleCaseworker": null,
+		"responsibleCaseworkerTitle": null,
+		"lifecareCreated": true,
+		"communicated": false,
+		"hasCreatedPdfs": false,
+		"versionId": 0,
+		"fontSize": 0,
+		"workflow": 0,
+		"personIdFormatted": ""
+	}
+}

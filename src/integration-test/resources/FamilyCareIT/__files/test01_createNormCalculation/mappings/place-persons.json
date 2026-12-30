@@ -1,0 +1,38 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Calculation/PlacePersons",
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"calculationPersons": [
+				{
+					"personId": "19880209T050",
+					"normRowId": 2,
+					"normRow": null,
+					"amount": 3940
+				}
+			],
+			"norm": {
+				"rows": [
+					{
+						"rowId": 2,
+						"name": "Ensamstående 3940.00",
+						"monthlyAmount": 3940,
+						"dailyAmount": 130
+					}
+				],
+				"shared": []
+			}
+		},
+		"status": 200
+	}
+}

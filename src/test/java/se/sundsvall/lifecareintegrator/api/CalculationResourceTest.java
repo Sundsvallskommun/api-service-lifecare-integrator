@@ -25,10 +25,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -107,7 +108,7 @@ class CalculationResourceTest {
 			.withCalculationToDate(LocalDate.parse("2026-05-31"));
 
 		// Mock
-		when(familyCareServiceMock.createCalculation(eq(MUNICIPALITY_ID), any(CreateCalculationRequest.class))).thenReturn(12345);
+		when(familyCareServiceMock.createCalculation(eq(MUNICIPALITY_ID), any(CreateCalculationRequest.class))).thenReturn(CreateResponse.create().withId(12345));
 
 		// Call
 		final var result = webTestClient.post()
@@ -117,7 +118,7 @@ class CalculationResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/" + MUNICIPALITY_ID + "/calculations/12345")
+			.expectHeader().doesNotExist(LOCATION)
 			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();

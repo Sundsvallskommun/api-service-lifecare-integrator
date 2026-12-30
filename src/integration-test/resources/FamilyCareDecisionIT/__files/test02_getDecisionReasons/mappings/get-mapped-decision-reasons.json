@@ -1,0 +1,55 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Decision/GetMappedDecisionReasons",
+		"queryParameters": {
+			"id": {
+				"equalTo": "153"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": [
+			{
+				"header": "Arbetar deltid, ofrivilligt",
+				"name": "Arbetar deltid, ofrivilligt",
+				"reasonCode": null,
+				"options": [
+					{
+						"header": "",
+						"name": "Arbetar deltid ofrivilligt, otillräcklig inkomst",
+						"reasonCode": 19,
+						"options": []
+					}
+				]
+			},
+			{
+				"header": "Egen",
+				"name": "Orsak med egen header",
+				"reasonCode": 22,
+				"options": [
+					{
+						"header": null,
+						"name": "Barn",
+						"reasonCode": 23,
+						"options": []
+					}
+				]
+			}
+		],
+		"status": 200
+	}
+}

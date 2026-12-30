@@ -1,0 +1,68 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Payment/GetLatestPayments",
+		"queryParameters": {
+			"businessType": {
+				"equalTo": "8"
+			},
+			"businessId": {
+				"equalTo": "42"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": [
+			{
+				"paymentId": 4,
+				"amount": 1.0,
+				"payDate": "2026-09-21",
+				"concernedMonth": "202609",
+				"paymentMethodText": "Bankgiro via Plusgiro",
+				"name": "Kontoinnehavare A",
+				"personId": "19800101T001",
+				"accountNumber": "11111111",
+				"statusText": "Utbetald",
+				"cancellationDate": ""
+			},
+			{
+				"paymentId": 5,
+				"amount": 2.0,
+				"payDate": "2026-09-22",
+				"concernedMonth": "202609",
+				"paymentMethodText": "Bankgiro via Plusgiro",
+				"name": "Kontoinnehavare B",
+				"personId": "19800101T001",
+				"accountNumber": "22222222",
+				"statusText": "Makulerad",
+				"cancellationDate": "2026-09-22"
+			},
+			{
+				"paymentId": 3,
+				"amount": 3.0,
+				"payDate": "2026-08-21",
+				"concernedMonth": "202608",
+				"paymentMethodText": "Bankgiro via Plusgiro",
+				"name": "Kontoinnehavare A",
+				"personId": "19800101T001",
+				"accountNumber": "11111111",
+				"statusText": "Utbetald",
+				"cancellationDate": ""
+			}
+		],
+		"status": 200
+	}
+}

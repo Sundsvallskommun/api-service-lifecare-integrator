@@ -1,0 +1,32 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/familycare/apifc/v1/Services",
+		"queryParameters": {
+			"personId": {
+				"equalTo": "199001011234"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json"
+		},
+		"jsonBody": {
+			"PageNumber": 0,
+			"PageSize": 100,
+			"TotalNumberOfPages": 1,
+			"TotalNumberOfRecords": 1,
+			"Result": [
+				{
+					"Id": 901,
+					"Type": "Insats",
+					"Organization": "IFO",
+					"StartDate": "2025-01-01T00:00:00Z",
+					"Caseworker": "Carl Caseworker"
+				}
+			]
+		},
+		"status": 200
+	}
+}

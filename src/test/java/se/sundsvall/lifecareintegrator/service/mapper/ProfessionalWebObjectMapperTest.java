@@ -110,11 +110,31 @@ class ProfessionalWebObjectMapperTest {
 	}
 
 	@Test
-	void toLatestCalculationObjects() {
-		final var answer = "[{\"calculationId\":6,\"totalSum\":1200.0}]".getBytes(UTF_8);
+	void toLatestCalculationObjectsUnderEachOnesService() {
+		final var answer = "[{\"calculationId\":6,\"serviceId\":42,\"totalSum\":1200.0},{\"calculationId\":40,\"serviceId\":0},{\"calculationId\":41}]".getBytes(UTF_8);
 
-		assertThat(ProfessionalWebObjectMapper.toLatestCalculationObjects(answer, 42))
-			.containsExactly(new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null));
+		assertThat(ProfessionalWebObjectMapper.toLatestCalculationObjects(answer)).containsExactly(
+			new AccessedObject(FAMILY_CARE, CALCULATION, "6", null, "42", null),
+			new AccessedObject(FAMILY_CARE, CALCULATION, "40", null, null, null),
+			new AccessedObject(FAMILY_CARE, CALCULATION, "41", null, null, null));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"{\"calculation\":{\"serviceId\":42}}", "{\"calculation\":{\"serviceId\":\"42\"}}"
+	})
+	void toReadObjectUnderTheServiceTheAnswerNames(final String answer) {
+		assertThat(ProfessionalWebObjectMapper.toReadObject(CALCULATION, 7, answer.getBytes(UTF_8), node -> node.path("calculation").path("serviceId")))
+			.isEqualTo(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, "42", null));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"{\"serviceId\":0}", "{\"serviceId\":null}", "{}", "not json"
+	})
+	void toReadObjectWithoutAService(final String answer) {
+		assertThat(ProfessionalWebObjectMapper.toReadObject(CALCULATION, 7, answer.getBytes(UTF_8), node -> node.path("serviceId")))
+			.isEqualTo(new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null));
 	}
 
 	@Test

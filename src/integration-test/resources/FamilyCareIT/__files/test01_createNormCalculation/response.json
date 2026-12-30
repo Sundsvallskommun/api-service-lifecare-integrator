@@ -1,0 +1,49 @@
+{
+	"calculationId": 7,
+	"serviceId": 42,
+	"normId": 1,
+	"normName": "Riksnorm 2026",
+	"date": "2026-11-02",
+	"startDate": "2026-11-01",
+	"endDate": "2026-11-30",
+	"finalized": true,
+	"updated": "2026-11-02",
+	"customHouseholdSize": false,
+	"applicantJobStimulus": true,
+	"coApplicantJobStimulus": false,
+	"members": [
+		{
+			"rowId": "1",
+			"partyId": "81471222-5798-11e9-ae24-57fa13b361e1",
+			"name": "Testsson, Test",
+			"role": "applicant",
+			"included": true,
+			"normRowId": 2,
+			"normRowName": "Ensamstående",
+			"amount": 3940
+		}
+	],
+	"incomes": [
+		{
+			"rowId": "1",
+			"typeId": 1,
+			"typeName": "Lön efter skatt",
+			"amountApplicant": 5000,
+			"amountCoApplicant": 0,
+			"countedApplicant": 3750,
+			"countedCoApplicant": 0,
+			"applicantJobStimulus": true,
+			"coApplicantJobStimulus": false
+		}
+	],
+	"expenses": [
+		{
+			"rowId": "E-3",
+			"typeId": 3,
+			"typeName": "Boendekostnad",
+			"appliedAmount": 5000,
+			"approvedAmount": 5000
+		}
+	],
+	"specialExpenses": []
+}

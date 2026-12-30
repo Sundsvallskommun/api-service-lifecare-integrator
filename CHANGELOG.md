@@ -2,6 +2,64 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-30
+
+- Show every journal note and document written under the areas in `GET …/family-care/persons/{partyId}/records`, whatever its type code, so a document of any type created through the service is listed.
+- Answer a reminder create with the new reminder's id, found among the service's reminders since Lifecare's create answers none.
+- Fix the list, change and removal of a service's reminders, which called a Lifecare endpoint Lifecare's test environment does not have.
+- Log listed norm calculations, decisions, calculations and changed records under the service Lifecare names for them, and an investigation's calculation under none.
+- Add `DELETE /{municipalityId}/family-care/norm-calculations/{calculationId}` and `GET …/family-care/norm-calculations/{calculationId}/pdf`, `…/decisions/{decisionId}/pdf` and `…/documents/{id}/pdf`, which remove a normberäkning and read Lifecare's prints.
+- Deprecate `DELETE /{municipalityId}/professional-web/calculations/{calculationId}` and the three `/professional-web` prints, which the `/family-care/` operations replace.
+
+## 2026-12-29
+
+- Read the job stimulus periods for a norm calculation, and send a reminder removal, through typed Lifecare models.
+- Let `CallerInterceptor` register itself from `configuration`, replacing `CallerConfiguration`.
+- Declare `X-Sent-By` as a required header on every operation, and leave `X-Reference` and the 401 out of the OpenAPI specification.
+- Stop refusing a long calling system, user or `X-Reference` with 400; a read whose access cannot be logged answers 503.
+- Rename `LogSanitizer` to `Redactor` and its `describe` to `describeRedacted`, and tidy its names and comments.
+- Remove `integration.lifecare-professionalweb.session-cookie`: the service always signs in to ProfessionalWeb itself.
+- Filter FamilyCare decisions in `GET /{municipalityId}/decisions` on validity overlap with `from`/`to`, as elderly care decisions are, instead of on the decision date.
+- Answer the FamilyCare lists with the page the caller asked for, counted from 1.
+- Rework the normberäkning to read and write Lifecare's JSON through typed models.
+- Answer `POST /{municipalityId}/calculations`, `POST …/actualisations` and `POST …/actualisations/intake` without a `Location`, which pointed at paths that do not exist.
+- Fail `GET /{municipalityId}/decisions` when Party fails after Lifecare has answered, instead of reporting the source as unavailable.
+- Answer a saved decision without a date with `date` null, like its other missing fields.
+- Require the person's `partyId` on `GET /{municipalityId}/documents/{documentId}/content` and `POST …/actualisations/{actualisationId}/attachments`, and answer 404 for a document or actualisation that is not the person's.
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which reads the latest normberäkningar on a service and whether each is final.
+- Deprecate `GET /{municipalityId}/professional-web/services/{serviceId}/calculations/latest`, which `GET …/family-care/services/{serviceId}/norm-calculations` replaces.
+- Add `GET /{municipalityId}/family-care/persons/{partyId}/records`, `GET …/journal-notes/contents` and `…/documents/contents`, `GET` and `PUT …/journal-notes/{id}` and `…/documents/{id}`, `GET …/services/{serviceId}/journal-note-types` and `…/document-types`, and `POST …/services/{serviceId}/journal-notes` and `…/documents`, which read a person's journal notes and documents in the areas asked for, and create and change one from the caseworker's choices.
+- Deprecate the ProfessionalWeb document pass-throughs that the `/family-care/` record operations replace.
+- Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/reminders`, `GET …/reminders/options`, and `PUT` and `DELETE …/reminders/{reminderId}`, which read a service's reminders and what a reminder can have, and create, change and remove one from the caseworker's choices.
+- Deprecate the ProfessionalWeb reminder pass-throughs that the `/family-care/` reminder operations replace.
+- Add `GET` and `POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods`, which read a service's job stimulus periods and add one for the applicant.
+- Deprecate the ProfessionalWeb job stimulus pass-throughs that the `/family-care/` job stimulus operations replace.
+- Deprecate `GET /{municipalityId}/users`, which no client uses, and answer it with an object holding the caseworkers.
+- Move the building of the create answers out of the resources into the services.
+
+## 2026-12-28
+
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/norm-calculations/catalogue`, which reads the norms and types a new normberäkning on a service may name.
+- Deprecate the ProfessionalWeb payment and decision pass-throughs that the `/family-care/` payment and decision operations replace.
+- Deprecate the ProfessionalWeb calculation pass-throughs that the `/family-care/` norm-calculation operations replace, all but the latest calculation and delete.
+- Deprecate `POST /{municipalityId}/actualisations`, which `POST …/actualisations/intake` replaces.
+- Deprecate `GET /{municipalityId}/executions`, `/investigations`, `/resource-allocations`, `/contacts`, `/decisions/{decisionId}` and `POST …/professional-web/payees`, which no client uses.
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/decision-types`, `GET …/decision-types/{code}/reasons`, `POST …/services/{serviceId}/decisions`, and `GET` and `PUT …/decisions/{decisionId}`, which read what a decision can be saved with and a saved decision, and save a decision from the caseworker's choices.
+- Add `GET /{municipalityId}/family-care/services/{serviceId}/payments/options`, `GET …/payments` and `POST …/payments`, which read what a payment can be registered with and the service's payments, and register a payment from Lifecare's ids.
+- Rework the ProfessionalWeb client so that Feign reads and writes typed Lifecare models.
+- Add `integration.lifecare-professionalweb.test-decision-maker`, which names the decision maker of decisions saved in a test environment.
+
+## 2026-12-18
+
+- Add `GET` and `PATCH /{municipalityId}/family-care/norm-calculations/{calculationId}`, which read a normberäkning with its catalogues and change it one row at a time with Lifecare's counting.
+- Add `GET /{municipalityId}/family-care/persons/{partyId}/calculations/previous`, which answers a person's latest normberäkning before a month.
+- Add `POST /{municipalityId}/family-care/services/{serviceId}/norm-calculations`, which creates a normberäkning from business values and does Lifecare's counting.
+- Add `POST /{municipalityId}/actualisations/intake`, which creates an actualisation from catalogue names and finds the caseworker.
+
+## 2026-12-17
+
+- Answer 404 with the detail `No person found for partyId '…'` again when Lifecare holds no such person.
+
 ## 2026-12-16
 
 - Fix ProfessionalWeb sign-in on Lifecare's own TSS login page, used when `integration.lifecare-professionalweb.idp-method` is `TSS`.

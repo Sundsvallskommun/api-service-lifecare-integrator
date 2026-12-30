@@ -1,8 +1,6 @@
 package apptest;
 
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.jdbc.Sql;
@@ -13,8 +11,6 @@ import se.sundsvall.lifecareintegrator.integration.db.AccessLogRepository;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.http.HttpHeaders.ACCEPT;
-import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
@@ -22,8 +18,7 @@ import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
-import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
@@ -183,18 +178,6 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(OK)
 			.withExpectedResponse(RESPONSE_FILE)
-			.sendRequestAndVerifyResponse();
-	}
-
-	@Test
-	void test11_deleteCalculation() {
-		setupCall()
-			.withHeader(JWT_ASSERTION_HEADER, JWT)
-			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/professional-web/calculations/7")
-			.withHttpMethod(DELETE)
-			.withExpectedResponseStatus(NO_CONTENT)
-			.withExpectedResponseBodyIsNull()
 			.sendRequestAndVerifyResponse();
 	}
 
@@ -507,48 +490,6 @@ class ProfessionalWebIT extends AbstractAppTest {
 			.withRequest(REQUEST_FILE)
 			.withExpectedResponseStatus(CREATED)
 			.withExpectedResponse(RESPONSE_FILE)
-			.sendRequestAndVerifyResponse();
-	}
-
-	@Test
-	void test36_getDecisionPdf() throws IOException {
-		setupCall()
-			.withHeader(JWT_ASSERTION_HEADER, JWT)
-			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/professional-web/decisions/9/pdf")
-			.withHttpMethod(GET)
-			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
-			.withExpectedResponseStatus(OK)
-			.withExpectedResponseHeader(CONTENT_TYPE, List.of(APPLICATION_PDF_VALUE))
-			.withExpectedBinaryResponse("decision.pdf")
-			.sendRequestAndVerifyResponse();
-	}
-
-	@Test
-	void test37_getCalculationPdf() throws IOException {
-		setupCall()
-			.withHeader(JWT_ASSERTION_HEADER, JWT)
-			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/professional-web/calculations/7/pdf")
-			.withHttpMethod(GET)
-			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
-			.withExpectedResponseStatus(OK)
-			.withExpectedResponseHeader(CONTENT_TYPE, List.of(APPLICATION_PDF_VALUE))
-			.withExpectedBinaryResponse("print.pdf")
-			.sendRequestAndVerifyResponse();
-	}
-
-	@Test
-	void test38_getDocumentPdf() throws IOException {
-		setupCall()
-			.withHeader(JWT_ASSERTION_HEADER, JWT)
-			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/professional-web/documents/22/pdf")
-			.withHttpMethod(GET)
-			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
-			.withExpectedResponseStatus(OK)
-			.withExpectedResponseHeader(CONTENT_TYPE, List.of(APPLICATION_PDF_VALUE))
-			.withExpectedBinaryResponse("print.pdf")
 			.sendRequestAndVerifyResponse();
 	}
 

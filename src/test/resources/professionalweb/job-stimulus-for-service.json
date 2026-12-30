@@ -1,0 +1,41 @@
+{
+	"applicant": {
+		"periods": [
+			{
+				"jobStimulusId": 101,
+				"personId": "19880209T050",
+				"fromDate": "2021-01-01",
+				"toDate": "2021-12-31",
+				"updateTimestamp": "2026-08-21",
+				"updateSignature": "ebb14eri",
+				"markedForRemoval": false,
+				"personIdFormatted": "880209-T050"
+			},
+			{
+				"jobStimulusId": 102,
+				"personId": "19880209T050",
+				"fromDate": "2022-07-08",
+				"toDate": "2023-07-07",
+				"updateTimestamp": "2026-08-21",
+				"updateSignature": "ebb14eri",
+				"markedForRemoval": false,
+				"personIdFormatted": "880209-T050"
+			},
+			{
+				"jobStimulusId": 103,
+				"personId": "19880209T050",
+				"fromDate": "2026-01-01",
+				"toDate": "2027-12-31",
+				"updateTimestamp": "2026-08-21",
+				"updateSignature": "ebb14eri",
+				"markedForRemoval": false,
+				"personIdFormatted": "880209-T050"
+			}
+		],
+		"personId": "19880209T050",
+		"name": "Testsson, Test",
+		"personIdFormatted": "880209-T050"
+	},
+	"coApplicant": null,
+	"hasCoApplicant": false
+}

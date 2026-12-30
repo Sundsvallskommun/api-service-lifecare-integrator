@@ -1,0 +1,9 @@
+{
+	"decisionTypeCode": 153,
+	"periodFrom": "2026-09-01",
+	"periodTo": "2026-09-30",
+	"amount": 5,
+	"reasonCode": 16,
+	"message": "<p>test av beslutsmeddelande</p>",
+	"writeProtect": false
+}

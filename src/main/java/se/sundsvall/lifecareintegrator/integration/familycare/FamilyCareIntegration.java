@@ -21,20 +21,23 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import se.sundsvall.dept44.problem.ThrowableProblem;
 
 import static java.util.Collections.emptyList;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.atUtc;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.endOfDay;
 import static se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareDates.startOfDay;
 
 /**
- * Wrapper around {@link FamilyCareClient}. Normalizes the FC quirks: the date-window reads take {@link LocalDate}
- * instead of the RFC 3339 date-times FC insists on (see {@link FamilyCareDates}), and the unified decision fetch pages
- * through all result pages.
+ * Wrapper around {@link FamilyCareClient}. Normalizes the FamilyCare quirks: a person FamilyCare answers 404 on becomes
+ * {@link Optional#empty()}, the date-window reads take {@link LocalDate} instead of the RFC 3339 date-times FamilyCare
+ * insists on (see {@link FamilyCareDates}), and the unified decision fetch pages through all result pages.
  */
 @Component
 public class FamilyCareIntegration {
@@ -52,8 +55,15 @@ public class FamilyCareIntegration {
 		this.familyCareClient = familyCareClient;
 	}
 
-	public PersonBasedPersonDTO getPerson(final String personNumber) {
-		return familyCareClient.getPerson(personNumber);
+	public Optional<PersonBasedPersonDTO> getPerson(final String personNumber) {
+		try {
+			return Optional.ofNullable(familyCareClient.getPerson(personNumber));
+		} catch (final ThrowableProblem e) {
+			if (NOT_FOUND.equals(e.getStatus())) {
+				return Optional.empty();
+			}
+			throw e;
+		}
 	}
 
 	public List<PersonBasedContactDTO> getContacts(final String personNumber) {
@@ -86,42 +96,42 @@ public class FamilyCareIntegration {
 
 	public ApiPaginationCompositePersonBasedAktualiseringDTO getActualisations(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getActualisation(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getActualisation(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedAktualiseringDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedCalculationDTO getCalculations(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getCalculations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getCalculations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedCalculationDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedPaymentDTO getPayments(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getPayments(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getPayments(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedPaymentDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedInvestigationDTO getInvestigations(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getInvestigations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getInvestigations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedInvestigationDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedServiceDTO getServices(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getServices(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getServices(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedServiceDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedExecutionDTO getExecutions(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getExecutions(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getExecutions(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedExecutionDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedResourceAllocationDTO getResourceAllocations(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getResourceAllocations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getResourceAllocations(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedResourceAllocationDTO::setPageNumber);
 	}
 
 	public ApiPaginationCompositePersonBasedDocumentDTO getDocuments(final String personNumber, final LocalDate startDate, final LocalDate endDate,
 		final Integer pageSize, final int page, final Boolean ascending) {
-		return familyCareClient.getDocuments(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending);
+		return toClientPage(familyCareClient.getDocuments(personNumber, startOfDay(startDate), endOfDay(endDate), pageSize, toFcPageNr(page), ascending), page, ApiPaginationCompositePersonBasedDocumentDTO::setPageNumber);
 	}
 
 	public byte[] getDocumentContent(final String documentId) {
@@ -157,5 +167,11 @@ public class FamilyCareIntegration {
 	/** FamilyCare counts pages from 0, this service from 1. */
 	private static int toFcPageNr(final int page) {
 		return page - 1;
+	}
+
+	/** Answers the page as the caller asked for it, whichever way FamilyCare numbers the page it answers. */
+	private static <T> T toClientPage(final T composite, final int page, final BiConsumer<T, Integer> setPageNumber) {
+		Optional.ofNullable(composite).ifPresent(answer -> setPageNumber.accept(answer, page));
+		return composite;
 	}
 }

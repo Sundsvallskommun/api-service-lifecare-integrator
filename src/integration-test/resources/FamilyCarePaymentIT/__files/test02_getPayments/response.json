@@ -1,0 +1,34 @@
+{
+	"payments": [
+		{
+			"id": 5,
+			"payDate": "2026-09-22",
+			"concernedMonth": "2026-09",
+			"amount": 2.0,
+			"recipient": "Kontoinnehavare B",
+			"paymentMethod": "Bankgiro via Plusgiro",
+			"cancelled": true,
+			"status": "Makulerad"
+		},
+		{
+			"id": 4,
+			"payDate": "2026-09-21",
+			"concernedMonth": "2026-09",
+			"amount": 1.0,
+			"recipient": "Kontoinnehavare A",
+			"paymentMethod": "Bankgiro via Plusgiro",
+			"cancelled": false,
+			"status": "Utbetald"
+		},
+		{
+			"id": 3,
+			"payDate": "2026-08-21",
+			"concernedMonth": "2026-08",
+			"amount": 3.0,
+			"recipient": "Kontoinnehavare A",
+			"paymentMethod": "Bankgiro via Plusgiro",
+			"cancelled": false,
+			"status": "Utbetald"
+		}
+	]
+}

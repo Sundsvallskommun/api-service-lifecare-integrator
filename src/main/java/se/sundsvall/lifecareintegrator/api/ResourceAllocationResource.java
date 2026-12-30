@@ -12,11 +12,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedResourceAllocationResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
@@ -44,7 +46,7 @@ class ResourceAllocationResource {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	@Operation(description = "Get the resource allocations registered on a person in the given period", responses = {
+	@Operation(deprecated = true, description = "Deprecated: no client uses it, and it goes in a coming release. Get the resource allocations registered on a person in the given period", responses = {
 		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
 		@ApiResponse(responseCode = "503",
 			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
@@ -53,6 +55,7 @@ class ResourceAllocationResource {
 	})
 	ResponseEntity<PagedResourceAllocationResponse> getResourceAllocations(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Valid final PeriodParameters parameters) {
 
 		return ok(familyCareService.getResourceAllocations(municipalityId, parameters));

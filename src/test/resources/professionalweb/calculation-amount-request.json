@@ -1,0 +1,21 @@
+{
+	"person": {
+		"personId": "19880209T050",
+		"personKey": 1,
+		"name": "Testsson, Test",
+		"normRowId": 2,
+		"normRow": "Ensamstående",
+		"amount": 3940,
+		"included": true,
+		"deviationFromDate": "",
+		"deviationToDate": "",
+		"personIdFormatted": "880209-T050",
+		"deviationDays": 10
+	},
+	"normRow": {
+		"rowId": 2,
+		"name": "Ensamstående 3940.00"
+	},
+	"startDate": "2026-09-01",
+	"endDate": "2026-09-30"
+}

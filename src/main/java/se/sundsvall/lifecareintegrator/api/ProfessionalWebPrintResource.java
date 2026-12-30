@@ -11,11 +11,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.http.MediaType.APPLICATION_PDF;
@@ -51,8 +53,9 @@ class ProfessionalWebPrintResource {
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a calculation",
-		description = "Lifecare's RenderPdf/PrintContainer, with the configured calculation template",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a calculation",
+		description = "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId}/pdf instead. Lifecare's RenderPdf/PrintContainer, with the configured calculation template",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",
@@ -63,14 +66,16 @@ class ProfessionalWebPrintResource {
 		})
 	ResponseEntity<byte[]> getCalculationPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id", example = "7") @Positive @PathVariable final Long calculationId) {
 
 		return ok().contentType(APPLICATION_PDF).body(service.getCalculationPdf(municipalityId, calculationId));
 	}
 
 	@GetMapping(path = "/decisions/{decisionId}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a decision",
-		description = "Lifecare's RenderPdf/PrintDecision, with the configured decision template. Parameter questions are answered with Lifecare's defaults",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a decision",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId}/pdf instead. Lifecare's RenderPdf/PrintDecision, with the configured decision template. Parameter questions are answered with Lifecare's defaults",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",
@@ -81,14 +86,16 @@ class ProfessionalWebPrintResource {
 		})
 	ResponseEntity<byte[]> getDecisionPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId) {
 
 		return ok().contentType(APPLICATION_PDF).body(service.getDecisionPdf(municipalityId, decisionId));
 	}
 
 	@GetMapping(path = "/documents/{id}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a written document or form",
-		description = "Lifecare's RenderPdf/PrintDocument, with the configured document template",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a written document or form",
+		description = "Deprecated: use GET /{municipalityId}/family-care/documents/{id}/pdf instead. Lifecare's RenderPdf/PrintDocument, with the configured document template",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",
@@ -99,6 +106,7 @@ class ProfessionalWebPrintResource {
 		})
 	ResponseEntity<byte[]> getDocumentPdf(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "id", description = "The Lifecare document id", example = "1") @Positive @PathVariable final Long id) {
 
 		return ok().contentType(APPLICATION_PDF).body(service.getDocumentPdf(municipalityId, id));

@@ -15,23 +15,29 @@ import org.springframework.web.multipart.MultipartFile;
 import se.sundsvall.dept44.models.api.paging.PagingMetaData;
 import se.sundsvall.lifecareintegrator.Application;
 import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
+import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationIntakeResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
+import se.sundsvall.lifecareintegrator.api.model.familycare.Caseworker;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationIntakeRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PagedActualisationResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.PeriodParameters;
+import se.sundsvall.lifecareintegrator.service.ActualisationIntakeService;
 import se.sundsvall.lifecareintegrator.service.FamilyCareService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @SpringBootTest(classes = Application.class, webEnvironment = RANDOM_PORT)
 @AutoConfigureWebTestClient
@@ -44,6 +50,9 @@ class ActualisationResourceTest {
 
 	@MockitoBean
 	private FamilyCareService familyCareServiceMock;
+
+	@MockitoBean
+	private ActualisationIntakeService actualisationIntakeServiceMock;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -108,7 +117,7 @@ class ActualisationResourceTest {
 			.withTypeId(1);
 
 		// Mock
-		when(familyCareServiceMock.createActualisation(eq(MUNICIPALITY_ID), any(CreateActualisationRequest.class))).thenReturn(12345);
+		when(familyCareServiceMock.createActualisation(eq(MUNICIPALITY_ID), any(CreateActualisationRequest.class))).thenReturn(CreateResponse.create().withId(12345));
 
 		// Call
 		final var result = webTestClient.post()
@@ -118,7 +127,7 @@ class ActualisationResourceTest {
 			.header(X_SENT_BY, SENT_BY)
 			.exchange()
 			.expectStatus().isCreated()
-			.expectHeader().location("/" + MUNICIPALITY_ID + "/actualisations/12345")
+			.expectHeader().doesNotExist(LOCATION)
 			.expectBody(CreateResponse.class)
 			.returnResult()
 			.getResponseBody();
@@ -130,12 +139,49 @@ class ActualisationResourceTest {
 	}
 
 	@Test
+	void createActualisationIntake() {
+		// Parameter values
+		final var request = CreateActualisationIntakeRequest.create()
+			.withPartyId(PARTY_ID)
+			.withDate(LocalDate.parse("2026-05-01"))
+			.withTypeName("EK Nyansökan Digital Ekonomiskt bistånd")
+			.withReasonName("Ekonomiskt bistånd")
+			.withFromWhoName("Den enskilde")
+			.withOrganisationName("Ekonomiskt bistånd");
+		final var response = ActualisationIntakeResponse.create()
+			.withActualisationId(98765)
+			.withCaseworker(Caseworker.create().withId("cw-1"));
+
+		// Mock
+		when(actualisationIntakeServiceMock.createActualisation(MUNICIPALITY_ID, request)).thenReturn(response);
+
+		// Call
+		final var result = webTestClient.post()
+			.uri(builder -> builder.path(PATH + "/intake").build(Map.of("municipalityId", MUNICIPALITY_ID)))
+			.bodyValue(request)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isCreated()
+			.expectHeader().doesNotExist(LOCATION)
+			.expectBody(ActualisationIntakeResponse.class)
+			.returnResult()
+			.getResponseBody();
+
+		// Verification
+		assertThat(result).isEqualTo(response);
+		verify(actualisationIntakeServiceMock).createActualisation(MUNICIPALITY_ID, request);
+		verifyNoInteractions(familyCareServiceMock);
+	}
+
+	@Test
 	void addActualisationAttachment() {
 		// Parameter values
 		final var actualisationId = 12345;
 
 		final var builder = new MultipartBodyBuilder();
 		builder.part("file", "%PDF-1.4".getBytes()).filename("document.pdf");
+		builder.part("partyId", PARTY_ID);
 		builder.part("documentType", "DOC_TYPE");
 		builder.part("senderType", "SENDER_TYPE");
 
@@ -150,6 +196,6 @@ class ActualisationResourceTest {
 			.expectStatus().isNoContent();
 
 		// Verification
-		verify(familyCareServiceMock).addActualisationAttachment(eq(MUNICIPALITY_ID), eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
+		verify(familyCareServiceMock).addActualisationAttachment(eq(MUNICIPALITY_ID), eq(PARTY_ID), eq(actualisationId), eq("DOC_TYPE"), eq("SENDER_TYPE"), eq(null), eq(null), any(MultipartFile.class));
 	}
 }

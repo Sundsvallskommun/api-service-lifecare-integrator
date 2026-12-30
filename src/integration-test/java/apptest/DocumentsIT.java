@@ -11,7 +11,7 @@ import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
-import static se.sundsvall.lifecareintegrator.api.CallerInterceptor.JWT_ASSERTION_HEADER;
+import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 
 @WireMockAppTestSuite(files = "classpath:/DocumentsIT/", classes = Application.class)
 class DocumentsIT extends AbstractAppTest {
@@ -41,7 +41,7 @@ class DocumentsIT extends AbstractAppTest {
 		setupCall()
 			.withHeader(JWT_ASSERTION_HEADER, JWT)
 			.withHeader(X_SENT_BY, SENT_BY)
-			.withServicePath("/2281/documents/12345/content")
+			.withServicePath("/2281/documents/12345/content?partyId=" + PARTY_ID)
 			.withHttpMethod(GET)
 			.withHeader("Accept", APPLICATION_PDF_VALUE)
 			.withExpectedResponseStatus(OK)

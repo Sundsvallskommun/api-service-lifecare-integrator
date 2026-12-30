@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
@@ -59,8 +61,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/payments/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's underlag for a new payment on a service",
-		description = "Lifecare's api2/Payment/GetPaymentForCreate",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's underlag for a new payment on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments/options and POST /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/GetPaymentForCreate",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -71,14 +74,16 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> getPaymentProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getPaymentProposal(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/payments/latest", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the latest payments on a service",
-		description = "Lifecare's api2/Payment/GetLatestPayments",
+	@Operation(deprecated = true,
+		summary = "Get the latest payments on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/GetLatestPayments",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -89,14 +94,16 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> getLatestPayments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getLatestPayments(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/services/{serviceId}/household", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Ask whether the person of a service has a household on a date",
-		description = "Lifecare's api2/Household/HasHouseholdThisDate/, for the person Lifecare's api2/Payment/GetPaymentForCreate names for the service. Lifecare answers true or false",
+	@Operation(deprecated = true,
+		summary = "Ask whether the person of a service has a household on a date",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments, which checks the household, instead. Lifecare's api2/Household/HasHouseholdThisDate/, for the person Lifecare's api2/Payment/GetPaymentForCreate names for the service. Lifecare answers true or false",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -107,6 +114,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> hasHousehold(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "date", description = "The date", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate date) {
 
@@ -114,8 +122,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@PostMapping(path = "/services/{serviceId}/payments", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Register a payment on a service",
-		description = "Lifecare's api2/Payment/Create. The body is sent to Lifecare as it is, and not sent again unless Lifecare refuses it for a missing session",
+	@Operation(deprecated = true,
+		summary = "Register a payment on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/payments instead. Lifecare's api2/Payment/Create. The body is sent to Lifecare as it is, and not sent again unless Lifecare refuses it for a missing session",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -129,6 +138,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> createPayment(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
@@ -138,8 +148,9 @@ class ProfessionalWebPaymentResource {
 	}
 
 	@PostMapping(path = "/payees", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Create a payee",
-		description = "Lifecare's api2/Payee/Create. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Create a payee",
+		description = "Deprecated: no client uses it, and it goes in a coming release. Lifecare's api2/Payee/Create. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -153,6 +164,7 @@ class ProfessionalWebPaymentResource {
 		})
 	ResponseEntity<byte[]> createPayee(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.createPayee(municipalityId, body)

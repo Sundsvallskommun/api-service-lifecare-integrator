@@ -1,14 +1,22 @@
 package se.sundsvall.lifecareintegrator.service;
 
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedAktualiseringDTO;
+import generated.se.sundsvall.familycare.ApiPaginationCompositePersonBasedDocumentDTO;
+import generated.se.sundsvall.familycare.PersonBasedAktualiseringDTO;
+import generated.se.sundsvall.familycare.PersonBasedDocumentDTO;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import se.sundsvall.dept44.problem.Problem;
+import se.sundsvall.lifecareintegrator.api.model.common.CreateResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.ActualisationProposal;
+import se.sundsvall.lifecareintegrator.api.model.familycare.Calculation;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationPersonRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CalculationProposal;
-import se.sundsvall.lifecareintegrator.api.model.familycare.Caseworker;
+import se.sundsvall.lifecareintegrator.api.model.familycare.CaseworkersResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.Contact;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateActualisationRequest;
 import se.sundsvall.lifecareintegrator.api.model.familycare.CreateCalculationRequest;
@@ -35,6 +43,10 @@ import se.sundsvall.lifecareintegrator.service.mapper.RequestMapper;
 import se.sundsvall.lifecareintegrator.service.mapper.UserMapper;
 
 import static java.util.Collections.emptyList;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsFirst;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ACTUALISATION;
@@ -49,6 +61,12 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CA
 @Service
 public class FamilyCareService {
 
+	static final String PERSON_NOT_FOUND = "No person found for partyId '%s'";
+	static final String NOT_THE_PERSONS_DOCUMENT = "The document is not one of the person's in Lifecare";
+	static final String NOT_THE_PERSONS_ACTUALISATION = "The actualisation is not one of the person's in Lifecare";
+	static final int PREVIOUS_CALCULATION_LOOKBACK_MONTHS = 13;
+	static final int CALCULATIONS_PAGE_SIZE = 100;
+
 	private final PartyIntegration partyIntegration;
 	private final FamilyCareIntegration familyCareIntegration;
 	private final AccessLogService accessLogService;
@@ -61,10 +79,10 @@ public class FamilyCareService {
 
 	public Person getPerson(final String municipalityId, final String partyId) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
-		final var person = PersonMapper.toPerson(familyCareIntegration.getPerson(personNumber));
-		if (person != null) {
-			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
-		}
+		final var person = familyCareIntegration.getPerson(personNumber)
+			.map(PersonMapper::toPerson)
+			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, PERSON_NOT_FOUND.formatted(partyId)));
+		accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toPersonObject(partyId, partyId, null)));
 		return person;
 	}
 
@@ -91,6 +109,27 @@ public class FamilyCareService {
 		final var response = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber);
 		accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(response.calculations(), parameters.getPartyId()));
 		return response;
+	}
+
+	public Optional<Calculation> getPreviousCalculation(final String municipalityId, final String partyId, final YearMonth before) {
+		final var personNumber = partyIntegration.getPersonNumber(municipalityId, partyId);
+		final var monthStart = before.atDay(1);
+		final var calculations = familyCareIntegration.getCalculations(personNumber, monthStart.minusMonths(PREVIOUS_CALCULATION_LOOKBACK_MONTHS), monthStart, CALCULATIONS_PAGE_SIZE, 1, null);
+		final var partyIdsByPersonNumber = partyIntegration.getPartyIds(municipalityId, CalculationMapper.collectPersonNumbers(calculations));
+		final var previous = CalculationMapper.toCalculations(calculations, partyIdsByPersonNumber).calculations().stream()
+			.filter(calculation -> findPeriod(calculation).filter(period -> period.isBefore(before)).isPresent())
+			.max(comparing((final Calculation calculation) -> findPeriod(calculation).orElseThrow())
+				.thenComparing(calculation -> Boolean.TRUE.equals(calculation.getFinalCalculation()))
+				.thenComparing(Calculation::getId, nullsFirst(naturalOrder())));
+		previous.ifPresent(calculation -> accessLogService.logReads(municipalityId, AccessedObjectMapper.toCalculationObjects(List.of(calculation), partyId)));
+		return previous;
+	}
+
+	/** A calculation's period is the month of its to-date, or of its from-date when it has none. */
+	private static Optional<YearMonth> findPeriod(final Calculation calculation) {
+		return Optional.ofNullable(calculation.getToDate())
+			.or(() -> Optional.ofNullable(calculation.getFromDate()))
+			.map(YearMonth::from);
 	}
 
 	public PagedPaymentResponse getPayments(final String municipalityId, final PeriodParameters parameters) {
@@ -139,7 +178,14 @@ public class FamilyCareService {
 		return DocumentMapper.toDocuments(familyCareIntegration.getDocuments(personNumber, window.start(), window.end(), parameters.getLimit(), parameters.getPage(), parameters.getAscending()));
 	}
 
-	public byte[] getDocumentContent(final String municipalityId, final String documentId) {
+	public byte[] getDocumentContent(final String municipalityId, final String partyId, final String documentId) {
+		final var window = DateWindow.of(null, null);
+		final var documents = Optional.ofNullable(familyCareIntegration.getDocuments(partyIntegration.getPersonNumber(municipalityId, partyId), window.start(), window.end(), null, 1, null))
+			.map(ApiPaginationCompositePersonBasedDocumentDTO::getResult)
+			.orElse(emptyList());
+		if (documents.stream().map(PersonBasedDocumentDTO::getId).noneMatch(documentId::equals)) {
+			throw Problem.valueOf(NOT_FOUND, NOT_THE_PERSONS_DOCUMENT);
+		}
 		final var content = familyCareIntegration.getDocumentContent(documentId);
 		if (content != null && content.length > 0) {
 			accessLogService.logReads(municipalityId, List.of(AccessedObjectMapper.toDocumentObject(documentId)));
@@ -147,9 +193,9 @@ public class FamilyCareService {
 		return content;
 	}
 
-	public List<Caseworker> getUsers(final Integer limit, final Integer offset,
+	public CaseworkersResponse getUsers(final Integer limit, final Integer offset,
 		final OffsetDateTime modifiedAfter, final OffsetDateTime modifiedBefore) {
-		return UserMapper.toCaseworkers(familyCareIntegration.getUsers(limit, offset, modifiedAfter, modifiedBefore));
+		return CaseworkersResponse.create().withCaseworkers(UserMapper.toCaseworkers(familyCareIntegration.getUsers(limit, offset, modifiedAfter, modifiedBefore)));
 	}
 
 	public ActualisationProposal getActualisationProposal(final String municipalityId, final String partyId) {
@@ -161,11 +207,11 @@ public class FamilyCareService {
 		return proposal;
 	}
 
-	public Integer createActualisation(final String municipalityId, final CreateActualisationRequest request) {
+	public CreateResponse createActualisation(final String municipalityId, final CreateActualisationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 		final var actualisationId = familyCareIntegration.createActualisation(RequestMapper.toPostAktualiseringsBodyRequest(request, personNumber));
 		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, request.getPartyId(), request.getServiceId()));
-		return actualisationId;
+		return CreateResponse.create().withId(actualisationId);
 	}
 
 	public CalculationProposal getCalculationProposal(final String municipalityId, final String partyId) {
@@ -179,7 +225,7 @@ public class FamilyCareService {
 		return calculationProposal;
 	}
 
-	public Integer createCalculation(final String municipalityId, final CreateCalculationRequest request) {
+	public CreateResponse createCalculation(final String municipalityId, final CreateCalculationRequest request) {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 
 		// Resolve all household member partyIds in one batch — all must resolve for the calculation to be valid
@@ -191,11 +237,18 @@ public class FamilyCareService {
 
 		final var calculationId = familyCareIntegration.createCalculation(RequestMapper.toPostCalculationBodyRequest(request, personNumber, personNumbersByPartyId));
 		accessLogService.logWrite(municipalityId, CREATE, AccessedObjectMapper.toFamilyCareObject(CALCULATION, calculationId, request.getPartyId(), request.getServiceId()));
-		return calculationId;
+		return CreateResponse.create().withId(calculationId);
 	}
 
-	public void addActualisationAttachment(final String municipalityId, final Integer actualisationId, final String documentType,
+	public void addActualisationAttachment(final String municipalityId, final String partyId, final Integer actualisationId, final String documentType,
 		final String senderType, final String title, final String senderName, final MultipartFile content) {
+		final var window = DateWindow.of(null, null);
+		final var actualisations = Optional.ofNullable(familyCareIntegration.getActualisations(partyIntegration.getPersonNumber(municipalityId, partyId), window.start(), window.end(), null, 1, null))
+			.map(ApiPaginationCompositePersonBasedAktualiseringDTO::getResult)
+			.orElse(emptyList());
+		if (actualisations.stream().map(PersonBasedAktualiseringDTO::getId).noneMatch(actualisationId::equals)) {
+			throw Problem.valueOf(NOT_FOUND, NOT_THE_PERSONS_ACTUALISATION);
+		}
 		familyCareIntegration.addActualisationAttachment(actualisationId, documentType, senderType, title, senderName, content);
 		accessLogService.logWrite(municipalityId, UPDATE, AccessedObjectMapper.toFamilyCareObject(ACTUALISATION, actualisationId, null, null));
 	}

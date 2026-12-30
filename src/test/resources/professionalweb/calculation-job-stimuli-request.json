@@ -1,0 +1,136 @@
+{
+	"calculation": {
+		"calculationId": 0,
+		"serviceId": 1,
+		"investigationId": 0,
+		"aktualiseringId": 0,
+		"normId": 1,
+		"normText": "Riksnorm 2026",
+		"date": "2026-12-29",
+		"startDate": "2026-09-01",
+		"endDate": "2026-09-30",
+		"calculationSummary": null,
+		"calculationPersons": [
+			{
+				"calculationId": 0,
+				"personId": "19880209T050",
+				"personKey": 0,
+				"name": "Testsson, Test",
+				"normRowId": 2,
+				"normRow": "Ensamstående",
+				"amount": 3940,
+				"deviationFromDate": "",
+				"deviationToDate": "",
+				"deviationDays": null,
+				"lunchDeduction": 0,
+				"included": true,
+				"birthDate": "",
+				"relationType": 0,
+				"isBonusChild": "",
+				"personIdFormatted": "880209-T050"
+			},
+			{
+				"calculationId": 0,
+				"personId": "20141201T010",
+				"personKey": 0,
+				"name": "Testbarn Test, Testar",
+				"normRowId": 0,
+				"normRow": null,
+				"amount": 0,
+				"deviationFromDate": "",
+				"deviationToDate": "",
+				"deviationDays": null,
+				"lunchDeduction": 0,
+				"included": false,
+				"birthDate": "",
+				"relationType": 0,
+				"isBonusChild": "",
+				"personIdFormatted": "141201-T010"
+			}
+		],
+		"calculationIncomes": [
+			{
+				"calculationId": 0,
+				"serialNumber": 0,
+				"incomeType": "Lön efter skatt",
+				"amountApplicant": 0,
+				"amountCoApplicant": 0,
+				"incomeCode": 1,
+				"changeable": false
+			},
+			{
+				"calculationId": 0,
+				"serialNumber": 0,
+				"incomeType": "Efterlevandestöd",
+				"amountApplicant": 1500,
+				"applicantSearchDate": "",
+				"applicantNote": null,
+				"amountCoApplicant": 0,
+				"coApplicantSearchDate": "",
+				"grossAmountApplicant": 0,
+				"grossAmountCoApplicant": 0,
+				"incomeCode": 27,
+				"changeable": true,
+				"isValid": true
+			}
+		],
+		"calculationExpenses": [
+			{
+				"calculationId": 0,
+				"serialNumber": 0,
+				"expenseCode": 8,
+				"expenseType": "A-kasseavgift",
+				"appliedAmount": 454,
+				"approvedAmount": 454,
+				"note": "jkljkl",
+				"changeable": false,
+				"markForCopy": false,
+				"showMarkForCopy": false
+			},
+			{
+				"expenseCode": 3,
+				"expenseType": "Boendekostnad",
+				"appliedAmount": 6000,
+				"approvedAmount": 5500,
+				"note": null,
+				"changeable": true,
+				"markForCopy": false,
+				"showMarkForCopy": false
+			}
+		],
+		"calculationSpecialExpenses": [
+			{
+				"expenseCode": 7,
+				"expenseType": "Tandvård",
+				"appliedAmount": 300,
+				"approvedAmount": 300,
+				"note": null,
+				"changeable": true,
+				"markForCopy": false,
+				"showMarkForCopy": false
+			}
+		],
+		"householdSize": 0,
+		"hasCustomHouseholdSize": false,
+		"isFinalized": false,
+		"numberOfFamilyMembers": 0,
+		"updateTimestamp": "",
+		"norm": {
+			"rows": [
+				{
+					"rowId": 2,
+					"name": "Ensamstående 3940.00"
+				},
+				{
+					"rowId": 3,
+					"name": "Barn 0 år 1034.00"
+				}
+			]
+		}
+	},
+	"jobStimulus": {
+		"applicant": null,
+		"coApplicant": null,
+		"hasCoApplicant": false
+	}
+}

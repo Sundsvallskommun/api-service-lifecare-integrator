@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
@@ -57,8 +59,9 @@ class ProfessionalWebJobStimulusResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/job-stimulus", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the job stimulus periods on a service",
-		description = "Lifecare's api2/Calculation/GetJobStimulusForService",
+	@Operation(deprecated = true,
+		summary = "Get the job stimulus periods on a service",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods instead. Lifecare's api2/Calculation/GetJobStimulusForService",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -69,14 +72,16 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> getJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId) {
 
 		return ok(service.getJobStimulus(municipalityId, serviceId));
 	}
 
 	@GetMapping(path = "/job-stimulus/end-date", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get the end Lifecare gives a job stimulus period starting on a date",
-		description = "Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
+	@Operation(deprecated = true,
+		summary = "Get the end Lifecare gives a job stimulus period starting on a date",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods, which asks for the end, instead. Lifecare's api2/Calculation/GetJobStimulusToDate. Lifecare answers with a bare JSON string",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -87,14 +92,16 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> getJobStimulusEndDate(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "fromDate", description = "The first day of the period", example = "2026-11-01") @RequestParam @DateTimeFormat(iso = DATE) final LocalDate fromDate) {
 
 		return ok(service.getJobStimulusEndDate(fromDate));
 	}
 
 	@PostMapping(path = "/job-stimulus", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Save a person's job stimulus periods",
-		description = "Lifecare's api2/Calculation/SaveJobStimulus, which replaces all of the person's periods. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Save a person's job stimulus periods",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/job-stimulus-periods instead. Lifecare's api2/Calculation/SaveJobStimulus, which replaces all of the person's periods. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -108,6 +115,7 @@ class ProfessionalWebJobStimulusResource {
 		})
 	ResponseEntity<byte[]> saveJobStimulus(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@RequestBody final byte[] body) {
 
 		return service.saveJobStimulus(municipalityId, body)

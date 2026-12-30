@@ -1,0 +1,26 @@
+{
+	"normName": "Riksnorm 2026",
+	"fromDate": "2026-11-01",
+	"toDate": "2026-11-30",
+	"members": [
+		{
+			"partyId": "81471222-5798-11e9-ae24-57fa13b361e1",
+			"applicant": true,
+			"included": true
+		}
+	],
+	"incomes": [
+		{
+			"typeName": "Lön efter skatt",
+			"amountApplicant": 5000
+		}
+	],
+	"expenses": [
+		{
+			"typeName": "Boendekostnad",
+			"appliedAmount": 5000,
+			"approvedAmount": 5000
+		}
+	],
+	"finalize": true
+}

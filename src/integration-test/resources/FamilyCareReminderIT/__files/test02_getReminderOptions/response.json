@@ -1,0 +1,24 @@
+{
+	"priorities": [
+		{
+			"code": 1,
+			"text": "Hög"
+		},
+		{
+			"code": 2,
+			"text": "Normal"
+		}
+	],
+	"statuses": [
+		{
+			"code": 2,
+			"text": "Klar"
+		},
+		{
+			"code": 3,
+			"text": "Ej påbörjad"
+		}
+	],
+	"defaultPriority": 2,
+	"defaultStatus": 3
+}

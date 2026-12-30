@@ -1,0 +1,26 @@
+{
+	"documentId": 7,
+	"title": "Anteckning",
+	"content": "<p>old</p>",
+	"documentNoteType": {
+		"id": 1,
+		"name": "Journalanteckning"
+	},
+	"ownerId": 1,
+	"ownerType": 53,
+	"documentTypeCode": 0,
+	"noteTypeCode": 1,
+	"occurenceDate": "2026-09-01",
+	"occurenceTime": "08:00",
+	"time": "08:00",
+	"protected": false,
+	"locked": false,
+	"lockedSignature": null,
+	"lockedDate": "",
+	"revisions": [
+		{
+			"revision": 1
+		}
+	],
+	"lifecareCreated": true
+}

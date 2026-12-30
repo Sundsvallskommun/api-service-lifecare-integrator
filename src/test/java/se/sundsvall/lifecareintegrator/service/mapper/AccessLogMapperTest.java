@@ -5,9 +5,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
-import se.sundsvall.lifecareintegrator.service.Caller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
@@ -22,9 +22,9 @@ class AccessLogMapperTest {
 	@Test
 	void toAccessLogEntity() {
 		final var object = new AccessedObject(FAMILY_CARE, SERVICE, "42", PARTY_ID, "42", HOUSEHOLD);
-		final var caller = new Caller("caremanagement", "joe01doe", "adAccount", "ERRAND-42");
+		final var sentBy = Identifier.create().withValue("joe01doe").withTypeString("adAccount");
 
-		final var result = AccessLogMapper.toAccessLogEntity("2281", READ, object, caller);
+		final var result = AccessLogMapper.toAccessLogEntity("2281", READ, object, "caremanagement", sentBy, "ERRAND-42");
 
 		assertThat(result).usingRecursiveComparison().isEqualTo(AccessLogEntity.create()
 			.withMunicipalityId("2281")

@@ -1,0 +1,28 @@
+{
+	"periods": [
+		{
+			"id": 111,
+			"role": "APPLICANT",
+			"fromDate": "2021-01-01",
+			"toDate": "2021-12-31"
+		},
+		{
+			"id": 112,
+			"role": "APPLICANT",
+			"fromDate": "2022-07-08",
+			"toDate": "2023-07-07"
+		},
+		{
+			"id": 113,
+			"role": "APPLICANT",
+			"fromDate": "2026-01-01",
+			"toDate": "2027-12-31"
+		},
+		{
+			"id": 114,
+			"role": "APPLICANT",
+			"fromDate": "2028-01-15",
+			"toDate": "2030-01-14"
+		}
+	]
+}

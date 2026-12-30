@@ -9,3 +9,4 @@ freshly established session", which points at the session instead of the page.
 
 Done when only Lifecare's sign-in page counts as a lost session on a read, and another HTML page answers 502 with a
 text that says so, with tests for both.
+

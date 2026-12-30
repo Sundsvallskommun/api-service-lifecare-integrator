@@ -41,7 +41,7 @@ class ProfessionalWebSignInTest {
 	void setUp() {
 		wireMock = new WireMockServer(options().dynamicPort());
 		wireMock.start();
-		signIn = new ProfessionalWebSignIn(properties(wireMock, "user", "pw", null), http(), Clock.systemUTC());
+		signIn = new ProfessionalWebSignIn(properties(wireMock, "user", "pw"), http(), Clock.systemUTC());
 		stubSignIn(wireMock);
 	}
 
@@ -75,14 +75,14 @@ class ProfessionalWebSignInTest {
 
 	@Test
 	void noAccount() {
-		final var withoutAccount = new ProfessionalWebSignIn(properties(wireMock, null, null, null), http(), Clock.systemUTC());
+		final var withoutAccount = new ProfessionalWebSignIn(properties(wireMock, null, null), http(), Clock.systemUTC());
 
 		assertThatThrownBy(() -> withoutAccount.signIn(cookies())).hasMessageContaining("No Lifecare account configured");
 	}
 
 	@Test
 	void unreachable() {
-		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, "u", "p", Duration.ofMinutes(1), 1, 1, null, false, null);
+		final var properties = new ProfessionalWebProperties("http://localhost:1", "d", "a", "saml", null, "u", "p", Duration.ofMinutes(1), 1, 1, false, null, null);
 		final var broken = new ProfessionalWebSignIn(properties, http(), Clock.systemUTC());
 
 		assertThatThrownBy(() -> broken.signIn(cookies())).hasMessageContaining("could not be reached");
@@ -173,16 +173,16 @@ class ProfessionalWebSignInTest {
 
 	/** Signs in at the moment RFC 6238's first test vector is computed for, so the code is known. */
 	private ProfessionalWebSignIn totpSignIn(final boolean twoFactorEnabled, final String totpSecret) {
-		final var base = properties(wireMock, "user", "pw", null);
+		final var base = properties(wireMock, "user", "pw");
 		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), base.idpMethod(), base.federationProfile(),
-			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, twoFactorEnabled, totpSecret);
+			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), twoFactorEnabled, totpSecret, null);
 		return new ProfessionalWebSignIn(properties, http(), Clock.fixed(Instant.ofEpochSecond(59), ZoneOffset.UTC));
 	}
 
 	private ProfessionalWebSignIn signInWith(final String idpMethod) {
-		final var base = properties(wireMock, "user", "pw", null);
+		final var base = properties(wireMock, "user", "pw");
 		final var properties = new ProfessionalWebProperties(base.url(), base.domain(), base.actor(), idpMethod, base.federationProfile(),
-			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), null, false, null);
+			base.username(), base.password(), base.sessionTtl(), base.connectTimeout(), base.readTimeout(), false, null, null);
 		return new ProfessionalWebSignIn(properties, http(), Clock.systemUTC());
 	}
 

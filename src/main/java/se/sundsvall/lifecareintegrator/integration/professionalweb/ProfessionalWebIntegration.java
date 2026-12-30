@@ -1,24 +1,56 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.configuration.ProfessionalWebPrintProperties;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareAmountRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculatedAmount;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareLatestPayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePaymentForCreate;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecordList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest.toEveryCaseworkersReminders;
 
 @Component
 public class ProfessionalWebIntegration {
@@ -57,6 +89,10 @@ public class ProfessionalWebIntegration {
 		return client.listCalculations(SERVICE, serviceId, NO_INVESTIGATION, serviceId, true);
 	}
 
+	public List<LifecareListedCalculation> getLatestCalculationList(final long serviceId) {
+		return client.readCalculations(SERVICE, serviceId, NO_INVESTIGATION, serviceId, true);
+	}
+
 	public byte[] getCalculation(final long calculationId) {
 		return client.getCalculation(CALCULATION, calculationId);
 	}
@@ -89,6 +125,42 @@ public class ProfessionalWebIntegration {
 		return client.updateCalculation(CALCULATION, calculationId, body);
 	}
 
+	public Optional<LifecareCalculationForEdit> getCalculationProposalForService(final long serviceId) {
+		return client.readCalculationProposalForService(SERVICE, serviceId);
+	}
+
+	public Optional<LifecareCalculation> getSavedCalculation(final long calculationId) {
+		return client.readCalculation(CALCULATION, calculationId);
+	}
+
+	public Optional<LifecareCalculationForEdit> getCalculationToEdit(final long calculationId) {
+		return client.readCalculationForEdit(CALCULATION, calculationId);
+	}
+
+	public Optional<LifecarePlacement> getPlacement(final LifecarePlacementRequest request) {
+		return client.readPlacement(request);
+	}
+
+	public Optional<LifecareCalculatedAmount> getCalculatedAmount(final LifecareAmountRequest request) {
+		return client.readCalculatedAmount(request);
+	}
+
+	public Optional<BigDecimal> getSharedCost(final LifecareSharedCostRequest request) {
+		return client.readSharedCost(request);
+	}
+
+	public Optional<LifecareJobStimuliMarking> getJobStimuliMarking(final LifecareJobStimuliRequest request) {
+		return client.readJobStimuliForCalculation(request);
+	}
+
+	public Optional<LifecareCreatedCalculation> createCalculation(final long serviceId, final LifecareCalculation calculation) {
+		return client.submitCalculation(SERVICE, serviceId, calculation);
+	}
+
+	public void updateCalculation(final long calculationId, final LifecareCalculation calculation) {
+		client.submitCalculationUpdate(CALCULATION, calculationId, calculation);
+	}
+
 	public void deleteCalculation(final long calculationId) {
 		client.deleteCalculation(CALCULATION, calculationId, new byte[0]);
 	}
@@ -103,6 +175,18 @@ public class ProfessionalWebIntegration {
 
 	public byte[] saveJobStimulus(final byte[] body) {
 		return client.saveJobStimulus(body);
+	}
+
+	public Optional<LifecareJobStimulus> getJobStimulusForService(final long serviceId) {
+		return client.readJobStimulusForService(SERVICE, serviceId);
+	}
+
+	public Optional<String> getJobStimulusToDate(final LocalDate fromDate) {
+		return client.readJobStimulusToDate(fromDate.toString());
+	}
+
+	public Optional<LifecareJobStimulus> saveJobStimulus(final LifecareJobStimulus jobStimulus) {
+		return client.submitJobStimulus(jobStimulus);
 	}
 
 	public byte[] getDecisionProposal(final long serviceId, final String amountType, final long calculationId) {
@@ -123,6 +207,26 @@ public class ProfessionalWebIntegration {
 
 	public byte[] updateDecision(final long decisionId, final byte[] body) {
 		return client.updateDecision(DECISION, decisionId, body);
+	}
+
+	public Optional<LifecareDecisionProposal> getProposalForService(final long serviceId, final String amountType, final long calculationId) {
+		return client.readDecisionProposalForService(SERVICE, serviceId, amountType, calculationId, NEW_PROPOSAL);
+	}
+
+	public List<LifecareDecisionReason> getDecisionReasonList(final long decisionCode) {
+		return client.readMappedDecisionReasons(decisionCode);
+	}
+
+	public Optional<LifecareDecision> getSavedDecision(final long decisionId) {
+		return client.readDecision(DECISION, decisionId);
+	}
+
+	public Optional<LifecareCreatedDecision> createDecision(final long serviceId, final LifecareDecision decision) {
+		return client.submitDecision(SERVICE, serviceId, decision);
+	}
+
+	public void updateDecision(final long decisionId, final LifecareDecision decision) {
+		client.submitDecisionUpdate(DECISION, decisionId, decision);
 	}
 
 	public byte[] getDocuments(final String personNumber) {
@@ -169,6 +273,50 @@ public class ProfessionalWebIntegration {
 		return client.updateDocument(body);
 	}
 
+	public Optional<LifecareRecordList> getRecordsForPerson(final String personNumber) {
+		return client.readDocumentsListForClient(personNumber);
+	}
+
+	public Optional<LifecareRecord> getJournalNoteToShow(final long id) {
+		return client.readJournalNoteWithContent(id, true, false);
+	}
+
+	public Optional<LifecareRecord> getJournalNoteToEdit(final long id) {
+		return client.readJournalNoteWithContent(id, false, true);
+	}
+
+	public Optional<LifecareRecord> getDocumentToShow(final long id) {
+		return client.readDocumentWithContent(id, true, false);
+	}
+
+	public Optional<LifecareRecord> getDocumentToEdit(final long id) {
+		return client.readDocumentWithContent(id, false, true);
+	}
+
+	public Optional<LifecareNoteProposal> getNoteProposalForService(final long serviceId) {
+		return client.readNoteProposalForService(serviceId);
+	}
+
+	public Optional<LifecareDocumentProposal> getDocumentProposalForService(final long serviceId) {
+		return client.readDocumentProposalForService(serviceId);
+	}
+
+	public Optional<LifecareListedRecord> createJournalNote(final LifecareRecord journalNote) {
+		return client.submitJournalNote(journalNote);
+	}
+
+	public Optional<LifecareListedRecord> createDocument(final LifecareRecord document) {
+		return client.submitDocument(document);
+	}
+
+	public void updateJournalNote(final LifecareRecord journalNote) {
+		client.submitJournalNoteUpdate(journalNote);
+	}
+
+	public void updateDocument(final LifecareRecord document) {
+		client.submitDocumentUpdate(document);
+	}
+
 	public byte[] getPaymentProposal(final long serviceId) {
 		return client.getPaymentForCreate(SERVICE, serviceId);
 	}
@@ -185,6 +333,22 @@ public class ProfessionalWebIntegration {
 
 	public byte[] createPayment(final long serviceId, final byte[] body) {
 		return client.createPayment(SERVICE, serviceId, body);
+	}
+
+	public Optional<LifecarePaymentForCreate> getPaymentForCreate(final long serviceId) {
+		return client.readPaymentForCreate(SERVICE, serviceId);
+	}
+
+	public List<LifecareLatestPayment> getLatestPaymentList(final long serviceId) {
+		return client.readLatestPayments(SERVICE, serviceId);
+	}
+
+	public boolean hasHouseholdThisDate(final String personId, final String date) {
+		return client.readHasHouseholdThisDate(personId, date).orElse(false);
+	}
+
+	public Optional<LifecareCreatedPayment> createPayment(final long serviceId, final LifecarePayment payment) {
+		return client.submitPayment(SERVICE, serviceId, payment);
 	}
 
 	public byte[] createPayee(final byte[] body) {
@@ -217,7 +381,7 @@ public class ProfessionalWebIntegration {
 	}
 
 	public byte[] listReminders(final long serviceId) {
-		return client.listRemindersByServiceId(serviceId);
+		return client.listRemindersByServiceId(toEveryCaseworkersReminders(serviceId));
 	}
 
 	public byte[] getReminderProposal(final long serviceId) {
@@ -236,8 +400,28 @@ public class ProfessionalWebIntegration {
 		client.updateReminder(body);
 	}
 
+	public Optional<LifecareReminderList> getRemindersForService(final long serviceId) {
+		return client.readRemindersByServiceId(toEveryCaseworkersReminders(serviceId));
+	}
+
+	public Optional<LifecareReminderProposal> getReminderProposalForService(final long serviceId) {
+		return client.readReminderProposalForService(serviceId);
+	}
+
+	public Optional<LifecareReminderForEdit> getReminderForEdit(final long reminderId) {
+		return client.readReminderEditComposite(reminderId, false);
+	}
+
+	public void createReminder(final LifecareReminder reminder) {
+		client.submitReminder(reminder);
+	}
+
+	public void updateReminder(final LifecareReminder reminder) {
+		client.submitReminderUpdate(reminder);
+	}
+
 	public void removeReminder(final long reminderId) {
-		client.removeReminder(("{\"id\":" + reminderId + "}").getBytes(UTF_8));
+		client.removeReminder(new LifecareReminderRemoval(reminderId));
 	}
 
 	// The person Lifecare's own payment form asks about is the one its underlag names in payment.susPersonId

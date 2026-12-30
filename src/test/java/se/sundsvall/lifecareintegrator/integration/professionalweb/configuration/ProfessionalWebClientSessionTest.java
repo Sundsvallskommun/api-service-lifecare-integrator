@@ -42,10 +42,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.session.SignInStubs.signedInWith;
 
 class ProfessionalWebClientSessionTest {
 
-	private static final String LIST_REMINDERS = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId";
+	private static final String READ = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
 	private static final String PRINT = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
 	private static final String SIGN_IN = "/idp/login/post";
@@ -72,12 +73,12 @@ class ProfessionalWebClientSessionTest {
 
 	@Test
 	void readGoesThroughTheSessionAndReturnsLifecareJsonUntouched() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(okJson(LIFECARE_JSON)));
+		wireMock.stubFor(get(urlPathEqualTo(READ)).willReturn(okJson(LIFECARE_JSON)));
 
-		final var body = client.listRemindersByServiceId(42);
+		final var body = client.getReminderProposalForService(42);
 
 		assertThat(new String(body, UTF_8)).isEqualTo(LIFECARE_JSON);
-		wireMock.verify(1, getRequestedFor(urlEqualTo(LIST_REMINDERS + "?id=42"))
+		wireMock.verify(1, getRequestedFor(urlEqualTo(READ + "?id=42"))
 			.withHeader("X-LEGACY-TOKEN", equalTo("tok"))
 			.withHeader("Cookie", containing("LEGACY-TOKEN=tok"))
 			.withHeader("Cookie", containing("metadomain=Domain"))
@@ -90,9 +91,9 @@ class ProfessionalWebClientSessionTest {
 	void sessionRequiredStatusBootstrapsTheModuleAndAsksAgain() {
 		stubFirstAnswerThenJson(aResponse().withStatus(360));
 
-		assertThat(new String(client.listRemindersByServiceId(42), UTF_8)).isEqualTo(LIFECARE_JSON);
+		assertThat(new String(client.getReminderProposalForService(42), UTF_8)).isEqualTo(LIFECARE_JSON);
 		wireMock.verify(1, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
-		wireMock.verify(2, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		wireMock.verify(2, getRequestedFor(urlPathEqualTo(READ)));
 		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
 
@@ -100,7 +101,7 @@ class ProfessionalWebClientSessionTest {
 	void unauthorizedBootstrapsTheModuleAndAsksAgain() {
 		stubFirstAnswerThenJson(aResponse().withStatus(401));
 
-		assertThat(new String(client.listRemindersByServiceId(42), UTF_8)).isEqualTo(LIFECARE_JSON);
+		assertThat(new String(client.getReminderProposalForService(42), UTF_8)).isEqualTo(LIFECARE_JSON);
 		wireMock.verify(1, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
 		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
@@ -109,7 +110,7 @@ class ProfessionalWebClientSessionTest {
 	void redirectToTheIdentityPortalBootstrapsTheModuleAndAsksAgain() {
 		stubFirstAnswerThenJson(aResponse().withStatus(302).withHeader("Location", "/IdentityPortalWeb/login"));
 
-		assertThat(new String(client.listRemindersByServiceId(42), UTF_8)).isEqualTo(LIFECARE_JSON);
+		assertThat(new String(client.getReminderProposalForService(42), UTF_8)).isEqualTo(LIFECARE_JSON);
 		wireMock.verify(1, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
 		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
@@ -118,37 +119,37 @@ class ProfessionalWebClientSessionTest {
 	void loginPageAsHtmlBootstrapsTheModuleAndAsksAgain() {
 		stubFirstAnswerThenJson(aResponse().withStatus(200).withHeader("Content-Type", "text/html; charset=utf-8").withBody("<html>Logga in</html>"));
 
-		assertThat(new String(client.listRemindersByServiceId(42), UTF_8)).isEqualTo(LIFECARE_JSON);
+		assertThat(new String(client.getReminderProposalForService(42), UTF_8)).isEqualTo(LIFECARE_JSON);
 		wireMock.verify(1, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
 		wireMock.verify(1, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
 
 	@Test
 	void stillRefusedAfterBootstrapSignsInAgainAndAsksOnceMore() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("s").whenScenarioStateIs(STARTED)
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("s").whenScenarioStateIs(STARTED)
 			.willReturn(aResponse().withStatus(360)).willSetStateTo("still"));
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("s").whenScenarioStateIs("still")
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("s").whenScenarioStateIs("still")
 			.willReturn(aResponse().withStatus(360)).willSetStateTo("fresh"));
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("s").whenScenarioStateIs("fresh")
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("s").whenScenarioStateIs("fresh")
 			.willReturn(okJson(LIFECARE_JSON)));
 		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
 
-		assertThat(new String(client.listRemindersByServiceId(42), UTF_8)).isEqualTo(LIFECARE_JSON);
-		wireMock.verify(3, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		assertThat(new String(client.getReminderProposalForService(42), UTF_8)).isEqualTo(LIFECARE_JSON);
+		wireMock.verify(3, getRequestedFor(urlPathEqualTo(READ)));
 		wireMock.verify(1, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
 		wireMock.verify(2, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
 
 	@Test
 	void refusedEvenAfterAFreshSignInIsBadGateway() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(aResponse().withStatus(360)));
+		wireMock.stubFor(get(urlPathEqualTo(READ)).willReturn(aResponse().withStatus(360)));
 		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
 
-		assertThatThrownBy(() -> client.listRemindersByServiceId(42))
+		assertThatThrownBy(() -> client.getReminderProposalForService(42))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_GATEWAY, "Lifecare would not accept a freshly established session (status 360)");
-		wireMock.verify(3, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		wireMock.verify(3, getRequestedFor(urlPathEqualTo(READ)));
 		wireMock.verify(2, postRequestedFor(urlPathEqualTo(SIGN_IN)));
 	}
 
@@ -179,52 +180,52 @@ class ProfessionalWebClientSessionTest {
 
 	@Test
 	void rotatedCookiesAreTakenIntoTheSession() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("r").whenScenarioStateIs(STARTED)
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("r").whenScenarioStateIs(STARTED)
 			.willReturn(okJson("{}").withHeader("Set-Cookie", "LEGACY-TOKEN=rotated; path=/")).willSetStateTo("rotated"));
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("r").whenScenarioStateIs("rotated")
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("r").whenScenarioStateIs("rotated")
 			.willReturn(okJson("{}")));
 
-		client.listRemindersByServiceId(1);
-		client.listRemindersByServiceId(2);
+		client.getReminderProposalForService(1);
+		client.getReminderProposalForService(2);
 
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)).withQueryParam("id", equalTo("1"))
+		wireMock.verify(1, getRequestedFor(urlPathEqualTo(READ)).withQueryParam("id", equalTo("1"))
 			.withHeader("X-LEGACY-TOKEN", equalTo("tok")));
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)).withQueryParam("id", equalTo("2"))
+		wireMock.verify(1, getRequestedFor(urlPathEqualTo(READ)).withQueryParam("id", equalTo("2"))
 			.withHeader("X-LEGACY-TOKEN", equalTo("rotated"))
 			.withHeader("Cookie", containing("LEGACY-TOKEN=rotated")));
 	}
 
 	@Test
 	void refusalIsAProblemWithTheMappedStatus() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(aResponse().withStatus(461).withBody("{\"exceptionMessage\":\"Nej\"}")));
+		wireMock.stubFor(get(urlPathEqualTo(READ)).willReturn(aResponse().withStatus(461).withBody("{\"exceptionMessage\":\"Nej\"}")));
 
-		assertThatThrownBy(() -> client.listRemindersByServiceId(42))
+		assertThatThrownBy(() -> client.getReminderProposalForService(42))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(problem -> problem.getStatus().value(), ThrowableProblem::getDetail)
 			.containsExactly(422, "Nej");
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		wireMock.verify(1, getRequestedFor(urlPathEqualTo(READ)));
 	}
 
 	@Test
 	void htmlErrorPageIsARefusalNotALostSession() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS))
+		wireMock.stubFor(get(urlPathEqualTo(READ))
 			.willReturn(aResponse().withStatus(500).withHeader("Content-Type", "text/html").withBody("<html>Server Error</html>")));
 
-		assertThatThrownBy(() -> client.listRemindersByServiceId(42))
+		assertThatThrownBy(() -> client.getReminderProposalForService(42))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
 			.containsExactly(BAD_GATEWAY, "Lifecare answered with status 500");
-		wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_REMINDERS)));
+		wireMock.verify(1, getRequestedFor(urlPathEqualTo(READ)));
 		wireMock.verify(0, getRequestedFor(urlPathEqualTo(HEARTBEAT)));
 	}
 
 	@Test
 	void unreachableLifecareIsBadGateway() {
-		final var properties = properties("http://localhost:1", "ASP.NET_SessionId=s; LEGACY-TOKEN=tok");
+		final var properties = properties("http://localhost:1");
 		final var http = http();
-		final var unreachable = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), "http://localhost:1");
+		final var unreachable = client(properties, new ProfessionalWebSession(properties, signedInWith("ASP.NET_SessionId=s; LEGACY-TOKEN=tok"), http, Clock.systemUTC()), "http://localhost:1");
 
-		assertThatThrownBy(() -> unreachable.listRemindersByServiceId(42))
+		assertThatThrownBy(() -> unreachable.getReminderProposalForService(42))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY)
 			.extracting(ThrowableProblem::getDetail, STRING)
@@ -237,7 +238,7 @@ class ProfessionalWebClientSessionTest {
 		final var http = http();
 		final var unconfigured = client(properties, new ProfessionalWebSession(properties, new ProfessionalWebSignIn(properties, http, Clock.systemUTC()), http, Clock.systemUTC()), wireMock.baseUrl());
 
-		assertThatThrownBy(() -> unconfigured.listRemindersByServiceId(42))
+		assertThatThrownBy(() -> unconfigured.getReminderProposalForService(42))
 			.asInstanceOf(type(ThrowableProblem.class))
 			.hasFieldOrPropertyWithValue("status", BAD_GATEWAY)
 			.extracting(ThrowableProblem::getDetail, STRING)
@@ -247,30 +248,30 @@ class ProfessionalWebClientSessionTest {
 
 	@Test
 	void readLogsMethodPathAndStatusButNeverTheBody() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(aResponse().withStatus(404).withBody("{\"secret\":\"191212121212\"}")));
+		wireMock.stubFor(get(urlPathEqualTo(READ)).willReturn(aResponse().withStatus(404).withBody("{\"secret\":\"191212121212\"}")));
 
-		final var events = captureLogs(() -> assertThatThrownBy(() -> client.listRemindersByServiceId(42))
+		final var events = captureLogs(() -> assertThatThrownBy(() -> client.getReminderProposalForService(42))
 			.isInstanceOfSatisfying(ThrowableProblem.class, problem -> assertThat(problem.getStatus().value()).isEqualTo(404)));
 
 		assertThat(events).extracting(ILoggingEvent::getFormattedMessage)
-			.contains("Lifecare answered GET /WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId with status 404")
+			.contains("Lifecare answered GET /WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService with status 404")
 			.noneMatch(message -> message.contains("191212121212"));
 	}
 
 	@Test
 	void successfulReadLogsNoBody() {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).willReturn(okJson(LIFECARE_JSON)));
+		wireMock.stubFor(get(urlPathEqualTo(READ)).willReturn(okJson(LIFECARE_JSON)));
 
-		final var events = captureLogs(() -> client.listRemindersByServiceId(42));
+		final var events = captureLogs(() -> client.getReminderProposalForService(42));
 
 		assertThat(events).extracting(ILoggingEvent::getFormattedMessage)
 			.noneMatch(message -> message.contains("191212121212") || message.contains("unknownField"));
 	}
 
 	private void stubFirstAnswerThenJson(final ResponseDefinitionBuilder first) {
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("b").whenScenarioStateIs(STARTED)
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("b").whenScenarioStateIs(STARTED)
 			.willReturn(first).willSetStateTo("bootstrapped"));
-		wireMock.stubFor(get(urlPathEqualTo(LIST_REMINDERS)).inScenario("b").whenScenarioStateIs("bootstrapped")
+		wireMock.stubFor(get(urlPathEqualTo(READ)).inScenario("b").whenScenarioStateIs("bootstrapped")
 			.willReturn(okJson(LIFECARE_JSON)));
 		wireMock.stubFor(get(urlPathEqualTo(HEARTBEAT)).willReturn(ok()));
 	}
@@ -296,12 +297,8 @@ class ProfessionalWebClientSessionTest {
 	}
 
 	private static ProfessionalWebProperties properties(final String url) {
-		return properties(url, null);
-	}
-
-	private static ProfessionalWebProperties properties(final String url, final String sessionCookie) {
 		return new ProfessionalWebProperties(url, "Domain", "Actor_Professional", "saml", "Sundsvall_Intra",
-			"user", "pw", Duration.ofMinutes(20), 1, 5, sessionCookie, false, null);
+			"user", "pw", Duration.ofMinutes(20), 1, 5, false, null, null);
 	}
 
 	private static ProfessionalWebClient client(final ProfessionalWebProperties properties, final ProfessionalWebSession session, final String target) {

@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import se.sundsvall.dept44.common.validators.annotation.ValidMunicipalityId;
 import se.sundsvall.dept44.problem.Problem;
 import se.sundsvall.dept44.problem.violations.ConstraintViolationProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.service.ProfessionalWebService;
 
 import static org.springframework.http.HttpStatus.CREATED;
@@ -58,8 +60,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@GetMapping(path = "/services/{serviceId}/decisions/proposal", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's underlag for a new decision on a service, made from a calculation or without one",
-		description = "Lifecare's api2/Decision/GetProposalForService. Without amountType and calculationId Lifecare is asked with an empty amountType and calculationId 0, for a decision made without a calculation",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's underlag for a new decision on a service, made from a calculation or without one",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/decision-types, POST /{municipalityId}/family-care/services/{serviceId}/decisions and PUT /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/GetProposalForService. Without amountType and calculationId Lifecare is asked with an empty amountType and calculationId 0, for a decision made without a calculation",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -70,6 +73,7 @@ class ProfessionalWebDecisionResource {
 		})
 	ResponseEntity<byte[]> getDecisionProposal(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@Parameter(name = "amountType", description = "Which of the calculation's amounts the decision takes, empty without a calculation", example = "TotalSum") @RequestParam(defaultValue = "") final String amountType,
 		@Parameter(name = "calculationId", description = "The Lifecare calculation (beräkning) id, 0 without a calculation", example = "7") @PositiveOrZero @RequestParam(defaultValue = "0") final Long calculationId) {
@@ -78,8 +82,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@GetMapping(path = "/decision-codes/{decisionCode}/reasons", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get Lifecare's reasons for a decision type",
-		description = "Lifecare's api2/Decision/GetMappedDecisionReasons",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's reasons for a decision type",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decision-types/{code}/reasons instead. Lifecare's api2/Decision/GetMappedDecisionReasons",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -90,14 +95,16 @@ class ProfessionalWebDecisionResource {
 		})
 	ResponseEntity<byte[]> getDecisionReasons(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionCode", description = "The Lifecare decision type (beslutstyp) code", example = "5") @Positive @PathVariable final Long decisionCode) {
 
 		return ok(service.getDecisionReasons(decisionCode));
 	}
 
 	@GetMapping(path = "/decisions/{decisionId}", produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Get a decision",
-		description = "Lifecare's api2/Decision/GetDecision",
+	@Operation(deprecated = true,
+		summary = "Get a decision",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/GetDecision",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",
@@ -108,14 +115,16 @@ class ProfessionalWebDecisionResource {
 		})
 	ResponseEntity<byte[]> getDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId) {
 
 		return ok(service.getDecision(municipalityId, decisionId));
 	}
 
 	@PostMapping(path = "/services/{serviceId}/decisions", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Register a decision on a service",
-		description = "Lifecare's api2/Decision/Create. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Register a decision on a service",
+		description = "Deprecated: use POST /{municipalityId}/family-care/services/{serviceId}/decisions instead. Lifecare's api2/Decision/Create. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -129,6 +138,7 @@ class ProfessionalWebDecisionResource {
 		})
 	ResponseEntity<byte[]> createDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "serviceId", description = "The Lifecare service (insats) id", example = "42") @Positive @PathVariable final Long serviceId,
 		@RequestBody final byte[] body) {
 
@@ -138,8 +148,9 @@ class ProfessionalWebDecisionResource {
 	}
 
 	@PutMapping(path = "/decisions/{decisionId}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	@Operation(summary = "Update a decision",
-		description = "Lifecare's api2/Decision/Update. The body is sent to Lifecare as it is",
+	@Operation(deprecated = true,
+		summary = "Update a decision",
+		description = "Deprecated: use PUT /{municipalityId}/family-care/decisions/{decisionId} instead. Lifecare's api2/Decision/Update. The body is sent to Lifecare as it is",
 		requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
 			content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(type = "object"))),
 		responses = {
@@ -153,6 +164,7 @@ class ProfessionalWebDecisionResource {
 		})
 	ResponseEntity<byte[]> updateDecision(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
 		@Parameter(name = "decisionId", description = "The Lifecare decision id", example = "9") @Positive @PathVariable final Long decisionId,
 		@RequestBody final byte[] body) {
 

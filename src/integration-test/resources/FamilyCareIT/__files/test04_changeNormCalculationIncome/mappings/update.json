@@ -1,0 +1,39 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Calculation/Update",
+		"queryParameters": {
+			"businessId": {
+				"equalTo": "7"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"bodyPatterns": [
+			{
+				"matchesJsonPath": "$[?(@.calculationId == 7 && @.isFinalized == false)]"
+			},
+			{
+				"matchesJsonPath": "$.calculationIncomes[?(@.incomeCode == 1 && @.amountApplicant == 4500 && @.grossAmountApplicant == 6000 && @.applicantSearchDate == '2026-11-25' && @.applicantNote == 'Lön november')]"
+			},
+			{
+				"matchesJsonPath": "$.calculationPersons[?(@.personId == '19880209T050' && @.normRowId == 2 && @.amount == 3940)]"
+			}
+		]
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"calculationId": 7
+		}
+	},
+	"scenarioName": "calculation-7",
+	"requiredScenarioState": "Started",
+	"newScenarioState": "Saved"
+}

@@ -1,0 +1,70 @@
+{
+	"request": {
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/",
+		"bodyPatterns": [
+			{
+				"equalToJson": {
+					"Id": 2,
+					"CaseworkerIds": []
+				}
+			}
+		],
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"reminders": [
+				{
+					"reminderId": 39,
+					"reminderDate": "2026-10-01",
+					"status": 3,
+					"statusText": "Ej påbörjad",
+					"priority": 2,
+					"priorityText": "Normal",
+					"personId": "199001122390",
+					"personName": "Jeppson, Test",
+					"caseworkerId": "TEST",
+					"caseworkerName": null,
+					"type": 2,
+					"typeText": null,
+					"text": null,
+					"objectType": 7012,
+					"objectTypeName": null
+				},
+				{
+					"reminderId": 41,
+					"reminderDate": "2026-09-30",
+					"status": 3,
+					"statusText": "Ej påbörjad",
+					"priority": 2,
+					"priorityText": "Normal",
+					"personId": "199001122390",
+					"personName": "Jeppson, Test",
+					"caseworkerId": "TEST",
+					"caseworkerName": null,
+					"type": 2,
+					"typeText": null,
+					"text": "Kontrollera hyran",
+					"objectType": 7012,
+					"objectTypeName": null
+				}
+			]
+		},
+		"status": 200
+	},
+	"scenarioName": "create-reminder",
+	"requiredScenarioState": "Created"
+}

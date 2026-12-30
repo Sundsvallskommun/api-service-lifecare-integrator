@@ -1,0 +1,40 @@
+{
+	"journalNotes": [
+		{
+			"id": 1,
+			"title": "Journalanteckning",
+			"dateTime": "2026-09-22T17:01",
+			"type": "Beslut",
+			"ownerType": "EK Ekonomiskt bistånd",
+			"responsibleCaseworker": "RPA_031DEV",
+			"modifiedBy": "RPA_031DEV 2026-09-22",
+			"locked": false,
+			"writeProtected": true,
+			"documentKind": "JournalNote"
+		}
+	],
+	"documents": [
+		{
+			"id": 3,
+			"title": "Brev",
+			"dateTime": "2026-09-20",
+			"type": "BE Brev",
+			"ownerType": "EK Återansökan Digital Ekonomiskt bistånd",
+			"responsibleCaseworker": "",
+			"modifiedBy": "2026-09-20",
+			"locked": false,
+			"writeProtected": false,
+			"documentKind": "Regular"
+		},
+		{
+			"id": 4,
+			"title": "Blankett",
+			"dateTime": "2026-09-20",
+			"ownerType": "EK Ekonomiskt bistånd",
+			"modifiedBy": "2026-09-20",
+			"locked": false,
+			"writeProtected": false,
+			"documentKind": "Form"
+		}
+	]
+}

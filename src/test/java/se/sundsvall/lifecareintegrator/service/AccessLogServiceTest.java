@@ -22,6 +22,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import se.sundsvall.dept44.problem.ThrowableProblem;
+import se.sundsvall.dept44.support.Identifier;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogObjectParameters;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogReferenceParameters;
 import se.sundsvall.lifecareintegrator.api.model.accesslog.AccessLogUserParameters;
@@ -47,6 +48,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectT
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.PERSON;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.ELDERLY_CARE_SOL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
+import static se.sundsvall.lifecareintegrator.service.AccessLogService.REFERENCE_HEADER;
 
 @ExtendWith({
 	MockitoExtension.class, OutputCaptureExtension.class
@@ -55,7 +57,6 @@ class AccessLogServiceTest {
 
 	private static final String MUNICIPALITY_ID = "2281";
 	private static final String PARTY_ID = "81471222-5798-11e9-ae24-57fa13b361e1";
-	private static final Caller CALLER = new Caller("caremanagement", "joe01doe", "adAccount", "ERRAND-42");
 	private static final Sort NEWEST_FIRST = Sort.by(DESC, "created").and(Sort.by(DESC, "id"));
 
 	@Mock
@@ -72,12 +73,16 @@ class AccessLogServiceTest {
 
 	@BeforeEach
 	void setCaller() {
-		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
-		CALLER.setForCurrentRequest();
+		final var request = new MockHttpServletRequest();
+		request.addHeader(REFERENCE_HEADER, "ERRAND-42");
+		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+		CallingSystem.set("caremanagement");
+		Identifier.set(Identifier.parse("joe01doe; type=adAccount"));
 	}
 
 	@AfterEach
 	void resetRequest() {
+		Identifier.remove();
 		RequestContextHolder.resetRequestAttributes();
 	}
 

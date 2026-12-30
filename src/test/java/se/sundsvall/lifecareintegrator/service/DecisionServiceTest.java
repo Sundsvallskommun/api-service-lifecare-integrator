@@ -29,11 +29,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DECISION;
@@ -166,7 +168,7 @@ class DecisionServiceTest {
 			new WEECIntegrationContractsDecisionV1Decision().id(4)
 				.fromDate(LocalDateTime.parse("2026-08-01T00:00:00"))));
 		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
-		when(familyCareIntegrationMock.getAllDecisions(PERSON_NUMBER, from, to)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of());
 
 		// Act
 		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, from, to);
@@ -175,7 +177,36 @@ class DecisionServiceTest {
 		assertThat(result.getDecisions())
 			.extracting(Decision::getDecisionId)
 			.containsExactlyInAnyOrder("2", "3");
-		verify(familyCareIntegrationMock).getAllDecisions(PERSON_NUMBER, from, to);
+	}
+
+	@Test
+	void getDecisionsFiltersFamilyCareOnValidityNotDecisionDate() {
+		// Mock
+		final var from = LocalDate.parse("2026-01-01");
+		final var to = LocalDate.parse("2026-06-30");
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(elderlyCareIntegrationMock.getSolDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of(
+			// Decided before the window but valid into it — kept
+			new PersonBasedDecisionDTO().id(11)
+				.date("2025-12-10T00:00:00Z")
+				.fromDate("2025-12-15T00:00:00Z")
+				.toDate("2026-02-28T00:00:00Z"),
+			// Decided in the window but valid only after it — filtered out
+			new PersonBasedDecisionDTO().id(12)
+				.date("2026-06-20T00:00:00Z")
+				.fromDate("2026-07-01T00:00:00Z")
+				.toDate("2026-07-31T00:00:00Z")));
+
+		// Act
+		final var result = decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, from, to);
+
+		// Verify: FC is read without a window, and its decisions filtered as EC's are
+		assertThat(result.getDecisions())
+			.extracting(Decision::getDecisionId)
+			.containsExactly("11");
+		verify(familyCareIntegrationMock).getAllDecisions(PERSON_NUMBER, LocalDate.parse("1900-01-01"), LocalDate.parse("2100-12-31"));
 	}
 
 	@Test
@@ -259,6 +290,24 @@ class DecisionServiceTest {
 		assertThat(result.getSources())
 			.extracting(SourceStatus::getStatus)
 			.containsOnly("UNAVAILABLE");
+	}
+
+	@Test
+	void getDecisionsFailsWhenPartyFailsAfterLifecareAnswered() {
+		// Mock
+		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
+		when(elderlyCareIntegrationMock.getSolDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(elderlyCareIntegrationMock.getLssDecisions(PERSON_NUMBER)).thenReturn(List.of());
+		when(familyCareIntegrationMock.getAllDecisions(any(), any(), any())).thenReturn(List.of(new PersonBasedDecisionDTO().id(7)));
+		when(partyIntegrationMock.getPartyIds(eq(MUNICIPALITY_ID), any())).thenThrow(Problem.valueOf(BAD_GATEWAY, "Party is down"));
+
+		// Act
+		final var exception = assertThrows(ThrowableProblem.class,
+			() -> decisionService.getDecisions(MUNICIPALITY_ID, PARTY_ID, null, null));
+
+		// Verify: not hidden as an unavailable source
+		assertThat(exception.getStatus()).isEqualTo(BAD_GATEWAY);
+		verifyNoInteractions(accessLogServiceMock);
 	}
 
 	@Test
