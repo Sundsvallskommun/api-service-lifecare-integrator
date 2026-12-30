@@ -12,7 +12,7 @@ spring:
     driver-class-name: org.mariadb.jdbc.Driver
     url: override-me
     username: override-me
-    password: override-me
+    password:
   flyway:
     enabled: true
   jpa:

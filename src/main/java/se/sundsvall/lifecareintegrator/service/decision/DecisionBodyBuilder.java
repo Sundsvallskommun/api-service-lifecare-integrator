@@ -44,7 +44,7 @@ final class DecisionBodyBuilder {
 	private static final String DECISION_MAKER_NAME = "decisionMakerName";
 	private static final String DECISION_MAKER_TITLE = "decisionMakerTitle";
 	private static final List<String> LEFT_OUT = List.of("aktualiseringId", "whereDidChildGoType", "guardianType");
-	private static final Pattern TAGS = Pattern.compile("<[^>]*>");
+	private static final Pattern TAGS = Pattern.compile("<[^<>]*>");
 
 	private DecisionBodyBuilder() {}
 
