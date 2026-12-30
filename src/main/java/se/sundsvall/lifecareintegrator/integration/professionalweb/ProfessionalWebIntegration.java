@@ -57,6 +57,7 @@ public class ProfessionalWebIntegration {
 
 	static final String NO_PERSON = "Lifecare named no person for the service";
 	static final String NOT_A_PDF = "Lifecare answered the print with something that is not a PDF";
+	static final String NOT_AN_ATTACHED_PDF = "Lifecare answered the attached file with something that is not a PDF";
 	static final String ASKED_AGAIN = "Lifecare asked the print's parameter questions again after they were answered";
 
 	/** Lifecare's web app lists a service's calculations without an investigation. */
@@ -69,6 +70,8 @@ public class ProfessionalWebIntegration {
 	private static final String TEMPLATE_ID = "templateId";
 	private static final String CALCULATION_OWNER_TYPE = "BERAK";
 	private static final String CALCULATION_OWNER_CODE = "999999999";
+	/** A decision print names the decision as a business object; asked for by decisionId Lifecare answers 500. */
+	private static final String DECISION_BUSINESS_TYPE = "4";
 	private static final byte[] PDF_SIGNATURE = "%PDF".getBytes(US_ASCII);
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -355,6 +358,14 @@ public class ProfessionalWebIntegration {
 		return client.createPayee(body);
 	}
 
+	public byte[] getAttachedPdf(final long documentId) {
+		final var file = client.getAttachedPdf(documentId);
+		if (!isPdf(file)) {
+			throw Problem.valueOf(BAD_GATEWAY, NOT_AN_ATTACHED_PDF);
+		}
+		return file;
+	}
+
 	public byte[] getCalculationPdf(final long calculationId) {
 		final var query = new LinkedHashMap<String, String>();
 		query.put(TEMPLATE_ID, printProperties.calculationTemplateId());
@@ -367,7 +378,8 @@ public class ProfessionalWebIntegration {
 	public byte[] getDecisionPdf(final long decisionId) {
 		final var query = new LinkedHashMap<String, String>();
 		query.put(TEMPLATE_ID, printProperties.decisionTemplateId());
-		query.put("decisionId", String.valueOf(decisionId));
+		query.put("businessType", DECISION_BUSINESS_TYPE);
+		query.put("businessId", String.valueOf(decisionId));
 		query.put("hideRevisions", "true");
 		return print("PrintDecision", query);
 	}

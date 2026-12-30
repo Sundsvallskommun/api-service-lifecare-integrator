@@ -51,10 +51,12 @@ class DocumentResource {
 	}
 
 	@GetMapping(produces = APPLICATION_JSON_VALUE)
-	@Operation(description = "Get document metadata for a person. The content of a single document is fetched separately", responses = {
-		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-	})
+	@Operation(deprecated = true,
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/records instead. Get document metadata for a person. The content of a single document is fetched separately",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<PagedDocumentResponse> getDocuments(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
@@ -64,13 +66,17 @@ class DocumentResource {
 	}
 
 	@GetMapping(path = "/{documentId}/content", produces = APPLICATION_PDF_VALUE)
-	@Operation(description = "Get the content of one of the person's documents as a PDF", responses = {
-		@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
-		@ApiResponse(responseCode = "503",
-			description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
-			content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
-		@ApiResponse(responseCode = "404", description = "Party has no person with the partyId, or the document is not one of the person's", content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
-	})
+	@Operation(deprecated = true,
+		description = "Deprecated: use GET /{municipalityId}/family-care/persons/{partyId}/documents/{id}/file instead. Get the content of one of the person's documents as a PDF",
+		responses = {
+			@ApiResponse(responseCode = "200", description = "Successful operation", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "503",
+				description = "An integration is refused at once while its circuit breaker is open, or the access could not be logged so the answer is withheld",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "404",
+				description = "Party has no person with the partyId, or the document is not one of the person's",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
 	ResponseEntity<byte[]> getDocumentContent(
 		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
 		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,

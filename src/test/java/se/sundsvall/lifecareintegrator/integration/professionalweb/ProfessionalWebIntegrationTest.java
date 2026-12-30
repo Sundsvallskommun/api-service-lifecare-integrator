@@ -67,6 +67,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration.ASKED_AGAIN;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration.NOT_AN_ATTACHED_PDF;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration.NOT_A_PDF;
 
 @ExtendWith(MockitoExtension.class)
@@ -823,7 +824,7 @@ class ProfessionalWebIntegrationTest {
 		assertThat(integration.getDecisionPdf(9)).isEqualTo(PDF);
 
 		verify(clientMock).renderPrint(eq("PrintDecision"), queryCaptor.capture());
-		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("decisionId", "9"), entry("hideRevisions", "true"));
+		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("businessType", "4"), entry("businessId", "9"), entry("hideRevisions", "true"));
 		verifyNoMoreInteractions(clientMock);
 	}
 
@@ -848,7 +849,7 @@ class ProfessionalWebIntegrationTest {
 		final var formCaptor = ArgumentCaptor.forClass(byte[].class);
 		verify(clientMock).renderPrint(eq("PrintDecision"), anyMap());
 		verify(clientMock).submitPrintParameters(eq("PrintDecision"), queryCaptor.capture(), formCaptor.capture());
-		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("decisionId", "9"), entry("hideRevisions", "true"));
+		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("businessType", "4"), entry("businessId", "9"), entry("hideRevisions", "true"));
 		assertThat(new String(formCaptor.getValue(), UTF_8)).isEqualTo(SUBMITTED_FORM);
 		verifyNoMoreInteractions(clientMock);
 	}
@@ -866,6 +867,26 @@ class ProfessionalWebIntegrationTest {
 		verify(clientMock).renderPrint(eq("PrintDecision"), anyMap());
 		verify(clientMock).submitPrintParameters(eq("PrintDecision"), anyMap(), any(byte[].class));
 		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getAttachedPdfReturnsLifecaresFile() {
+		when(clientMock.getAttachedPdf(39)).thenReturn(PDF);
+
+		assertThat(integration.getAttachedPdf(39)).isEqualTo(PDF);
+
+		verify(clientMock).getAttachedPdf(39);
+		verifyNoMoreInteractions(clientMock);
+	}
+
+	@Test
+	void getAttachedPdfAnsweredWithSomethingElseThanAPdfIsBadGateway() {
+		when(clientMock.getAttachedPdf(39)).thenReturn("<html>Fel</html>".getBytes(UTF_8));
+
+		assertThatThrownBy(() -> integration.getAttachedPdf(39))
+			.asInstanceOf(type(ThrowableProblem.class))
+			.extracting(ThrowableProblem::getStatus, ThrowableProblem::getDetail)
+			.containsExactly(BAD_GATEWAY, NOT_AN_ATTACHED_PDF);
 	}
 
 	@Test

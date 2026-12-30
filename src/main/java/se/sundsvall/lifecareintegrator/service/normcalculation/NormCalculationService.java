@@ -112,7 +112,7 @@ public class NormCalculationService {
 		final var calculationId = createInLifecare(serviceId, CalculationBodyBuilder.create(calculation, household))
 			.map(LifecareCreatedCalculation::calculationId)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(CALCULATION, calculationId, findApplicantPartyId(request), (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(CALCULATION, calculationId, findApplicantPartyId(request), serviceId));
 
 		try {
 			return answerCreated(municipalityId, calculationId, Boolean.TRUE.equals(request.getFinalize()));

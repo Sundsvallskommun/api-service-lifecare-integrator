@@ -48,7 +48,7 @@ class ProfessionalWebClientTest {
 	private static final String DECISION = API2 + "Decision/";
 	private static final String DOCUMENT = API2 + "Document/";
 	private static final String CREATE_PAYMENT = API2 + "Payment/Create?businessType=8&businessId=42";
-	private static final String PRINT_DECISION = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
+	private static final String PRINT_DECISION = "/WESE.FC.ProfessionalWeb/api/RenderPdf/PrintDecision";
 	private static final String QUERY = "?templateId=885bfb68-c97b-47c0-921d-ef00caaa2423&decisionId=9&hideRevisions=true";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
 	private static final String CALCULATION_BODY = "{ \"personId\": \"19121212-1212\",\n \"text\": \"åäö\", \"unknown\": {\"a\": [1, 2.50]} }";
@@ -648,6 +648,16 @@ class ProfessionalWebClientTest {
 			.asInstanceOf(type(ThrowableProblem.class))
 			.extracting(problem -> problem.getStatus().value(), ThrowableProblem::getDetail)
 			.containsExactly(422, "Påminnelsen är klar");
+	}
+
+	@Test
+	void getAttachedPdfAsksForTheFileByIdAndReturnsThePdfBytes() {
+		wireMock.stubFor(get(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Document/GetPdf/39")).willReturn(ok().withHeader("Content-Type", "application/pdf").withBody(PDF)));
+
+		assertThat(client.getAttachedPdf(39)).isEqualTo(PDF);
+
+		wireMock.verify(1, getRequestedFor(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Document/GetPdf/39"))
+			.withHeader("X-LEGACY-TOKEN", equalTo("tok")));
 	}
 
 	@Test

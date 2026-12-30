@@ -34,6 +34,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +47,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ATTACHMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
@@ -53,6 +55,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DO
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.JOURNAL_NOTE_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_EDITABLE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_DOCUMENT;
+import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_FILE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_JOURNAL_NOTE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NO_DOCUMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NO_NOTE_PROPOSAL;
@@ -104,6 +107,10 @@ class FamilyCareRecordServiceTest {
 			assertThat(problem.getStatus()).isEqualTo(status);
 			assertThat(problem.getDetail()).isEqualTo(detail);
 		});
+	}
+
+	private static AccessedObject personsDocumentObject(final String id, final String serviceId) {
+		return new AccessedObject(FAMILY_CARE, DOCUMENT, id, PARTY_ID, serviceId, null);
 	}
 
 	private static AccessedObject documentObject(final String id, final String serviceId) {
@@ -176,7 +183,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
 		verify(integrationMock).getJournalNoteToShow(9);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("1", "1")));
 	}
 
 	@Test
@@ -197,7 +204,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
 		verify(integrationMock).getJournalNoteToShow(9);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("1", "1")));
 	}
 
 	@Test
@@ -211,7 +218,7 @@ class FamilyCareRecordServiceTest {
 		verifyList();
 		verify(integrationMock).getDocumentToShow(3);
 		verify(integrationMock).getDocumentToShow(10);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("3", null)));
 	}
 
 	@Test
@@ -225,7 +232,7 @@ class FamilyCareRecordServiceTest {
 			.withEditable(true));
 		verifyList();
 		verify(integrationMock).getJournalNoteToEdit(7);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("7", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("7", "2")));
 	}
 
 	@Test
@@ -237,7 +244,32 @@ class FamilyCareRecordServiceTest {
 
 		verifyList();
 		verify(integrationMock).getDocumentToEdit(3);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("3", null)));
+	}
+
+	@Test
+	void getAttachedFileReadsTheFileOfOneOfThePersonsPdfRows() {
+		final var pdf = "%PDF-1.4".getBytes(UTF_8);
+		givenList();
+		when(integrationMock.getAttachedPdf(2)).thenReturn(pdf);
+
+		assertThat(service.getAttachedFile(MUNICIPALITY_ID, PARTY_ID, 2, EK)).isEqualTo(pdf);
+
+		verifyList();
+		verify(integrationMock).getAttachedPdf(2);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, ATTACHMENT, "2", PARTY_ID, null, null)));
+	}
+
+	@ParameterizedTest
+	@ValueSource(longs = {
+		1, 3, 4, 5, 99
+	})
+	void getAttachedFileRefusesWhatIsNotOneOfThePersonsPdfRowsInTheAreas(final long id) {
+		givenList();
+
+		assertProblem(catchThrowable(() -> service.getAttachedFile(MUNICIPALITY_ID, PARTY_ID, id, EK)), NOT_FOUND, NOT_THE_PERSONS_FILE);
+
+		verifyList();
 	}
 
 	@ParameterizedTest
@@ -287,7 +319,7 @@ class FamilyCareRecordServiceTest {
 		assertThat(bodyCaptor.getValue().content()).isEqualTo("<p>new</p>");
 		assertThat(bodyCaptor.getValue().occurenceTime()).isEqualTo("09:02");
 		assertThat(bodyCaptor.getValue().other()).containsKeys("documentNoteType", "revisions", "ownerId");
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, documentObject("7", "2"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, personsDocumentObject("7", "2"));
 	}
 
 	@Test
@@ -302,7 +334,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getDocumentToEdit(3);
 		verify(integrationMock).updateDocument(bodyCaptor.capture());
 		assertThat(bodyCaptor.getValue().isProtected()).isTrue();
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, documentObject("3", null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, personsDocumentObject("3", null));
 	}
 
 	@Test

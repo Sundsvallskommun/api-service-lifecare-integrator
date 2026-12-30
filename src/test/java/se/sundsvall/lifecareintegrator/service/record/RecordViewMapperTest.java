@@ -149,13 +149,18 @@ class RecordViewMapperTest {
 	}
 
 	@Test
-	void toRecordContentFallsBackToOccurenceTime() {
-		final var content = RecordViewMapper.toRecordContent(record("{\"documentId\": 1, \"time\": null, \"occurenceTime\": \"08:00\"}"));
+	void toRecordContentTakesTheOccurenceTimeBeforeTheTimeWritten() {
+		final var content = RecordViewMapper.toRecordContent(record("{\"documentId\": 1, \"time\": \"12:34\", \"occurenceTime\": \"08:00\"}"));
 
 		assertThat(content.getTime()).isEqualTo("08:00");
 		assertThat(content.getContent()).isEmpty();
 		assertThat(content.getTitle()).isEmpty();
 		assertThat(content.getOccurenceDate()).isEmpty();
+	}
+
+	@Test
+	void toRecordContentTakesTheTimeWhenThereIsNoOccurenceTime() {
+		assertThat(RecordViewMapper.toRecordContent(record("{\"documentId\": 1, \"time\": \"09:02\"}")).getTime()).isEqualTo("09:02");
 	}
 
 	@Test

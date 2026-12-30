@@ -35,6 +35,7 @@ final class RecordViewMapper {
 	}
 
 	private static final String KIND_JOURNAL_NOTE = "JournalNote";
+	private static final String KIND_ATTACHED_FILE = "Pdf";
 
 	private static final Set<String> KINDS_WITHOUT_TEXT = Set.of("Form", "Pdf");
 
@@ -70,6 +71,11 @@ final class RecordViewMapper {
 
 	static boolean isInCategory(final LifecareListedRecord row, final RecordCategory category) {
 		return toCategory(row) == category;
+	}
+
+	/** A Pdf row is a file attached as it came, such as an application's, which Lifecare stores rather than prints. */
+	static boolean isAttachedFile(final LifecareListedRecord row) {
+		return KIND_ATTACHED_FILE.equals(row.documentTypeName());
 	}
 
 	static boolean hasText(final LifecareListedRecord row) {
@@ -119,13 +125,17 @@ final class RecordViewMapper {
 			&& !StringUtils.hasLength(record.lockedDate());
 	}
 
+	/**
+	 * A journal note keeps the time it was written in time and the time it is about in occurenceTime; a document has only
+	 * time.
+	 */
 	static RecordContent toRecordContent(final LifecareRecord record) {
 		return RecordContent.create()
 			.withId(record.documentId())
 			.withTitle(toText(record.title()))
 			.withContent(toText(record.content()))
 			.withOccurenceDate(toText(record.occurenceDate()))
-			.withTime(toText(Optional.ofNullable(record.time()).orElse(record.occurenceTime())))
+			.withTime(toText(Optional.ofNullable(record.occurenceTime()).orElse(record.time())))
 			.withEditable(isEditable(record));
 	}
 

@@ -83,7 +83,7 @@ public class FamilyCareReminderService {
 	public RemindersResponse getReminders(final String municipalityId, final long serviceId) {
 		final var list = integration.getRemindersForService(serviceId);
 		list.ifPresent(answer -> accessLogService.logReads(municipalityId, orEmpty(answer.reminders()).stream()
-			.map(reminder -> toFamilyCareObject(REMINDER, reminder.reminderId(), null, (int) serviceId))
+			.map(reminder -> toFamilyCareObject(REMINDER, reminder.reminderId(), null, serviceId))
 			.toList()));
 		return RemindersResponse.create().withReminders(list.map(ReminderViewMapper::toReminders).orElse(List.of()));
 	}
@@ -117,7 +117,7 @@ public class FamilyCareReminderService {
 		final var before = readReminderIds(serviceId);
 		integration.createReminder(buildCreated(blank, target, personNumber, personName, request));
 		final var reminderId = findNewReminderId(before, readReminderIds(serviceId));
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), request.getPartyId(), serviceId));
 		return reminderId.map(id -> CreateResponse.create().withId(id));
 	}
 
@@ -139,13 +139,13 @@ public class FamilyCareReminderService {
 		final var statusText = requireActiveCodeText(options, LifecareReminderOptions::reminderStatusTypes, request.getStatus());
 
 		integration.updateReminder(buildChanged(current, request, dateChanged, priorityText, statusText));
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(REMINDER, (int) reminderId, null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(REMINDER, reminderId, null, serviceId));
 	}
 
 	public void removeReminder(final String municipalityId, final long serviceId, final long reminderId) {
 		requireOnService(serviceId, reminderId);
 		integration.removeReminder(reminderId);
-		accessLogService.logWrite(municipalityId, DELETE, toFamilyCareObject(REMINDER, (int) reminderId, null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, DELETE, toFamilyCareObject(REMINDER, reminderId, null, serviceId));
 	}
 
 	private LifecareReminderProposal readProposal(final long serviceId) {
@@ -173,7 +173,7 @@ public class FamilyCareReminderService {
 	}
 
 	private void requireOnService(final long serviceId, final long reminderId) {
-		final var onService = readReminderIds(serviceId).contains((int) reminderId);
+		final var onService = readReminderIds(serviceId).stream().anyMatch(id -> id != null && id == reminderId);
 		if (!onService) {
 			throw Problem.valueOf(NOT_FOUND, NOT_ON_SERVICE);
 		}

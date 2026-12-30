@@ -140,8 +140,12 @@ public final class AccessedObjectMapper {
 		return new AccessedObject(FAMILY_CARE, DOCUMENT, documentId, null, null, null);
 	}
 
-	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final Integer id, final String partyId, final Integer serviceId) {
-		return new AccessedObject(FAMILY_CARE, type, toStringValue(id), partyId, toStringValue(serviceId), null);
+	public static AccessedObject toFamilyCareObject(final AccessObjectType type, final Number id, final String partyId, final Number serviceId) {
+		return new AccessedObject(FAMILY_CARE, type, toIdText(id), partyId, toIdText(serviceId), null);
+	}
+
+	private static String toIdText(final Number id) {
+		return Optional.ofNullable(id).map(String::valueOf).orElse(null);
 	}
 
 	/** An object a ProfessionalWeb call names by its id, which names no person. */

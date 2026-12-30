@@ -20,7 +20,7 @@ public class AccessLogObjectParameters extends AbstractParameterPagingBase {
 
 	@Schema(description = "The kind of object", examples = "DECISION", requiredMode = Schema.RequiredMode.REQUIRED)
 	@OneOf({
-		"ACTUALISATION", "CALCULATION", "CONTACT", "DECISION", "DOCUMENT", "EXECUTION", "INVESTIGATION", "JOB_STIMULUS", "PAYEE", "PAYMENT", "PERSON", "REMINDER", "RESOURCE_ALLOCATION", "SERVICE"
+		"ACTUALISATION", "ATTACHMENT", "CALCULATION", "CONTACT", "DECISION", "DOCUMENT", "EXECUTION", "INVESTIGATION", "JOB_STIMULUS", "PAYEE", "PAYMENT", "PERSON", "REMINDER", "RESOURCE_ALLOCATION", "SERVICE"
 	})
 	@NotBlank
 	private String type;

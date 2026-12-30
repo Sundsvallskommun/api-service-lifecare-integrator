@@ -69,6 +69,9 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   money.
 - Feign sends a query parameter with an empty value as its bare name. `ProfessionalWebEmptyQueryValueClient` puts the
   `=` back, so Lifecare gets `amountType=` as its web app sends it.
+- The prints are under `api/RenderPdf/`, the path Lifecare's web app opens in the test environment, which answers
+  404 for `RenderPdf/` without `api/`. A decision print names the decision by `businessType=4&businessId=`; asked
+  for by `decisionId=` it answers 500. A document print takes `documentId=` and a calculation print `objectId=`.
 - Some print templates ask parameter questions before they render. `ProfessionalWebIntegration` answers them with
   Lifecare's defaults (`ProfessionalWebParameterForm`) and posts the form back to the same path and query. The request
   interceptor sends a form the way a browser does: navigation headers and the print's own address as Referer, also when
@@ -236,7 +239,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   3. The priority and status must be active codes in the proposal's `options`, or the call answers 422.
   4. Lifecare wants the person's `personId` and `personName` on a new reminder, and the proposal has them empty. The
      personnummer comes from [Party](party.md) by the request's partyId, and the name from FamilyCare `Persons`,
-     sent as FamilyCare gives it. Lifecare's own lists name a person "Efternamn, Förnamn".
+     sent as FamilyCare gives it: "Efternamn, Förnamn", the way Lifecare's own lists name a person.
   5. `Reminders/CreateReminder/`, built in `ReminderBodyBuilder`, takes the blank with the object, person,
      caseworker, date, codes, type and text set and every other field as Lifecare sent it. The new `objectId` is a
      number, as the web app sends it. Lifecare answers 204 without the new reminder's id and without a `Location`, so
@@ -266,10 +269,11 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      editing. `Form` and `Pdf` rows have no written content and are not read. A read that fails goes to the
      application log with only its exception's class, and its content is left out.
   4. Reading or changing one record first finds it among the person's rows of that kind in the areas, then reads it
-     with `hideRevisions=false&inEdit=true`, to edit. It can be changed unless `protected` or `locked` is true or
-     `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a change is logged under
-     the service its row is written under: `ownerId` when `owner_Name` is `Service`, and none when it is an
-     `Application` or `Investigation`.
+     with `hideRevisions=false&inEdit=true`, to edit. Its time is `occurenceTime` when it has one: a journal note
+     keeps the time it is about there and the time it was written in `time`, a document has only `time`. It can be changed unless `protected` or `locked` is true or
+     `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a read or change, a content
+     read and a `Pdf` row's file are logged with the person's partyId and under the service the row is written
+     under: `ownerId` when `owner_Name` is `Service`, and none when it is an `Application` or `Investigation`.
   5. A change sends the record back whole to `UpdateJournalNote/` or `UpdateDocument/` with `content`, the
      `occurenceDate` when given, and a time written to both `time` and `occurenceTime`, which Lifecare carries side
      by side. `protected` is only ever set to true, so write protection is never taken off.
@@ -281,5 +285,10 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      type `canChangeOccurenceDate`. Lifecare answers a row of the list, whose `id` is the new record's id.
   7. The models keep the fields they do not type in `other`, since Lifecare's create and update take the whole
      object. `time` and `locked`, which a blank lacks, are sent only when the record carries them.
+  8. The file of a `Pdf` row, such as an application's attached file, comes from `api2/Document/GetPdf/{id}`, the
+     call Lifecare's web app shows a stored file with. It answers the PDF as stored, without a file name. It answers
+     500 for an id that is not a `Pdf` row, a `Regular` row's included, so the id is first found among the
+     person's `Pdf` rows in the areas. `Pdf` rows are numbered apart from the other rows, so a `Pdf` row and a
+     `Regular` row may share an id, and the file is logged as an `ATTACHMENT`, not a `DOCUMENT`.
 - Request and response bodies are never logged.
 

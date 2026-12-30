@@ -70,7 +70,7 @@ public class FamilyCarePaymentService {
 	public RegisteredPaymentsResponse getRegisteredPayments(final String municipalityId, final long serviceId) {
 		final var payments = toRegisteredPayments(integration.getLatestPaymentList(serviceId));
 		accessLogService.logReads(municipalityId, payments.stream()
-			.map(payment -> toFamilyCareObject(PAYMENT, payment.getId(), null, (int) serviceId))
+			.map(payment -> toFamilyCareObject(PAYMENT, payment.getId(), null, serviceId))
 			.toList());
 		return RegisteredPaymentsResponse.create().withPayments(payments);
 	}
@@ -94,7 +94,7 @@ public class FamilyCarePaymentService {
 		final int paymentId = createInLifecare(serviceId, body)
 			.map(LifecareCreatedPayment::paymentId)
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, CREATED_WITHOUT_ID));
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(PAYMENT, paymentId, null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(PAYMENT, paymentId, null, serviceId));
 		return CreateResponse.create().withId(paymentId);
 	}
 

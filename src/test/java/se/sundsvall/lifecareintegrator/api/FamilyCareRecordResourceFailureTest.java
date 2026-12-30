@@ -23,6 +23,8 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
@@ -102,6 +104,29 @@ class FamilyCareRecordResourceFailureTest {
 		assertThat(response.getViolations())
 			.extracting(Violation::field, Violation::message)
 			.containsExactly(tuple("getJournalNote.id", "must be greater than 0"));
+	}
+
+	@Test
+	void getAttachedFileWithInvalidIdPartyIdAndAreas() {
+		final var response = webTestClient.get()
+			.uri(builder -> builder.path(PERSON_PATH + "/documents/{id}/file").queryParam("areas", "").build(Map.of("municipalityId", MUNICIPALITY_ID, "partyId", "not-a-uuid",
+				"id", 0)))
+			.accept(APPLICATION_PDF, APPLICATION_PROBLEM_JSON)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactlyInAnyOrder(
+				tuple("getAttachedFile.areas", "must not be empty"),
+				tuple("getAttachedFile.partyId", "not a valid UUID"),
+				tuple("getAttachedFile.id", "must be greater than 0"));
 	}
 
 	@Test

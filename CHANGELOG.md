@@ -4,6 +4,12 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Rework how logged objects take their ids, so an id from a request is no longer narrowed to a smaller number type.
+- Fix the decision, document and norm calculation prints, which called a Lifecare path Lifecare's test environment does not have and named the decision in a way it refuses.
+- Log the person's partyId and the record's service on reads and changes of a person's journal notes, documents and attached files, and the person's partyId on a created reminder.
+- Show the time a journal note is about in `GET …/family-care/persons/{partyId}/journal-notes/{id}` and its change, not the time it was written.
+- Add `GET /{municipalityId}/family-care/persons/{partyId}/documents/{id}/file`, which reads the PDF Lifecare stores for one of the person's attached documents, such as an application's, logged as `ATTACHMENT`.
+- Deprecate `GET /{municipalityId}/documents` and `GET /{municipalityId}/documents/{documentId}/content`, which the `/family-care/` records and the attached file replace.
 - Show every journal note and document written under the areas in `GET …/family-care/persons/{partyId}/records`, whatever its type code, so a document of any type created through the service is listed.
 - Answer a reminder create with the new reminder's id, found among the service's reminders since Lifecare's create answers none.
 - Fix the list, change and removal of a service's reminders, which called a Lifecare endpoint Lifecare's test environment does not have.

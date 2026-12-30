@@ -18,6 +18,7 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RecordBody;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContent;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordContentsResponse;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordsResponse;
+import se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDocumentProposal;
@@ -25,14 +26,17 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareNoteProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareRecord;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
+import se.sundsvall.lifecareintegrator.service.AccessedObject;
 import se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.RecordCategory;
 
+import static java.util.stream.Collectors.toSet;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ATTACHMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DOCUMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.JOURNAL_NOTE_PROPOSAL;
@@ -41,6 +45,7 @@ import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObje
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildChanged;
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildDocument;
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildJournalNote;
+import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isAttachedFile;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isEditable;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isInCategory;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.selectActiveNoteTypes;
@@ -61,6 +66,7 @@ public class FamilyCareRecordService {
 
 	static final String NOT_THE_PERSONS_JOURNAL_NOTE = "The journal note is not one of the person's in Lifecare";
 	static final String NOT_THE_PERSONS_DOCUMENT = "The document is not one of the person's in Lifecare";
+	static final String NOT_THE_PERSONS_FILE = "The attached file is not one of the person's in Lifecare";
 	static final String NOT_EDITABLE = "The record is write-protected or locked in Lifecare and can no longer be changed";
 	static final String UNKNOWN_NOTE_TYPE = "The note type is not an active one on the service in Lifecare";
 	static final String UNKNOWN_DOCUMENT_TYPE = "The document type is not an active one on the service in Lifecare, or is a form";
@@ -109,6 +115,14 @@ public class FamilyCareRecordService {
 
 	public RecordContent getDocument(final String municipalityId, final String partyId, final long id, final List<String> areas) {
 		return readRecord(municipalityId, partyId, id, areas, document);
+	}
+
+	/** The file of one of the person's attached documents in the areas, as Lifecare stores it. */
+	public byte[] getAttachedFile(final String municipalityId, final String partyId, final long id, final List<String> areas) {
+		final var row = requireThePersonsFile(municipalityId, partyId, id, areas);
+		final var file = integration.getAttachedPdf(id);
+		accessLogService.logReads(municipalityId, List.of(toRecordObject(ATTACHMENT, row, partyId)));
+		return file;
 	}
 
 	public RecordContent changeJournalNote(final String municipalityId, final String partyId, final long id, final List<String> areas,
@@ -167,7 +181,7 @@ public class FamilyCareRecordService {
 
 	private Optional<CreateResponse> logCreated(final String municipalityId, final long serviceId, final Optional<LifecareListedRecord> created) {
 		final var id = created.map(LifecareListedRecord::id);
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DOCUMENT, id.orElse(null), null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DOCUMENT, id.orElse(null), null, serviceId));
 		return id.map(recordId -> CreateResponse.create().withId(recordId));
 	}
 
@@ -176,14 +190,20 @@ public class FamilyCareRecordService {
 	 * editing. A content Lifecare will not give is left out rather than failing the rest.
 	 */
 	private RecordContentsResponse readContents(final String municipalityId, final String partyId, final List<String> areas, final Kind kind) {
-		final var contents = readRows(municipalityId, partyId, areas).stream()
+		final var rows = readRows(municipalityId, partyId, areas).stream()
 			.filter(row -> isInCategory(row, kind.category()))
 			.filter(RecordViewMapper::hasText)
+			.toList();
+		final var contents = rows.stream()
 			.map(row -> readContent(kind, row.id()))
 			.toList();
-		accessLogService.logReads(municipalityId, contents.stream()
+		final var readIds = contents.stream()
 			.filter(body -> body.getContent() != null)
-			.map(body -> toFamilyCareObject(DOCUMENT, (long) body.getId(), null))
+			.map(RecordBody::getId)
+			.collect(toSet());
+		accessLogService.logReads(municipalityId, rows.stream()
+			.filter(row -> readIds.contains(row.id()))
+			.map(row -> toRecordObject(DOCUMENT, row, partyId))
 			.toList());
 		return RecordContentsResponse.create().withContents(contents);
 	}
@@ -200,9 +220,9 @@ public class FamilyCareRecordService {
 	}
 
 	private RecordContent readRecord(final String municipalityId, final String partyId, final long id, final List<String> areas, final Kind kind) {
-		requireThePersons(municipalityId, partyId, id, areas, kind);
+		final var row = requireThePersons(municipalityId, partyId, id, areas, kind);
 		final var record = readToEdit(id, kind);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DOCUMENT, id, null)));
+		accessLogService.logReads(municipalityId, List.of(toRecordObject(DOCUMENT, row, partyId)));
 		return toRecordContent(record);
 	}
 
@@ -219,7 +239,7 @@ public class FamilyCareRecordService {
 		}
 		final var changed = buildChanged(current, request);
 		kind.update().accept(changed);
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DOCUMENT, id, toServiceId(row)));
+		accessLogService.logWrite(municipalityId, UPDATE, toRecordObject(DOCUMENT, row, partyId));
 		return toRecordContent(changed);
 	}
 
@@ -231,14 +251,20 @@ public class FamilyCareRecordService {
 			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, kind.notThePersons()));
 	}
 
-	/**
-	 * The service the record is written under, when it is written under one rather than an application or investigation.
-	 */
-	private static String toServiceId(final LifecareListedRecord row) {
-		return Optional.ofNullable(row.ownerId())
+	private LifecareListedRecord requireThePersonsFile(final String municipalityId, final String partyId, final long id, final List<String> areas) {
+		return readRows(municipalityId, partyId, areas).stream()
+			.filter(RecordViewMapper::isAttachedFile)
+			.filter(row -> row.id() != null && row.id() == id)
+			.findFirst()
+			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, NOT_THE_PERSONS_FILE));
+	}
+
+	/** The person's record, under the service it is written under, or none when that is an application or investigation. */
+	private static AccessedObject toRecordObject(final AccessObjectType type, final LifecareListedRecord row, final String partyId) {
+		final var serviceId = Optional.ofNullable(row.ownerId())
 			.filter(_ -> "Service".equals(row.ownerName()))
-			.map(String::valueOf)
 			.orElse(null);
+		return toFamilyCareObject(type, row.id(), partyId, serviceId);
 	}
 
 	private List<LifecareListedRecord> readRows(final String municipalityId, final String partyId, final List<String> areas) {
