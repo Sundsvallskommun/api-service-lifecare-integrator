@@ -23,7 +23,9 @@ final class ReminderFixtures {
 	static final String PROPOSAL = "reminder-proposal.json";
 	/** Reminders/GetReminderEditComposite on reminder 40 of service 2, trimmed to the reminder. */
 	static final String FOR_EDIT = "reminder-for-edit.json";
-	/** Reminders/ListRemindersByServiceId on service 2, a reminder on a decision and one on the service. */
+	/**
+	 * Reminders/ListRemindersByServiceIdAndCaseworkerIds/ on service 2, a reminder on a decision and one on the service.
+	 */
 	static final String LIST = "reminder-list.json";
 	/** The CreateReminder body Lifecare's web app sent for 2026-09-30 from {@link #PROPOSAL}. */
 	static final String CREATE_BODY = "reminder-create.json";

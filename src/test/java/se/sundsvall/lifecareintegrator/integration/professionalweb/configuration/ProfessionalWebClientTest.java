@@ -12,7 +12,9 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalW
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -168,6 +170,16 @@ class ProfessionalWebClientTest {
 		wireMock.stubFor(get(urlEqualTo(url)).willReturn(okJson("[{\"calculationId\":6,\"serviceId\":42,\"startDate\":\"2026-09-01\",\"isFinalized\":true,\"totalSum\":1200.0}]")));
 
 		assertThat(client.readCalculations(8, 42, 0, 42, true)).containsExactly(new LifecareListedCalculation(6, 42, "2026-09-01", true));
+	}
+
+	@Test
+	void readRemindersByServiceIdPostsTheServiceForEveryCaseworker() {
+		final var url = API2 + "Reminders/ListRemindersByServiceIdAndCaseworkerIds/";
+		wireMock.stubFor(post(urlEqualTo(url)).willReturn(okJson("{\"reminders\":[{\"reminderId\":46,\"objectType\":7083}],\"caseworkerId\":\"X\"}")));
+
+		assertThat(client.readRemindersByServiceId(LifecareReminderListRequest.toEveryCaseworkersReminders(25)))
+			.hasValueSatisfying(list -> assertThat(list.reminders()).extracting(LifecareListedReminder::reminderId).containsExactly(46));
+		wireMock.verify(1, postRequestedFor(urlEqualTo(url)).withRequestBody(equalToJson("{\"Id\":25,\"CaseworkerIds\":[]}")));
 	}
 
 	@Test

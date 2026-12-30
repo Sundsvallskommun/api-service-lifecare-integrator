@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Fix the list, change and removal of a service's reminders, which called a Lifecare endpoint Lifecare's test environment does not have.
 - Log listed norm calculations, decisions, calculations and changed records under the service Lifecare names for them, and an investigation's calculation under none.
 - Add `DELETE /{municipalityId}/family-care/norm-calculations/{calculationId}` and `GET …/family-care/norm-calculations/{calculationId}/pdf`, `…/decisions/{decisionId}/pdf` and `…/documents/{id}/pdf`, which remove a normberäkning and read Lifecare's prints.
 - Deprecate `DELETE /{municipalityId}/professional-web/calculations/{calculationId}` and the three `/professional-web` prints, which the `/family-care/` operations replace.

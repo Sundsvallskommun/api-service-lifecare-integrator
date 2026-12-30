@@ -1,6 +1,9 @@
 package se.sundsvall.lifecareintegrator.integration.professionalweb.model;
 
-/** A reminder in Reminders/ListRemindersByServiceId's answer. The personnummer Lifecare puts on it is not read. */
+/**
+ * A reminder in the answer of Reminders/ListRemindersByServiceIdAndCaseworkerIds/. The personnummer Lifecare puts on it
+ * is not read.
+ */
 public record LifecareListedReminder(
 	Integer reminderId,
 	String reminderDate,

@@ -51,6 +51,7 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.DECISION;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.SERVICE;
+import static se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest.toEveryCaseworkersReminders;
 
 @Component
 public class ProfessionalWebIntegration {
@@ -381,7 +382,7 @@ public class ProfessionalWebIntegration {
 	}
 
 	public byte[] listReminders(final long serviceId) {
-		return client.listRemindersByServiceId(serviceId);
+		return client.listRemindersByServiceId(toEveryCaseworkersReminders(serviceId));
 	}
 
 	public byte[] getReminderProposal(final long serviceId) {
@@ -401,7 +402,7 @@ public class ProfessionalWebIntegration {
 	}
 
 	public Optional<LifecareReminderList> getRemindersForService(final long serviceId) {
-		return client.readRemindersByServiceId(serviceId);
+		return client.readRemindersByServiceId(toEveryCaseworkersReminders(serviceId));
 	}
 
 	public Optional<LifecareReminderProposal> getReminderProposalForService(final long serviceId) {

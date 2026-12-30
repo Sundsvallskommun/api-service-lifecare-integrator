@@ -235,7 +235,10 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   5. `Reminders/CreateReminder/`, built in `ReminderBodyBuilder`, takes the blank with the object, person,
      caseworker, date, codes, type and text set and every other field as Lifecare sent it. The new `objectId` is a
      number, as the web app sends it.
-  6. A change or removal first lists the service's reminders and answers 404 for one not among them. A change reads
+  6. A service's reminders are listed with `Reminders/ListRemindersByServiceIdAndCaseworkerIds/`, a POST of
+     `{"Id": <serviceId>, "CaseworkerIds": []}`. The web app sends the service's caseworker; an empty list gives every
+     caseworker's reminders. A change or removal first lists the service's reminders and answers 404 for one not among
+     them. A change reads
      the reminder with `Reminders/GetReminderEditComposite` and sends it back whole to `Reminders/UpdateReminder/` with
      the date, codes, their texts and the text set. The web app adds `flowable` true, `isRecurring` false,
      `recurringDays` 0 and `coCaseworkerId` empty, each taken from the reminder when it carries it, and

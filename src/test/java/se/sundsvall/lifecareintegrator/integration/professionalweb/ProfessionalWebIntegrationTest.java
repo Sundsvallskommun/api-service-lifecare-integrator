@@ -45,6 +45,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
@@ -372,11 +373,11 @@ class ProfessionalWebIntegrationTest {
 	@Test
 	void getRemindersForServiceReadsTheListOfTheService() {
 		final var list = new LifecareReminderList(null);
-		when(clientMock.readRemindersByServiceId(42)).thenReturn(Optional.of(list));
+		when(clientMock.readRemindersByServiceId(new LifecareReminderListRequest(42, List.of()))).thenReturn(Optional.of(list));
 
 		assertThat(integration.getRemindersForService(42)).containsSame(list);
 
-		verify(clientMock).readRemindersByServiceId(42);
+		verify(clientMock).readRemindersByServiceId(new LifecareReminderListRequest(42, List.of()));
 		verifyNoMoreInteractions(clientMock);
 	}
 
@@ -932,11 +933,11 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void listRemindersAsksForTheService() {
-		when(clientMock.listRemindersByServiceId(42)).thenReturn(LIFECARE_JSON);
+		when(clientMock.listRemindersByServiceId(new LifecareReminderListRequest(42, List.of()))).thenReturn(LIFECARE_JSON);
 
 		assertThat(integration.listReminders(42)).isEqualTo(LIFECARE_JSON);
 
-		verify(clientMock).listRemindersByServiceId(42);
+		verify(clientMock).listRemindersByServiceId(new LifecareReminderListRequest(42, List.of()));
 		verifyNoMoreInteractions(clientMock);
 	}
 

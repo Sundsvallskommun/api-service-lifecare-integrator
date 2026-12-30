@@ -41,6 +41,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderListRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
@@ -387,13 +388,13 @@ public interface ProfessionalWebClient {
 		@RequestParam final Map<String, String> query,
 		@RequestBody final byte[] form);
 
-	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId", produces = APPLICATION_JSON_VALUE)
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	byte[] listRemindersByServiceId(
-		@RequestParam(value = "id") final long serviceId);
+		@RequestBody final LifecareReminderListRequest request);
 
-	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId", produces = APPLICATION_JSON_VALUE)
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
 	Optional<LifecareReminderList> readRemindersByServiceId(
-		@RequestParam(value = "id") final long serviceId);
+		@RequestBody final LifecareReminderListRequest request);
 
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService", produces = APPLICATION_JSON_VALUE)
 	Optional<LifecareReminderProposal> readReminderProposalForService(

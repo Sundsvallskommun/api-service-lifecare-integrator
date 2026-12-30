@@ -61,7 +61,7 @@ class ProfessionalWebReminderResource {
 	@GetMapping(path = "/services/{serviceId}/reminders", produces = APPLICATION_JSON_VALUE)
 	@Operation(deprecated = true,
 		summary = "List the reminders of a service",
-		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/reminders instead. Lifecare's api2/Reminders/ListRemindersByServiceId",
+		description = "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/reminders instead. Lifecare's api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's answer",

@@ -1,12 +1,15 @@
 {
 	"request": {
-		"method": "GET",
-		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceId",
-		"queryParameters": {
-			"id": {
-				"equalTo": "42"
+		"method": "POST",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/",
+		"bodyPatterns": [
+			{
+				"equalToJson": {
+					"Id": 42,
+					"CaseworkerIds": []
+				}
 			}
-		},
+		],
 		"headers": {
 			"X-Requested-With": {
 				"equalTo": "XMLHttpRequest"

@@ -4744,7 +4744,7 @@ paths:
       - ProfessionalWeb reminders
       summary: List the reminders of a service
       description: "Deprecated: use GET /{municipalityId}/family-care/services/{serviceId}/reminders\
-        \ instead. Lifecare's api2/Reminders/ListRemindersByServiceId"
+        \ instead. Lifecare's api2/Reminders/ListRemindersByServiceIdAndCaseworkerIds/"
       operationId: listReminders
       parameters:
       - name: municipalityId

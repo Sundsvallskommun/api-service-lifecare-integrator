@@ -57,3 +57,12 @@ balance id Lifecare wants, is not known.
 
 Code: `PaymentBodyBuilder`. Done when a payment saved from Lifecare's web app has been recorded, shows the months
 offered and the balance it sends, and the builder sends the same.
+
+## The call that lists a service's reminders in production
+
+The reminders are listed with `Reminders/ListRemindersByServiceIdAndCaseworkerIds/`, the call Lifecare's web app
+makes in the test environment. A recording of the web app in production in August 2026 showed
+`Reminders/ListRemindersByServiceId?id=` instead, which the test environment answers 404. Whether production has the
+new call is not known.
+
+Code: `ProfessionalWebClient.readRemindersByServiceId`. Done when the call has been seen to answer in production.
