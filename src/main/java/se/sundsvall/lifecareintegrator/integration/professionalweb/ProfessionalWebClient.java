@@ -42,6 +42,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 
 import static org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED_VALUE;
@@ -430,5 +431,5 @@ public interface ProfessionalWebClient {
 
 	@DeleteMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/RemoveReminder/", consumes = APPLICATION_JSON_VALUE)
 	void removeReminder(
-		@RequestBody final byte[] body);
+		@RequestBody final LifecareReminderRemoval removal);
 }

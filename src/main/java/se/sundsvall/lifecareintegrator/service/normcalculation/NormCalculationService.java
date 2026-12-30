@@ -26,11 +26,11 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalW
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.normcalculation.CalculationDraftFill.DraftPerson;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -201,9 +201,9 @@ public class NormCalculationService {
 		return answer.filter(found -> found.calculation() != null).orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, NO_CALCULATION));
 	}
 
-	/** The service's jobbstimulans periods as Lifecare answers them, to send back along with a calculation. */
-	private String readJobStimulus(final long serviceId) {
-		return new String(integration.getJobStimulus(serviceId), UTF_8);
+	/** The service's jobbstimulans periods, to send along with a calculation. */
+	private LifecareJobStimulus readJobStimulus(final long serviceId) {
+		return integration.getJobStimulusForService(serviceId).orElse(null);
 	}
 
 	private static LifecareCalculation applyChange(final LifecareCalculation calculation, final LifecareCalculationForEdit forEdit, final NormCalculationChange change) {

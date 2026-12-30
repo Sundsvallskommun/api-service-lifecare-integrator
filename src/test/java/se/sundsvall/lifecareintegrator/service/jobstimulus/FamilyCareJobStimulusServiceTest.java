@@ -156,7 +156,7 @@ class FamilyCareJobStimulusServiceTest {
 
 	@Test
 	void addJobStimulusPeriodRefusesAServiceWithoutApplicant() {
-		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(Optional.of(new LifecareJobStimulus(null, null)));
+		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(Optional.of(new LifecareJobStimulus(null, null, null)));
 
 		assertProblem(catchThrowable(() -> service.addJobStimulusPeriod(MUNICIPALITY_ID, SERVICE_ID, AddJobStimulusPeriodRequest.create().withFromDate(FROM_DATE))),
 			UNPROCESSABLE_CONTENT, NO_APPLICANT);

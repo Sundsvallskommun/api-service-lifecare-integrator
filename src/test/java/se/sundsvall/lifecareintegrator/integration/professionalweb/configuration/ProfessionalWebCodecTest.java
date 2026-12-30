@@ -213,7 +213,7 @@ class ProfessionalWebCodecTest {
 		final var sent = TREES.readTree(readFixture("calculation-job-stimuli-request.json"));
 		final var calculation = read(TREES.writeValueAsBytes(sent.get("calculation")), LifecareCalculation.class);
 
-		final var written = write(new LifecareJobStimuliRequest(calculation, sent.get("jobStimulus").toString()));
+		final var written = write(new LifecareJobStimuliRequest(calculation, read(TREES.writeValueAsBytes(sent.get("jobStimulus")), LifecareJobStimulus.class)));
 
 		assertThat(TREES.readTree(written)).isEqualTo(sent);
 	}

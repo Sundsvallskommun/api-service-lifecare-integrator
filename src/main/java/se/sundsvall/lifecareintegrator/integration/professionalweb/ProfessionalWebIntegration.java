@@ -40,13 +40,13 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebBusinessTypes.DECISION;
@@ -421,7 +421,7 @@ public class ProfessionalWebIntegration {
 	}
 
 	public void removeReminder(final long reminderId) {
-		client.removeReminder(("{\"id\":" + reminderId + "}").getBytes(UTF_8));
+		client.removeReminder(new LifecareReminderRemoval(reminderId));
 	}
 
 	// The person Lifecare's own payment form asks about is the one its underlag names in payment.susPersonId

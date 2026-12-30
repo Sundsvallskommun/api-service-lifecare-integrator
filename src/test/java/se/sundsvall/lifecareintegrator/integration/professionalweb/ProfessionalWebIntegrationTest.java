@@ -46,6 +46,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -262,7 +263,7 @@ class ProfessionalWebIntegrationTest {
 		final var amountRequest = new LifecareAmountRequest(null, null, "2026-09-01", "2026-09-30");
 		final var amount = new LifecareCalculatedAmount(BigDecimal.TEN);
 		final var sharedCostRequest = new LifecareSharedCostRequest("2026-09-01", "2026-09-30", null);
-		final var jobStimuliRequest = new LifecareJobStimuliRequest(null, "{}");
+		final var jobStimuliRequest = new LifecareJobStimuliRequest(null, null);
 		final var marking = new LifecareJobStimuliMarking(true, false);
 		when(clientMock.readPlacement(placementRequest)).thenReturn(Optional.of(placement));
 		when(clientMock.readCalculatedAmount(amountRequest)).thenReturn(Optional.of(amount));
@@ -337,7 +338,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void getJobStimulusForServiceReadsThePeriodsOfTheServiceAsAnInsats() {
-		final var jobStimulus = new LifecareJobStimulus(null, null);
+		final var jobStimulus = new LifecareJobStimulus(null, null, null);
 		when(clientMock.readJobStimulusForService(8, 42)).thenReturn(Optional.of(jobStimulus));
 
 		assertThat(integration.getJobStimulusForService(42)).containsSame(jobStimulus);
@@ -358,8 +359,8 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void saveJobStimulusSendsTheTypedBody() {
-		final var body = new LifecareJobStimulus(null, null);
-		final var saved = new LifecareJobStimulus(null, null);
+		final var body = new LifecareJobStimulus(null, null, null);
+		final var saved = new LifecareJobStimulus(null, null, null);
 		when(clientMock.submitJobStimulus(body)).thenReturn(Optional.of(saved));
 
 		assertThat(integration.saveJobStimulus(body)).containsSame(saved);
@@ -975,7 +976,7 @@ class ProfessionalWebIntegrationTest {
 	void removeReminderSendsTheId() {
 		integration.removeReminder(7);
 
-		verify(clientMock).removeReminder("{\"id\":7}".getBytes(UTF_8));
+		verify(clientMock).removeReminder(new LifecareReminderRemoval(7));
 		verifyNoMoreInteractions(clientMock);
 	}
 }

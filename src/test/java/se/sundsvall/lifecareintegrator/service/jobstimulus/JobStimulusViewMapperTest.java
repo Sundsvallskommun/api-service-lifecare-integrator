@@ -39,7 +39,7 @@ class JobStimulusViewMapperTest {
 
 	@Test
 	void hasNoPeriodsForAHouseholdWithoutAny() {
-		assertThat(toJobStimulusPeriods(new LifecareJobStimulus(null, null))).isEmpty();
+		assertThat(toJobStimulusPeriods(new LifecareJobStimulus(null, null, null))).isEmpty();
 		assertThat(toJobStimulusPeriods(JSON.readValue("{\"applicant\":{\"periods\":null}}", LifecareJobStimulus.class))).isEmpty();
 	}
 }

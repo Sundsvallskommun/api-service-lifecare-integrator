@@ -11,6 +11,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationPerson;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliRequest;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareSharedCostRequest;
@@ -53,7 +54,7 @@ class CalculationCounting {
 	 * @param  keepPlacements false on a new norm: every member then takes what Lifecare placed it on
 	 * @return                the calculation
 	 */
-	LifecareCalculation placeAndMark(final LifecareCalculation calculation, final String jobStimulus, final boolean keepPlacements) {
+	LifecareCalculation placeAndMark(final LifecareCalculation calculation, final LifecareJobStimulus jobStimulus, final boolean keepPlacements) {
 		final var placement = integration.getPlacement(new LifecarePlacementRequest(calculation.startDate(), calculation.endDate(), calculation.normId(),
 			personsOf(calculation).stream().filter(CalculationPlacement::isIncluded).toList()));
 

@@ -13,6 +13,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePayment;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderRemoval;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.absent;
@@ -619,7 +620,7 @@ class ProfessionalWebClientTest {
 	void removeReminderSendsADeleteWithTheBody() {
 		wireMock.stubFor(delete(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Reminders/RemoveReminder/")).willReturn(ok()));
 
-		client.removeReminder("{\"id\":7}".getBytes(UTF_8));
+		client.removeReminder(new LifecareReminderRemoval(7));
 
 		wireMock.verify(1, deleteRequestedFor(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Reminders/RemoveReminder/"))
 			.withHeader("Content-Type", equalTo("application/json; charset=UTF-8"))

@@ -34,6 +34,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCalculationForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimuliMarking;
+import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareJobStimulus;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacement;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecarePlacementRequest;
@@ -126,7 +127,7 @@ class NormCalculationServiceTest {
 			.thenReturn(Map.of(APPLICANT_PARTY_ID, "19880209T050", CHILD_PARTY_ID, "20141201T010"));
 		when(partyIntegrationMock.getPartyIds(eq(MUNICIPALITY_ID), any())).thenReturn(Map.of("19880209T050", APPLICANT_PARTY_ID));
 		when(integrationMock.getCalculationProposalForService(SERVICE_ID)).thenReturn(answer(proposal, LifecareCalculationForEdit.class));
-		when(integrationMock.getJobStimulus(SERVICE_ID)).thenReturn(bytes("{\"applicant\":null,\"coApplicant\":null,\"hasCoApplicant\":false}"));
+		when(integrationMock.getJobStimulusForService(SERVICE_ID)).thenReturn(answer("{\"applicant\":null,\"coApplicant\":null,\"hasCoApplicant\":false}", LifecareJobStimulus.class));
 		when(integrationMock.getLatestCalculationList(SERVICE_ID)).thenReturn(List.of(new LifecareListedCalculation(26, "2026-08-01", true)));
 		when(integrationMock.getSavedCalculation(26)).thenReturn(Optional.of(calculation(PREVIOUS)));
 		when(integrationMock.getPlacement(any())).thenReturn(answer("""
@@ -557,7 +558,7 @@ class NormCalculationServiceTest {
 		assertThatThrownBy(() -> change(change)).hasFieldOrPropertyWithValue("status", NOT_FOUND);
 		// Refused before anything else is asked.
 		verifyNoInteractions(partyIntegrationMock);
-		verify(integrationMock, never()).getJobStimulus(anyLong());
+		verify(integrationMock, never()).getJobStimulusForService(anyLong());
 		verify(integrationMock, never()).updateCalculation(anyLong(), any(LifecareCalculation.class));
 	}
 

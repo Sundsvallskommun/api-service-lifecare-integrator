@@ -27,7 +27,7 @@ final class JobStimulusBodyBuilder {
 		final var coApplicant = Optional.ofNullable(current.coApplicant())
 			.map(person -> toSentBack(person, List.of()))
 			.orElseGet(JobStimulusBodyBuilder::toNoCoApplicant);
-		return new LifecareJobStimulus(toSentBack(applicant, List.of(added)), coApplicant);
+		return new LifecareJobStimulus(toSentBack(applicant, List.of(added)), coApplicant, Map.of());
 	}
 
 	private static LifecareJobStimulusPerson toSentBack(final LifecareJobStimulusPerson person, final List<LifecareJobStimulusPeriod> added) {
