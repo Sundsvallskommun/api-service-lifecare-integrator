@@ -125,13 +125,17 @@ final class RecordViewMapper {
 			&& !StringUtils.hasLength(record.lockedDate());
 	}
 
+	/**
+	 * A journal note keeps the time it was written in time and the time it is about in occurenceTime; a document has only
+	 * time.
+	 */
 	static RecordContent toRecordContent(final LifecareRecord record) {
 		return RecordContent.create()
 			.withId(record.documentId())
 			.withTitle(toText(record.title()))
 			.withContent(toText(record.content()))
 			.withOccurenceDate(toText(record.occurenceDate()))
-			.withTime(toText(Optional.ofNullable(record.time()).orElse(record.occurenceTime())))
+			.withTime(toText(Optional.ofNullable(record.occurenceTime()).orElse(record.time())))
 			.withEditable(isEditable(record));
 	}
 

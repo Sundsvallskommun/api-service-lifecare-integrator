@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Show the time a journal note is about in `GET …/family-care/persons/{partyId}/journal-notes/{id}` and its change, not the time it was written.
 - Add `GET /{municipalityId}/family-care/persons/{partyId}/documents/{id}/file`, which reads the PDF Lifecare stores for one of the person's attached documents, such as an application's, logged as `ATTACHMENT`.
 - Deprecate `GET /{municipalityId}/documents` and `GET /{municipalityId}/documents/{documentId}/content`, which the `/family-care/` records and the attached file replace.
 - Show every journal note and document written under the areas in `GET …/family-care/persons/{partyId}/records`, whatever its type code, so a document of any type created through the service is listed.

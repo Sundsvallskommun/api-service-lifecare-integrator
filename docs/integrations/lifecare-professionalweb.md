@@ -266,7 +266,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      editing. `Form` and `Pdf` rows have no written content and are not read. A read that fails goes to the
      application log with only its exception's class, and its content is left out.
   4. Reading or changing one record first finds it among the person's rows of that kind in the areas, then reads it
-     with `hideRevisions=false&inEdit=true`, to edit. It can be changed unless `protected` or `locked` is true or
+     with `hideRevisions=false&inEdit=true`, to edit. Its time is `occurenceTime` when it has one: a journal note
+     keeps the time it is about there and the time it was written in `time`, a document has only `time`. It can be changed unless `protected` or `locked` is true or
      `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a change is logged under
      the service its row is written under: `ownerId` when `owner_Name` is `Service`, and none when it is an
      `Application` or `Investigation`.
