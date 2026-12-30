@@ -109,6 +109,10 @@ class FamilyCareRecordServiceTest {
 		});
 	}
 
+	private static AccessedObject personsDocumentObject(final String id, final String serviceId) {
+		return new AccessedObject(FAMILY_CARE, DOCUMENT, id, PARTY_ID, serviceId, null);
+	}
+
 	private static AccessedObject documentObject(final String id, final String serviceId) {
 		return new AccessedObject(FAMILY_CARE, DOCUMENT, id, null, serviceId, null);
 	}
@@ -179,7 +183,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
 		verify(integrationMock).getJournalNoteToShow(9);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("1", "1")));
 	}
 
 	@Test
@@ -200,7 +204,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getJournalNoteToShow(6);
 		verify(integrationMock).getJournalNoteToShow(7);
 		verify(integrationMock).getJournalNoteToShow(9);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("1", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("1", "1")));
 	}
 
 	@Test
@@ -214,7 +218,7 @@ class FamilyCareRecordServiceTest {
 		verifyList();
 		verify(integrationMock).getDocumentToShow(3);
 		verify(integrationMock).getDocumentToShow(10);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("3", null)));
 	}
 
 	@Test
@@ -228,7 +232,7 @@ class FamilyCareRecordServiceTest {
 			.withEditable(true));
 		verifyList();
 		verify(integrationMock).getJournalNoteToEdit(7);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("7", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("7", "2")));
 	}
 
 	@Test
@@ -240,7 +244,7 @@ class FamilyCareRecordServiceTest {
 
 		verifyList();
 		verify(integrationMock).getDocumentToEdit(3);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(personsDocumentObject("3", null)));
 	}
 
 	@Test
@@ -253,7 +257,7 @@ class FamilyCareRecordServiceTest {
 
 		verifyList();
 		verify(integrationMock).getAttachedPdf(2);
-		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, ATTACHMENT, "2", null, null, null)));
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, ATTACHMENT, "2", PARTY_ID, null, null)));
 	}
 
 	@ParameterizedTest
@@ -315,7 +319,7 @@ class FamilyCareRecordServiceTest {
 		assertThat(bodyCaptor.getValue().content()).isEqualTo("<p>new</p>");
 		assertThat(bodyCaptor.getValue().occurenceTime()).isEqualTo("09:02");
 		assertThat(bodyCaptor.getValue().other()).containsKeys("documentNoteType", "revisions", "ownerId");
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, documentObject("7", "2"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, personsDocumentObject("7", "2"));
 	}
 
 	@Test
@@ -330,7 +334,7 @@ class FamilyCareRecordServiceTest {
 		verify(integrationMock).getDocumentToEdit(3);
 		verify(integrationMock).updateDocument(bodyCaptor.capture());
 		assertThat(bodyCaptor.getValue().isProtected()).isTrue();
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, documentObject("3", null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, UPDATE, personsDocumentObject("3", null));
 	}
 
 	@Test

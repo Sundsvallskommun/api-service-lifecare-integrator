@@ -115,6 +115,10 @@ class FamilyCareReminderServiceTest {
 		});
 	}
 
+	private static AccessedObject createdReminderObject(final String reminderId) {
+		return new AccessedObject(FAMILY_CARE, REMINDER, reminderId, PARTY_ID, "2", null);
+	}
+
 	private static AccessedObject reminderObject(final String reminderId) {
 		return new AccessedObject(FAMILY_CARE, REMINDER, reminderId, null, "2", null);
 	}
@@ -204,7 +208,7 @@ class FamilyCareReminderServiceTest {
 		verify(integrationMock).createReminder(bodyCaptor.capture());
 		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(toTree(bodyCaptor.getValue())).isEqualTo(tree(CREATE_BODY));
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, createdReminderObject("41"));
 	}
 
 	@Test
@@ -223,7 +227,7 @@ class FamilyCareReminderServiceTest {
 		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(bodyCaptor.getValue().personName()).isEmpty();
 		assertThat(bodyCaptor.getValue().reminderDate()).isEqualTo("2026-09-23");
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, createdReminderObject("41"));
 	}
 
 	@Test
@@ -240,7 +244,7 @@ class FamilyCareReminderServiceTest {
 		verify(integrationMock).createReminder(bodyCaptor.capture());
 		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(bodyCaptor.getValue().caseworkerName()).isEqualTo("TEST");
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, createdReminderObject("41"));
 	}
 
 	@Test
@@ -271,7 +275,7 @@ class FamilyCareReminderServiceTest {
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
 		verify(integrationMock).createReminder(any(LifecareReminder.class));
 		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject(null));
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, createdReminderObject(null));
 	}
 
 	@Test

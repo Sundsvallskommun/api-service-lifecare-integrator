@@ -71,8 +71,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(READ, DOCUMENT, "1", null));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(READ, DOCUMENT, "1", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -88,8 +88,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(READ, DOCUMENT, "3", null));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(READ, DOCUMENT, "3", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -105,8 +105,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(READ, DOCUMENT, "1", null));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(READ, DOCUMENT, "1", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -122,8 +122,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(READ, DOCUMENT, "3", null));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(READ, DOCUMENT, "3", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -140,8 +140,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(UPDATE, DOCUMENT, "1", "2"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(UPDATE, DOCUMENT, "1", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -158,8 +158,8 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(UPDATE, DOCUMENT, "3", "2"));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(UPDATE, DOCUMENT, "3", "2", "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 
 	@Test
@@ -249,7 +249,7 @@ class FamilyCareRecordIT extends AbstractAppTest {
 			.sendRequestAndVerifyResponse();
 
 		assertThat(accessLogRepository.findAll())
-			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
-			.containsExactly(tuple(READ, ATTACHMENT, "2", null));
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId, AccessLogEntity::getPartyId)
+			.containsExactly(tuple(READ, ATTACHMENT, "2", null, "81471222-5798-11e9-ae24-57fa13b361e1"));
 	}
 }

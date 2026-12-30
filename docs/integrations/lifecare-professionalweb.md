@@ -268,9 +268,9 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   4. Reading or changing one record first finds it among the person's rows of that kind in the areas, then reads it
      with `hideRevisions=false&inEdit=true`, to edit. Its time is `occurenceTime` when it has one: a journal note
      keeps the time it is about there and the time it was written in `time`, a document has only `time`. It can be changed unless `protected` or `locked` is true or
-     `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a change is logged under
-     the service its row is written under: `ownerId` when `owner_Name` is `Service`, and none when it is an
-     `Application` or `Investigation`.
+     `lockedSignature` or `lockedDate` has text. The record read carries no `serviceId`, so a read or change, a content
+     read and a `Pdf` row's file are logged with the person's partyId and under the service the row is written
+     under: `ownerId` when `owner_Name` is `Service`, and none when it is an `Application` or `Investigation`.
   5. A change sends the record back whole to `UpdateJournalNote/` or `UpdateDocument/` with `content`, the
      `occurenceDate` when given, and a time written to both `time` and `occurenceTime`, which Lifecare carries side
      by side. `protected` is only ever set to true, so write protection is never taken off.

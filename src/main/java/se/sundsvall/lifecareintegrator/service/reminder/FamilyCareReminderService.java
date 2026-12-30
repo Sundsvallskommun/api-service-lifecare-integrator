@@ -117,7 +117,7 @@ public class FamilyCareReminderService {
 		final var before = readReminderIds(serviceId);
 		integration.createReminder(buildCreated(blank, target, personNumber, personName, request));
 		final var reminderId = findNewReminderId(before, readReminderIds(serviceId));
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), request.getPartyId(), (int) serviceId));
 		return reminderId.map(id -> CreateResponse.create().withId(id));
 	}
 
