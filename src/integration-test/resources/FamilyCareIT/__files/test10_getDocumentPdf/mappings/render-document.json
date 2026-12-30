@@ -1,7 +1,7 @@
 {
 	"request": {
 		"method": "GET",
-		"url": "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDocument?templateId=b9f20b49-c8ba-4c44-ad33-b2bf8f0b688a&documentId=22&hideRevisions=true",
+		"url": "/WESE.FC.ProfessionalWeb/api/RenderPdf/PrintDocument?templateId=b9f20b49-c8ba-4c44-ad33-b2bf8f0b688a&documentId=22&hideRevisions=true",
 		"cookies": {
 			"LEGACY-TOKEN": {
 				"equalTo": "it-legacy-token"

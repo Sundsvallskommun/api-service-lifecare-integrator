@@ -1,7 +1,7 @@
 {
 	"request": {
 		"method": "POST",
-		"url": "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision?templateId=885bfb68-c97b-47c0-921d-ef00caaa2423&decisionId=9&hideRevisions=true",
+		"url": "/WESE.FC.ProfessionalWeb/api/RenderPdf/PrintDecision?templateId=885bfb68-c97b-47c0-921d-ef00caaa2423&businessType=4&businessId=9&hideRevisions=true",
 		"headers": {
 			"Content-Type": {
 				"equalTo": "application/x-www-form-urlencoded"

@@ -48,3 +48,13 @@ makes in the test environment. A recording of the web app in production in Augus
 new call is not known.
 
 Code: `ProfessionalWebClient.readRemindersByServiceId`. Done when the call has been seen to answer in production.
+
+## The prints in production
+
+The prints call `api/RenderPdf/`, and a decision print names the decision by `businessType=4&businessId=`, as
+Lifecare's web app does in the test environment in December 2026. The test environment answers 404 for `RenderPdf/`
+without `api/` and 500 for a decision print by `decisionId=`. Whether production takes the same path and parameters is
+not known.
+
+Code: `ProfessionalWebClient.renderPrint`, `ProfessionalWebIntegration.getDecisionPdf`. Done when a print has been seen
+to answer in production.

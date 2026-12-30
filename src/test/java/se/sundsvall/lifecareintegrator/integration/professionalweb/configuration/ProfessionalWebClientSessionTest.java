@@ -48,7 +48,7 @@ class ProfessionalWebClientSessionTest {
 
 	private static final String READ = "/WESE.FC.ProfessionalWeb/api2/Reminders/GetProposalForService";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
-	private static final String PRINT = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
+	private static final String PRINT = "/WESE.FC.ProfessionalWeb/api/RenderPdf/PrintDecision";
 	private static final String SIGN_IN = "/idp/login/post";
 	private static final String LIFECARE_JSON = "{\"id\":42,\"unknownField\":{\"nested\":[1,2]},\"personnummer\":\"191212121212\"}";
 

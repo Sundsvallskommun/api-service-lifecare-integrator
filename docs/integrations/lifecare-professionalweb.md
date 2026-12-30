@@ -69,6 +69,9 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   money.
 - Feign sends a query parameter with an empty value as its bare name. `ProfessionalWebEmptyQueryValueClient` puts the
   `=` back, so Lifecare gets `amountType=` as its web app sends it.
+- The prints are under `api/RenderPdf/`, the path Lifecare's web app opens in the test environment, which answers
+  404 for `RenderPdf/` without `api/`. A decision print names the decision by `businessType=4&businessId=`; asked
+  for by `decisionId=` it answers 500. A document print takes `documentId=` and a calculation print `objectId=`.
 - Some print templates ask parameter questions before they render. `ProfessionalWebIntegration` answers them with
   Lifecare's defaults (`ProfessionalWebParameterForm`) and posts the form back to the same path and query. The request
   interceptor sends a form the way a browser does: navigation headers and the print's own address as Referer, also when

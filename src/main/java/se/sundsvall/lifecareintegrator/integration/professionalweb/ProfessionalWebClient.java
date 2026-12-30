@@ -378,13 +378,13 @@ public interface ProfessionalWebClient {
 	byte[] createPayee(
 		@RequestBody final byte[] body);
 
-	// Lifecare's own prints, outside api2: the pages its web app opens to print, answered with a PDF
-	@GetMapping(path = "/WESE.FC.ProfessionalWeb/RenderPdf/{print}")
+	// Lifecare's own prints, under api rather than api2: the pages its web app opens to print, answered with a PDF
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api/RenderPdf/{print}")
 	byte[] renderPrint(
 		@PathVariable("print") final String print,
 		@RequestParam final Map<String, String> query);
 
-	@PostMapping(path = "/WESE.FC.ProfessionalWeb/RenderPdf/{print}", consumes = APPLICATION_FORM_URLENCODED_VALUE)
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api/RenderPdf/{print}", consumes = APPLICATION_FORM_URLENCODED_VALUE)
 	byte[] submitPrintParameters(
 		@PathVariable("print") final String print,
 		@RequestParam final Map<String, String> query,

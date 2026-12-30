@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Fix the decision, document and norm calculation prints, which called a Lifecare path Lifecare's test environment does not have and named the decision in a way it refuses.
 - Log the person's partyId and the record's service on reads and changes of a person's journal notes, documents and attached files, and the person's partyId on a created reminder.
 - Show the time a journal note is about in `GET …/family-care/persons/{partyId}/journal-notes/{id}` and its change, not the time it was written.
 - Add `GET /{municipalityId}/family-care/persons/{partyId}/documents/{id}/file`, which reads the PDF Lifecare stores for one of the person's attached documents, such as an application's, logged as `ATTACHMENT`.

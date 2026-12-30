@@ -48,7 +48,7 @@ class ProfessionalWebClientTest {
 	private static final String DECISION = API2 + "Decision/";
 	private static final String DOCUMENT = API2 + "Document/";
 	private static final String CREATE_PAYMENT = API2 + "Payment/Create?businessType=8&businessId=42";
-	private static final String PRINT_DECISION = "/WESE.FC.ProfessionalWeb/RenderPdf/PrintDecision";
+	private static final String PRINT_DECISION = "/WESE.FC.ProfessionalWeb/api/RenderPdf/PrintDecision";
 	private static final String QUERY = "?templateId=885bfb68-c97b-47c0-921d-ef00caaa2423&decisionId=9&hideRevisions=true";
 	private static final String HEARTBEAT = "/WESE.FC.ProfessionalWeb/Heartbeat";
 	private static final String CALCULATION_BODY = "{ \"personId\": \"19121212-1212\",\n \"text\": \"åäö\", \"unknown\": {\"a\": [1, 2.50]} }";

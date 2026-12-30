@@ -70,6 +70,8 @@ public class ProfessionalWebIntegration {
 	private static final String TEMPLATE_ID = "templateId";
 	private static final String CALCULATION_OWNER_TYPE = "BERAK";
 	private static final String CALCULATION_OWNER_CODE = "999999999";
+	/** A decision print names the decision as a business object; asked for by decisionId Lifecare answers 500. */
+	private static final String DECISION_BUSINESS_TYPE = "4";
 	private static final byte[] PDF_SIGNATURE = "%PDF".getBytes(US_ASCII);
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -376,7 +378,8 @@ public class ProfessionalWebIntegration {
 	public byte[] getDecisionPdf(final long decisionId) {
 		final var query = new LinkedHashMap<String, String>();
 		query.put(TEMPLATE_ID, printProperties.decisionTemplateId());
-		query.put("decisionId", String.valueOf(decisionId));
+		query.put("businessType", DECISION_BUSINESS_TYPE);
+		query.put("businessId", String.valueOf(decisionId));
 		query.put("hideRevisions", "true");
 		return print("PrintDecision", query);
 	}

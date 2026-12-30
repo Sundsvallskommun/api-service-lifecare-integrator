@@ -824,7 +824,7 @@ class ProfessionalWebIntegrationTest {
 		assertThat(integration.getDecisionPdf(9)).isEqualTo(PDF);
 
 		verify(clientMock).renderPrint(eq("PrintDecision"), queryCaptor.capture());
-		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("decisionId", "9"), entry("hideRevisions", "true"));
+		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("businessType", "4"), entry("businessId", "9"), entry("hideRevisions", "true"));
 		verifyNoMoreInteractions(clientMock);
 	}
 
@@ -849,7 +849,7 @@ class ProfessionalWebIntegrationTest {
 		final var formCaptor = ArgumentCaptor.forClass(byte[].class);
 		verify(clientMock).renderPrint(eq("PrintDecision"), anyMap());
 		verify(clientMock).submitPrintParameters(eq("PrintDecision"), queryCaptor.capture(), formCaptor.capture());
-		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("decisionId", "9"), entry("hideRevisions", "true"));
+		assertThat(queryCaptor.getValue()).containsExactly(entry("templateId", "decision-template"), entry("businessType", "4"), entry("businessId", "9"), entry("hideRevisions", "true"));
 		assertThat(new String(formCaptor.getValue(), UTF_8)).isEqualTo(SUBMITTED_FORM);
 		verifyNoMoreInteractions(clientMock);
 	}
