@@ -281,5 +281,10 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      type `canChangeOccurenceDate`. Lifecare answers a row of the list, whose `id` is the new record's id.
   7. The models keep the fields they do not type in `other`, since Lifecare's create and update take the whole
      object. `time` and `locked`, which a blank lacks, are sent only when the record carries them.
+  8. The file of a `Pdf` row, such as an application's attached file, comes from `api2/Document/GetPdf/{id}`, the
+     call Lifecare's web app shows a stored file with. It answers the PDF as stored, without a file name. It answers
+     500 for an id that is not a `Pdf` row, a `Regular` row's included, so the id is first found among the
+     person's `Pdf` rows in the areas. `Pdf` rows are numbered apart from the other rows, so a `Pdf` row and a
+     `Regular` row may share an id, and the file is logged as an `ATTACHMENT`, not a `DOCUMENT`.
 - Request and response bodies are never logged.
 

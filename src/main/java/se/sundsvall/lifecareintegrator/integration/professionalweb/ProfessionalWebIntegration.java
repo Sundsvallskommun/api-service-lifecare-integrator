@@ -57,6 +57,7 @@ public class ProfessionalWebIntegration {
 
 	static final String NO_PERSON = "Lifecare named no person for the service";
 	static final String NOT_A_PDF = "Lifecare answered the print with something that is not a PDF";
+	static final String NOT_AN_ATTACHED_PDF = "Lifecare answered the attached file with something that is not a PDF";
 	static final String ASKED_AGAIN = "Lifecare asked the print's parameter questions again after they were answered";
 
 	/** Lifecare's web app lists a service's calculations without an investigation. */
@@ -353,6 +354,14 @@ public class ProfessionalWebIntegration {
 
 	public byte[] createPayee(final byte[] body) {
 		return client.createPayee(body);
+	}
+
+	public byte[] getAttachedPdf(final long documentId) {
+		final var file = client.getAttachedPdf(documentId);
+		if (!isPdf(file)) {
+			throw Problem.valueOf(BAD_GATEWAY, NOT_AN_ATTACHED_PDF);
+		}
+		return file;
 	}
 
 	public byte[] getCalculationPdf(final long calculationId) {

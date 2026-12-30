@@ -34,6 +34,7 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +47,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ATTACHMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
@@ -53,6 +55,7 @@ import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DO
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.JOURNAL_NOTE_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_EDITABLE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_DOCUMENT;
+import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_FILE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NOT_THE_PERSONS_JOURNAL_NOTE;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NO_DOCUMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService.NO_NOTE_PROPOSAL;
@@ -238,6 +241,31 @@ class FamilyCareRecordServiceTest {
 		verifyList();
 		verify(integrationMock).getDocumentToEdit(3);
 		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(documentObject("3", null)));
+	}
+
+	@Test
+	void getAttachedFileReadsTheFileOfOneOfThePersonsPdfRows() {
+		final var pdf = "%PDF-1.4".getBytes(UTF_8);
+		givenList();
+		when(integrationMock.getAttachedPdf(2)).thenReturn(pdf);
+
+		assertThat(service.getAttachedFile(MUNICIPALITY_ID, PARTY_ID, 2, EK)).isEqualTo(pdf);
+
+		verifyList();
+		verify(integrationMock).getAttachedPdf(2);
+		verify(accessLogServiceMock).logReads(MUNICIPALITY_ID, List.of(new AccessedObject(FAMILY_CARE, ATTACHMENT, "2", null, null, null)));
+	}
+
+	@ParameterizedTest
+	@ValueSource(longs = {
+		1, 3, 4, 5, 99
+	})
+	void getAttachedFileRefusesWhatIsNotOneOfThePersonsPdfRowsInTheAreas(final long id) {
+		givenList();
+
+		assertProblem(catchThrowable(() -> service.getAttachedFile(MUNICIPALITY_ID, PARTY_ID, id, EK)), NOT_FOUND, NOT_THE_PERSONS_FILE);
+
+		verifyList();
 	}
 
 	@ParameterizedTest

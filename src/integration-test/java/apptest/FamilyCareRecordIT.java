@@ -1,5 +1,6 @@
 package apptest;
 
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,16 +13,20 @@ import se.sundsvall.lifecareintegrator.integration.db.model.AccessLogEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.http.HttpHeaders.ACCEPT;
+import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
 import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
 import static se.sundsvall.lifecareintegrator.configuration.CallerInterceptor.JWT_ASSERTION_HEADER;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.READ;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ATTACHMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.SERVICE;
 
@@ -227,5 +232,24 @@ class FamilyCareRecordIT extends AbstractAppTest {
 		assertThat(accessLogRepository.findAll())
 			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
 			.containsExactly(tuple(CREATE, DOCUMENT, "28", "2"));
+	}
+
+	@Test
+	@Sql("/db/scripts/truncate.sql")
+	void test12_getAttachedFile() throws IOException {
+		setupCall()
+			.withHeader(JWT_ASSERTION_HEADER, JWT)
+			.withHeader(X_SENT_BY, SENT_BY)
+			.withServicePath("/2281/family-care/persons/81471222-5798-11e9-ae24-57fa13b361e1/documents/2/file?areas=EK")
+			.withHttpMethod(GET)
+			.withHeader(ACCEPT, APPLICATION_PDF_VALUE)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponseHeader(CONTENT_TYPE, List.of(APPLICATION_PDF_VALUE))
+			.withExpectedBinaryResponse("file.pdf")
+			.sendRequestAndVerifyResponse();
+
+		assertThat(accessLogRepository.findAll())
+			.extracting(AccessLogEntity::getAction, AccessLogEntity::getObjectType, AccessLogEntity::getObjectId, AccessLogEntity::getServiceId)
+			.containsExactly(tuple(READ, ATTACHMENT, "2", null));
 	}
 }

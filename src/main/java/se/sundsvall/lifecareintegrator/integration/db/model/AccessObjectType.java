@@ -2,6 +2,7 @@ package se.sundsvall.lifecareintegrator.integration.db.model;
 
 public enum AccessObjectType {
 	ACTUALISATION,
+	ATTACHMENT,
 	CALCULATION,
 	CONTACT,
 	DECISION,

@@ -39,6 +39,8 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RecordsResponse;
 import se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+import static org.springframework.http.MediaType.APPLICATION_PDF;
+import static org.springframework.http.MediaType.APPLICATION_PDF_VALUE;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_VALUE;
 import static org.springframework.http.ResponseEntity.created;
 import static org.springframework.http.ResponseEntity.ok;
@@ -217,6 +219,33 @@ class FamilyCareRecordResource {
 		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
 
 		return ok(recordService.getDocument(municipalityId, partyId, id, areas));
+	}
+
+	@GetMapping(path = PERSON_PATH + "/documents/{id}/file", produces = APPLICATION_PDF_VALUE)
+	@Operation(summary = "Get the file of one of a person's attached documents",
+		description = "The PDF Lifecare stores for a document of kind Pdf, such as an application's attached file. It must be one of the person's Pdf documents written under one of the areas",
+		responses = {
+			@ApiResponse(responseCode = "200",
+				description = "Lifecare's PDF",
+				content = @Content(mediaType = APPLICATION_PDF_VALUE, schema = @Schema(type = "string", format = "binary"))),
+			@ApiResponse(responseCode = "404",
+				description = "Party has no person with the partyId, or the document is not one of the person's Pdf documents in the areas",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "502",
+				description = "Lifecare could not be reached, would not give a session, answered with an error or with something that is not a PDF",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "503",
+				description = "Lifecare or Party is refused at once while its circuit breaker is open, or the access could not be logged",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
+	ResponseEntity<byte[]> getAttachedFile(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
+		@Parameter(name = "partyId", description = "Party id of the person", example = "81471222-5798-11e9-ae24-57fa13b361e1") @ValidUuid @PathVariable final String partyId,
+		@Parameter(name = "id", description = "The Lifecare id of the document", example = "39") @Positive @PathVariable final Long id,
+		@Parameter(name = "areas", description = "The areas whose records are kept: the first word of the name of what a record is written under, such as EK for ekonomiskt bistånd", example = "EK") @NotEmpty @RequestParam final List<String> areas) {
+
+		return ok().contentType(APPLICATION_PDF).body(recordService.getAttachedFile(municipalityId, partyId, id, areas));
 	}
 
 	@PutMapping(path = PERSON_PATH + "/documents/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)

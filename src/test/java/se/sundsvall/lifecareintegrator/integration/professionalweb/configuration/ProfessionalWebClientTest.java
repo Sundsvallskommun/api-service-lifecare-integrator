@@ -651,6 +651,16 @@ class ProfessionalWebClientTest {
 	}
 
 	@Test
+	void getAttachedPdfAsksForTheFileByIdAndReturnsThePdfBytes() {
+		wireMock.stubFor(get(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Document/GetPdf/39")).willReturn(ok().withHeader("Content-Type", "application/pdf").withBody(PDF)));
+
+		assertThat(client.getAttachedPdf(39)).isEqualTo(PDF);
+
+		wireMock.verify(1, getRequestedFor(urlEqualTo("/WESE.FC.ProfessionalWeb/api2/Document/GetPdf/39"))
+			.withHeader("X-LEGACY-TOKEN", equalTo("tok")));
+	}
+
+	@Test
 	void renderPrintAsksForThePrintWithTheQueryInOrderAndReturnsThePdfBytes() {
 		wireMock.stubFor(get(urlEqualTo(PRINT_DECISION + QUERY)).willReturn(ok().withHeader("Content-Type", "application/pdf").withBody(PDF)));
 

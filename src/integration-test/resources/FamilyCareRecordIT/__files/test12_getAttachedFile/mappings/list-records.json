@@ -1,0 +1,109 @@
+{
+	"request": {
+		"method": "GET",
+		"urlPath": "/WESE.FC.ProfessionalWeb/api2/Document/GetDocumentsListForClient/",
+		"queryParameters": {
+			"id": {
+				"equalTo": "199001122390"
+			}
+		},
+		"headers": {
+			"X-Requested-With": {
+				"equalTo": "XMLHttpRequest"
+			}
+		},
+		"cookies": {
+			"LEGACY-TOKEN": {
+				"equalTo": "it-legacy-token"
+			}
+		}
+	},
+	"response": {
+		"headers": {
+			"Content-Type": "application/json; charset=utf-8"
+		},
+		"jsonBody": {
+			"documentModels": [
+				{
+					"id": 1,
+					"documentId": null,
+					"title": "Journalanteckning",
+					"date": "2026-09-22",
+					"time": "17:01",
+					"type": "Beslut",
+					"typeCode": 3,
+					"ownerId": 2,
+					"ownerType": 53,
+					"ownerTypeText": "EK Ekonomiskt bistånd",
+					"owner_Name": "Service",
+					"personId": "199001122390",
+					"updateDate": "2026-09-22",
+					"updateSignature": "RPA_031DEV",
+					"responsibleCaseworker": "RPA_031DEV",
+					"protected": true,
+					"locked": false,
+					"documentType_Name": "JournalNote"
+				},
+				{
+					"id": 2,
+					"title": "Ansökan",
+					"date": "2026-09-20",
+					"typeCode": 1,
+					"ownerTypeText": "EK Återansökan Digital Ekonomiskt bistånd",
+					"owner_Name": "Application",
+					"updateDate": "2026-09-20",
+					"protected": false,
+					"locked": false,
+					"documentType_Name": "Pdf",
+					"type": "Inkommen handling",
+					"documentType_TranslatedName": "Pdf"
+				},
+				{
+					"id": 3,
+					"documentId": null,
+					"title": "Brev",
+					"date": "2026-09-20",
+					"time": "",
+					"type": "BE Brev",
+					"typeCode": 13,
+					"ownerId": 2,
+					"ownerType": 23,
+					"ownerTypeText": "EK Återansökan Digital Ekonomiskt bistånd",
+					"owner_Name": "Service",
+					"personId": "199001122390",
+					"updateDate": "2026-09-20",
+					"updateSignature": "",
+					"responsibleCaseworker": "",
+					"protected": false,
+					"locked": false,
+					"documentType_Name": "Regular"
+				},
+				{
+					"id": 4,
+					"title": "Blankett",
+					"date": "2026-09-20",
+					"typeCode": 15,
+					"ownerTypeText": "EK Ekonomiskt bistånd",
+					"owner_Name": "Service",
+					"updateDate": "2026-09-20",
+					"protected": false,
+					"locked": false,
+					"documentType_Name": "Form"
+				},
+				{
+					"id": 5,
+					"title": "Anteckning Vux",
+					"date": "2026-09-19",
+					"typeCode": 1,
+					"ownerTypeText": "Vux LVM-utredning § 7",
+					"owner_Name": "Service",
+					"updateDate": "2026-09-19",
+					"protected": false,
+					"locked": false,
+					"documentType_Name": "JournalNote"
+				}
+			]
+		},
+		"status": 200
+	}
+}

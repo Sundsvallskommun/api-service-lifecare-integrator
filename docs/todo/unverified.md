@@ -14,7 +14,8 @@ person's actualisations, calculations and decisions. A file attached to an actua
 (`POST /actualisations/{actualisationId}/attachments`) is listed by ProfessionalWeb as a `Pdf` row and is not
 listed by FamilyCare `Documents` either. ProfessionalWeb's own ids are not one series
 either: its `Pdf` rows are numbered 18 to 39, its `Regular` and `JournalNote` rows 148 to 584, so a `Pdf` row and
-a `Regular` row may share an id under the same key.
+a `Regular` row may share an id. The file of a `Pdf` row is logged as `ATTACHMENT`, but opening the row itself
+through `GET /family-care/persons/{partyId}/documents/{id}` still logs it as `DOCUMENT`.
 
 Code: `AccessedObjectMapper.toDocumentObject`, `ProfessionalWebService`, `FamilyCareRecordService`. Done when a document has been looked up
 through both and the ids compared.

@@ -257,6 +257,9 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "hideRevisions") final boolean hideRevisions,
 		@RequestParam(value = "inEdit") final boolean inEdit);
 
+	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetPdf/{id}")
+	byte[] getAttachedPdf(@PathVariable("id") final long id);
+
 	@GetMapping(path = "/WESE.FC.ProfessionalWeb/api2/Document/GetDocumentWithContent/", produces = APPLICATION_JSON_VALUE)
 	byte[] getDocumentWithContent(
 		@RequestParam(value = "id") final long id,

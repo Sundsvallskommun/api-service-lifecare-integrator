@@ -28,11 +28,13 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RecordSummary;
 import se.sundsvall.lifecareintegrator.api.model.familycare.RecordsResponse;
 import se.sundsvall.lifecareintegrator.service.record.FamilyCareRecordService;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.http.MediaType.APPLICATION_PDF;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.JWT;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.SENT_BY;
 import static se.sundsvall.lifecareintegrator.api.CallerHeaders.X_SENT_BY;
@@ -129,6 +131,27 @@ class FamilyCareRecordResourceTest {
 		assertThat(get(PERSON_PATH + "/documents/{id}", PERSON_RECORD, RecordContent.class)).isEqualTo(CONTENT);
 
 		verify(recordServiceMock).getDocument(MUNICIPALITY_ID, PARTY_ID, ID, AREAS);
+	}
+
+	@Test
+	void getAttachedFile() {
+		final var pdf = "%PDF-1.4".getBytes(UTF_8);
+		when(recordServiceMock.getAttachedFile(MUNICIPALITY_ID, PARTY_ID, ID, AREAS)).thenReturn(pdf);
+
+		final var result = webTestClient.get()
+			.uri(builder -> builder.path(PERSON_PATH + "/documents/{id}/file").queryParam("areas", "EK", "Vux").build(PERSON_RECORD))
+			.accept(APPLICATION_PDF)
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isOk()
+			.expectHeader().contentType(APPLICATION_PDF)
+			.expectBody(byte[].class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(result).isEqualTo(pdf);
+		verify(recordServiceMock).getAttachedFile(MUNICIPALITY_ID, PARTY_ID, ID, AREAS);
 	}
 
 	@Test

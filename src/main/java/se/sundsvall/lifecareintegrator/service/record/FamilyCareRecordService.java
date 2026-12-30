@@ -33,6 +33,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.ATTACHMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.DOCUMENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.DOCUMENT_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.JOURNAL_NOTE_PROPOSAL;
@@ -41,6 +42,7 @@ import static se.sundsvall.lifecareintegrator.service.mapper.ProfessionalWebObje
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildChanged;
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildDocument;
 import static se.sundsvall.lifecareintegrator.service.record.RecordBodyBuilder.buildJournalNote;
+import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isAttachedFile;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isEditable;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.isInCategory;
 import static se.sundsvall.lifecareintegrator.service.record.RecordViewMapper.selectActiveNoteTypes;
@@ -61,6 +63,7 @@ public class FamilyCareRecordService {
 
 	static final String NOT_THE_PERSONS_JOURNAL_NOTE = "The journal note is not one of the person's in Lifecare";
 	static final String NOT_THE_PERSONS_DOCUMENT = "The document is not one of the person's in Lifecare";
+	static final String NOT_THE_PERSONS_FILE = "The attached file is not one of the person's in Lifecare";
 	static final String NOT_EDITABLE = "The record is write-protected or locked in Lifecare and can no longer be changed";
 	static final String UNKNOWN_NOTE_TYPE = "The note type is not an active one on the service in Lifecare";
 	static final String UNKNOWN_DOCUMENT_TYPE = "The document type is not an active one on the service in Lifecare, or is a form";
@@ -109,6 +112,14 @@ public class FamilyCareRecordService {
 
 	public RecordContent getDocument(final String municipalityId, final String partyId, final long id, final List<String> areas) {
 		return readRecord(municipalityId, partyId, id, areas, document);
+	}
+
+	/** The file of one of the person's attached documents in the areas, as Lifecare stores it. */
+	public byte[] getAttachedFile(final String municipalityId, final String partyId, final long id, final List<String> areas) {
+		requireThePersonsFile(municipalityId, partyId, id, areas);
+		final var file = integration.getAttachedPdf(id);
+		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(ATTACHMENT, id, null)));
+		return file;
 	}
 
 	public RecordContent changeJournalNote(final String municipalityId, final String partyId, final long id, final List<String> areas,
@@ -229,6 +240,15 @@ public class FamilyCareRecordService {
 			.filter(row -> row.id() != null && row.id() == id)
 			.findFirst()
 			.orElseThrow(() -> Problem.valueOf(NOT_FOUND, kind.notThePersons()));
+	}
+
+	private void requireThePersonsFile(final String municipalityId, final String partyId, final long id, final List<String> areas) {
+		final var isThePersons = readRows(municipalityId, partyId, areas).stream()
+			.filter(RecordViewMapper::isAttachedFile)
+			.anyMatch(row -> row.id() != null && row.id() == id);
+		if (!isThePersons) {
+			throw Problem.valueOf(NOT_FOUND, NOT_THE_PERSONS_FILE);
+		}
 	}
 
 	/**
