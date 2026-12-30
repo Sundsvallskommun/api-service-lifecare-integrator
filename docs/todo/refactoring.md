@@ -33,10 +33,15 @@ Endpoints marked deprecated in OpenAPI wait to be removed:
 - Eleven ProfessionalWeb document pass-throughs: the list, the journal note and document reads to show and to edit,
   the two proposals, and the two creates and updates. The `/family-care/` record operations replace them.
   caremanagement calls them.
+- The ProfessionalWeb calculation delete and the three prints. The `/family-care/` delete and prints replace them.
+  caremanagement calls them.
 - `POST /actualisations`, replaced by `POST /actualisations/intake`. caremanagement's older actualisation create calls
   it, reached only from an older api-service-operaton worker.
 - No client: `GET /executions`, `GET /investigations`, `GET /resource-allocations`, `GET /contacts`,
   `GET /decisions/{decisionId}`, `POST /professional-web/payees` and `GET /users`.
+
+caremanagement's version on `lifecare-family-care-switch` calls none of the ProfessionalWeb pass-throughs. It
+needs an integrator with the `/family-care/` operations deployed first.
 
 Done when every client calls the replacements in production and the deprecated endpoints are removed, with the
 service, integration and client methods nothing else uses.
