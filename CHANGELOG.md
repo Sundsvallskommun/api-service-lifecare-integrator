@@ -4,6 +4,7 @@ Every change to the service, newest date first. One short line per change.
 
 ## 2026-12-30
 
+- Remove line breaks from the calling system and the client reference when they are written to the application log.
 - Rework how logged objects take their ids, so an id from a request is no longer narrowed to a smaller number type.
 - Fix the decision, document and norm calculation prints, which called a Lifecare path Lifecare's test environment does not have and named the decision in a way it refuses.
 - Log the person's partyId and the record's service on reads and changes of a person's journal notes, documents and attached files, and the person's partyId on a created reminder.

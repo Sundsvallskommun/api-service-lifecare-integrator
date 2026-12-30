@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.service;
 
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -64,7 +65,7 @@ public class AccessLogService {
 		try {
 			repository.saveAll(entities);
 		} catch (final RuntimeException e) {
-			LOG.error("Could not log {} reads by {} with reference {}", entities.size(), callingSystem, reference, e);
+			LOG.error("Could not log {} reads by {} with reference {}", entities.size(), toLogText(callingSystem), toLogText(reference), e);
 			throw Problem.valueOf(SERVICE_UNAVAILABLE, READ_NOT_LOGGED);
 		}
 	}
@@ -79,7 +80,7 @@ public class AccessLogService {
 			repository.save(toAccessLogEntity(municipalityId, action, object, callingSystem, Identifier.get(), reference));
 		} catch (final RuntimeException e) {
 			LOG.error("Could not log {} of {} {} {} by {} with reference {}",
-				action, object.source(), object.type(), object.objectId(), callingSystem, reference, e);
+				action, object.source(), object.type(), object.objectId(), toLogText(callingSystem), toLogText(reference), e);
 		}
 	}
 
@@ -106,8 +107,13 @@ public class AccessLogService {
 			return true;
 		}
 		LOG.error("Could not log {} of {} {} by {} with reference {}: Lifecare answered without an id",
-			action, object.source(), object.type(), callingSystem, reference);
+			action, object.source(), object.type(), toLogText(callingSystem), toLogText(reference));
 		return false;
+	}
+
+	/** A value from the request with its line breaks removed, so it cannot start a forged line in the log. */
+	private static String toLogText(final String value) {
+		return Optional.ofNullable(value).map(text -> text.replaceAll("[\r\n]", "")).orElse(null);
 	}
 
 	/** The client's own reference for the call, or {@code null} when it sent none. */

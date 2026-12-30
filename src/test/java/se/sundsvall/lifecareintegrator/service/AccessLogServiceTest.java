@@ -142,6 +142,19 @@ class AccessLogServiceTest {
 	}
 
 	@Test
+	void logWriteThatCannotBeWrittenLogsTheCallerWithoutLineBreaks(final CapturedOutput output) {
+		final var request = new MockHttpServletRequest();
+		request.addHeader(REFERENCE_HEADER, "ERRAND-42\r\nforged line");
+		RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+		CallingSystem.set("caremanagement\nforged");
+		when(repositoryMock.save(any())).thenThrow(new DataAccessResourceFailureException("down"));
+
+		accessLogService.logWrite(MUNICIPALITY_ID, CREATE, new AccessedObject(FAMILY_CARE, CALCULATION, "7", PARTY_ID, "42", null));
+
+		assertThat(output).contains("by caremanagementforged with reference ERRAND-42forged line");
+	}
+
+	@Test
 	void getByObjectLeavesOutTheReference() {
 		final var entity = createEntity();
 		when(repositoryMock.findByMunicipalityIdAndSourceAndObjectTypeAndObjectId(eq(MUNICIPALITY_ID), eq(FAMILY_CARE), eq(PERSON), eq(PARTY_ID), any()))

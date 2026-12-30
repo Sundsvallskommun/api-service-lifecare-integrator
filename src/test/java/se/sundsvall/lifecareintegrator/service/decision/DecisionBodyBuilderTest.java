@@ -1,6 +1,7 @@
 package se.sundsvall.lifecareintegrator.service.decision;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.CO_APPLICANT_REASON_REQUIRED;
@@ -29,6 +31,7 @@ import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuild
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.UNKNOWN_TYPE;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.buildCreate;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.buildUpdate;
+import static se.sundsvall.lifecareintegrator.service.decision.DecisionBodyBuilder.hasMessageText;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.DECISION_MAKER;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.JSON;
 import static se.sundsvall.lifecareintegrator.service.decision.DecisionFixtures.capturedCreateBody;
@@ -246,6 +249,13 @@ class DecisionBodyBuilderTest {
 	})
 	void writeProtectIsRefusedWithoutAMessage(final String message) {
 		assertRefused(() -> buildCreate(createProposal(), grant().withMessage(message).withWriteProtect(true), DECISION_MAKER), NOTHING_TO_PROTECT);
+	}
+
+	@Test
+	void messageTextIsFoundQuicklyInAMessageOfUnclosedTags() {
+		final var message = "<".repeat(100_000) + "x";
+
+		assertThat(assertTimeoutPreemptively(Duration.ofSeconds(1), () -> hasMessageText(message))).isTrue();
 	}
 
 	@Test
