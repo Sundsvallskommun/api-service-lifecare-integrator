@@ -10,12 +10,12 @@ freshly established session", which points at the session instead of the page.
 Done when only Lifecare's sign-in page counts as a lost session on a read, and another HTML page answers 502 with a
 text that says so, with tests for both.
 
-## The service's reminders are read from an endpoint Lifecare lacks
+## Lifecare's test environment lacks the call that lists a service's reminders
 
 `GET /family-care/services/{serviceId}/reminders`, and the change and removal that check a reminder is on the
 service first, call `Reminders/ListRemindersByServiceId`. Lifecare's test environment answers it 404, "No HTTP
-resource was found that matches the request URI", so the three answer an error. The path came from hand-written
-answers; the call Lifecare's web app makes to list a service's reminders has not been recorded.
+resource was found that matches the request URI", so there the three answer an error. The path and its answer were
+recorded from Lifecare's web app in production in August 2026, so test may run another Lifecare version.
 
-Code: `ProfessionalWebClient.readRemindersByServiceId`, `FamilyCareReminderService`. Done when the web app's call
-has been recorded and the client makes it, with fixtures from its real answer.
+Code: `ProfessionalWebClient.readRemindersByServiceId`, `FamilyCareReminderService`. Done when the call the web app
+makes to list a service's reminders has been recorded in test and the client makes the call both environments answer.
