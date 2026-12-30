@@ -53,8 +53,9 @@ class ProfessionalWebPrintResource {
 	}
 
 	@GetMapping(path = "/calculations/{calculationId}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a calculation",
-		description = "Lifecare's RenderPdf/PrintContainer, with the configured calculation template",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a calculation",
+		description = "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId}/pdf instead. Lifecare's RenderPdf/PrintContainer, with the configured calculation template",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",
@@ -72,8 +73,9 @@ class ProfessionalWebPrintResource {
 	}
 
 	@GetMapping(path = "/decisions/{decisionId}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a decision",
-		description = "Lifecare's RenderPdf/PrintDecision, with the configured decision template. Parameter questions are answered with Lifecare's defaults",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a decision",
+		description = "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId}/pdf instead. Lifecare's RenderPdf/PrintDecision, with the configured decision template. Parameter questions are answered with Lifecare's defaults",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",
@@ -91,8 +93,9 @@ class ProfessionalWebPrintResource {
 	}
 
 	@GetMapping(path = "/documents/{id}/pdf", produces = APPLICATION_PDF_VALUE)
-	@Operation(summary = "Get Lifecare's print of a written document or form",
-		description = "Lifecare's RenderPdf/PrintDocument, with the configured document template",
+	@Operation(deprecated = true,
+		summary = "Get Lifecare's print of a written document or form",
+		description = "Deprecated: use GET /{municipalityId}/family-care/documents/{id}/pdf instead. Lifecare's RenderPdf/PrintDocument, with the configured document template",
 		responses = {
 			@ApiResponse(responseCode = "200",
 				description = "Lifecare's PDF",

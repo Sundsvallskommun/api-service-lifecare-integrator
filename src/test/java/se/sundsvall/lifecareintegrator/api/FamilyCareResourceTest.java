@@ -208,6 +208,19 @@ class FamilyCareResourceTest {
 	}
 
 	@Test
+	void deleteNormCalculation() {
+		webTestClient.delete()
+			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 54321)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isNoContent()
+			.expectBody().isEmpty();
+
+		verify(normCalculationServiceMock).deleteCalculation(MUNICIPALITY_ID, 54321);
+	}
+
+	@Test
 	void changeNormCalculation() {
 		// Parameter values
 		final var change = NormCalculationChange.create()

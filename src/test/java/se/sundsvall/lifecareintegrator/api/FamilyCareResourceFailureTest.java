@@ -201,6 +201,24 @@ class FamilyCareResourceFailureTest {
 	}
 
 	@Test
+	void deleteNormCalculationWithInvalidId() {
+		final var response = webTestClient.delete()
+			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 0)))
+			.header(JWT_ASSERTION_HEADER, JWT)
+			.header(X_SENT_BY, SENT_BY)
+			.exchange()
+			.expectStatus().isBadRequest()
+			.expectBody(ConstraintViolationProblem.class)
+			.returnResult()
+			.getResponseBody();
+
+		assertThat(response).isNotNull();
+		assertThat(response.getViolations())
+			.extracting(Violation::field, Violation::message)
+			.containsExactly(tuple("deleteNormCalculation.calculationId", "must be greater than 0"));
+	}
+
+	@Test
 	void changeNormCalculationWithoutBody() {
 		final var response = webTestClient.patch()
 			.uri(builder -> builder.path(NORM_CALCULATION_PATH).build(Map.of("municipalityId", MUNICIPALITY_ID, "calculationId", 54321)))

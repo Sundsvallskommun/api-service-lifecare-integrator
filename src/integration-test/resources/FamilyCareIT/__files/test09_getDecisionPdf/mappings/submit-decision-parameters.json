@@ -22,7 +22,7 @@
 		"headers": {
 			"Content-Type": "application/pdf"
 		},
-		"bodyFileName": "test36_getDecisionPdf/decision.pdf",
+		"bodyFileName": "test09_getDecisionPdf/decision.pdf",
 		"status": 200
 	}
 }

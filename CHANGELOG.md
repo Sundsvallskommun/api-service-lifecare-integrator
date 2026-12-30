@@ -2,6 +2,11 @@
 
 Every change to the service, newest date first. One short line per change.
 
+## 2026-12-30
+
+- Add `DELETE /{municipalityId}/family-care/norm-calculations/{calculationId}` and `GET …/family-care/norm-calculations/{calculationId}/pdf`, `…/decisions/{decisionId}/pdf` and `…/documents/{id}/pdf`, which remove a normberäkning and read Lifecare's prints.
+- Deprecate `DELETE /{municipalityId}/professional-web/calculations/{calculationId}` and the three `/professional-web` prints, which the `/family-care/` operations replace.
+
 ## 2026-12-29
 
 - Read the job stimulus periods for a norm calculation, and send a reminder removal, through typed Lifecare models.

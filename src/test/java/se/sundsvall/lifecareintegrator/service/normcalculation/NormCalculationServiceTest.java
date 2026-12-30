@@ -61,8 +61,10 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.DELETE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessSource.FAMILY_CARE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toFamilyCareObject;
 import static se.sundsvall.lifecareintegrator.service.mapper.AccessedObjectMapper.toPersonObject;
@@ -160,6 +162,14 @@ class NormCalculationServiceTest {
 	private ObjectNode sentUpdate() {
 		verify(integrationMock).updateCalculation(eq(CALCULATION_ID), calculationCaptor.capture());
 		return tree(calculationCaptor.getValue());
+	}
+
+	@Test
+	void deleteCalculationRemovesItInLifecareAndLogsTheRemoval() {
+		service.deleteCalculation(MUNICIPALITY_ID, 7);
+
+		verify(integrationMock).deleteCalculation(7);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, DELETE, new AccessedObject(FAMILY_CARE, CALCULATION, "7", null, null, null));
 	}
 
 	@Test

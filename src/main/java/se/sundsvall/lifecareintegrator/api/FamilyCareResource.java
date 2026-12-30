@@ -13,6 +13,7 @@ import java.time.YearMonth;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -195,5 +196,26 @@ class FamilyCareResource {
 		@Valid @NotNull @RequestBody final NormCalculationChange change) {
 
 		return ok(normCalculationService.changeCalculation(municipalityId, calculationId, change));
+	}
+
+	@DeleteMapping(path = "/norm-calculations/{calculationId}")
+	@Operation(summary = "Remove a normberäkning",
+		description = "Lifecare's api2/Calculation/Delete",
+		responses = {
+			@ApiResponse(responseCode = "204", description = "Removed"),
+			@ApiResponse(responseCode = "404",
+				description = "Lifecare has no such calculation",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),
+			@ApiResponse(responseCode = "422",
+				description = "Lifecare refused the removal, with Lifecare's text",
+				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class)))
+		})
+	ResponseEntity<Void> deleteNormCalculation(
+		@Parameter(name = "municipalityId", description = "Municipality id", example = "2281") @ValidMunicipalityId @PathVariable final String municipalityId,
+		@RequestHeader(Identifier.HEADER_NAME) final String sentBy,
+		@Parameter(name = "calculationId", description = "The calculation's id in Lifecare", example = "54321") @Positive @PathVariable final Long calculationId) {
+
+		normCalculationService.deleteCalculation(municipalityId, calculationId);
+		return noContent().build();
 	}
 }

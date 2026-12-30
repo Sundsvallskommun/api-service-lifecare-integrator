@@ -279,8 +279,9 @@ class ProfessionalWebCalculationResource {
 	}
 
 	@DeleteMapping(path = "/calculations/{calculationId}")
-	@Operation(summary = "Remove a calculation",
-		description = "Lifecare's api2/Calculation/Delete",
+	@Operation(deprecated = true,
+		summary = "Remove a calculation",
+		description = "Deprecated: use DELETE /{municipalityId}/family-care/norm-calculations/{calculationId} instead. Lifecare's api2/Calculation/Delete",
 		responses = {
 			@ApiResponse(responseCode = "204", description = "Removed"),
 			@ApiResponse(responseCode = "503",

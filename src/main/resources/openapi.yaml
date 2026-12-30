@@ -977,7 +977,8 @@ paths:
       tags:
       - ProfessionalWeb calculations
       summary: Remove a calculation
-      description: Lifecare's api2/Calculation/Delete
+      description: "Deprecated: use DELETE /{municipalityId}/family-care/norm-calculations/{calculationId}\
+        \ instead. Lifecare's api2/Calculation/Delete"
       operationId: deleteCalculation
       parameters:
       - name: municipalityId
@@ -1044,6 +1045,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/family-care/services/{serviceId}/reminders/{reminderId}:
     put:
       tags:
@@ -4270,6 +4272,77 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+    delete:
+      tags:
+      - Family care
+      summary: Remove a normberäkning
+      description: Lifecare's api2/Calculation/Delete
+      operationId: deleteNormCalculation
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: X-Sent-By
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: calculationId
+        in: path
+        description: The calculation's id in Lifecare
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 54321
+      responses:
+        "204":
+          description: Removed
+        "404":
+          description: Lifecare has no such calculation
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the removal, with Lifecare's text"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session or\
+            \ answered with an error"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
     patch:
       tags:
       - Family care
@@ -5801,7 +5874,8 @@ paths:
       tags:
       - ProfessionalWeb prints
       summary: Get Lifecare's print of a written document or form
-      description: "Lifecare's RenderPdf/PrintDocument, with the configured document\
+      description: "Deprecated: use GET /{municipalityId}/family-care/documents/{id}/pdf\
+        \ instead. Lifecare's RenderPdf/PrintDocument, with the configured document\
         \ template"
       operationId: getDocumentPdf
       parameters:
@@ -5874,6 +5948,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/documents/{id}/edit:
     get:
       tags:
@@ -5959,7 +6034,8 @@ paths:
       tags:
       - ProfessionalWeb prints
       summary: Get Lifecare's print of a decision
-      description: "Lifecare's RenderPdf/PrintDecision, with the configured decision\
+      description: "Deprecated: use GET /{municipalityId}/family-care/decisions/{decisionId}/pdf\
+        \ instead. Lifecare's RenderPdf/PrintDecision, with the configured decision\
         \ template. Parameter questions are answered with Lifecare's defaults"
       operationId: getDecisionPdf
       parameters:
@@ -6032,6 +6108,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/decision-codes/{decisionCode}/reasons:
     get:
       tags:
@@ -6115,7 +6192,8 @@ paths:
       tags:
       - ProfessionalWeb prints
       summary: Get Lifecare's print of a calculation
-      description: "Lifecare's RenderPdf/PrintContainer, with the configured calculation\
+      description: "Deprecated: use GET /{municipalityId}/family-care/norm-calculations/{calculationId}/pdf\
+        \ instead. Lifecare's RenderPdf/PrintContainer, with the configured calculation\
         \ template"
       operationId: getCalculationPdf
       parameters:
@@ -6188,6 +6266,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+      deprecated: true
   /{municipalityId}/professional-web/calculations/{calculationId}/edit:
     get:
       tags:
@@ -7348,6 +7427,240 @@ paths:
         "503":
           description: "An integration is refused at once while its circuit breaker\
             \ is open, or the access could not be logged"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/norm-calculations/{calculationId}/pdf:
+    get:
+      tags:
+      - Family care
+      summary: Get Lifecare's print of a normberäkning
+      description: "Lifecare's RenderPdf/PrintContainer, with the configured calculation\
+        \ template"
+      operationId: getNormCalculationPdf
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: X-Sent-By
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: calculationId
+        in: path
+        description: The Lifecare calculation (beräkning) id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 7
+      responses:
+        "200":
+          description: Lifecare's PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare found nothing there
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the request, with Lifecare's text"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or with something that is not a PDF"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/documents/{id}/pdf:
+    get:
+      tags:
+      - Family care
+      summary: Get Lifecare's print of a written document or form
+      description: "Lifecare's RenderPdf/PrintDocument, with the configured document\
+        \ template"
+      operationId: getDocumentPdf_1
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: X-Sent-By
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        description: The Lifecare document id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 1
+      responses:
+        "200":
+          description: Lifecare's PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare found nothing there
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the request, with Lifecare's text"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or with something that is not a PDF"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /{municipalityId}/family-care/decisions/{decisionId}/pdf:
+    get:
+      tags:
+      - Family care
+      summary: Get Lifecare's print of a decision
+      description: "Lifecare's RenderPdf/PrintDecision, with the configured decision\
+        \ template. Parameter questions are answered with Lifecare's defaults"
+      operationId: getDecisionPdf_1
+      parameters:
+      - name: municipalityId
+        in: path
+        description: Municipality id
+        required: true
+        schema:
+          type: string
+        example: 2281
+      - name: X-Sent-By
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: decisionId
+        in: path
+        description: The Lifecare decision id
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 9
+      responses:
+        "200":
+          description: Lifecare's PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "503":
+          description: "An integration is refused at once while its circuit breaker\
+            \ is open, or the access could not be logged so the answer is withheld"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                oneOf:
+                - $ref: "#/components/schemas/Problem"
+                - $ref: "#/components/schemas/ConstraintViolationProblem"
+        "403":
+          description: Lifecare does not let the integration account do this
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description: Lifecare found nothing there
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "Lifecare refused the request, with Lifecare's text"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: "Lifecare could not be reached, would not give a session, answered\
+            \ with an error or with something that is not a PDF"
           content:
             application/problem+json:
               schema:

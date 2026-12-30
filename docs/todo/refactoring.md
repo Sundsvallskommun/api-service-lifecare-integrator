@@ -14,7 +14,7 @@ elderly care work is in an `ElderlyCareResource` under `/elderly-care`, and care
 paths.
 
 Code: the resources in `src/main/java/se/sundsvall/lifecareintegrator/api/` other than `FamilyCareResource`,
-`FamilyCarePaymentResource`, `FamilyCareDecisionResource` and `AccessLogResource`.
+`FamilyCarePaymentResource`, `FamilyCareDecisionResource`, `FamilyCarePrintResource` and `AccessLogResource`.
 
 ## Deprecated endpoints
 

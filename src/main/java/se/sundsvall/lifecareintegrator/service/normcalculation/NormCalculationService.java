@@ -37,6 +37,7 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.CREATE;
+import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.DELETE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessAction.UPDATE;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessObjectType.CALCULATION;
 import static se.sundsvall.lifecareintegrator.integration.db.model.AccessView.CALCULATION_PROPOSAL;
@@ -143,6 +144,11 @@ public class NormCalculationService {
 			.map(calculation -> toFamilyCareObject(CALCULATION, calculation.getCalculationId(), null, (int) serviceId))
 			.toList());
 		return LatestNormCalculationsResponse.create().withCalculations(calculations);
+	}
+
+	public void deleteCalculation(final String municipalityId, final long calculationId) {
+		integration.deleteCalculation(calculationId);
+		accessLogService.logWrite(municipalityId, DELETE, toFamilyCareObject(CALCULATION, calculationId, null));
 	}
 
 	public NormCalculation getCalculation(final String municipalityId, final long calculationId) {
