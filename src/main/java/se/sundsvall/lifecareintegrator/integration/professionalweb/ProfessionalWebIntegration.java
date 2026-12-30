@@ -18,7 +18,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -413,8 +412,8 @@ public class ProfessionalWebIntegration {
 		return client.readReminderEditComposite(reminderId, false);
 	}
 
-	public Optional<LifecareCreatedReminder> createReminder(final LifecareReminder reminder) {
-		return client.submitReminder(reminder);
+	public void createReminder(final LifecareReminder reminder) {
+		client.submitReminder(reminder);
 	}
 
 	public void updateReminder(final LifecareReminder reminder) {

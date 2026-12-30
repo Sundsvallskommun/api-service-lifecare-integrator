@@ -24,7 +24,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -405,10 +404,7 @@ class ProfessionalWebIntegrationTest {
 
 	@Test
 	void createReminderSendsTheTypedBody() {
-		final var created = new LifecareCreatedReminder(7);
-		when(clientMock.submitReminder(REMINDER)).thenReturn(Optional.of(created));
-
-		assertThat(integration.createReminder(REMINDER)).containsSame(created);
+		integration.createReminder(REMINDER);
 
 		verify(clientMock).submitReminder(REMINDER);
 		verifyNoMoreInteractions(clientMock);

@@ -26,18 +26,20 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.Reminder;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderForEdit;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderList;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderProposal;
 import se.sundsvall.lifecareintegrator.service.AccessLogService;
 import se.sundsvall.lifecareintegrator.service.AccessedObject;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -137,6 +139,13 @@ class FamilyCareReminderServiceTest {
 		when(integrationMock.getRemindersForService(SERVICE_ID)).thenReturn(Optional.of(read(LIST, LifecareReminderList.class)));
 	}
 
+	/** The service's list before the create, then with reminder 41 added. */
+	private void givenListGainingReminder41() {
+		when(integrationMock.getRemindersForService(SERVICE_ID)).thenReturn(
+			Optional.of(read(LIST, LifecareReminderList.class)),
+			Optional.of(read(LIST, LifecareReminderList.class, json -> ((ArrayNode) json.get("reminders")).addObject().put("reminderId", 41))));
+	}
+
 	private void givenPerson() {
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
 		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.of(new PersonBasedPersonDTO().name("Jeppson, Test")));
@@ -182,18 +191,18 @@ class FamilyCareReminderServiceTest {
 	}
 
 	@Test
-	void createReminderPutsItOnTheServiceForThePersonAndLogsTheCreate() {
+	void createReminderPutsItOnTheServiceForThePersonAndAnswersTheNewId() {
 		givenProposal();
 		givenPerson();
-		when(integrationMock.createReminder(any(LifecareReminder.class))).thenReturn(Optional.of(new LifecareCreatedReminder(41)));
+		givenListGainingReminder41();
 
-		final var answer = service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"));
+		assertThat(service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"))).contains(CreateResponse.create().withId(41));
 
-		assertThat(answer).contains(CreateResponse.create().withId(41));
 		verify(integrationMock).getReminderProposalForService(SERVICE_ID);
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
 		verify(integrationMock).createReminder(bodyCaptor.capture());
+		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(toTree(bodyCaptor.getValue())).isEqualTo(tree(CREATE_BODY));
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
 	}
@@ -203,7 +212,7 @@ class FamilyCareReminderServiceTest {
 		givenProposal();
 		when(partyIntegrationMock.getPersonNumber(MUNICIPALITY_ID, PARTY_ID)).thenReturn(PERSON_NUMBER);
 		when(familyCareIntegrationMock.getPerson(PERSON_NUMBER)).thenReturn(Optional.empty());
-		when(integrationMock.createReminder(any(LifecareReminder.class))).thenReturn(Optional.of(new LifecareCreatedReminder(41)));
+		givenListGainingReminder41();
 
 		service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-23"));
 
@@ -211,6 +220,7 @@ class FamilyCareReminderServiceTest {
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
 		verify(integrationMock).createReminder(bodyCaptor.capture());
+		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(bodyCaptor.getValue().personName()).isEmpty();
 		assertThat(bodyCaptor.getValue().reminderDate()).isEqualTo("2026-09-23");
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
@@ -220,7 +230,7 @@ class FamilyCareReminderServiceTest {
 	void createReminderTakesTheCaseworkerIdWhenLifecareGivesNoName() {
 		givenProposal(json -> ((ObjectNode) json.get("options")).putArray("reminderCaseworkers"));
 		givenPerson();
-		when(integrationMock.createReminder(any(LifecareReminder.class))).thenReturn(Optional.of(new LifecareCreatedReminder(41)));
+		givenListGainingReminder41();
 
 		service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"));
 
@@ -228,6 +238,7 @@ class FamilyCareReminderServiceTest {
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
 		verify(integrationMock).createReminder(bodyCaptor.capture());
+		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
 		assertThat(bodyCaptor.getValue().caseworkerName()).isEqualTo("TEST");
 		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject("41"));
 	}
@@ -236,28 +247,31 @@ class FamilyCareReminderServiceTest {
 	void createReminderPassesLifecaresRefusalOn() {
 		givenProposal();
 		givenPerson();
+		givenList();
 		final var refusal = Problem.valueOf(UNPROCESSABLE_CONTENT, "Bevakningsdatum saknas");
-		when(integrationMock.createReminder(any(LifecareReminder.class))).thenThrow(refusal);
+		doThrow(refusal).when(integrationMock).createReminder(any(LifecareReminder.class));
 
 		assertThat(catchThrowable(() -> service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30")))).isSameAs(refusal);
 		verify(integrationMock).getReminderProposalForService(SERVICE_ID);
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
+		verify(integrationMock).getRemindersForService(SERVICE_ID);
 		verify(integrationMock).createReminder(any(LifecareReminder.class));
 	}
 
 	@Test
-	void createReminderAnsweredWithoutAnIdAnswersNoId() {
+	void createReminderWithoutOneNewReminderOnTheServiceAnswersNoId() {
 		givenProposal();
 		givenPerson();
-		when(integrationMock.createReminder(any(LifecareReminder.class))).thenReturn(Optional.empty());
+		givenList();
 
 		assertThat(service.createReminder(MUNICIPALITY_ID, SERVICE_ID, createRequest("2026-09-30"))).isEmpty();
-		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject(null));
 		verify(integrationMock).getReminderProposalForService(SERVICE_ID);
 		verify(partyIntegrationMock).getPersonNumber(MUNICIPALITY_ID, PARTY_ID);
 		verify(familyCareIntegrationMock).getPerson(PERSON_NUMBER);
 		verify(integrationMock).createReminder(any(LifecareReminder.class));
+		verify(integrationMock, times(2)).getRemindersForService(SERVICE_ID);
+		verify(accessLogServiceMock).logWrite(MUNICIPALITY_ID, CREATE, reminderObject(null));
 	}
 
 	@Test

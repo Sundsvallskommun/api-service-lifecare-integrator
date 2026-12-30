@@ -18,7 +18,6 @@ import se.sundsvall.lifecareintegrator.api.model.familycare.RemindersResponse;
 import se.sundsvall.lifecareintegrator.integration.familycare.FamilyCareIntegration;
 import se.sundsvall.lifecareintegrator.integration.party.PartyIntegration;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.ProfessionalWebIntegration;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareListedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareReminderCaseworker;
@@ -97,9 +96,10 @@ public class FamilyCareReminderService {
 
 	/**
 	 * Creates a reminder on the service for the person, for the service's own caseworker. A second call creates a second
-	 * reminder.
+	 * reminder. Lifecare answers the create without the new reminder's id, so the id is the one reminder on the service
+	 * that was not there before.
 	 *
-	 * @return the reminder's id in Lifecare, as the create answer, or empty when Lifecare answers the create without it
+	 * @return the new reminder's id, or empty when not exactly one new reminder is on the service
 	 */
 	public Optional<CreateResponse> createReminder(final String municipalityId, final long serviceId, final CreateReminderRequest request) {
 		if (isPast(request.getReminderDate())) {
@@ -114,8 +114,9 @@ public class FamilyCareReminderService {
 		final var personNumber = partyIntegration.getPersonNumber(municipalityId, request.getPartyId());
 		final var personName = familyCareIntegration.getPerson(personNumber).map(PersonBasedPersonDTO::getName).orElse("");
 
-		final var reminderId = integration.createReminder(buildCreated(blank, target, personNumber, personName, request))
-			.map(LifecareCreatedReminder::reminderId);
+		final var before = readReminderIds(serviceId);
+		integration.createReminder(buildCreated(blank, target, personNumber, personName, request));
+		final var reminderId = findNewReminderId(before, readReminderIds(serviceId));
 		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(REMINDER, reminderId.orElse(null), null, (int) serviceId));
 		return reminderId.map(id -> CreateResponse.create().withId(id));
 	}
@@ -152,14 +153,27 @@ public class FamilyCareReminderService {
 			.orElseThrow(() -> Problem.valueOf(BAD_GATEWAY, NO_PROPOSAL));
 	}
 
-	private void requireOnService(final long serviceId, final long reminderId) {
-		final var onService = integration.getRemindersForService(serviceId)
+	private List<Integer> readReminderIds(final long serviceId) {
+		return integration.getRemindersForService(serviceId)
 			.map(LifecareReminderList::reminders)
 			.map(ReminderViewMapper::orEmpty)
 			.orElse(List.of())
 			.stream()
 			.map(LifecareListedReminder::reminderId)
-			.anyMatch(id -> id != null && id == reminderId);
+			.filter(Objects::nonNull)
+			.toList();
+	}
+
+	private static Optional<Integer> findNewReminderId(final List<Integer> before, final List<Integer> after) {
+		final var added = after.stream().filter(id -> !before.contains(id)).toList();
+		if (added.size() != 1) {
+			return Optional.empty();
+		}
+		return Optional.of(added.getFirst());
+	}
+
+	private void requireOnService(final long serviceId, final long reminderId) {
+		final var onService = readReminderIds(serviceId).contains((int) reminderId);
 		if (!onService) {
 			throw Problem.valueOf(NOT_FOUND, NOT_ON_SERVICE);
 		}

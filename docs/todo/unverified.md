@@ -2,15 +2,6 @@
 
 What the code assumes about Lifecare but has only been checked against hand-written test answers.
 
-## The answer of a reminder create
-
-`POST /family-care/services/{serviceId}/reminders` answers with the `reminderId` of `Reminders/CreateReminder/`'s
-answer, and 201 without an id when there is none. The only answer seen is hand-written; Lifecare's real one may be
-empty, and then no create answers an id.
-
-Code: `FamilyCareReminderService.createReminder`. Done when a real answer has been read and the operation takes the
-id from where it is, or reads it some other way.
-
 ## The name FamilyCare gives a person
 
 `POST /family-care/services/{serviceId}/reminders` sends Lifecare the person's name as FamilyCare `Persons` gives

@@ -115,7 +115,7 @@ class FamilyCareReminderResource {
 	@Operation(summary = "Create a reminder on a service",
 		description = "Creates a manual reminder (bevakning) on the service for the person, for the service's own caseworker. A second call creates a second reminder",
 		responses = {
-			@ApiResponse(responseCode = "201", description = "Created, with the reminder's id when Lifecare answers it", useReturnTypeSchema = true),
+			@ApiResponse(responseCode = "201", description = "Created, with the new reminder's id when exactly one reminder on the service is new", useReturnTypeSchema = true),
 			@ApiResponse(responseCode = "404",
 				description = "Lifecare has no such service, or Party has no person with the partyId",
 				content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = Problem.class))),

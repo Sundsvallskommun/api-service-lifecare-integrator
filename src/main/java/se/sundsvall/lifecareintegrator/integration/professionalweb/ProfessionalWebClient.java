@@ -20,7 +20,6 @@ import se.sundsvall.lifecareintegrator.integration.professionalweb.model.Lifecar
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedCalculation;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedPayment;
-import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareCreatedReminder;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecision;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionProposal;
 import se.sundsvall.lifecareintegrator.integration.professionalweb.model.LifecareDecisionReason;
@@ -405,8 +404,8 @@ public interface ProfessionalWebClient {
 		@RequestParam(value = "reminderId") final long reminderId,
 		@RequestParam(value = "readOptions") final boolean readOptions);
 
-	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/CreateReminder/", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-	Optional<LifecareCreatedReminder> submitReminder(
+	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/CreateReminder/", consumes = APPLICATION_JSON_VALUE)
+	void submitReminder(
 		@RequestBody final LifecareReminder reminder);
 
 	@PostMapping(path = "/WESE.FC.ProfessionalWeb/api2/Reminders/UpdateReminder/", consumes = APPLICATION_JSON_VALUE)

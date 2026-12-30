@@ -2881,7 +2881,8 @@ paths:
         required: true
       responses:
         "201":
-          description: "Created, with the reminder's id when Lifecare answers it"
+          description: "Created, with the new reminder's id when exactly one reminder\
+            \ on the service is new"
           content:
             application/json:
               schema:

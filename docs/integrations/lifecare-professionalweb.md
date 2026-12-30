@@ -234,7 +234,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
      sent as FamilyCare gives it. Lifecare's own lists name a person "Efternamn, Förnamn".
   5. `Reminders/CreateReminder/`, built in `ReminderBodyBuilder`, takes the blank with the object, person,
      caseworker, date, codes, type and text set and every other field as Lifecare sent it. The new `objectId` is a
-     number, as the web app sends it.
+     number, as the web app sends it. Lifecare answers 204 without the new reminder's id and without a `Location`, so
+     the service's reminders are listed before and after the create, and the one reminder that is new gives the id.
   6. A service's reminders are listed with `Reminders/ListRemindersByServiceIdAndCaseworkerIds/`, a POST of
      `{"Id": <serviceId>, "CaseworkerIds": []}`. The web app sends the service's caseworker; an empty list gives every
      caseworker's reminders. A change or removal first lists the service's reminders and answers 404 for one not among
