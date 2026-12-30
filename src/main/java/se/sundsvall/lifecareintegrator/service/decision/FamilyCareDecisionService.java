@@ -86,7 +86,7 @@ public class FamilyCareDecisionService {
 
 	public SavedDecision getDecision(final String municipalityId, final long decisionId) {
 		final var saved = readDecision(decisionId);
-		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DECISION, (int) decisionId, null, saved.serviceId())));
+		accessLogService.logReads(municipalityId, List.of(toFamilyCareObject(DECISION, decisionId, null, saved.serviceId())));
 		return toSavedDecision(saved);
 	}
 
@@ -114,7 +114,7 @@ public class FamilyCareDecisionService {
 		final var saved = readDecision(decisionId);
 		final var proposal = readProposal(saved.serviceId(), NO_AMOUNT_TYPE, NO_CALCULATION);
 		updateInLifecare(decisionId, DecisionBodyBuilder.buildUpdate(saved, proposal, request, getDecisionMaker()));
-		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DECISION, (int) decisionId, null, saved.serviceId()));
+		accessLogService.logWrite(municipalityId, UPDATE, toFamilyCareObject(DECISION, decisionId, null, saved.serviceId()));
 	}
 
 	private LifecareDecisionProposal readProposal(final long serviceId, final String amountType, final long calculationId) {

@@ -224,7 +224,7 @@ final class CalculationPlacement {
 	/** An amount the way Lifecare's web app (JavaScript) writes it: without decimals when it is integral. */
 	static BigDecimal toLifecareAmount(final double value) {
 		if (value == Math.rint(value) && Math.abs(value) < Integer.MAX_VALUE) {
-			return BigDecimal.valueOf((long) value);
+			return BigDecimal.valueOf(value).setScale(0);
 		}
 		return BigDecimal.valueOf(value);
 	}

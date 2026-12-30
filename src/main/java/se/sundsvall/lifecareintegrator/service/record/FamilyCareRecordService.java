@@ -181,7 +181,7 @@ public class FamilyCareRecordService {
 
 	private Optional<CreateResponse> logCreated(final String municipalityId, final long serviceId, final Optional<LifecareListedRecord> created) {
 		final var id = created.map(LifecareListedRecord::id);
-		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DOCUMENT, id.orElse(null), null, (int) serviceId));
+		accessLogService.logWrite(municipalityId, CREATE, toFamilyCareObject(DOCUMENT, id.orElse(null), null, serviceId));
 		return id.map(recordId -> CreateResponse.create().withId(recordId));
 	}
 
