@@ -236,7 +236,7 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
   3. The priority and status must be active codes in the proposal's `options`, or the call answers 422.
   4. Lifecare wants the person's `personId` and `personName` on a new reminder, and the proposal has them empty. The
      personnummer comes from [Party](party.md) by the request's partyId, and the name from FamilyCare `Persons`,
-     sent as FamilyCare gives it. Lifecare's own lists name a person "Efternamn, Förnamn".
+     sent as FamilyCare gives it: "Efternamn, Förnamn", the way Lifecare's own lists name a person.
   5. `Reminders/CreateReminder/`, built in `ReminderBodyBuilder`, takes the blank with the object, person,
      caseworker, date, codes, type and text set and every other field as Lifecare sent it. The new `objectId` is a
      number, as the web app sends it. Lifecare answers 204 without the new reminder's id and without a `Location`, so
