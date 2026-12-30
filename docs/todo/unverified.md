@@ -29,15 +29,6 @@ without a service. The body seen is hand-written.
 Code: `ProfessionalWebService.updateCalculation`. Done when a real body has been read and the log takes the service
 from where it is.
 
-## The category of a new FamilyCare decision
-
-`POST /family-care/services/{serviceId}/decisions` sends the `decisionType` of Lifecare's blank decision proposal (0,
-bifall) as the decision's category, not the category of the chosen decision type (`type`, 10 for avslag).
-caremanagement does the same. Whether Lifecare takes the category from `decisionCode` instead is not known.
-
-Code: `DecisionBodyBuilder.fill`. Done when an avslag saved from Lifecare's web app has been recorded, shows which
-category it sends, and the builder sends the same.
-
 ## The open months and the balance of a payment
 
 `POST /family-care/services/{serviceId}/payments` refuses a month that is not in `GetPaymentForCreate`'s

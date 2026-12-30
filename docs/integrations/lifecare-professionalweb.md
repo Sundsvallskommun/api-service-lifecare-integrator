@@ -190,6 +190,8 @@ Prints return Lifecare's own PDF. Rendering with templating stays outside this s
     `decisionMaker` and `decisionMakerTitle` come from the match. `decisionMakerName` is written only when the
     decision already has one as text, which a saved decision does and a blank one does not.
   - A saved decision carries its category in the integer `decisionType` and the decision type itself in `type`.
+    Lifecare sets the category from `decisionCode` when it saves, so a create sends the blank proposal's
+    `decisionType` 0 and an avslag is saved with 10.
     The proposal's `decisionTypes` carry the category in `type`. An update sends `type` back with an empty
     `reasons` list.
   - Each person is marked `included`, gets `receivedDateIsInvalid` false and `isValid` true, and loses
